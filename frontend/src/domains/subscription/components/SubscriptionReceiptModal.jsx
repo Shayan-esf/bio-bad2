@@ -5,6 +5,7 @@ import { api } from '@shared/api/api.js'
 import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import Icon from '@shared/ui/Icon.jsx'
+import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
 import {
   PLAN_TIERS,
   getActivePlanTiers,
@@ -309,7 +310,7 @@ export default function SubscriptionReceiptModal({
       <header className="flex-none border-b border-[var(--sep)] bg-[var(--surface)]/95 px-4 pb-3 pt-[max(12px,env(safe-area-inset-top))] backdrop-blur-xl">
         <div className="mx-auto flex w-full max-w-[560px] items-center gap-3">
           <span className="grid h-10 w-10 flex-none place-items-center rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400">
-            <Icon name="camera" className="text-[19px]" />
+            <IllustratedIcon name="billingReceipt" size={28} />
           </span>
 
           <div className="min-w-0 flex-1">
@@ -360,7 +361,7 @@ export default function SubscriptionReceiptModal({
                 </div>
 
                 <span className="flex flex-none items-center gap-1 rounded-full bg-white/10 px-2 py-1 text-[9.5px] font-bold text-white/75">
-                  <Icon name="creditCard" className="text-[12px]" />
+                  <IllustratedIcon name="billingCard" size={19} />
                   {t("Card transfer")}
                 </span>
               </div>

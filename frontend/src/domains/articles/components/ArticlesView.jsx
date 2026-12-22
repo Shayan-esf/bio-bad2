@@ -10,6 +10,8 @@ import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { api } from '@shared/api/api.js'
 import { useArticlesAccess } from '../hooks/useArticlesAccess.js'
 import ArticlesPaywallCard from './ArticlesPaywallCard.jsx'
+import ScienceNoteCard from './ScienceNoteCard.jsx'
+import { fetchSportsScienceKB } from '../lib/sports-science-client.js'
 
 const CATEGORIES = {
   all: { fa: 'همه', en: 'All' },
@@ -66,10 +68,21 @@ export default function ArticlesView() {
   const [search, setSearch] = useState('')
   const [query, setQuery] = useState('')
   const [showInfoDialog, setShowInfoDialog] = useState(false)
+  const [scienceNotes, setScienceNotes] = useState([])
   const requestUrl = `/api/articles${category === 'all' && !query ? '' : `?${new URLSearchParams([
     ...(category !== 'all' ? [['category', category]] : []),
     ...(query ? [['q', query]] : []),
   ])}`}`
+
+  useEffect(() => {
+    if (!canViewArticles) return
+    let active = true
+    const kbCategory = category === 'nutrition' ? 'nutrition' : (category === 'workout_guide' ? 'training' : null)
+    fetchSportsScienceKB({ query, category: kbCategory, limit: 6 }).then(items => {
+      if (active) setScienceNotes(items)
+    })
+    return () => { active = false }
+  }, [canViewArticles, category, query])
 
   useEffect(() => {
     if (!canViewArticles) return
@@ -173,6 +186,19 @@ export default function ArticlesView() {
             <ArticleCard key={article.id} article={article} isFa={isFa} />
           ))}
         </div>
+      )}
+
+      {scienceNotes.length > 0 && (
+        <section className="mt-6 mb-4" aria-label={isFa ? 'بانک شواهد علمی تمرین' : 'Sports science evidence notes'}>
+          <h2 className="mb-2.5 text-sm font-black text-[var(--label)]">
+            {isFa ? 'خلاصه‌های علمی مستند' : 'Evidence-Based Science Notes'}
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            {scienceNotes.map(entry => (
+              <ScienceNoteCard key={entry.id} entry={entry} compact />
+            ))}
+          </div>
+        </section>
       )}
 
       <PageInfoDialog

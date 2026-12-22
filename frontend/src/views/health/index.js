@@ -10,5 +10,6 @@ export { default as SkinTemperatureDetailsView } from './SkinTemperatureDetailsV
 export { default as SleepMetricDetailView } from './SleepMetricDetailView.jsx'
 export { default as StepsDetailsView } from './StepsDetailsView.jsx'
 export { default as FatBurnAnalyticsView } from './FatBurnAnalyticsView.jsx'
+export { default as HealthRecordsDetailView } from './HealthRecordsDetailView.jsx'
 
 

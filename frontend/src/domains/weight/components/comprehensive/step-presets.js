@@ -6,8 +6,10 @@ export const DEFERRED_STEPS = {
   16: { name: 'مکمل‌ها و تغذیه ورزشی', path: '/nutrition' },
 }
 
-export const QUICK_STEP_INDICES = [0, 1, 2, 4, 5, 6, 10]
-export const FULL_STEP_INDICES = Array.from({ length: 17 }, (_, i) => i).filter(i => i !== 7)
+export const ADDONS_STEP_INDEX = 17
+
+export const QUICK_STEP_INDICES = [0, 1, 2, 4, 5, 6, 10, ADDONS_STEP_INDEX]
+export const FULL_STEP_INDICES = Array.from({ length: 18 }, (_, i) => i).filter(i => i !== 7)
 export const REMAINING_STEP_INDICES = FULL_STEP_INDICES.filter(i => !QUICK_STEP_INDICES.includes(i))
 
 export const STEP_GROUPS = [
@@ -16,6 +18,7 @@ export const STEP_GROUPS = [
   { id: 'lifestyle', label: 'خواب و تغذیه', steps: [8, 9] },
   { id: 'training', label: 'برنامه و تجهیزات', steps: [10, 11, 12, 13] },
   { id: 'health', label: 'آناتومی، سلامت و مکمل', steps: [14, 15, 16] },
+  { id: 'addons', label: 'افزودنی‌ها و ابزارها', steps: [ADDONS_STEP_INDEX] },
 ]
 
 export const STEP_HEADERS = [
@@ -36,6 +39,7 @@ export const STEP_HEADERS = [
   { index: 14, titleFa: 'عضلات هدف و تقارن', subtitleFa: 'نقشه تمرکز و اولویت رشد عضلات', category: 'آناتومی', icon: 'layers' },
   { index: 15, titleFa: 'پرونده سلامت و آسیب', subtitleFa: 'سوابق آسیب‌دیدگی و محدودیت‌ها', category: 'سلامت', icon: 'shield' },
   { index: 16, titleFa: 'مکمل‌ها و تغذیه ورزشی', subtitleFa: 'مکمل‌های مصرفی و ریکاوری پیشرفته', category: 'مکمل‌ها', icon: 'sparkles' },
+  { index: 17, titleFa: 'افزودنی‌ها و ابزارهای کاربردی', subtitleFa: 'فعال‌سازی ابزارهای تغذیه، پیگیری و سبک زندگی بر اساس نیاز شما', category: 'افزودنی‌ها', icon: 'grid' },
 ]
 
 export const LIST_SELECTION_REACTIONS = {

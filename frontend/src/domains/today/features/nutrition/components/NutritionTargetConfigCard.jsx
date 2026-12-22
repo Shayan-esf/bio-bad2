@@ -21,12 +21,9 @@ export default function NutritionTargetConfigCard({
       <div className="mb-3.5 flex min-w-0 items-center gap-2.5">
         <CardIcon name="gear" tone="blue" size="md" />
         <div className="min-w-0 flex-1">
-          <h3 className="m-0 truncate whitespace-nowrap text-sm font-bold text-[var(--label)] sm:text-[15px]">
+          <h3 className="m-0 truncate whitespace-nowrap text-[18px] font-bold text-[var(--label)]">
             {t("Target Calculation")}
           </h3>
-          <p className="m-0 truncate whitespace-nowrap text-[11px] leading-4 text-[var(--label-2)] sm:text-xs">
-            {t("Set your daily goals")}
-          </p>
         </div>
       </div>
 

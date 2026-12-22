@@ -4,6 +4,9 @@
  */
 
 import referenceProfilesData from './reference-profiles.json' with { type: 'json' };
+import { PUSH_UP_RULE, TIMED_RULES, findTimedVisionRule } from './rules-timed.js';
+import { buildExtraRules, matchClientVisionRule } from './rules-extra.js';
+export { PUSH_UP_RULE, TIMED_RULES, findTimedVisionRule };
 
 const REFERENCE_PROFILES = referenceProfilesData?.profiles || {};
 
@@ -312,61 +315,330 @@ export const DEFAULT_RULES = {
    * phone propped against a bench tilts the image's vertical by a few degrees — the same
    * reason the absolute number is meaningless here but not for a squat's knee angle.
    */
-  side_bend: {
-    id: 'side_bend',
-    name: 'Side Bend',
-    aliases: [
-      '0222', '0221', '5657', '2576',
-      'cable side bend', 'side bend', 'dumbbell side bend', '45 degree side bend',
-      'lateral bend', 'lateral flexion', 'خم شدن به پهلو', 'کرانچ جانبی',
-    ],
-    category: 'core',
-    primaryJoint: 'trunk',
+  lunge: {
+    id: 'lunge',
+    name: 'Lunge',
+    aliases: ['0054', '0336', '0612', '0676', 'barbell lunge', 'dumbbell lunge', 'lunge', 'reverse lunge', 'walking lunge', 'لانج', 'لانگز'],
+    category: 'legs',
+    primaryJoint: 'knee',
     bilateral: false,
-    metric: 'trunkTilt',
-    preferredOrientation: 'front',
-    calibrated: true,
-    // Shown at the "joint angle" slot of the HUD: there is no joint, the trunk is leaning.
-    angleLabel: 'Trunk tilt',
-    focus: 'trunk',
-    // Degrees of lean: ready ≈ upright, fullRom = a bend to about knee height.
-    thresholds: {
-      readyAngle: 2,
-      startEccentric: 9,
-      fullRom: 30,
-      parallelRom: 25, // accepted as "full" at the top of the visible arc
-      partialCutoff: 15,
-      lockoutAngle: 5,
+    metric: 'jointAngle',
+    preferredOrientation: 'side',
+    angleLabel: 'Front knee angle',
+    framingHint: 'Stand sideways so your hip, knee, and ankle stay clearly visible.',
+    startHint: 'Step into a controlled lunge with your torso upright.',
+    angleJoints: {
+      left: [LANDMARK_INDEXES.LEFT_HIP, LANDMARK_INDEXES.LEFT_KNEE, LANDMARK_INDEXES.LEFT_ANKLE],
+      right: [LANDMARK_INDEXES.RIGHT_HIP, LANDMARK_INDEXES.RIGHT_KNEE, LANDMARK_INDEXES.RIGHT_ANKLE],
     },
-    minAngleSwing: 12,
-    // One second down, one second up is textbook; 0.35 s still leaves room for brisk
-    // reps while a landmark snap (100–200 ms) cannot produce a count.
-    minEccentricMs: 350,
-    maxTilt: 50,
-    tempo: { idealLowerSec: 1.6, maxLowerSpeedMps: 0.60, minLoweringSec: 0.6 },
-    bodyParts: ['waist'],
-    targets: ['obliques'],
+    thresholds: {
+      readyAngle: 165,
+      startEccentric: 148,
+      fullRom: 90,
+      parallelRom: 100,
+      partialCutoff: 120,
+      lockoutAngle: 160,
+    },
+    tempo: { idealLowerSec: 2.0, maxLowerSpeedMps: 0.78, minLoweringSec: 0.75 },
     faults: {
-      excessiveSideBend: {
-        id: 'excessive_side_bend',
-        name: 'Excessive Lateral Flexion',
-        cue: 'Do not bend lower than your knee',
+      kneeValgus: {
+        id: 'knee_valgus',
+        name: 'Knee Valgus',
+        cue: 'Keep your front knee aligned with your toes',
+      },
+      excessiveForwardLean: {
+        id: 'excessive_lean',
+        name: 'Excessive Forward Lean',
+        cue: 'Keep your torso tall and chest up',
       },
     },
     patternSignature: {
-      primaryJoints: ['trunk'],
-      secondaryJoints: ['hip'],
-      forbiddenDominantJoints: ['elbow', 'knee'],
+      primaryJoints: ['knee', 'hip'],
+      secondaryJoints: ['ankle'],
+      forbiddenDominantJoints: ['elbow', 'shoulder'],
       angleRanges: {
-        trunk: { eccentricMin: 15, concentricMax: 45 },
+        knee: { eccentricMin: 80, concentricMax: 170 },
       },
-      temporalConstraints: {
-        minEccentricMs: 350,
-        maxConcentricMs: 1500,
-      },
+      temporalConstraints: { minEccentricMs: 350, maxConcentricMs: 1800 },
       requiredPhaseSequence: ['READY', 'ECCENTRIC', 'INFLECTION', 'CONCENTRIC'],
     },
   },
+  barbell_row: {
+    id: 'barbell_row',
+    name: 'Bent-Over Row',
+    aliases: ['0027', '0118', '0293', 'barbell bent over row', 'dumbbell bent over row', 'bent over row', 'barbell row', 'زیربغل هالتر خم', 'زیر بغل هالتر خم', 'زیربغل دمبل خم'],
+    category: 'back',
+    primaryJoint: 'elbow',
+    bilateral: true,
+    metric: 'jointAngle',
+    preferredOrientation: 'side',
+    angleLabel: 'Elbow angle',
+    framingHint: 'Turn sideways with a flat back so shoulder, elbow, and wrist stay visible.',
+    startHint: 'Hinge at the hips and keep your torso still while rowing.',
+    angleJoints: {
+      left: [LANDMARK_INDEXES.LEFT_SHOULDER, LANDMARK_INDEXES.LEFT_ELBOW, LANDMARK_INDEXES.LEFT_WRIST],
+      right: [LANDMARK_INDEXES.RIGHT_SHOULDER, LANDMARK_INDEXES.RIGHT_ELBOW, LANDMARK_INDEXES.RIGHT_WRIST],
+    },
+    thresholds: {
+      readyAngle: 160,
+      startEccentric: 142,
+      fullRom: 80,
+      parallelRom: 95,
+      partialCutoff: 118,
+      lockoutAngle: 152,
+    },
+    tempo: { idealLowerSec: 2.0, maxLowerSpeedMps: 0.72, minLoweringSec: 0.7 },
+    faults: {
+      bodySwing: {
+        id: 'body_swing',
+        name: 'Torso Momentum',
+        cue: 'Keep your back angle steady and pull with your lats',
+      },
+    },
+    patternSignature: {
+      primaryJoints: ['elbow', 'shoulder'],
+      secondaryJoints: ['wrist'],
+      forbiddenDominantJoints: ['knee'],
+      angleRanges: {
+        elbow: { eccentricMin: 70, concentricMax: 165 },
+      },
+      temporalConstraints: { minEccentricMs: 250, maxConcentricMs: 1800 },
+      requiredPhaseSequence: ['READY', 'ECCENTRIC', 'INFLECTION', 'CONCENTRIC'],
+    },
+  },
+  pull_up: {
+    id: 'pull_up',
+    name: 'Pull-Up',
+    aliases: ['0651', '0652', '0253', '1326', 'pull up', 'pull-up', 'chin up', 'chin-up', 'بارفیکس'],
+    category: 'back',
+    primaryJoint: 'elbow',
+    bilateral: true,
+    metric: 'jointAngle',
+    preferredOrientation: 'front',
+    angleLabel: 'Elbow angle',
+    framingHint: 'Face the camera so your shoulders, elbows, and wrists stay in frame.',
+    startHint: 'Start from a controlled dead hang, then pull your chin above the bar.',
+    angleJoints: {
+      left: [LANDMARK_INDEXES.LEFT_SHOULDER, LANDMARK_INDEXES.LEFT_ELBOW, LANDMARK_INDEXES.LEFT_WRIST],
+      right: [LANDMARK_INDEXES.RIGHT_SHOULDER, LANDMARK_INDEXES.RIGHT_ELBOW, LANDMARK_INDEXES.RIGHT_WRIST],
+    },
+    thresholds: { readyAngle: 160, startEccentric: 142, fullRom: 70, parallelRom: 85, partialCutoff: 110, lockoutAngle: 152 },
+    tempo: { idealLowerSec: 2.0, maxLowerSpeedMps: 0.75, minLoweringSec: 0.7 },
+    faults: {
+      incompleteRom: { id: 'incomplete_rom', name: 'Incomplete ROM', cue: 'Pull your chin over the bar and lower to full extension' },
+    },
+    patternSignature: {
+      primaryJoints: ['elbow', 'shoulder'],
+      secondaryJoints: ['wrist'],
+      forbiddenDominantJoints: ['knee'],
+      angleRanges: { elbow: { eccentricMin: 60, concentricMax: 170 } },
+      temporalConstraints: { minEccentricMs: 300, maxConcentricMs: 2500 },
+      requiredPhaseSequence: ['READY', 'ECCENTRIC', 'INFLECTION', 'CONCENTRIC'],
+    },
+  },
+  lat_pulldown: {
+    id: 'lat_pulldown',
+    name: 'Lat Pulldown',
+    aliases: ['0150', '0153', '0177', '0197', 'lat pulldown', 'lateral pulldown', 'cable pulldown', 'زیربغل سیم کش', 'زیربغل سیم‌کش'],
+    category: 'back',
+    primaryJoint: 'elbow',
+    bilateral: true,
+    metric: 'jointAngle',
+    preferredOrientation: 'front',
+    angleLabel: 'Elbow angle',
+    framingHint: 'Face the camera so both arms and your upper torso are visible.',
+    startHint: 'Start with arms fully extended overhead and pull down to your upper chest.',
+    angleJoints: {
+      left: [LANDMARK_INDEXES.LEFT_SHOULDER, LANDMARK_INDEXES.LEFT_ELBOW, LANDMARK_INDEXES.LEFT_WRIST],
+      right: [LANDMARK_INDEXES.RIGHT_SHOULDER, LANDMARK_INDEXES.RIGHT_ELBOW, LANDMARK_INDEXES.RIGHT_WRIST],
+    },
+    thresholds: { readyAngle: 162, startEccentric: 145, fullRom: 72, parallelRom: 88, partialCutoff: 112, lockoutAngle: 152 },
+    tempo: { idealLowerSec: 2.0, maxLowerSpeedMps: 0.72, minLoweringSec: 0.7 },
+    faults: {
+      bodySwing: { id: 'body_swing', name: 'Torso Lean Back', cue: 'Keep your chest tall and pull with your elbows' },
+    },
+    patternSignature: {
+      primaryJoints: ['elbow', 'shoulder'],
+      secondaryJoints: ['wrist'],
+      forbiddenDominantJoints: ['knee'],
+      angleRanges: { elbow: { eccentricMin: 60, concentricMax: 170 } },
+      temporalConstraints: { minEccentricMs: 300, maxConcentricMs: 2200 },
+      requiredPhaseSequence: ['READY', 'ECCENTRIC', 'INFLECTION', 'CONCENTRIC'],
+    },
+  },
+  calf_raise: {
+    id: 'calf_raise',
+    name: 'Calf Raise',
+    aliases: ['0108', '0111', '0417', '0605', 'standing calf raise', 'calf raise', 'ساق پا'],
+    category: 'legs',
+    primaryJoint: 'ankle',
+    bilateral: true,
+    metric: 'jointAngle',
+    preferredOrientation: 'side',
+    angleLabel: 'Ankle angle',
+    framingHint: 'Turn sideways so your knee, ankle, and toes stay visible.',
+    startHint: 'Keep your knees straight and drive up onto the balls of your feet.',
+    angleJoints: {
+      left: [LANDMARK_INDEXES.LEFT_KNEE, LANDMARK_INDEXES.LEFT_ANKLE, 31],
+      right: [LANDMARK_INDEXES.RIGHT_KNEE, LANDMARK_INDEXES.RIGHT_ANKLE, 32],
+    },
+    thresholds: { readyAngle: 95, startEccentric: 105, fullRom: 132, parallelRom: 122, partialCutoff: 112, lockoutAngle: 100 },
+    tempo: { idealLowerSec: 2.0, maxLowerSpeedMps: 0.65, minLoweringSec: 0.65 },
+    faults: {
+      kneeBend: { id: 'knee_bend', name: 'Knee Bend', cue: 'Keep your knees straight throughout the rep' },
+    },
+    patternSignature: {
+      primaryJoints: ['ankle'],
+      secondaryJoints: ['knee'],
+      forbiddenDominantJoints: ['elbow', 'shoulder'],
+      angleRanges: { ankle: { eccentricMin: 85, concentricMax: 145 } },
+      temporalConstraints: { minEccentricMs: 250, maxConcentricMs: 2000 },
+      requiredPhaseSequence: ['READY', 'ECCENTRIC', 'INFLECTION', 'CONCENTRIC'],
+    },
+  },
+  hip_thrust: {
+    id: 'hip_thrust',
+    name: 'Hip Thrust',
+    aliases: ['1060', '1061', '1062', 'barbell hip thrust', 'hip thrust', 'هیپ تراست'],
+    category: 'legs',
+    primaryJoint: 'hip',
+    bilateral: true,
+    metric: 'jointAngle',
+    preferredOrientation: 'side',
+    angleLabel: 'Hip angle',
+    framingHint: 'Position the camera to your side showing shoulder, hip, and knee.',
+    startHint: 'Drive through your heels and lock out your hips at the top.',
+    angleJoints: {
+      left: [LANDMARK_INDEXES.LEFT_SHOULDER, LANDMARK_INDEXES.LEFT_HIP, LANDMARK_INDEXES.LEFT_KNEE],
+      right: [LANDMARK_INDEXES.RIGHT_SHOULDER, LANDMARK_INDEXES.RIGHT_HIP, LANDMARK_INDEXES.RIGHT_KNEE],
+    },
+    thresholds: { readyAngle: 110, startEccentric: 125, fullRom: 172, parallelRom: 162, partialCutoff: 145, lockoutAngle: 118 },
+    tempo: { idealLowerSec: 2.0, maxLowerSpeedMps: 0.72, minLoweringSec: 0.7 },
+    faults: {
+      hyperExtension: { id: 'hyper_extension', name: 'Lumbar Hyperextension', cue: 'Squeeze your glutes at lockout without arching your lower back' },
+    },
+    patternSignature: {
+      primaryJoints: ['hip', 'knee'],
+      secondaryJoints: ['ankle'],
+      forbiddenDominantJoints: ['elbow', 'shoulder'],
+      angleRanges: { hip: { eccentricMin: 95, concentricMax: 180 } },
+      temporalConstraints: { minEccentricMs: 300, maxConcentricMs: 2000 },
+      requiredPhaseSequence: ['READY', 'ECCENTRIC', 'INFLECTION', 'CONCENTRIC'],
+    },
+  },
+  triceps_extension: {
+    id: 'triceps_extension',
+    name: 'Triceps Extension',
+    aliases: ['triceps extension', 'tricep pushdown', 'pushdown', 'skullcrusher', 'kickback', 'dip', 'پشت بازو'],
+    category: 'arms',
+    primaryJoint: 'elbow',
+    bilateral: true,
+    metric: 'jointAngle',
+    preferredOrientation: 'side',
+    angleLabel: 'Elbow angle',
+    framingHint: 'Turn sideways so your shoulder, elbow, and wrist stay visible.',
+    startHint: 'Keep your upper arms pinned and extend smoothly at the elbow.',
+    angleJoints: {
+      left: [LANDMARK_INDEXES.LEFT_SHOULDER, LANDMARK_INDEXES.LEFT_ELBOW, LANDMARK_INDEXES.LEFT_WRIST],
+      right: [LANDMARK_INDEXES.RIGHT_SHOULDER, LANDMARK_INDEXES.RIGHT_ELBOW, LANDMARK_INDEXES.RIGHT_WRIST],
+    },
+    thresholds: { readyAngle: 80, startEccentric: 98, fullRom: 162, parallelRom: 150, partialCutoff: 128, lockoutAngle: 88 },
+    tempo: { idealLowerSec: 2.0, maxLowerSpeedMps: 0.68, minLoweringSec: 0.65 },
+    faults: { elbowDrift: { id: 'elbow_drift', name: 'Elbow Drift', cue: 'Keep your elbows pinned to your sides' } },
+    patternSignature: {
+      primaryJoints: ['elbow'],
+      secondaryJoints: ['wrist'],
+      forbiddenDominantJoints: ['knee', 'hip'],
+      angleRanges: { elbow: { eccentricMin: 70, concentricMax: 170 } },
+      temporalConstraints: { minEccentricMs: 250, maxConcentricMs: 1800 },
+      requiredPhaseSequence: ['READY', 'ECCENTRIC', 'INFLECTION', 'CONCENTRIC'],
+    },
+  },
+  leg_extension: {
+    id: 'leg_extension',
+    name: 'Leg Extension',
+    aliases: ['leg extension', 'knee extension', 'جلو پا'],
+    category: 'legs',
+    primaryJoint: 'knee',
+    bilateral: true,
+    metric: 'jointAngle',
+    preferredOrientation: 'side',
+    angleLabel: 'Knee angle',
+    framingHint: 'Position the camera to your side showing hip, knee, and ankle.',
+    startHint: 'Extend your knees smoothly and pause briefly at the top.',
+    angleJoints: {
+      left: [LANDMARK_INDEXES.LEFT_HIP, LANDMARK_INDEXES.LEFT_KNEE, LANDMARK_INDEXES.LEFT_ANKLE],
+      right: [LANDMARK_INDEXES.RIGHT_HIP, LANDMARK_INDEXES.RIGHT_KNEE, LANDMARK_INDEXES.RIGHT_ANKLE],
+    },
+    thresholds: { readyAngle: 92, startEccentric: 108, fullRom: 168, parallelRom: 155, partialCutoff: 132, lockoutAngle: 98 },
+    tempo: { idealLowerSec: 2.0, maxLowerSpeedMps: 0.72, minLoweringSec: 0.65 },
+    faults: { incompleteRom: { id: 'incomplete_rom', name: 'Incomplete Extension', cue: 'Extend fully through your quads' } },
+    patternSignature: {
+      primaryJoints: ['knee'],
+      secondaryJoints: ['ankle'],
+      forbiddenDominantJoints: ['elbow', 'shoulder'],
+      angleRanges: { knee: { eccentricMin: 85, concentricMax: 175 } },
+      temporalConstraints: { minEccentricMs: 250, maxConcentricMs: 1800 },
+      requiredPhaseSequence: ['READY', 'ECCENTRIC', 'INFLECTION', 'CONCENTRIC'],
+    },
+  },
+  leg_curl: {
+    id: 'leg_curl',
+    name: 'Leg Curl',
+    aliases: ['leg curl', 'hamstring curl', 'nordic curl', 'پشت پا'],
+    category: 'legs',
+    primaryJoint: 'knee',
+    bilateral: true,
+    metric: 'jointAngle',
+    preferredOrientation: 'side',
+    angleLabel: 'Knee angle',
+    framingHint: 'Position the camera to your side showing hip, knee, and ankle.',
+    startHint: 'Curl your heels smoothly toward your glutes with hips steady.',
+    angleJoints: {
+      left: [LANDMARK_INDEXES.LEFT_HIP, LANDMARK_INDEXES.LEFT_KNEE, LANDMARK_INDEXES.LEFT_ANKLE],
+      right: [LANDMARK_INDEXES.RIGHT_HIP, LANDMARK_INDEXES.RIGHT_KNEE, LANDMARK_INDEXES.RIGHT_ANKLE],
+    },
+    thresholds: { readyAngle: 165, startEccentric: 148, fullRom: 82, parallelRom: 96, partialCutoff: 120, lockoutAngle: 156 },
+    tempo: { idealLowerSec: 2.0, maxLowerSpeedMps: 0.72, minLoweringSec: 0.65 },
+    faults: { incompleteRom: { id: 'incomplete_rom', name: 'Incomplete Flexion', cue: 'Curl smoothly through full hamstring contraction' } },
+    patternSignature: {
+      primaryJoints: ['knee'],
+      secondaryJoints: ['ankle'],
+      forbiddenDominantJoints: ['elbow', 'shoulder'],
+      angleRanges: { knee: { eccentricMin: 70, concentricMax: 175 } },
+      temporalConstraints: { minEccentricMs: 250, maxConcentricMs: 1800 },
+      requiredPhaseSequence: ['READY', 'ECCENTRIC', 'INFLECTION', 'CONCENTRIC'],
+    },
+  },
+  crunch: {
+    id: 'crunch',
+    name: 'Crunch',
+    aliases: ['crunch', 'sit up', 'sit-up', 'leg raise', 'v-up', 'کرانچ', 'درازنشست'],
+    category: 'core',
+    primaryJoint: 'hip',
+    bilateral: false,
+    metric: 'jointAngle',
+    preferredOrientation: 'side',
+    angleLabel: 'Hip angle',
+    framingHint: 'Place the camera to your side showing shoulder, hip, and knee.',
+    startHint: 'Curl smoothly with core tension and avoid swinging.',
+    angleJoints: {
+      left: [LANDMARK_INDEXES.LEFT_SHOULDER, LANDMARK_INDEXES.LEFT_HIP, LANDMARK_INDEXES.LEFT_KNEE],
+      right: [LANDMARK_INDEXES.RIGHT_SHOULDER, LANDMARK_INDEXES.RIGHT_HIP, LANDMARK_INDEXES.RIGHT_KNEE],
+    },
+    thresholds: { readyAngle: 150, startEccentric: 135, fullRom: 92, parallelRom: 105, partialCutoff: 122, lockoutAngle: 144 },
+    tempo: { idealLowerSec: 1.8, maxLowerSpeedMps: 0.7, minLoweringSec: 0.6 },
+    faults: { bodySwing: { id: 'body_swing', name: 'Momentum Swing', cue: 'Move smoothly with core control' } },
+    patternSignature: {
+      primaryJoints: ['hip'],
+      secondaryJoints: ['trunk'],
+      forbiddenDominantJoints: ['elbow'],
+      angleRanges: { hip: { eccentricMin: 80, concentricMax: 165 } },
+      temporalConstraints: { minEccentricMs: 250, maxConcentricMs: 2000 },
+      requiredPhaseSequence: ['READY', 'ECCENTRIC', 'INFLECTION', 'CONCENTRIC'],
+    },
+  },
+  ...buildExtraRules(LANDMARK_INDEXES),
 };
 
 for (const [id, rule] of Object.entries(DEFAULT_RULES)) {
@@ -376,134 +648,7 @@ for (const [id, rule] of Object.entries(DEFAULT_RULES)) {
 }
 
 
-// The elbow cycle is shared, but a bench reference and its faults cannot evaluate a push-up.
-export const PUSH_UP_RULE = {
-  id: 'push_up',
-  name: 'Push-up',
-  category: 'chest',
-  metric: 'jointAngle',
-  primaryJoint: 'elbow',
-  preferredOrientation: 'side',
-  bilateral: true,
-  angleJoints: DEFAULT_RULES.bench_press.angleJoints,
-  angleLabel: 'Elbow angle',
-  framingHint: 'Place the camera to your side so your shoulder, elbow, wrist, hip, and ankle are visible.',
-  startHint: 'Set up in a push-up position with arms extended.',
-  thresholds: { readyAngle: 155, startEccentric: 133, fullRom: 85, parallelRom: 100, partialCutoff: 115, lockoutAngle: 145 },
-  loweringPhase: 'first',
-  tempo: { idealLowerSec: 2, idealHoldSec: 0.5, idealWorkSec: 1, minLoweringSec: 0.8 },
-  faults: {
-    bodyLine: { id: 'body_line', name: 'Body line', cue: 'Keep your shoulder, hip, and ankle in a straight line' },
-  },
-  patternSignature: { primaryJoints: ['elbow', 'shoulder'], forbiddenDominantJoints: ['knee'] },
-};
-
-export const TIMED_RULES = {
-  plank: {
-    id: 'plank',
-    name: 'Plank',
-    aliases: ['plank', 'forearm plank', 'high plank', 'elbow plank', 'پلانک'],
-    category: 'core',
-    primaryJoint: 'hip',
-    bilateral: false,
-    metric: 'isometricHold',
-    preferredOrientation: 'side',
-    angleLabel: 'Body line',
-    framingHint: 'Position yourself sideways so your shoulder, hip, and ankle are visible.',
-    startHint: 'Hold your body in a straight line to start the timer.',
-    angleJoints: { left: [11, 23, 27], right: [12, 24, 28] },
-    thresholds: { minAngle: 148, maxAngle: 185, fullRom: 175, readyAngle: 175 },
-    holdCue: 'Keep your back flat and brace your core',
-  },
-  side_plank: {
-    id: 'side_plank',
-    name: 'Side Plank',
-    aliases: ['side plank', 'side bridge', 'پلانک پهلو', 'پلانک جانبی'],
-    category: 'core',
-    primaryJoint: 'hip',
-    bilateral: false,
-    metric: 'isometricHold',
-    preferredOrientation: 'front',
-    angleLabel: 'Side line',
-    framingHint: 'Face the camera in a side plank position.',
-    startHint: 'Keep your hips lifted so your shoulder, hip, and ankle align.',
-    angleJoints: { left: [11, 23, 27], right: [12, 24, 28] },
-    thresholds: { minAngle: 148, maxAngle: 185, fullRom: 175, readyAngle: 175 },
-    holdCue: 'Do not let your hips drop',
-  },
-  wall_sit: {
-    id: 'wall_sit',
-    name: 'Wall Sit',
-    aliases: ['wall sit', 'wall squat', 'وال سیت', 'وال‌سیت', 'نشستن کنار دیوار'],
-    category: 'legs',
-    primaryJoint: 'knee',
-    bilateral: false,
-    metric: 'isometricHold',
-    preferredOrientation: 'side',
-    angleLabel: 'Knee angle',
-    framingHint: 'Position yourself sideways so your hip, knee, and ankle are visible.',
-    startHint: 'Bend your knees near 90 degrees and hold steady.',
-    angleJoints: { left: [23, 25, 27], right: [24, 26, 28] },
-    thresholds: { minAngle: 72, maxAngle: 118, fullRom: 90, readyAngle: 90 },
-    holdCue: 'Keep your knees near 90 degrees',
-  },
-  dead_hang: {
-    id: 'dead_hang',
-    name: 'Dead Hang',
-    aliases: ['3297', 'dead hang', 'active hang', 'arch hang', 'آویزان', 'دد هنگ'],
-    category: 'back',
-    primaryJoint: 'shoulder',
-    bilateral: true,
-    metric: 'isometricHold',
-    preferredOrientation: 'front',
-    angleLabel: 'Shoulder extension',
-    framingHint: 'Face the camera so your hip, shoulder, and elbow stay in frame.',
-    startHint: 'Hang with straight arms so the timer counts.',
-    angleJoints: { left: [23, 11, 13], right: [24, 12, 14] },
-    thresholds: { minAngle: 140, maxAngle: 185, fullRom: 170, readyAngle: 170 },
-    holdCue: 'Keep your arms straight',
-  },
-};
-
-export function findTimedVisionRule(id = '', name = '', ex = null) {
-  const normId = String(id).toLowerCase().trim();
-  const normName = String(name || ex?.n || '').toLowerCase()
-    .replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').replace(/[\u200c_-]/g, ' ').replace(/\s+/g, ' ').trim();
-
-  for (const rule of Object.values(TIMED_RULES)) {
-    if (rule.id === normId || rule.aliases.includes(normId)) return rule;
-  }
-  if (/side plank|side bridge|پلانک (?:پهلو|جانبی)/.test(normName)) return TIMED_RULES.side_plank;
-  if (/plank|پلانک/.test(normName)) return TIMED_RULES.plank;
-  if (/wall sit|wall squat|وال\s*سیت|نشستن کنار دیوار/.test(normName)) return TIMED_RULES.wall_sit;
-  if (/dead hang|active hang|arch hang|دد هنگ|آویزان/.test(normName)) return TIMED_RULES.dead_hang;
-  if (ex?.cat === 'isometric' || /\bhold\b/.test(normName)) {
-    return { ...TIMED_RULES.plank, id: `timed_${normId || 'hold'}`, name: name || ex?.n || 'Hold' };
-  }
-  return null;
-}
-
 // A target muscle does not identify a motion. Only match movement families with a counting rule.
 export function findClientVisionRule(id = '', name = '', ex = null) {
-  const normId = String(id).toLowerCase().trim();
-  const normName = String(name || ex?.n || '').toLowerCase()
-    .replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').replace(/[\u200c_-]/g, ' ').replace(/\s+/g, ' ').trim();
-
-  if (['0662', '2881', 'push_up', 'push-up', 'push up', 'pushup', 'شنا'].includes(normId) ||
-      /\bpush ?ups?\b|^شنا(?:\s|$)/.test(normName)) return PUSH_UP_RULE;
-  for (const rule of Object.values(DEFAULT_RULES)) {
-    if (rule.id === normId || rule.aliases.includes(normId)) return rule;
-  }
-  if (/\bfront (?:[a-z]+ )?raises?\b|نشر (?:از )?جلو/.test(normName) &&
-      !/\b(?:leg|hip|calf)\b/.test(normName)) return DEFAULT_RULES.front_raise;
-  if (/\b(?:lateral|side) (?:[a-z]+ )?raises?\b|نشر (?:از )?(?:جانب|طرفین|بغل)/.test(normName) &&
-      !/\b(?:leg|hip|rear|front|lying|plank|over|landmine)\b|خمیده|خوابیده/.test(normName)) return DEFAULT_RULES.lateral_raise;
-  if (/side bends?|lateral (flexion|bend)|خم شدن به پهلو|خمش جانبی/.test(normName)) return DEFAULT_RULES.side_bend;
-  if (/shoulder press|overhead press|military press|پرس\s*(?:سر\s*شانه|شانه)/.test(normName)) return DEFAULT_RULES.shoulder_press;
-  if (/bench press|پرس\s*سینه/.test(normName)) return DEFAULT_RULES.bench_press;
-  if (/deadlift|ددلیفت|دد لیفت|\brdl\b/.test(normName)) return DEFAULT_RULES.deadlift;
-  if (/squat|اسکات|اسکوات/.test(normName) &&
-      !/\b(?:split|hack|jump|jumping|pulse|pistol|single leg|lunge)\b|جهشی|پالسی|تپانچه|تک پا/.test(normName)) return DEFAULT_RULES.squat;
-  if (/bicep|hammer curl|barbell curl|dumbbell curl|cable curl|جلو\s*بازو/.test(normName) && !/leg curl|wrist curl/.test(normName)) return DEFAULT_RULES.bicep_curl;
-  return null;
+  return matchClientVisionRule(DEFAULT_RULES, PUSH_UP_RULE, id, name, ex);
 }

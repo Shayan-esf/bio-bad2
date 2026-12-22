@@ -26,6 +26,16 @@ export function MultiScanBasket({ cart, totals, selectedSlot, onUpdateGrams, onR
             <div className="flex items-center gap-1.5 truncate max-w-[45%]">
               <span>{item.icon}</span>
               <span className="font-bold text-[var(--label)] truncate">{item.nameFa}</span>
+              {item.compatibility?.verdict === 'avoid' && (
+                <span className="shrink-0 text-[9px] font-black px-1.5 py-0.5 rounded-full bg-rose-600 text-white" title={item.compatibility.summaryFa}>
+                  مغایرت
+                </span>
+              )}
+              {item.compatibility?.verdict === 'caution' && (
+                <span className="shrink-0 text-[9px] font-black px-1.5 py-0.5 rounded-full bg-amber-500 text-white" title={item.compatibility.summaryFa}>
+                  احتیاط
+                </span>
+              )}
             </div>
             <div className="flex items-center gap-2 shrink-0">
               {/* Inline portion +/- adjuster */}

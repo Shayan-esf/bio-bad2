@@ -15,6 +15,11 @@ vi.mock('../../../app/sheets.jsx', () => ({
   logPastWorkoutSheet: vi.fn(),
 }))
 
+const noteState = { dayNotes: {} }
+vi.mock('@store/core/useStore.js', () => ({
+  useStore: select => select({ S: noteState, update: change => change(noteState) }),
+}))
+
 vi.mock('@store/ui/useUI.js', () => ({
   useUI: {
     getState: () => ({
@@ -35,6 +40,7 @@ beforeAll(async () => {
 })
 beforeEach(() => {
   globalThis.IS_REACT_ACT_ENVIRONMENT = true
+  noteState.dayNotes = {}
   openSheetMock.mockClear()
   toastMock.mockClear()
   host = document.createElement('div')
@@ -160,7 +166,7 @@ describe('TodayWorkoutHeroCard — unified two-part week strip & rest reasons', 
     })
 
     // Initially on today (rest day)
-    expect(host.textContent).toContain('روز استراحت و ریکاوری')
+    expect(host.textContent).toContain('روز استراحت')
 
     // Click the 5th day button (index 4 -> nextDayIso)
     const strip = host.querySelector('[role="group"][aria-label="روزهای این هفته"]')
@@ -170,7 +176,7 @@ describe('TodayWorkoutHeroCard — unified two-part week strip & rest reasons', 
     })
 
     expect(host.textContent).toContain('پرس سینه و سرشانه')
-    expect(host.textContent).toContain('مشاهده جزئیات برنامه')
+    expect(host.textContent).toContain('مشاهده برنامه تمرینی')
   })
 
   it('displays rest reason selector and reflects saved rest reason in hero & strip', () => {
@@ -198,7 +204,7 @@ describe('TodayWorkoutHeroCard — unified two-part week strip & rest reasons', 
           onToday={vi.fn()}
           wkStart={wkStart}
           doneDays={new Set()}
-          frozenDays={[]}
+          frozenDays={[isoOf(new Date(wkStart.getTime() + 86400000))]}
           plannedPerWeek={3}
           doneThisWeek={0}
           weekGoalPct={0}
@@ -206,8 +212,9 @@ describe('TodayWorkoutHeroCard — unified two-part week strip & rest reasons', 
       )
     })
 
+    expect(host.querySelector('[data-state="frozen"] img')).not.toBeNull()
     expect(host.textContent).toContain('دلیل استراحت: سفر')
-    expect(host.querySelector('[data-icon="plane"]')).not.toBeNull()
+    expect(host.querySelector('[aria-current="date"] [data-state="travel"] img')).not.toBeNull()
 
     // Clicking a rest day directly in the week strip opens the bottom rest-reason modal
     const strip = host.querySelector('[role="group"][aria-label="روزهای این هفته"]')
@@ -225,7 +232,18 @@ describe('TodayWorkoutHeroCard — unified two-part week strip & rest reasons', 
     expect(openSheetMock).toHaveBeenCalledTimes(2)
   })
 
-  it('RestReasonSheet lets user pick a reason or swap the day with another workout', () => {
+  it('saves the illustrated travel reason for the selected date', () => {
+    const today = todayISO()
+    const close = vi.fn()
+    act(() => root.render(<RestReasonSheet iso={today} close={close} />))
+    const travel = [...host.querySelectorAll('button')].find(button => button.textContent.includes('سفر'))
+    expect(travel.querySelector('img[src$="/travel.webp"]')).not.toBeNull()
+    act(() => travel.click())
+    expect(noteState.dayNotes[today].tag).toBe('travel')
+    expect(close).toHaveBeenCalledOnce()
+  })
+
+  it('RestReasonSheet lets user swap the day with another workout', () => {
     const closeMock = vi.fn()
     dayOverrideSheet.mockClear()
     const today = todayISO()
@@ -251,7 +269,7 @@ describe('TodayWorkoutHeroCard — unified two-part week strip & rest reasons', 
     expect(dayOverrideSheet).toHaveBeenCalledWith(today)
   })
 
-  it('marks substituted / off-routine completed days in purple so they stand out from regular routine days', () => {
+  it('uses the same completion mark for off-routine workouts while preserving their accessible label', () => {
     const wkStart = buildWeekStartContainingToday()
     const mon = new Date(wkStart)
     const tue = new Date(wkStart)
@@ -290,12 +308,10 @@ describe('TodayWorkoutHeroCard — unified two-part week strip & rest reasons', 
 
     const strip = host.querySelector('[role="group"][aria-label="روزهای این هفته"]')
     const dayButtons = strip.querySelectorAll('button')
-    // Monday (index 0) was off-routine / substituted source -> purple
     expect(dayButtons[0].getAttribute('aria-label')).toContain('جایگزین / خارج از روتین')
-    expect(dayButtons[0].innerHTML).toContain('bg-purple-600')
-    // Tuesday (index 1) had Pull scheduled and performed on Monday -> NOT purple substituted state
+    expect(dayButtons[0].querySelector('[data-state="done"] img')).not.toBeNull()
     expect(dayButtons[1].getAttribute('aria-label')).not.toContain('جایگزین‌شده')
-    expect(dayButtons[1].innerHTML).not.toContain('bg-purple-500/18')
+    expect(dayButtons[1].querySelector('[data-state="done"]')).toBeNull()
   })
 
   it('picks distinct zoomed regions for legs+abs and shoulders+biceps, and 1 region for >5/wk specialists', () => {

@@ -17,6 +17,8 @@ import { excusedOn } from '@domains/workout/lib/day-notes.js'
 import { fastingWindow, protocolById, normalizeFasting } from '@domains/nutrition/lib/fasting/fasting.js'
 import { isAddonActive } from '@domains/addons/lib/addon-store.js'
 import { solarNextSession, solarReminderOf } from '@domains/solar/lib/solar-model.js'
+import { localReminders } from '@domains/nutrition/lib/medication/local-routine.js'
+import { reminderDays, reminderTimes } from '@domains/nutrition/lib/medication/schedule.js'
 
 export const MOBILE = import.meta.env.VITE_MOBILE === '1'
 
@@ -404,6 +406,72 @@ export function buildPersonalNotifications(S, { weightOnly = false } = {}) {
   return native
 }
 
+const MED_ALARM_BASE = 7000
+const MED_ALARM_MAX = 200
+
+export function buildMedicationNotifications(reminders = null) {
+  const list = Array.isArray(reminders) ? reminders : localReminders()
+  const today = todayISO()
+  const fa = baseLang(getLang()) === 'fa'
+  const out = []
+  let seq = 0
+
+  for (const row of list) {
+    if (!row || row.active === false || !row.name) continue
+    if (row.course?.endDate && row.course.endDate < today) continue
+    const slots = reminderTimes(row)
+    if (!slots.length) continue
+    const days = reminderDays(row)
+    for (const slotTime of slots) {
+      const minute = minutesOf(slotTime)
+      if (minute === null) continue
+      for (const day of days) {
+        if (seq >= MED_ALARM_MAX) return out
+        out.push({
+          id: MED_ALARM_BASE + seq++,
+          title: fa ? 'یادآور مصرف دارو' : 'Medication reminder',
+          body: fa ? `زمان مصرف «${row.name}» است.` : `Time to take ${row.name}.`,
+          schedule: { on: { weekday: day + 1, hour: Math.floor(minute / 60), minute: minute % 60, second: 0 } },
+          extra: { route: '/nutrition?section=medications' },
+        })
+      }
+    }
+  }
+  return out
+}
+
+export async function syncMedicationLocalNotifications(reminders = null) {
+  if (!MOBILE) return false
+  try {
+    const { LocalNotifications } = await import('@capacitor/local-notifications')
+    const android = Capacitor.getPlatform() === 'android'
+    await LocalNotifications.cancel({
+      notifications: Array.from({ length: MED_ALARM_MAX }, (_, i) => ({ id: MED_ALARM_BASE + i })),
+    }).catch(() => {})
+    const medAlerts = buildMedicationNotifications(reminders)
+    if (!medAlerts.length) return true
+    const perm = await LocalNotifications.checkPermissions()
+    if (perm.display !== 'granted') return false
+    if (android) {
+      const channelId = 'biopad_local_reminders'
+      await LocalNotifications.createChannel({ id: channelId, name: t("BioPad reminders"), importance: 3 })
+      await LocalNotifications.schedule({
+        notifications: medAlerts.map(item => ({
+          ...item,
+          channelId,
+          smallIcon: 'ic_stat_dumbbell',
+          iconColor: '#6366f1',
+        })),
+      })
+    } else {
+      await LocalNotifications.schedule({ notifications: medAlerts })
+    }
+    return true
+  } catch {
+    return false
+  }
+}
+
 let scheduling = Promise.resolve()
 export function syncReminder(S, interactive = false) {
   const run = () => scheduleReminders(S, interactive)
@@ -434,6 +502,7 @@ async function scheduleReminders(S, interactive) {
       ...Array.from({ length: FASTING_ALERT_COUNT }, (_, i) => ({ id: FASTING_ID + i })),
       { id: PROGRESS_PHOTO_ID },
       ...Array.from({ length: 16 }, (_, index) => ({ id: 6000 + index })),
+      ...Array.from({ length: MED_ALARM_MAX }, (_, index) => ({ id: MED_ALARM_BASE + index })),
     ] }).catch(() => {})
     // Each builder gates itself on its own switch: the fasting end-of-fast note belongs to the
     // fast, not to the workout-day reminder, which may be off.
@@ -451,9 +520,10 @@ async function scheduleReminders(S, interactive) {
         schedule: { at: slot.date, allowWhileIdle: true },
       })) : []),
     ]
+    const medNotifications = buildMedicationNotifications()
     const onDevice = android
-      ? [...notifications.filter(item => !quietForSchedule(S?.androidPush, clockOf(item.schedule.at))), ...buildPersonalNotifications(S)]
-      : [...notifications, ...buildPersonalNotifications(S, { weightOnly: true })]
+      ? [...notifications.filter(item => !quietForSchedule(S?.androidPush, clockOf(item.schedule.at))), ...buildPersonalNotifications(S), ...medNotifications]
+      : [...notifications, ...buildPersonalNotifications(S, { weightOnly: true }), ...medNotifications]
     if (!onDevice.length && !interactive) return true
     let perm = await LocalNotifications.checkPermissions()
     if (perm.display !== 'granted' && interactive) perm = await LocalNotifications.requestPermissions()
@@ -570,160 +640,14 @@ export async function printHtml(html, name) {
   await Print.printHtml({ html, name })
 }
 
-// "Auto-backup on changes" (Settings): a dated snapshot dropped into Documents/openGym/ —
-// visible in Files (iOS) / a file manager (Android), unlike the private mirror nativeSave keeps
-// — so whatever the user points at that folder (a sync app, a manual copy) always has something
-// recent. One file per day; later triggers the same day just overwrite it.
-//
-// The folder is ours alone (#161): until v1.3.9 the files landed in the Documents root, so a
-// sync app pointed at them had to carry the whole Documents folder along, and a year of daily
-// copies piled up there. Now each write keeps only the newest AUTO_BACKUP_KEEP in the folder.
-// The root is never pruned: a manual export saved there carries the same name, and nothing
-// tells it apart from an old automatic copy, so those stay for the person to clear (Import
-// backup still reads either kind).
-export const AUTO_BACKUP_DIR = 'openGym'
-export const AUTO_BACKUP_KEEP = 14
-// Only the exact names writeAutoBackup gives its files are ever pruned; anything else someone
-// keeps in the folder is theirs.
-const AUTO_BACKUP_NAME = /^opengym-backup-\d{4}-\d{2}-\d{2}(-[2-9])?\.json$/
-
-// Android's scoped storage lets an install write over, list and delete only the files it wrote
-// itself. After a reinstall, or with the test build beside the real one, today's name can belong
-// to the other install: writing it fails with EACCES, and that day went without a copy, silently.
-// The copy then goes under the day's next name (-2 up to -9), which this install owns after its first write.
-// The other install's files stay where they are; this one cannot see them to prune them.
-export async function writeAutoBackup(state) {
-  const day = todayISO()
-  // A folder the person chose (Android, #161) comes first. When it can no longer be written —
-  // the permission revoked, the folder deleted, the sync app gone — the copy goes to the default
-  // folder after all, and Settings says so: a backup that silently stops is the one thing this
-  // feature must not do.
-  if (await writeToChosenFolder(state, day)) return
-  let fs
-  try { fs = await import('@capacitor/filesystem') } catch (e) { return }
-  const write = name => fs.Filesystem.writeFile({
-    path: `${AUTO_BACKUP_DIR}/${name}`,
-    directory: fs.Directory.Documents,
-    data: JSON.stringify(state),
-    encoding: fs.Encoding.UTF8,
-    recursive: true,
-  })
-  // The day's names in turn: a second earlier install (or a third) can own the first two, and that
-  // day then went without a copy, silently, while the newest file there was another install's.
-  let name = null
-  for (const suffix of ['', '-2', '-3', '-4', '-5', '-6', '-7', '-8', '-9']) {
-    const n = `opengym-backup-${day}${suffix}.json`
-    try { await write(n); name = n; break } catch (e) { /* owned by another install, or the disk said no: the next name */ }
-  }
-  if (!name) return   // best effort — the private mirror in Directory.Data still has the data
-  // Pruning waits for a successful write: a full disk must never cost the copies already there.
-  await pruneAutoBackups(fs, name)
-}
-
-async function pruneAutoBackups({ Filesystem, Directory }, written) {
-  let files
-  try { files = (await Filesystem.readdir({ path: AUTO_BACKUP_DIR, directory: Directory.Documents })).files || [] } catch (e) { return }
-  const older = files
-    // Capacitor before 4 listed bare names; since then an object that also says what it is.
-    .filter(f => typeof f === 'string' || f?.type !== 'directory')
-    .map(f => (typeof f === 'string' ? f : f?.name))
-    // The copy just written is never a candidate, even if a clock set back makes it sort
-    // below the others: it is one of the AUTO_BACKUP_KEEP whatever its date says.
-    .filter(n => AUTO_BACKUP_NAME.test(n || '') && n !== written)
-    // Newest first by the date in the name, which a sync app or a copy cannot disturb the way
-    // it can a modification time.
-    .sort().reverse()
-  for (const n of older.slice(AUTO_BACKUP_KEEP - 1)) {
-    try { await Filesystem.deleteFile({ path: `${AUTO_BACKUP_DIR}/${n}`, directory: Directory.Documents }) } catch (e) { /* one stuck file does not stop the rest */ }
-  }
-}
-/* ------------------------------------------------- the backup folder (#161) --
-   Android only: the system folder picker (Storage Access Framework) through the local
-   BackupFolder plugin (android/.../BackupFolderPlugin.java), since @capacitor/filesystem cannot
-   write into a picked folder. The choice is a fact of this phone, kept in its own private file
-   and never in S: S syncs and exports, and a content:// address means nothing anywhere else.
-
-   { uri, label }       the chosen folder, and its name as the picker showed it
-   { lost, lostLabel }  the folder stopped accepting copies; they go to Documents/openGym again
-   {}                   the default, Documents/openGym */
-export const BACKUP_FOLDER_FILE = 'opengym-backup-folder.json'
-
-// The plugin proxy lives here and is never handed through a promise: a Capacitor plugin proxy
-// answers every property, `then` included, so a promise resolving to it never settles (#42/#58).
-let folderPlugin = null
-async function loadFolderPlugin() {
-  if (folderPlugin) return
-  const { registerPlugin } = await import('@capacitor/core')
-  folderPlugin = registerPlugin('BackupFolder')
-}
-
-let folderState = null   // the file's content once read; {} for the default
-const folderListeners = new Set()
-const setFolderState = async next => {
-  folderState = next
-  await writeJsonFile(BACKUP_FOLDER_FILE, next)
-  folderListeners.forEach(fn => { try { fn(next) } catch (e) { /* a listener's problem */ } })
-}
-
-/** Where auto-backup writes on this phone: { uri, label } | { lost, lostLabel } | {}. */
-export async function backupFolder() {
-  if (!folderState) {
-    const saved = await readJsonFile(BACKUP_FOLDER_FILE)
-    folderState = saved && typeof saved === 'object' ? saved : {}
-  }
-  return folderState
-}
-
-/** Settings listens, so a fallback in the middle of a backup shows without a reload. */
-export function onBackupFolderChange(fn) {
-  folderListeners.add(fn)
-  return () => folderListeners.delete(fn)
-}
-
-/** Opens the system folder picker. Resolves to the new state, or null when cancelled. */
-export async function chooseBackupFolder() {
-  await loadFolderPlugin()
-  const picked = await folderPlugin.pick()
-  if (!picked?.uri) return null
-  const before = await backupFolder()
-  if (before.uri && before.uri !== picked.uri) await releaseFolder(before.uri)
-  const next = { uri: picked.uri, label: picked.label || null }
-  await setFolderState(next)
-  return next
-}
-
-/** Back to Documents/openGym; also how the warning about a lost folder is put away. */
-export async function resetBackupFolder() {
-  const before = await backupFolder()
-  if (before.uri) await releaseFolder(before.uri)
-  await setFolderState({})
-  return folderState
-}
-
-async function releaseFolder(uri) {
-  try { await loadFolderPlugin(); await folderPlugin.release({ uri }) } catch (e) { /* already gone */ }
-}
-
-// True when today's copy is in the chosen folder. False with no folder chosen, and after a
-// failure, which is recorded so Settings can say the copies went to the default folder.
-async function writeToChosenFolder(state, day) {
-  const folder = await backupFolder()
-  if (!folder.uri) return false
-  const name = `opengym-backup-${day}.json`
-  try {
-    await loadFolderPlugin()
-    const { ok } = await folderPlugin.check({ uri: folder.uri })
-    if (!ok) throw new Error('permission lost')
-    await folderPlugin.write({ uri: folder.uri, name, data: JSON.stringify(state) })
-  } catch (e) {
-    await setFolderState({ lost: true, lostLabel: folder.label || null })
-    await releaseFolder(folder.uri)
-    return false
-  }
-  // Pruning waits for a successful write, and only ever touches the app's own dated names.
-  try { await folderPlugin.prune({ uri: folder.uri, keep: AUTO_BACKUP_KEEP, pattern: AUTO_BACKUP_NAME.source, written: name }) } catch (e) { /* housekeeping */ }
-  return true
-}
-
-// Tests only: forget the cached choice, as a fresh start of the app would.
-export function _resetBackupFolder() { folderState = null; folderPlugin = null; folderListeners.clear() }
+export {
+  AUTO_BACKUP_DIR,
+  AUTO_BACKUP_KEEP,
+  BACKUP_FOLDER_FILE,
+  writeAutoBackup,
+  backupFolder,
+  onBackupFolderChange,
+  chooseBackupFolder,
+  resetBackupFolder,
+  _resetBackupFolder,
+} from './mobile-backup.js'

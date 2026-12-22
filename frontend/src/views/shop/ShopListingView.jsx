@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import PageHeader from '@shared/ui/PageHeader.jsx'
 import Icon from '@shared/ui/Icon.jsx'
+import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
 import { useStore } from '@store/core/useStore.js'
 import { isCoachUser } from '@domains/coaching/lib/trainer/trainer.js'
 import {
@@ -40,7 +41,7 @@ export default function ShopListingView() {
   const heroTiles = [
     {
       key: 'cart',
-      icon: 'shoppingBag',
+      icon: 'shopCart',
       title: 'سبد خرید',
       subtitle: cartCount > 0 ? `${toPersianDigits(cartCount)} کالا آماده تسویه` : 'مشاهده اقلام انتخابی',
       badge: cartCount > 0 ? cartCount : null,
@@ -48,7 +49,7 @@ export default function ShopListingView() {
     },
     {
       key: 'orders',
-      icon: 'package',
+      icon: 'shopOrder',
       title: 'سفارش‌های من',
       subtitle: 'پیگیری وضعیت ارسال',
       onClick: () => nav('/shop/orders')
@@ -70,7 +71,7 @@ export default function ShopListingView() {
       <PageHeader
         title="فروشگاه"
         subtitle="مکمل و تجهیزات ورزشی"
-        icon="shoppingBag"
+        icon="shopStore"
         iconColor="emerald"
         backTo="/settings"
       />
@@ -104,7 +105,7 @@ export default function ShopListingView() {
                 className="flex min-w-0 items-center gap-2.5 rounded-2xl border border-[var(--border)] bg-white p-3 text-start shadow-xs transition-colors hover:border-emerald-400 hover:shadow-md active:scale-[0.99] dark:bg-[var(--surface-2)]"
               >
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
-                  <Icon name={tile.icon} size={16} />
+                  <IllustratedIcon name={tile.icon} size={29} />
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[11.5px] font-black text-[var(--label)]">{tile.title}</span>
@@ -142,7 +143,7 @@ export default function ShopListingView() {
           className="fixed bottom-6 end-6 z-40 flex items-center gap-2 rounded-full bg-emerald-600 px-4 py-3 text-white shadow-xl shadow-emerald-950/25 transition-transform active:scale-95"
         >
           <div className="relative">
-            <Icon name="shoppingBag" size={19} />
+            <IllustratedIcon name="shopCart" size={22} />
             <span className="absolute -end-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[9px] font-black text-white">
               {toPersianDigits(cartCount)}
             </span>

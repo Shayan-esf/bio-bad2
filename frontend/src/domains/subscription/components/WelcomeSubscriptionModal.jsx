@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { useLocation } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import Icon from '@shared/ui/Icon.jsx'
+import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
 import SubscriptionGem from './SubscriptionGem.jsx'
 import { ComprehensiveBodyAnalysisSheet } from '../../weight/index.js'
 import { useStore } from '@store/core/useStore.js'
@@ -215,7 +216,7 @@ export default function WelcomeSubscriptionModal({ forceOpen = false, onClose })
               {/* Special Offer Box */}
               <div className="w-full mt-4 p-3.5 rounded-2xl bg-gradient-to-r from-amber-500/10 via-amber-500/15 to-amber-500/10 border border-amber-500/30 text-start flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 text-lg">
-                  <Icon name="gift" className="text-[17px]" />
+                  <IllustratedIcon name="subscriptionGift" size={25} />
                 </div>
                 <div className="min-w-0">
                   <div className="text-[13px] font-black text-amber-700 dark:text-amber-300">
@@ -299,7 +300,7 @@ export default function WelcomeSubscriptionModal({ forceOpen = false, onClose })
 
                 <div className="flex items-center gap-2.5 p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25">
                   <div className="w-6 h-6 rounded-lg bg-emerald-500/25 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 text-xs font-black">
-                    <Icon name="gift" className="text-[13px]" />
+                    <IllustratedIcon name="subscriptionGift" size={19} />
                   </div>
                   <span className="text-[12px] font-black text-emerald-700 dark:text-emerald-300">
                     افزودن ۲۰ روز اشتراک بیشتر (مجموعاً ۳۰ روز رایگان)

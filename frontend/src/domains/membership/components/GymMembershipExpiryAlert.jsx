@@ -4,6 +4,7 @@ import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { notifyMembershipExpiry } from '../lib/membership-api.js'
 import { useUI } from '@store/ui/useUI.js'
 import Icon from '@shared/ui/Icon.jsx'
+import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
 
 export default function GymMembershipExpiryAlert({ stats, onRenew, compact = false }) {
   const isFa = baseLang(getLang()) === 'fa'
@@ -78,7 +79,7 @@ export default function GymMembershipExpiryAlert({ stats, onRenew, compact = fal
               flexShrink: 0,
             }}
           >
-            <Icon name="warning" />
+            <IllustratedIcon name="warning" size={27} />
           </div>
           <div>
             <div style={{ fontSize: compact ? 13 : 14, fontWeight: 800, color: accentColor }}>

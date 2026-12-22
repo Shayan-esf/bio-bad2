@@ -1,4 +1,5 @@
 import Icon from '@shared/ui/Icon.jsx'
+import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
 import TextToRoutineTab from './TextToRoutineTab.jsx'
 
 export default function TextToRoutineSheet({ close }) {
@@ -7,7 +8,7 @@ export default function TextToRoutineSheet({ close }) {
       <div className="flex items-center justify-between pb-3 mb-4 border-b border-black/8 dark:border-white/8">
         <div className="flex items-center gap-2.5">
           <div className="w-9 h-9 rounded-xl bg-purple-500/15 text-purple-600 dark:text-purple-400 flex items-center justify-center text-base">
-            <Icon name="sparkles" />
+            <IllustratedIcon name="sparkles" size={28} />
           </div>
           <div>
             <h2 className="text-sm font-black text-[var(--label)]">

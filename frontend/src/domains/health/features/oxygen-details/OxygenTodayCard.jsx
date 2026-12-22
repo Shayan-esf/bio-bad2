@@ -85,7 +85,7 @@ export default function OxygenTodayCard({
     <section className="w-full bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-5 border border-slate-200/80 dark:border-white/10 shadow-xs relative text-start">
       {/* 1. Standardized Header with Squircle Icon & Accessible Tabs */}
       <HeartCardHeader
-        icon="drop"
+        icon="oxygen"
         tone="cyan"
         title={t("Blood Oxygen")}
         controls={

@@ -104,6 +104,7 @@ export function useCoachEditorForm({ coach = null, onClose, onSaved }) {
   const [bale, setBale] = useState(coach?.bale || '')
   const [tiktok, setTiktok] = useState(coach?.tiktok || '')
   const [showInDedicatedSheet, setShowInDedicatedSheet] = useState(coach?.showInDedicatedSheet !== false)
+  const [featured, setFeatured] = useState(coach?.featured === true)
   const [solarEnabled, setSolarEnabled] = useState(coach?.solarEnabled === true)
   const [solarPublic, setSolarPublic] = useState(coach?.solarPublic === true)
   const [joinDate, setJoinDate] = useState(coach?.joinDate || persianToday())
@@ -212,6 +213,7 @@ export function useCoachEditorForm({ coach = null, onClose, onSaved }) {
         commissionPct: Number(commissionPct) || 15,
         maxCapacity: Number(maxCapacity) || 20,
         showInDedicatedSheet,
+        featured,
         solarEnabled,
         solarPublic: solarEnabled && solarPublic,
         instagram: cleanSocialHandle(instagram),
@@ -319,6 +321,8 @@ export function useCoachEditorForm({ coach = null, onClose, onSaved }) {
     setTiktok,
     showInDedicatedSheet,
     setShowInDedicatedSheet,
+    featured,
+    setFeatured,
     solarEnabled,
     setSolarEnabled,
     solarPublic,

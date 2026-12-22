@@ -34,7 +34,7 @@ export function autoBackupSubtitle(folder, keep) {
   return t('Saves a dated copy to Documents/openGym after finishing a workout or editing a routine, and keeps the newest {0}. Point a sync app at that folder, or copy it out by hand.', keep)
 }
 
-export default function BackupFolderRow() {
+export default function BackupFolderRow({ iconNode, defaultFolderIcon }) {
   const [folder, setFolder] = useBackupFolder()
   if (!folder) return null
 
@@ -47,13 +47,13 @@ export default function BackupFolderRow() {
   const useDefault = async () => { setFolder(await resetBackupFolder()) }
 
   return <>
-    <Row icon="folder" iconTint="var(--blue)" title={t('Backup folder')}
+    <Row icon="folder" iconNode={iconNode} iconTint="var(--blue)" title={t('Backup folder')}
       subtitle={folder.uri ? (folder.label || t('Chosen folder')) : DEFAULT_FOLDER} accessory="chevron" onClick={choose} />
     {folder.lost && <Row icon="warning" iconTint="var(--orange)" className="backup-lost"
       title={folder.lostLabel
         ? t('openGym can no longer write to “{0}”, so copies go to Documents/openGym again. Choose the folder again to switch back.', folder.lostLabel)
         : t('openGym can no longer write to the chosen folder, so copies go to Documents/openGym again. Choose the folder again to switch back.')} />}
-    {(folder.uri || folder.lost) && <Row icon="reset" iconTint="var(--label-3)" title={t('Use default folder')}
+    {(folder.uri || folder.lost) && <Row icon="reset" iconNode={defaultFolderIcon} iconTint="var(--label-3)" title={t('Use default folder')}
       subtitle={DEFAULT_FOLDER} onClick={useDefault} />}
   </>
 }

@@ -5,6 +5,7 @@ import { useUI } from '@store/ui/useUI.js'
 import { EXIDX } from '@domains/exercises/lib/exercises.js'
 import { t, exerciseNameFor, getLang, baseLang } from '@shared/lib/i18n/i18n.js'
 import { WorkoutMediaSection } from '@domains/media/index.js'
+import { DailyScienceTipCard } from '@domains/articles/index.js'
 import { Segmented } from '@shared/ui/controls.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { ShareCardStudio, useShareCard } from '@shared/ui/share/index.js'
@@ -99,6 +100,12 @@ export default function WorkoutReportView() {
           <WorkoutReportHealth workout={w} isFa={isFa} energy={dayNoteOf(st, workoutDay(w))?.energy} />
           <FinishPrCard isFa={isFa} prs={w.prs || []} e1prs={[]} prCount={prs} st={st} />
           <WorkoutMuscleFeedback workout={w} loadMap={loadMap} isFa={isFa} />
+          <DailyScienceTipCard
+            entryId={totalSets >= 18 ? 'deload_fatigue' : totalSets >= 10 ? 'rest_intervals' : 'protein_intake_distribution'}
+            label={totalSets >= 18 ? 'مدیریت خستگی پس از جلسهٔ پرحجم' : 'نکتهٔ علمی مرتبط با این جلسه'}
+            compact
+            className="my-3"
+          />
           <WorkoutMediaSection w={w} recap />
 
           {/* Exercise Breakdown List */}

@@ -1,6 +1,7 @@
 import { t } from '@shared/lib/i18n/i18n.js'
 import PageHeader from '@shared/ui/PageHeader.jsx'
 import Icon from '@shared/ui/Icon.jsx'
+import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
 
 export default function GymMembershipEmptyCard({
   isFa,
@@ -14,7 +15,7 @@ export default function GymMembershipEmptyCard({
       <PageHeader
         title={t("Gym & Club Pass")}
         subtitle={t("No active pass · Self-declare or coach activation")}
-        icon="trophy"
+        icon="gymMembership"
         iconColor="peach"
         onBack={() => nav(-1)}
       />
@@ -44,7 +45,7 @@ export default function GymMembershipEmptyCard({
             margin: '0 auto 16px',
           }}
         >
-          <Icon name="trophy" />
+          <IllustratedIcon name="gymMembership" size={49} />
         </div>
 
         <h3 style={{ margin: '0 0 8px', fontSize: 17, fontWeight: 800 }}>

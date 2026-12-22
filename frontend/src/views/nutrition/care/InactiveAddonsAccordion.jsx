@@ -3,8 +3,9 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CardIcon } from '@shared/ui'
 import Icon from '@shared/ui/Icon.jsx'
+import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { addonById } from '@domains/addons/index.js'
+import { AddonArtwork, addonById } from '@domains/addons/index.js'
 
 const TONE_MAP = {
   diet_regimen: 'emerald',
@@ -49,7 +50,7 @@ export default function InactiveAddonsAccordion({ addonIds, isFa }) {
       >
         <div className="flex min-w-0 items-center gap-2.5">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--surface-2)] text-[var(--label-2)]">
-            <Icon name="grid" size={16} />
+            <IllustratedIcon name="nutritionAddons" size={28} />
           </span>
           <div className="flex min-w-0 items-center gap-2">
             <span className="truncate text-[14px] font-extrabold text-[var(--label)]">
@@ -82,7 +83,9 @@ export default function InactiveAddonsAccordion({ addonIds, isFa }) {
                   name={meta.icon || 'sparkles'}
                   tone={TONE_MAP[id] || 'slate'}
                   size="sm"
-                />
+                >
+                  <AddonArtwork id={id} icon={meta.icon} size={26} />
+                </CardIcon>
                 <div className="min-w-0 flex-1">
                   <div className="truncate text-[13px] font-bold text-[var(--label)]">
                     {isFa ? meta.name : meta.englishName}

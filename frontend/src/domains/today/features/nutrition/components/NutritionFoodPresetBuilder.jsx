@@ -52,8 +52,7 @@ export default function NutritionFoodPresetBuilder({
         <div className="flex min-w-0 items-center gap-2.5">
           <CardIcon name="apple" tone="blue" size="md" />
           <div className="min-w-0">
-            <h3 id="nutrition-food-bank-title" className="m-0 text-[15px] font-black">بانک غذا</h3>
-            <p className="m-0 mt-0.5 text-xs text-[var(--label-2)]">جست‌وجوی غذا</p>
+            <h3 id="nutrition-food-bank-title" className="m-0 text-[18px] font-black">بانک غذا</h3>
           </div>
         </div>
         <button type="button" aria-haspopup="dialog" onClick={onOpenManualIntake}

@@ -1,6 +1,7 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto'
 import { mkdirSync, readFileSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
+import { envRaw } from '../../kernel/config.js'
 
 const STRAVA = 'https://www.strava.com'
 const query = req => new URL(req.url, 'http://localhost').searchParams
@@ -12,9 +13,10 @@ export function removeStravaConnection(data, uid) {
 }
 
 export function stravaRoutes({ json, readSession, DATA, ORIGIN, atomicWrite, db }) {
-  const { STRAVA_CLIENT_ID: clientId, STRAVA_CLIENT_SECRET: secret } = process.env
+  const clientId = envRaw('STRAVA_CLIENT_ID')
+  const secret = envRaw('STRAVA_CLIENT_SECRET')
   const configured = /^\d+$/.test(clientId ?? '') && !!secret
-  const base = (process.env.STRAVA_PUBLIC_URL || ORIGIN).replace(/\/$/, '')
+  const base = (envRaw('STRAVA_PUBLIC_URL') || ORIGIN).replace(/\/$/, '')
   const folder = join(DATA, 'strava')
   const key = createHash('sha256').update('biopad:strava:' + secret).digest()
   const filename = uid => connectionFile(DATA, uid)

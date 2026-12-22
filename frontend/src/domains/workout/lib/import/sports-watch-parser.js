@@ -4,8 +4,8 @@
  * Extracts per-second heart rate, power (Watts), trackpoints, cadence, and workout metrics.
  */
 
-import { uid } from '@shared/lib/i18n/format.js'
-import { canonicalExId } from '../../../exercises/lib/exercises.js'
+export { sportsWatchSessionToWorkout } from './sports-watch-mapper.js'
+import { finalizeFitSession } from './sports-watch-fit-summary.js'
 
 // FIT epoch starts at 1989-12-31 00:00:00 UTC (631065600 seconds after Unix epoch)
 const FIT_EPOCH_MS = 631065600000
@@ -613,52 +613,23 @@ export function parseFit(buffer, opts = {}) {
     return currentPos
   }
 
-  // Detect manufacturer from filename hint if generic
-  if (manufacturer === 'Garmin' && opts.fileName) {
-    const hintMfg = detectManufacturer(opts.fileName)
-    if (hintMfg !== 'Sports Watch') manufacturer = hintMfg
-  }
-
-  const startTime = sessionStartTime || (samples[0]?.t ?? Date.now())
-  const durationSeconds = sessionTimerTime || sessionElapsedTime || Math.max(1, Math.round(((samples[samples.length - 1]?.t ?? startTime) - startTime) / 1000))
-  const endTime = startTime + (durationSeconds * 1000)
-
-  const hrSamples = samples.map(s => s.hr).filter(h => typeof h === 'number' && h > 0)
-  const powerSamples = samples.map(s => s.p).filter(p => typeof p === 'number' && p >= 0)
-
-  const avgHeartRate = sessionAvgHr || (hrSamples.length ? Math.round(hrSamples.reduce((a, b) => a + b, 0) / hrSamples.length) : undefined)
-  const maxHeartRate = sessionMaxHr || (hrSamples.length ? Math.max(...hrSamples) : undefined)
-  const avgPower = sessionAvgPower || (powerSamples.length ? Math.round(powerSamples.reduce((a, b) => a + b, 0) / powerSamples.length) : undefined)
-  const maxPower = sessionMaxPower || (powerSamples.length ? Math.round(Math.max(...powerSamples)) : undefined)
-
-  const totalDistanceMeters = sessionDistance !== null
-    ? Math.round(sessionDistance)
-    : Math.round(samples[samples.length - 1]?.dist || 0)
-
-  const dateIso = new Date(startTime).toISOString().slice(0, 10)
-
-  return {
+  return finalizeFitSession({
     manufacturer,
-    trackName: `${manufacturer} ${sportType}`,
-    sport: sportType,
-    sportLabelFa: SPORT_LABELS_FA[sportType] || 'فعالیت ورزشی',
-    startTime,
-    endTime,
-    dateIso,
-    durationSeconds: Math.round(durationSeconds),
-    distanceMeters: totalDistanceMeters,
-    calories: sessionCalories || Math.round((durationSeconds / 60) * 8),
-    avgHeartRate,
-    maxHeartRate,
-    avgPower,
-    maxPower,
-    elevationGainMeters: 0,
-    samplesCount: samples.length,
-    hasPower: powerSamples.length > 0 || avgPower !== undefined,
-    hasHeartRate: hrSamples.length > 0 || avgHeartRate !== undefined,
-    hasGps: samples.some(s => s.lat !== undefined),
-    samples
-  }
+    sportType,
+    opts,
+    sessionStartTime,
+    sessionTimerTime,
+    sessionElapsedTime,
+    sessionDistance,
+    sessionCalories,
+    sessionAvgHr,
+    sessionMaxHr,
+    sessionAvgPower,
+    sessionMaxPower,
+    samples,
+    sportLabelsFa: SPORT_LABELS_FA,
+    detectManufacturer,
+  })
 }
 
 /**
@@ -691,88 +662,4 @@ export function parseSportsWatchFile(data, opts = {}) {
   }
 
   throw new Error('Unsupported sports watch file format. Please provide a .FIT, .GPX, or .TCX file.')
-}
-
-/**
- * Maps a normalized SportsWatchSession into a BioPad workout object for S.workouts.
- */
-export function sportsWatchSessionToWorkout(session, userUnit = 'kg') {
-  const durationMin = Math.max(1, Math.round(session.durationSeconds / 60))
-  const distanceKm = +(session.distanceMeters / 1000).toFixed(2)
-  const avgSpeedKmh = session.durationSeconds > 0
-    ? +((session.distanceMeters / 1000) / (session.durationSeconds / 3600)).toFixed(1)
-    : 0
-
-  // Find exercise ID for the sport
-  let exId = null
-  let exName = 'Running'
-
-  if (session.sport === 'cycling') {
-    exId = canonicalExId('Stationary Bike') || '2138'
-    exName = 'Outdoor Cycling'
-  } else if (session.sport === 'walking') {
-    exId = canonicalExId('Walking') || '3666'
-    exName = 'Walking'
-  } else {
-    exId = canonicalExId('Treadmill') || '3666'
-    exName = 'Running'
-  }
-
-  const setItem = {
-    min: durationMin,
-    speed: avgSpeedKmh > 0 ? avgSpeedKmh : undefined,
-    distance: distanceKm > 0 ? distanceKm : undefined,
-    power: session.avgPower || undefined,
-    hr: session.avgHeartRate || undefined,
-    done: true
-  }
-
-  const entry = {
-    id: exId,
-    name: exName,
-    target: { mode: 'cardio' },
-    sets: [setItem]
-  }
-
-  const workout = {
-    id: uid(),
-    d: session.dateIso,
-    start: session.startTime,
-    end: session.endTime,
-    name: `${session.manufacturer} ${session.sportLabelFa || session.sport}`,
-    source: session.manufacturer.toLowerCase(),
-    entries: [entry],
-    telemetry: {
-      sport: session.sport,
-      manufacturer: session.manufacturer,
-      durationSeconds: session.durationSeconds,
-      distanceMeters: session.distanceMeters,
-      calories: session.calories,
-      avgHeartRate: session.avgHeartRate,
-      maxHeartRate: session.maxHeartRate,
-      avgPower: session.avgPower,
-      maxPower: session.maxPower,
-      elevationGainMeters: session.elevationGainMeters,
-      samplesCount: session.samplesCount,
-      hasPower: session.hasPower,
-      hasHeartRate: session.hasHeartRate,
-      hasGps: session.hasGps,
-      // Downsample trackpoints if more than 500 to keep state performant
-      samples: session.samples.length > 500
-        ? downsample(session.samples, 500)
-        : session.samples
-    }
-  }
-
-  return workout
-}
-
-function downsample(arr, maxPoints) {
-  if (arr.length <= maxPoints) return arr
-  const step = Math.ceil(arr.length / maxPoints)
-  const result = []
-  for (let i = 0; i < arr.length; i += step) {
-    result.push(arr[i])
-  }
-  return result
 }

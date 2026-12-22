@@ -9,12 +9,15 @@ export default function PlannedWorkoutOverview({ isFa, plannedExCount, estimated
     <div className="workout-hero-metrics">
       {plannedExCount > 0 && (
         <span className="workout-hero-metric">
-          {number(plannedExCount)} {t("exercises")}
+          <strong className="workout-hero-metric-val">{number(plannedExCount)}</strong>{' '}
+          <span className="workout-hero-metric-unit">{t("exercises")}</span>
         </span>
       )}
       {estimatedWorkoutMinutes > 0 && (
         <span className="workout-hero-metric">
-          ≈ {number(estimatedWorkoutMinutes)} {t("min")}
+          <span className="workout-hero-metric-approx">≈</span>{' '}
+          <strong className="workout-hero-metric-val">{number(estimatedWorkoutMinutes)}</strong>{' '}
+          <span className="workout-hero-metric-unit">{t("min")}</span>
         </span>
       )}
     </div>

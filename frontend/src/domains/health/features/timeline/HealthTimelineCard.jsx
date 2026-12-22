@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
+import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import {
@@ -10,14 +11,14 @@ import {
 const COLLAPSED_COUNT = 3
 
 const EVENT_META = {
-  sleep: { icon: 'moon', color: '#7131F5', bg: 'rgba(113, 49, 245, 0.08)' },
+  sleep: { icon: 'sleepTelemetry', color: '#7131F5', bg: 'rgba(113, 49, 245, 0.08)' },
   workout: { icon: 'dumbbell', color: '#2F6BE0', bg: 'rgba(47, 107, 224, 0.08)' },
   walk: { icon: 'steps', color: '#23A26D', bg: 'rgba(35, 162, 109, 0.08)' },
   calories: { icon: 'flame', color: '#E8A400', bg: 'rgba(232, 164, 0, 0.09)' },
-  heart: { icon: 'heart', color: '#FF4B50', bg: 'rgba(255, 75, 80, 0.08)' },
-  oxygen: { icon: 'drop', color: '#41B0F1', bg: 'rgba(65, 176, 241, 0.09)' },
+  heart: { icon: 'heartRate', color: '#FF4B50', bg: 'rgba(255, 75, 80, 0.08)' },
+  oxygen: { icon: 'oxygen', color: '#41B0F1', bg: 'rgba(65, 176, 241, 0.09)' },
   temperature: { icon: 'thermometer', color: '#FFB83B', bg: 'rgba(255, 184, 59, 0.10)' },
-  pressure: { icon: 'activity', color: '#6366F1', bg: 'rgba(99, 102, 241, 0.08)' },
+  pressure: { icon: 'gauge', color: '#6366F1', bg: 'rgba(99, 102, 241, 0.08)' },
   weight: { icon: 'scale', color: '#10B981', bg: 'rgba(16, 185, 129, 0.08)' },
   stress: { icon: 'bolt', color: '#E5484D', bg: 'rgba(229, 72, 77, 0.08)' },
 }
@@ -110,7 +111,7 @@ export default function HealthTimelineCard({
       ) : sortedEvents.length === 0 ? (
         <div className="mt-4 rounded-[16px] bg-[#F7F7F9] dark:bg-white/[0.04] border border-black/[0.03] dark:border-white/[0.06] px-4 py-4 flex items-center gap-3 text-start">
           <span className="w-9 h-9 rounded-[12px] bg-[#2F6BE0]/10 text-[#2F6BE0] dark:text-sky-400 flex items-center justify-center shrink-0">
-            <Icon name="clock" size={18} />
+            <IllustratedIcon name="clock" size={25} />
           </span>
           <p className="m-0 text-[12px] font-medium leading-[1.6] text-[#6B7280] dark:text-slate-400">
             {isFa
@@ -138,7 +139,7 @@ export default function HealthTimelineCard({
                     style={{ color: meta.color }}
                     aria-hidden="true"
                   >
-                    <Icon name={meta.icon} size={19} />
+                    <IllustratedIcon name={meta.icon} size={27} />
                   </span>
                   {!isLast && (
                     <span

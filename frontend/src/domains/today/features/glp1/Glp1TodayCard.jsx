@@ -31,7 +31,7 @@ export default function Glp1TodayCard({ S, todayISO = localToday() }) {
     <section className="card blue glp1-today relative mb-4 overflow-hidden p-4" dir="rtl" aria-label="همراه درمان GLP-1">
       <CardHeader
         title={<>همراه درمان <bdi dir="ltr">GLP-1</bdi></>}
-        icon="cross"
+        icon="glp1Care"
         tone="blue"
         openLabel="مشاهده جزئیات همراه درمان"
         openButtonProps={{ as: Link, to: '/glp1', state: { from: 'today' } }}

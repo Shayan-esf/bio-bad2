@@ -17,52 +17,13 @@ import { best1RM, formulaOf } from '@domains/workout/lib/progression/onerm.js'
 import { latestMeasurement, toMeasurementDisplay } from '@domains/workout/lib/history/measurements.js'
 import { goalHubSheet } from '@app/sheets.jsx'
 import Icon from '@shared/ui/Icon.jsx'
+import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
 import CardIcon from '@shared/ui/CardIcon.jsx'
+import { CARD, TILE, SectionHeader, GoalEditButton, WeightStat } from './TodayGoalWidgets.jsx'
+import { TodayGoalMilestonesCard, TodayGoalStrengthCard, TodayGoalMeasurementsCard } from './TodayGoalTargetsCards.jsx'
+import { TodayGoalWaterCard, TodayGoalCustomHabitsCard } from './TodayGoalWaterAndHabits.jsx'
 
-const CARD = 'rounded-2xl p-3.5 bg-[var(--surface-sunken)] border border-blue-500/10 dark:border-blue-400/10'
-const TILE = 'rounded-xl bg-[var(--surface-1)]/70 dark:bg-black/20 border border-blue-500/10 dark:border-blue-400/10'
-
-function SectionHeader({ icon, title, subtitle, aside, tone = 'blue', onEdit, editLabel = '\u0648\u06cc\u0631\u0627\u06cc\u0634 \u0627\u0647\u062f\u0627\u0641' }) {
-  return (
-    <div className="flex items-center justify-between gap-2">
-      <div className="flex items-center gap-2 min-w-0">
-        <CardIcon name={icon} tone={tone} size="sm" />
-        <div className="min-w-0">
-          <span className="block text-sm font-bold text-[var(--label)] truncate">{title}</span>
-          {subtitle ? (
-            <span className="block text-[11px] text-[var(--label-3)] mt-0.5 leading-snug line-clamp-2">{subtitle}</span>
-          ) : null}
-        </div>
-      </div>
-      {aside}
-      {onEdit ? <GoalEditButton label={editLabel} onClick={onEdit} /> : null}
-    </div>
-  )
-}
-
-function GoalEditButton({ label, onClick }) {
-  return (
-    <button type="button" onClick={onClick} aria-label={label} title={label} className="grid size-8 shrink-0 place-items-center rounded-lg text-blue-700 transition-colors hover:bg-blue-500/10 focus-visible:outline-2 focus-visible:outline-blue-500 dark:text-blue-300">
-      <Icon name="pencil" size={14} />
-    </button>
-  )
-}
-
-function WeightStat({ label, value, highlight = false }) {
-  return (
-    <div className="px-1.5 text-center">
-      <div className="text-[10px] font-medium text-[var(--label-3)]">{label}</div>
-      <div
-        className={`mt-0.5 text-sm font-black tabular-nums leading-tight ${
-          highlight ? 'text-blue-600 dark:text-blue-400' : 'text-[var(--label)]'
-        }`}
-      >
-        {value != null ? toPersianDigits(fmtNum(value)) : '—'}
-        <span className="text-[9px] font-bold text-[var(--label-3)]"> کگ</span>
-      </div>
-    </div>
-  )
-}
+// CARD, TILE, SectionHeader, GoalEditButton, and WeightStat live in ./TodayGoalWidgets.jsx.
 
 export default function TodayGoalDetailSheet({ close }) {
   const S = useStore(s => s.S)
@@ -223,8 +184,8 @@ export default function TodayGoalDetailSheet({ close }) {
     { id: 'today-goal-milestones', label: '\u0645\u0631\u0627\u062d\u0644', icon: 'flag', available: milestones.length > 0 },
     { id: 'today-goal-strength', label: '\u0642\u062f\u0631\u062a\u06cc', icon: 'bolt', available: strengthTargets.length > 0 },
     { id: 'today-goal-measurements', label: '\u0627\u0646\u062f\u0627\u0632\u0647\u200c\u0647\u0627', icon: 'ruler', available: measurementItems.length > 0 },
-    { id: 'today-goal-water', label: '\u0622\u0628', icon: 'droplet', available: true },
-    { id: 'today-goal-habits', label: '\u0639\u0627\u062f\u062a\u200c\u0647\u0627', icon: 'sparkles', available: true },
+    { id: 'today-goal-water', label: '\u0622\u0628', icon: 'drop', available: true },
+    { id: 'today-goal-habits', label: '\u0639\u0627\u062f\u062a\u200c\u0647\u0627', icon: 'dailyHabits', available: true },
   ].filter(section => section.available)
 
   const jumpToGoalSection = id => {
@@ -342,7 +303,7 @@ export default function TodayGoalDetailSheet({ close }) {
             onClick={() => jumpToGoalSection(section.id)}
             className="inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-full border border-blue-500/15 bg-blue-500/[0.06] px-3 text-[11px] font-bold text-[var(--label-2)] transition-colors hover:bg-blue-500/15 focus-visible:outline-2 focus-visible:outline-blue-500"
           >
-            <Icon name={section.icon} size={13} />
+            <IllustratedIcon name={section.icon} size={18} />
             {section.label}
           </button>
         ))}
@@ -528,7 +489,9 @@ export default function TodayGoalDetailSheet({ close }) {
                       }`}
                       style={{ color: m.done ? '#059669' : '#2563EB', background: m.done ? '#0596691f' : '#2563EB1f' }}
                     >
-                      <Icon name={m.done ? (m.isRestDay ? 'moon' : 'check') : m.icon} size={14} />
+                      {m.done && !m.isRestDay
+                        ? <Icon name="check" size={14} />
+                        : <IllustratedIcon name={m.icon} size={23} />}
                     </span>
                     <div className="min-w-0 flex-1">
                       <div className="text-xs font-bold text-[var(--label)] truncate">{m.labelFa}</div>
@@ -600,14 +563,14 @@ export default function TodayGoalDetailSheet({ close }) {
           </div>
           <div className="grid grid-cols-2 gap-2">
             <div className={`${TILE} flex items-center gap-2 px-2.5 py-2`}>
-              <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-blue-500/10 text-blue-700 dark:text-blue-300"><Icon name="moon" size={13} /></span>
+              <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-blue-500/10 text-blue-700 dark:text-blue-300"><IllustratedIcon name="moon" size={22} /></span>
               <div className="min-w-0">
                 <div className="text-[10px] text-[var(--label-3)]">{'\u0628\u0627\u0632\u0647 \u062e\u0648\u0627\u0628'}</div>
                 <div className="truncate text-[11px] font-black tabular-nums text-[var(--label)]">{fa(dailyTargets.targetBedTime)} – {fa(dailyTargets.targetWakeTime)}</div>
               </div>
             </div>
             <div className={`${TILE} flex items-center gap-2 px-2.5 py-2`}>
-              <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-blue-500/10 text-blue-700 dark:text-blue-300"><Icon name="coffee" size={13} /></span>
+              <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-blue-500/10 text-blue-700 dark:text-blue-300"><IllustratedIcon name="coffee" size={22} /></span>
               <div className="min-w-0">
                 <div className="text-[10px] text-[var(--label-3)]">{'\u0633\u0642\u0641 \u06a9\u0627\u0641\u0626\u06cc\u0646'}</div>
                 <div className="truncate text-[11px] font-black tabular-nums text-[var(--label)]">{dailyTargets.maxCaffeineMg ? `${fa(dailyTargets.maxCaffeineMg)} mg` : '—'}</div>
@@ -622,304 +585,46 @@ export default function TodayGoalDetailSheet({ close }) {
         </div>
 
         {/* 4. Milestone roadmap */}
-        {milestones.length > 0 ? (
-          <div id="today-goal-milestones" className={`${CARD} scroll-mt-3 space-y-3`}>
-            <SectionHeader
-              icon="flag"
-              tone="blue"
-              onEdit={() => openEditor('milestones')}
-              title="نقشه راه هدف"
-              subtitle={`${fa(reachedCount)} از ${fa(milestones.length)} ایستگاه فتح شده`}
-            />
-
-            <div className="relative pt-1">
-              <div className="absolute top-[18px] right-[12.5%] left-[12.5%] h-0.5 bg-black/[0.08] dark:bg-white/10" />
-              <div className="relative grid grid-cols-4 gap-1">
-                {milestones.map(ms => {
-                  const isReached = Boolean(ms.reached)
-                  const isActive = !isReached && ms.id === activeId
-                  return (
-                    <div key={ms.id} className="flex flex-col items-center gap-1 text-center">
-                      <span
-                        className={`relative z-10 w-8 h-8 rounded-full flex items-center justify-center text-[11px] font-black border-2 transition-colors ${
-                          isReached
-                            ? 'bg-emerald-500 border-emerald-500 text-white'
-                            : isActive
-                              ? 'bg-blue-500 border-blue-500 text-white'
-                              : 'bg-[var(--surface-1)] border-black/10 dark:border-white/15 text-[var(--label-3)]'
-                        }`}
-                      >
-                        {isReached ? <Icon name="check" size={14} /> : fa(ms.step)}
-                      </span>
-                      <span className="text-[11px] font-black text-[var(--label)] tabular-nums leading-none">
-                        {fa(fmtNum(ms.targetKg))}
-                        <span className="text-[9px] font-bold text-[var(--label-3)]"> کگ</span>
-                      </span>
-                      <span className="text-[9.5px] text-[var(--label-3)] tabular-nums">{fa(ms.pct)}٪</span>
-                    </div>
-                  )
-                })}
-              </div>
-            </div>
-
-            {activePhase ? (
-              <div className={`${TILE} p-2.5`}>
-                <div className="text-[11px] font-black text-[var(--label)]">{activePhase.titleFa}</div>
-                <p className="text-[10.5px] text-[var(--label-3)] leading-relaxed mt-0.5">{activePhase.descFa}</p>
-              </div>
-            ) : null}
-          </div>
-        ) : null}
+        <TodayGoalMilestonesCard
+          milestones={milestones}
+          activeId={activeId}
+          reachedCount={reachedCount}
+          activePhase={activePhase}
+          onEdit={() => openEditor('milestones')}
+        />
 
         {/* 5. Strength targets */}
-        {strengthTargets.length > 0 ? (
-          <div id="today-goal-strength" className={`${CARD} scroll-mt-3 space-y-2.5`}>
-            <SectionHeader icon="bolt" title="اهداف قدرت (۱RM)" subtitle="رکورد بیشینه یک تکرار" onEdit={() => openEditor('strength')} />
-            <div className="grid grid-cols-2 gap-2">
-              {strengthTargets.map(t => (
-                <div key={t.id} className={`${TILE} p-2.5`}>
-                  <div className="flex items-center justify-between gap-1.5">
-                    <span className="flex items-center gap-1 min-w-0 text-[11px] font-bold text-[var(--label)]">
-                      <Icon name={t.icon} size={12} className="opacity-70 shrink-0" />
-                      <span className="leading-tight line-clamp-2">{t.label}</span>
-                    </span>
-                    <span
-                      className={`shrink-0 text-[9.5px] font-black px-1.5 py-0.5 rounded-full tabular-nums ${
-                        t.progress.achieved
-                          ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
-                          : 'bg-blue-500/15 text-blue-700 dark:text-blue-300'
-                      }`}
-                    >
-                      {t.progress.achieved ? '✓' : `${fa(t.progress.pct)}٪`}
-                    </span>
-                  </div>
-                  <div className="mt-1.5 flex items-baseline justify-between gap-1 text-[10px] text-[var(--label-3)] tabular-nums">
-                    <span>
-                      هدف {fa(fmtNum(t.targetKg))} <span className="text-[9px]">{unit}</span>
-                    </span>
-                    <span className="font-bold text-[var(--label-2)]">
-                      فعلی {t.currentKg > 0 ? fa(fmtNum(t.currentKg)) : '—'}
-                    </span>
-                  </div>
-                  <div className="mt-1.5 h-1 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
-                    <div
-                      className={`h-full rounded-full ${t.progress.achieved ? 'bg-emerald-500' : 'bg-blue-500'}`}
-                      style={{ width: `${Math.min(100, t.progress.pct)}%` }}
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        ) : null}
+        <TodayGoalStrengthCard
+          strengthTargets={strengthTargets}
+          unit={unit}
+          onEdit={() => openEditor('strength')}
+        />
 
         {/* 6. Body composition targets */}
-        {measurementItems.length > 0 ? (
-          <div id="today-goal-measurements" className={`${CARD} scroll-mt-3 space-y-2.5`}>
-            <SectionHeader icon="ruler" tone="blue" title="اهداف سایز و ترکیب بدنی" subtitle="آخرین اندازه‌گیری در برابر هدف" onEdit={() => openEditor('measurements')} />
-            <div className="grid grid-cols-2 gap-2">
-              {measurementItems.map(it => (
-                <div key={it.key} className={`${TILE} p-2.5`}>
-                  <div className="flex items-center justify-between gap-1.5">
-                    <span className="text-[11px] font-bold text-[var(--label)] truncate">{it.label}</span>
-                    <span
-                      className={`shrink-0 text-[9.5px] font-black px-1.5 py-0.5 rounded-full tabular-nums ${
-                        it.cur == null
-                          ? 'bg-black/[0.05] dark:bg-white/10 text-[var(--label-3)]'
-                          : it.res.achieved
-                            ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
-                            : 'bg-blue-500/15 text-blue-700 dark:text-blue-300'
-                      }`}
-                    >
-                      {it.cur == null ? 'ثبت نشده' : it.res.achieved ? '✓' : `${fa(fmtNum(it.res.deltaCm))} ${it.unit} تا هدف`}
-                    </span>
-                  </div>
-                  <div className="mt-1.5 flex items-baseline justify-between gap-1 text-[10px] text-[var(--label-3)] tabular-nums">
-                    <span>
-                      هدف {fa(fmtNum(it.target))} <span className="text-[9px]">{it.unit}</span>
-                    </span>
-                    <span className="font-bold text-[var(--label-2)]">
-                      فعلی {it.cur != null ? fa(fmtNum(it.cur)) : '—'}
-                    </span>
-                  </div>
-                  <div className="mt-1.5 h-1 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
-                    <div
-                      className={`h-full rounded-full ${it.res.achieved ? 'bg-emerald-500' : 'bg-blue-500'}`}
-                      style={{ width: `${Math.min(100, Math.max(0, it.res.pct))}%` }}
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        ) : null}
+        <TodayGoalMeasurementsCard
+          measurementItems={measurementItems}
+          onEdit={() => openEditor('measurements')}
+        />
 
         {/* 7. Dynamic water target & quick log */}
-        <div id="today-goal-water" className={`${CARD} scroll-mt-3 space-y-3`}>
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2 min-w-0">
-              <span className="w-8 h-8 rounded-xl flex items-center justify-center bg-blue-500/15 text-blue-600 dark:text-blue-400 shrink-0">
-                <Icon name="droplet" size={18} />
-              </span>
-              <div className="min-w-0">
-                <span className="text-sm font-bold text-[var(--label)] block">مصرف آب (محاسبه داینامیک)</span>
-                <span className="text-[11px] text-[var(--label-3)] block">بر مبنای وزن و فعالیت ورزشی</span>
-              </div>
-            </div>
-
-            <span className="text-xs font-black font-mono text-blue-600 dark:text-blue-400 tabular-nums shrink-0 whitespace-nowrap">
-              {fa(waterPct)}٪
-            </span>
-          </div>
-
-          <div className="flex items-baseline justify-between gap-2 text-[11px] tabular-nums">
-            <span className="font-black text-sm text-blue-600 dark:text-blue-400 font-mono whitespace-nowrap">
-              {fa(currentWaterMl)} / {fa(targetWaterMl)} م‌ل
-            </span>
-            <span className="text-[var(--label-3)]">
-              هدف هیدراتاسیون امروز
-            </span>
-          </div>
-
-          <div className="w-full bg-black/[0.07] dark:bg-white/10 h-2.5 rounded-full overflow-hidden">
-            <motion.div
-              className="bg-gradient-to-r from-blue-500 to-blue-600 h-full rounded-full"
-              initial={{ width: 0 }}
-              animate={{ width: `${Math.min(100, waterPct)}%` }}
-              transition={{ duration: 0.5, ease: 'easeOut' }}
-            />
-          </div>
-
-          <p className="text-[11px] text-[var(--label-3)] leading-relaxed">
-            هدف هیدراتاسیون از وزن بدن، سطح فعالیت و تمرین امروز محاسبه می‌شود و با هر ثبت به‌روز می‌ماند.
-          </p>
-
-          <div className="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={() => handleAddWater(250, 'یک لیوان')}
-              aria-label="ثبت یک لیوان آب، ۲۵۰ میلی‌لیتر"
-              className="py-1.5 px-2 rounded-xl bg-blue-500/10 hover:bg-blue-500/20 active:scale-95 text-blue-700 dark:text-blue-300 flex flex-col items-center justify-center gap-0.5 leading-tight transition-all border border-blue-500/20"
-            >
-              <span className="flex items-center gap-1 text-[11px] font-bold whitespace-nowrap">
-                <Icon name="cup" size={13} />
-                + یک لیوان
-              </span>
-              <span className="text-[10px] font-medium tabular-nums opacity-80 whitespace-nowrap">۲۵۰ م‌ل</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => handleAddWater(500, 'یک بطری')}
-              aria-label="ثبت یک بطری آب، ۵۰۰ میلی‌لیتر"
-              className="py-1.5 px-2 rounded-xl bg-blue-500/10 hover:bg-blue-500/20 active:scale-95 text-blue-700 dark:text-blue-300 flex flex-col items-center justify-center gap-0.5 leading-tight transition-all border border-blue-500/20"
-            >
-              <span className="flex items-center gap-1 text-[11px] font-bold whitespace-nowrap">
-                <Icon name="droplet" size={13} />
-                + بطری ورزشی
-              </span>
-              <span className="text-[10px] font-medium tabular-nums opacity-80 whitespace-nowrap">۵۰۰ م‌ل</span>
-            </button>
-          </div>
-        </div>
+        <TodayGoalWaterCard
+          waterPct={waterPct}
+          currentWaterMl={currentWaterMl}
+          targetWaterMl={targetWaterMl}
+          onAddWater={handleAddWater}
+        />
 
         {/* 8. Custom habits */}
-        <div id="today-goal-habits" className={`${CARD} scroll-mt-3 space-y-2.5`}>
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2 min-w-0">
-              <span className="w-8 h-8 rounded-xl flex items-center justify-center bg-blue-500/15 text-blue-600 dark:text-blue-400 shrink-0">
-                <Icon name="sparkles" size={18} />
-              </span>
-              <div className="min-w-0">
-                <span className="text-sm font-bold text-[var(--label)] block truncate">عادات سفارشی کاربر</span>
-                <span className="text-[11px] text-[var(--label-3)] block">عادت‌های شخصی‌سازی‌شده امروز</span>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setShowAddHabit(v => !v)}
-              className="shrink-0 text-[11px] text-blue-600 dark:text-blue-400 hover:underline font-bold flex items-center gap-1"
-            >
-              <Icon name={showAddHabit ? 'minus' : 'plus'} size={14} />
-              {showAddHabit ? 'انصراف' : 'افزودن عادت'}
-            </button>
-          </div>
-
-          <AnimatePresence>
-            {showAddHabit ? (
-              <motion.form
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: 'auto' }}
-                exit={{ opacity: 0, height: 0 }}
-                onSubmit={handleCreateHabit}
-                className="flex items-center gap-2 overflow-hidden"
-              >
-                <input
-                  type="text"
-                  value={newHabitLabel}
-                  onChange={e => setNewHabitLabel(e.target.value)}
-                  placeholder="عنوان عادت (مثلاً: مصرف ویتامین یا کشش)"
-                  className="flex-1 min-w-0 bg-[var(--surface-1)] text-[var(--label)] text-xs rounded-xl px-3 py-2 border border-black/10 dark:border-white/10 outline-none focus:border-blue-500"
-                  autoFocus
-                />
-                <button
-                  type="submit"
-                  disabled={!newHabitLabel.trim()}
-                  className="shrink-0 px-3 py-2 bg-blue-500 hover:bg-blue-600 disabled:opacity-50 text-white text-xs font-bold rounded-xl transition-colors"
-                >
-                  ثبت
-                </button>
-              </motion.form>
-            ) : null}
-          </AnimatePresence>
-
-          <div className="space-y-2">
-            {pillars.filter(p => p.isCustom).length === 0 ? (
-              <p className="text-[11px] text-[var(--label-3)] text-center py-1 leading-relaxed">
-                هنوز عادت سفارشی ثبت نکرده‌اید. با «افزودن عادت» موارد دلخواه مثل مکمل یا کشش را اضافه کنید.
-              </p>
-            ) : (
-              pillars
-                .filter(p => p.isCustom)
-                .map(habit => (
-                  <div key={habit.id} className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[var(--surface-1)]/70 dark:bg-black/20 border border-black/5 dark:border-white/5">
-                    <button
-                      type="button"
-                      onClick={() => handleToggleHabit(habit.id)}
-                      className="flex items-center gap-2.5 flex-1 min-w-0 text-start"
-                    >
-                      <span
-                        className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
-                          habit.done
-                            ? 'bg-emerald-500 text-white'
-                            : 'border border-black/15 dark:border-white/20 text-transparent'
-                        }`}
-                      >
-                        <Icon name="check" size={14} />
-                      </span>
-                      <span
-                        className={`text-xs font-semibold truncate ${
-                          habit.done ? 'line-through text-[var(--label-3)]' : 'text-[var(--label)]'
-                        }`}
-                      >
-                        {habit.labelFa}
-                      </span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveHabit(habit.id, habit.labelFa)}
-                      className="text-[var(--label-3)] hover:text-red-500 p-1 transition-colors shrink-0"
-                      title="حذف عادت"
-                      aria-label={`حذف عادت ${habit.labelFa}`}
-                    >
-                      <Icon name="trash" size={14} />
-                    </button>
-                  </div>
-                ))
-            )}
-          </div>
-        </div>
+        <TodayGoalCustomHabitsCard
+          pillars={pillars}
+          showAddHabit={showAddHabit}
+          setShowAddHabit={setShowAddHabit}
+          newHabitLabel={newHabitLabel}
+          setNewHabitLabel={setNewHabitLabel}
+          onCreateHabit={handleCreateHabit}
+          onToggleHabit={handleToggleHabit}
+          onRemoveHabit={handleRemoveHabit}
+        />
       </div>
 
       {/* Footer */}

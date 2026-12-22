@@ -43,6 +43,8 @@ export default function TabBar({ onStart }) {
 
   const cur = loc.pathname.split('/')[1] || 'home'
   if (cur === 'workout' && !!S.active) return null
+  const isProductDetail = loc.pathname.startsWith('/shop/') && loc.pathname !== '/shop/orders'
+  if (isProductDetail) return null
   const on = k =>
     cur === k ||
     ((cur === 'history' || cur === 'structural-balance' || cur === 'workout-burn' || cur === 'weight-trend' || cur === 'measurements' || cur === 'progress-photos') && k === 'stats') ||

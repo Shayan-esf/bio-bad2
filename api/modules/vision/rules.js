@@ -65,16 +65,27 @@ export function findRuleForExercise(exerciseId, exerciseName = '') {
     }
   }
 
-  // 3. Fallback heuristic based on whole-word exercise name keywords
-  // Split on whitespace/punctuation for Persian and English word-boundary matching
-  const words = nameStr.split(/[\s،,.\-\/]+/).filter(Boolean);
-  const hasWord = (...kws) => kws.some(kw => words.includes(kw));
-  if (hasWord('squat', 'اسکات')) return rules.squat;
-  if (hasWord('bench', 'شنا', 'push-up', 'pushup') || nameStr.includes('پرس سینه')) return rules.bench_press;
-  if (hasWord('curl', 'جلوبازو', 'جلو‌بازو') || nameStr.includes('جلو بازو')) return rules.bicep_curl;
-  if (hasWord('deadlift', 'ددلیفت')) return rules.deadlift;
-  if (hasWord('press', 'سرشانه') && !nameStr.includes('bench')) return rules.shoulder_press;
-  if (hasWord('side', 'bend', 'پهلو', 'جانبی') || nameStr.includes('خم شدن به پهلو')) return rules.side_bend;
+  // 3. Strict Persian/English movement-pattern match (aligned with frontend rules.js)
+  const norm = nameStr.replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').replace(/[\u200c_-]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (/\b(?:triceps?|tricep)\b.*\b(?:extension|pushdown|pressdown|kickback|skull ?crusher)\b|\bdips?\b|پشت\s*بازو|پارالل/.test(norm)) return rules.triceps_extension;
+  if (/\b(?:leg|knee) extension\b|جلو\s*پا/.test(norm)) return rules.leg_extension;
+  if (/\b(?:leg|hamstring|nordic) curl\b|پشت\s*پا/.test(norm)) return rules.leg_curl;
+  if (/\b(?:crunch(?:es)?|sit ?ups?|v ?ups?|leg raises?|knee raises?)\b|کرانچ|دراز\s*نشست|زیر\s*شکم/.test(norm) && !/\b(?:side bend|plank)\b/.test(norm)) return rules.crunch;
+  if (/\bshrugs?\b|شراگ|کول/.test(norm)) return rules.shrug;
+  if (/\b(?:pull ?ups?|chin ?ups?)\b|بارفیکس/.test(norm)) return rules.pull_up;
+  if (/\b(?:lat(?:eral)? pulldown|cable pulldown)\b|زیر\s*بغل سیم/.test(norm)) return rules.lat_pulldown;
+  if (/\bcalf raises?\b|ساق پا/.test(norm)) return rules.calf_raise;
+  if (/\bhip thrusts?\b|هیپ تراست/.test(norm)) return rules.hip_thrust;
+  if (/\blunges?\b|لانج|لانگز/.test(norm)) return rules.lunge;
+  if (/\bfront (?:[a-z]+ )?raises?\b|نشر (?:از )?جلو/.test(norm) && !/\b(?:leg|hip|calf)\b/.test(norm)) return rules.front_raise;
+  if (/\b(?:lateral|side) (?:[a-z]+ )?raises?\b|نشر (?:از )?(?:جانب|طرفین|بغل)/.test(norm) && !/\b(?:leg|hip|rear|front|lying|plank|over|landmine)\b|خمیده|خوابیده/.test(norm)) return rules.lateral_raise;
+  if (/side bends?|lateral (?:flexion|bend)|خم شدن به پهلو|خمش جانبی/.test(norm)) return rules.side_bend;
+  if (/shoulder press|overhead press|military press|پرس\s*(?:سر\s*شانه|شانه)/.test(norm)) return rules.shoulder_press;
+  if (/bench press|پرس\s*سینه|\bpush ?ups?\b|^شنا(?:\s|$)/.test(norm)) return rules.bench_press;
+  if (/bent ?over row|barbell row|زیر\s*بغل هالتر|زیر\s*بغل دمبل خم/.test(norm)) return rules.barbell_row;
+  if (/deadlift|ددلیفت|دد لیفت|\brdl\b/.test(norm)) return rules.deadlift;
+  if (/squat|اسکات|اسکوات/.test(norm) && !/\b(?:split|hack|jump|jumping|pulse|pistol|single leg|lunge)\b|جهشی|پالسی|تپانچه|تک پا/.test(norm)) return rules.squat;
+  if (/bicep|hammer curl|barbell curl|dumbbell curl|cable curl|جلو\s*بازو/.test(norm) && !/leg curl|wrist curl/.test(norm)) return rules.bicep_curl;
 
   return null;
 }

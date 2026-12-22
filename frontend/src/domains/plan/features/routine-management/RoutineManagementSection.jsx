@@ -16,6 +16,7 @@ import { starterPlanSheet, menuSheet } from '@app/sheets.jsx'
 import { RoutineBankSheet, FirstPlanButton } from '../../../today/index.js'
 import TextToRoutineSheet from '../../components/text-parser/TextToRoutineSheet.jsx'
 import Icon from '@shared/ui/Icon.jsx'
+import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
 import SwipeRow from '@shared/ui/SwipeRow.jsx'
 import RoutineCard from './RoutineCard.jsx'
 
@@ -154,37 +155,37 @@ export default function RoutineManagementSection({ S, update, nav }) {
       title: t("Add Routine"),
       items: [
         {
-          icon: 'sparkles',
+          iconNode: <IllustratedIcon name="sparkles" size={25} />,
           label: t("Smart Text-to-Routine (AI)"),
           sub: t("Write workout in plain text and parse automatically"),
           onClick: () => useUI.getState().openSheet(close => <TextToRoutineSheet close={close} />),
         },
         {
-          icon: 'plus',
+          iconNode: <IllustratedIcon name="routineCreate" size={25} />,
           label: t("New blank routine"),
           sub: t("Create an empty routine from scratch"),
           onClick: addRoutine,
         },
         {
-          icon: 'dumbbell',
+          iconNode: <IllustratedIcon name="workoutLibrary" size={25} />,
           label: t("Curated Routine Bank"),
           sub: t("Splits, home, strength 5x5 & joint-safe programs"),
           onClick: () => useUI.getState().openSheet(close => <RoutineBankSheet close={close} />),
         },
         {
-          icon: 'flame',
+          iconNode: <IllustratedIcon name="stretch" size={25} />,
           label: t("Warm-up & Mobility"),
           sub: t("Standard pre-workout mobility routine"),
           onClick: addWarmupRoutine,
         },
         {
-          icon: 'figureRun',
+          iconNode: <IllustratedIcon name="steps" size={25} />,
           label: t("HIIT & Cardio"),
           sub: t("Conditioning & fat-loss interval template"),
           onClick: addCardioRoutine,
         },
         {
-          icon: 'clipboard',
+          iconNode: <IllustratedIcon name="clipboard" size={25} />,
           label: t("Load starter plan"),
           sub: t("Proven 3, 4, or 5-day training splits"),
           onClick: starterPlanSheet,
@@ -218,7 +219,7 @@ export default function RoutineManagementSection({ S, update, nav }) {
               onClick={handleCreateRoutine}
               className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-xl bg-[var(--primary-action)] px-3 text-xs font-bold text-[var(--on-primary)] hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2"
             >
-              <Icon name="plus" size={13} />
+              <IllustratedIcon name="routineCreate" size={22} />
               {t("New routine")}
             </button>
           )}
@@ -235,7 +236,7 @@ export default function RoutineManagementSection({ S, update, nav }) {
       {routines.length === 0 && (
         <div className="flex flex-col items-center justify-center p-8 rounded-3xl bg-[var(--surface)] border border-[var(--sep)] text-center gap-3">
           <div className="w-14 h-14 rounded-2xl bg-[var(--surface-2)] text-[var(--label-1)] flex items-center justify-center">
-            <Icon name="dumbbell" size={24} />
+            <IllustratedIcon name="routineCreate" size={45} />
           </div>
           <div className="text-base font-extrabold text-[var(--label-1)]">
             {t("No routines yet.")}
@@ -248,7 +249,7 @@ export default function RoutineManagementSection({ S, update, nav }) {
           <div className="mt-2 flex w-full max-w-sm flex-col gap-2">
             <FirstPlanButton className="min-h-12 w-full rounded-xl bg-black px-4 font-bold text-white dark:bg-white dark:text-black" />
             <button type="button" onClick={addRoutine} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] px-4 text-sm font-bold text-[var(--label-1)]">
-              <Icon name="plus" size={18} />
+              <IllustratedIcon name="routineCreate" size={26} />
               <span>{t("Create manually")}</span>
             </button>
 

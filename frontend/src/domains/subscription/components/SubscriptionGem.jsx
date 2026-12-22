@@ -1,4 +1,4 @@
-import { useRef, useEffect, useState } from 'react'
+import { useRef, useEffect } from 'react'
 
 /**
  * 3D Faceted Sparkling Gem Component
@@ -222,7 +222,7 @@ export default function SubscriptionGem({
       })
 
       ctx.restore()
-      animId = requestAnimationFrame(render)
+      if (autoRotate || interactive) animId = requestAnimationFrame(render)
     }
 
     render()
@@ -230,7 +230,7 @@ export default function SubscriptionGem({
     return () => {
       if (animId) cancelAnimationFrame(animId)
     }
-  }, [tier, color, size, autoRotate])
+  }, [tier, color, size, autoRotate, interactive])
 
   // Touch / Mouse Rotation Handlers
   const handlePointerDown = e => {
@@ -260,6 +260,7 @@ export default function SubscriptionGem({
   return (
     <div
       className={`subscription-gem-wrap ${className}`}
+      aria-hidden="true"
       style={{
         width: size,
         height: size,
@@ -268,7 +269,7 @@ export default function SubscriptionGem({
         justifyContent: 'center',
         position: 'relative',
         userSelect: 'none',
-        touchAction: 'none',
+        touchAction: interactive ? 'none' : 'auto',
         cursor: interactive ? 'grab' : 'default',
         ...style,
       }}

@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
+import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
 import { Switch } from '@shared/ui/controls.jsx'
 import { t } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -12,7 +13,7 @@ export const NOTIFICATION_CATEGORIES = [
     titleEn: 'Workout & Routine Reminders',
     descFa: 'جلسات تمرین برنامه‌ریزی‌شده و ساعات طلایی تمرین',
     descEn: 'Scheduled workout sessions and golden hours',
-    icon: 'bolt',
+    icon: 'dumbbell',
     tint: '#8b5cf6',
   },
   {
@@ -21,7 +22,7 @@ export const NOTIFICATION_CATEGORIES = [
     titleEn: 'Gym Membership & Passes',
     descFa: 'انقضای اعتبار باشگاه و یادآوری تمدید کارت',
     descEn: 'Gym pass expiry and access renewals',
-    icon: 'tag',
+    icon: 'gymMembership',
     tint: '#ef4444',
   },
   {
@@ -30,7 +31,7 @@ export const NOTIFICATION_CATEGORIES = [
     titleEn: 'Calorie & Nutrition Tracking',
     descFa: 'یادآوری ثبت وعده‌ها و هشدارهای تعادل انرژی',
     descEn: 'Meal logging and daily energy balance alerts',
-    icon: 'apple',
+    icon: 'calorieFood',
     tint: '#f97316',
   },
   {
@@ -52,12 +53,21 @@ export const NOTIFICATION_CATEGORIES = [
     tint: '#f59e0b',
   },
   {
+    key: 'medication',
+    titleFa: 'یادآور مصرف داروها و مکمل‌ها',
+    titleEn: 'Medication & Supplement Reminders',
+    descFa: 'یادآوری نوبت‌های دارویی روزانه و هشدارهای مصرف',
+    descEn: 'Daily medication dose alerts and reminders',
+    icon: 'pill',
+    tint: '#6366f1',
+  },
+  {
     key: 'health',
     titleFa: 'ریکاوری، خواب و سلامت',
     titleEn: 'Sleep & Health Recovery',
     descFa: 'کیفیت خواب، آمادگی سیستم عصبی و چرخه سلامت',
     descEn: 'Sleep quality, CNS readiness and cycle check-ins',
-    icon: 'moon',
+    icon: 'sleepGoal',
     tint: '#06b6d4',
   },
   {
@@ -66,7 +76,7 @@ export const NOTIFICATION_CATEGORIES = [
     titleEn: 'Admin Announcements & Updates',
     descFa: 'پیام‌های فوری، هشدارهای سرور و بروزرسانی نسخه‌ها',
     descEn: 'Broadcast announcements and app version changes',
-    icon: 'sparkles',
+    icon: 'announcement',
     tint: 'var(--blue)',
   },
   {
@@ -75,7 +85,7 @@ export const NOTIFICATION_CATEGORIES = [
     titleEn: 'Special Offers & Promo Codes',
     descFa: 'کدهای تخفیف، تمدید اشتراک و آفرها',
     descEn: 'Discount codes and tailored promotional perks',
-    icon: 'gem',
+    icon: 'tag',
     tint: '#ec4899',
   },
 ]
@@ -96,6 +106,7 @@ export default function NotificationSettingsSheet({
     calorie: initialFilters.calorie !== false,
     water: initialFilters.water !== false,
     weight: initialFilters.weight !== false,
+    medication: initialFilters.medication !== false,
     health: initialFilters.health !== false,
     announcements: initialFilters.announcements !== false,
     remarketing: initialFilters.remarketing !== false,
@@ -199,7 +210,7 @@ export default function NotificationSettingsSheet({
                     color: cat.tint,
                   }}
                 >
-                  <Icon name={cat.icon} size={18} />
+                  <IllustratedIcon name={cat.icon} size={27} />
                 </div>
                 <div className="min-w-0 flex-1">
                   <h4 className="font-bold text-[13.5px] text-[var(--label)] leading-snug">

@@ -32,7 +32,7 @@ export function WeeklyProgressCard({ records, isFa, num, onSelectExercise }) {
     <section className="card blue exercise-progress-panel" data-tone="blue">
       <CardHeader
         title={t("Weekly progress")}
-        icon="chart"
+        icon="workoutProgression"
         tone="blue"
         showOpen={false}
         actions={
@@ -102,7 +102,7 @@ export function StrengthBalanceSummaryCard({ isFa, num, weight, displayUnit }) {
     <section className="card blue exercise-progress-panel" data-tone="blue">
       <CardHeader
         title={t("Strength balance")}
-        icon="scale"
+        icon="workoutVolume"
         tone="blue"
         openLabel={t("Strength balance details")}
         openButtonProps={{ as: Link, to: '/structural-balance' }}

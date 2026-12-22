@@ -34,6 +34,8 @@ describe('theme-registry', () => {
   it('ships only biopad-classic active and keeps future themes as coming_soon placeholders', () => {
     const active = listActiveThemePacks()
     expect(active.map(p => p.id)).toEqual([DEFAULT_THEME_PACK])
+    expect(active[0].preview.light.accent).toBe('#0a84ff')
+    expect(active[0].preview.dark.accent).toBe('#0a84ff')
     expect(listThemePacks().filter(p => p.status === 'coming_soon').length).toBeGreaterThanOrEqual(3)
 
     // Selecting a coming_soon slot falls back cleanly to biopad-classic

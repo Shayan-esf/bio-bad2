@@ -1,0 +1,179 @@
+.week-day, .rest-choice {
+  --week-green: #047347;
+  --week-ink: #142039;
+  --week-paper: #fff;
+  --week-muted: #384660;
+  --week-number: #ebeff6;
+  --week-halo: transparent;
+}
+
+[data-theme="dark"] .week-day, [data-theme="dark"] .rest-choice {
+  --week-green: #6bffbf;
+  --week-ink: #f6f8ff;
+  --week-paper: #10192c;
+  --week-muted: #d6def0;
+  --week-number: #333f55;
+  --week-halo: #c6d6ffad;
+}
+
+.week-day {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 7px;
+  border: 0;
+  border-radius: 20px;
+  padding: 9px 2px 7px;
+  background: transparent;
+  color: var(--week-ink);
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  container-type: inline-size;
+}
+
+.week-day__name {
+  font-size: clamp(10px, 28cqi, 13px);
+  font-weight: 800;
+  line-height: 18px;
+  white-space: nowrap;
+  letter-spacing: -.03em;
+  opacity: .72;
+}
+
+.week-day[aria-current]:not([aria-pressed="true"]) {
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--week-ink) 22%, transparent);
+}
+
+.week-day[aria-current]:not([aria-pressed="true"]) .week-day__name {
+  opacity: 1;
+  text-decoration: underline 2px;
+  text-underline-offset: 4px;
+}
+
+.week-day__disc {
+  display: grid;
+  place-items: center;
+  width: min(100%, 42px);
+  height: min(100%, 42px);
+  aspect-ratio: 1;
+  font-size: 15.5px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  border-radius: 50%;
+}
+
+.week-art {
+  flex: none;
+  object-fit: contain;
+  filter: drop-shadow(0 0 1px var(--week-halo, transparent));
+}
+
+.week-day__disc .week-art {
+  width: 100%;
+  height: auto;
+}
+
+.week-day__disc:is([data-state="planned"], [data-state="missed"]) {
+  background: var(--week-number);
+  width: min(88%, 38px);
+  height: min(88%, 38px);
+  margin-block: auto;
+}
+
+.week-day__disc[data-state="missed"] {
+  background: rgb(244 63 94 / 10%);
+  color: #e11d48;
+  border: 1.5px dashed rgb(244 63 94 / 55%);
+}
+
+[data-theme="dark"] .week-day__disc[data-state="missed"] {
+  background: rgb(251 113 133 / 14%);
+  color: #fda4af;
+  border-color: rgb(251 113 133 / 55%);
+}
+
+.week-day[aria-pressed="true"] {
+  background: var(--week-ink);
+  color: var(--week-paper);
+  box-shadow: 0 8px 18px -10px rgb(20 32 57 / 55%);
+}
+
+.week-day[aria-pressed="true"] .week-day__name {
+  opacity: 1;
+}
+
+.week-day[aria-pressed="true"] .week-day__disc {
+  background: #fff;
+  color: #111b32;
+  width: min(88%, 38px);
+  height: min(88%, 38px);
+  margin-block: auto;
+  border-color: transparent;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 16%);
+}
+
+.week-day[aria-pressed="true"] .week-art {
+  width: 88%;
+  filter: none;
+}
+
+.week-day:focus-visible {
+  outline: 2px solid var(--week-ink);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .week-day:not([aria-pressed="true"]):hover {
+    background: color-mix(in srgb, var(--week-number) 75%, transparent);
+  }
+  .week-day:not([aria-pressed="true"]):hover .week-day__name {
+    opacity: 1;
+  }
+  .week-day:not([aria-pressed="true"]):hover .week-day__disc {
+    transform: translateY(-1px) scale(1.04);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .week-day {
+    transition: background-color .18s ease, color .18s ease, box-shadow .2s ease, transform .18s cubic-bezier(.22, 1, .36, 1);
+  }
+  .week-day__name {
+    transition: opacity .16s ease;
+  }
+  .week-day__disc {
+    transition: transform .18s cubic-bezier(.22, 1, .36, 1), background-color .18s ease, box-shadow .18s ease;
+  }
+  .week-day[aria-pressed="true"] {
+    transform: translateY(-1px);
+  }
+  .week-day:active {
+    transform: scale(.96);
+  }
+  .week-day:active .week-day__disc {
+    transform: scale(.91);
+  }
+}
+
+.rest-choice .workout-choice {
+  --accent: var(--week-ink);
+  color: var(--week-ink);
+}
+
+.rest-choice .workout-choice__check {
+  color: var(--week-green);
+  border-color: currentColor;
+}
+
+.rest-choice .workout-choice__reason-hint,
+.rest-choice .workout-choice__subtitle,
+.rest-choice .workout-choice__clear {
+  color: var(--week-muted);
+}
+
+.rest-choice .workout-choice__reason[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 1px var(--week-ink);
+}

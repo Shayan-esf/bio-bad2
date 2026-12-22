@@ -6,6 +6,7 @@ import { exerciseNameFor, t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { Thumb } from '../../media/index.js'
 import Icon from '@shared/ui/Icon.jsx'
+import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
 import { glyphOf } from '@app/lib/glyphs.js'
 import { countItemSets } from '../features/routine-management/RoutineManagementSection.jsx'
 import { confirmSheet } from '@app/sheets.jsx'
@@ -163,7 +164,7 @@ export default function PlanExerciseManagerSheet({ close, nav }) {
       <div className="flex items-center justify-between pb-3 mb-2 border-b border-[var(--sep)] shrink-0 px-1">
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold">
-            <Icon name="dumbbell" style={{ fontSize: 18 }} />
+            <IllustratedIcon name="workoutExercises" size={28} />
           </div>
           <div>
             <h3 className="text-base font-extrabold m-0 leading-tight">
@@ -246,7 +247,7 @@ export default function PlanExerciseManagerSheet({ close, nav }) {
       <div className="flex-1 overflow-y-auto space-y-4 pr-1 pl-0.5">
         {filteredRoutines.length === 0 ? (
           <div className="py-12 text-center text-xs text-[var(--label-3)]">
-            <Icon name="dumbbell" style={{ fontSize: 32, opacity: 0.4 }} className="mx-auto mb-2" />
+            <IllustratedIcon name="workoutExercises" size={49} className="mx-auto mb-2" />
             <p className="m-0 font-medium">
               {search
                 ? (t("No exercises match your search."))

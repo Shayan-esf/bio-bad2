@@ -33,7 +33,7 @@ export default function GymMembershipStatsCard({ S, nav: navProp }) {
         <CardHeader
           title={t("Gym Membership")}
           subtitle={t("No membership yet")}
-          icon="trophy"
+          icon="gymMembership"
           tone="blue"
           showOpen={false}
           className="!mb-0"
@@ -86,7 +86,7 @@ export default function GymMembershipStatsCard({ S, nav: navProp }) {
             ? (t("Coach issued"))
             : (t("Self declared")),
         ].filter(Boolean).join(' · ')}
-        icon="trophy"
+        icon="gymMembership"
         tone="purple"
         badge={
           <span

@@ -36,7 +36,7 @@ export default function HeartRateCard({
       <HealthCardHeader
         share={isAvailable}
         title={t("Heart Rate")}
-        icon="heartPulse"
+        icon="heartRate"
         iconColor="#FF5664"
         openLabel={t("View heart rate details")}
         onOpen={onClick}

@@ -443,7 +443,7 @@ describe('WomensDetails modular cards', () => {
     expect(onClose).toHaveBeenCalled()
   })
 
-  it('renders WomensHealthDetailView with lotus header icon, no subtitle, no share button, and standard CardHeader on cards', () => {
+  it('renders WomensHealthDetailView with the illustrated cycle header icon, no subtitle, no share button, and standard CardHeader on cards', () => {
     act(() => {
       root.render(
         <MemoryRouter>
@@ -453,7 +453,7 @@ describe('WomensDetails modular cards', () => {
     })
     const header = host.querySelector('header')
     expect(header).toBeTruthy()
-    expect(header.querySelector('.page-header-icon-badge img[src*="women-lotus.svg"]')).toBeTruthy()
+    expect(header.querySelector('.page-header-icon-badge img[src*="health_menstrual_cycle.webp"]')).toBeTruthy()
     expect(header.querySelector('p')).toBeNull()
     expect(header.querySelector('button[aria-label="اشتراک‌گذاری"]')).toBeNull()
     expect(header.querySelector('button[aria-label="Share"]')).toBeNull()

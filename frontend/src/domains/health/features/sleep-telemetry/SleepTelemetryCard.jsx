@@ -78,7 +78,7 @@ export default function SleepTelemetryCard({
       <HealthCardHeader
         share={isAvailable}
         title={t("Sleep")}
-        icon="moon"
+        icon="sleepTelemetry"
         iconColor="#8D5BEA"
         whiteIconTile
         openLabel={t("View sleep details")}

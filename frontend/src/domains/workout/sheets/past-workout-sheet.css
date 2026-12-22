@@ -1,0 +1,195 @@
+.past-workout-sheet .workout-choice__header {
+  padding: 10px;
+  margin-block-end: 10px;
+  border: 1px solid color-mix(in srgb, var(--brand-blue) 18%, var(--border));
+  border-radius: 18px;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--brand-blue) 11%, var(--surface)), var(--surface));
+}
+
+.past-workout-sheet .workout-choice__header > div {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 4px;
+}
+
+.past-workout-sheet .workout-choice__subtitle {
+  margin: 0;
+}
+
+.past-workout,
+.past-workout__actions {
+  display: grid;
+  gap: 8px;
+}
+
+.past-workout__timing {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.past-workout .lrow {
+  min-width: 0;
+  padding: 10px;
+  gap: 8px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface-2);
+}
+
+.past-workout .lrow + .lrow::before {
+  content: none;
+}
+
+.past-workout .lrow-m {
+  min-width: 0;
+}
+
+.past-workout .lrow-t {
+  font-size: 16px;
+  font-weight: 750;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.past-workout .lrow-i {
+  width: 36px;
+  height: 36px;
+  background: transparent;
+}
+
+.past-workout__timing > .lrow {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+.past-workout__timing > .lrow > :last-child {
+  grid-column: 1 / -1;
+  min-width: 0;
+  width: 100%;
+}
+
+.past-workout__timing .timef {
+  width: 100%;
+  min-height: 44px;
+  padding: 5px 8px;
+  margin: 0;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--surface);
+  font-size: 16px;
+}
+
+.past-workout__date > .icn {
+  display: none;
+}
+
+.past-workout .timef:focus-visible,
+.past-workout button.lrow:focus-visible {
+  outline: 2px solid var(--brand-blue);
+  outline-offset: 1px;
+}
+
+.past-workout__duration {
+  flex-wrap: wrap;
+}
+
+.past-workout__duration .lrow-m {
+  flex: 1 0 5ch;
+}
+
+.past-workout__duration .stp {
+  width: 100%;
+  max-width: 100%;
+  margin-inline-start: auto;
+  background: var(--surface);
+}
+
+.past-workout__duration .stp .val {
+  flex: 1 1 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.past-workout__duration .stp .val input,
+.past-workout__duration .stp .val .num {
+  flex: 0 0 auto;
+  width: 3.2ch;
+  field-sizing: content;
+  min-width: 2ch;
+  max-width: 6ch;
+  padding-inline: 0;
+  text-align: center;
+}
+
+.past-workout__duration .stp .val i {
+  flex: 0 0 auto;
+  margin: 0;
+  font-style: normal;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--label-2);
+}
+
+.past-workout__duration .stp button {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.past-workout__error {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--red);
+  font-size: 12px;
+}
+
+.past-workout__time {
+  cursor: pointer;
+  text-align: center;
+}
+
+.past-workout__presets {
+  display: flex;
+  flex-basis: 100%;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 6px;
+  flex-wrap: wrap;
+}
+
+.past-workout__presets button {
+  min-height: 32px;
+  padding: 4px 12px;
+  border: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
+  border-radius: 999px;
+  background: var(--surface-3, rgba(15, 23, 42, 0.045));
+  color: var(--label-2);
+  font-size: 11.5px;
+  font-weight: 600;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.past-workout__presets button:hover {
+  color: var(--label);
+}
+
+.past-workout__presets button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--brand-blue) 10%, var(--surface));
+  border-color: color-mix(in srgb, var(--brand-blue) 45%, transparent);
+  color: var(--brand-blue);
+}
+
+.past-workout__actions {
+  margin-block-start: 4px;
+}
+
+.past-workout__actions .btn {
+  width: 100%;
+  min-height: 46px;
+  justify-content: center;
+  text-align: center;
+  white-space: normal;
+}

@@ -53,12 +53,13 @@
   inline-size: 100%;
   max-inline-size: 60rem;
   margin-inline: auto;
-  background: #fff;
+  padding: 0;
+  background: transparent;
   color: #172033;
-  border: 1px solid #dfe7ef;
-  border-radius: 1.25rem;
+  border: 0;
+  border-radius: 0;
   overflow-wrap: anywhere;
-  box-shadow: 0 12px 32px rgb(15 23 42 / .08);
+  box-shadow: none;
   font-family: IRANYekanXFaNum, IRANYekanX, system-ui, sans-serif;
   line-height: 1.65;
 }
@@ -134,7 +135,7 @@
 
 @media screen and (max-width: 700px) {
   .plan-export-paper {
-    padding: .875rem;
+    padding: 0;
     font-size: .75rem;
   }
 

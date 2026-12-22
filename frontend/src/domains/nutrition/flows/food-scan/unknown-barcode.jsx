@@ -1,6 +1,48 @@
 import Icon from '@shared/ui/Icon.jsx'
 
+const QUICK_ALLERGEN_CHIPS = [
+  { tag: 'en:gluten', labelFa: 'گلوتن' },
+  { tag: 'en:milk', labelFa: 'لبنیات/لاکتوز' },
+  { tag: 'en:peanuts', labelFa: 'بادام‌زمینی' },
+  { tag: 'en:nuts', labelFa: 'آجیل' },
+  { tag: 'en:egg', labelFa: 'تخم‌مرغ' },
+  { tag: 'en:soybeans', labelFa: 'سویا' },
+  { tag: 'en:sesame-seeds', labelFa: 'کنجد' },
+]
+
+const TRAFFIC_KEYS = [
+  { key: 'sugar', labelFa: 'قند' },
+  { key: 'fat', labelFa: 'چربی' },
+  { key: 'salt', labelFa: 'نمک' },
+  { key: 'transFat', labelFa: 'ترانس' },
+]
+
+const NEXT_TL = { '': 'green', green: 'orange', orange: 'red', red: '' }
+const TL_STYLE = {
+  green: 'bg-emerald-500 text-white border-emerald-500',
+  orange: 'bg-amber-500 text-white border-amber-500',
+  red: 'bg-rose-600 text-white border-rose-600',
+}
+
 export function UnknownBarcodeForm({ barcode, form, onChangeField, onCancel, onSave }) {
+  const selectedTags = Array.isArray(form.allergensTags) ? form.allergensTags : []
+  const trafficLight = form.iranTrafficLight && typeof form.iranTrafficLight === 'object' ? form.iranTrafficLight : {}
+
+  const toggleAllergen = (tag) => {
+    const next = selectedTags.includes(tag)
+      ? selectedTags.filter(t => t !== tag)
+      : [...selectedTags, tag]
+    onChangeField('allergensTags', next)
+  }
+
+  const cycleTraffic = (key) => {
+    const cur = trafficLight[key] || ''
+    const nextVal = NEXT_TL[cur] || ''
+    const nextObj = { ...trafficLight }
+    if (nextVal) nextObj[key] = nextVal
+    else delete nextObj[key]
+    onChangeField('iranTrafficLight', nextObj)
+  }
   return (
     <div className="py-2">
       <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 mb-4">
@@ -94,6 +136,57 @@ export function UnknownBarcodeForm({ barcode, form, onChangeField, onCancel, onS
               onChange={e => onChangeField('fatPer100g', e.target.value)}
               className="w-full p-2 rounded-xl bg-[var(--surface-2)] border border-black/10 dark:border-white/10 text-xs text-[var(--label)] outline-none font-mono"
             />
+          </div>
+        </div>
+
+        {/* Optional Allergens & Iran Traffic Light for Conscious Choice */}
+        <div className="pt-2 border-t border-black/5 dark:border-white/5 space-y-2.5">
+          <div>
+            <label className="text-[11px] font-bold text-[var(--label-2)] block mb-1.5">
+              آلرژن‌های موجود (اختیاری):
+            </label>
+            <div className="flex flex-wrap gap-1.5">
+              {QUICK_ALLERGEN_CHIPS.map(chip => {
+                const active = selectedTags.includes(chip.tag)
+                return (
+                  <button
+                    key={chip.tag}
+                    type="button"
+                    onClick={() => toggleAllergen(chip.tag)}
+                    className={`px-2.5 py-1 rounded-lg text-[10.5px] font-bold border transition-colors cursor-pointer ${
+                      active
+                        ? 'bg-amber-500/20 border-amber-500/50 text-amber-800 dark:text-amber-200'
+                        : 'bg-[var(--surface-2)] border-black/5 dark:border-white/10 text-[var(--label-2)]'
+                    }`}
+                  >
+                    {chip.labelFa}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+
+          <div>
+            <label className="text-[11px] font-bold text-[var(--label-2)] block mb-1.5">
+              چراغ راهنمای تغذیه‌ای روی بسته (برای تغییر رنگ کلیک کنید):
+            </label>
+            <div className="grid grid-cols-4 gap-1.5">
+              {TRAFFIC_KEYS.map(({ key, labelFa }) => {
+                const color = trafficLight[key] || ''
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => cycleTraffic(key)}
+                    className={`py-1.5 rounded-xl text-[11px] font-black border transition-colors cursor-pointer ${
+                      TL_STYLE[color] || 'bg-[var(--surface-2)] border-black/10 dark:border-white/10 text-[var(--label-2)]'
+                    }`}
+                  >
+                    {labelFa}
+                  </button>
+                )
+              })}
+            </div>
           </div>
         </div>
       </div>

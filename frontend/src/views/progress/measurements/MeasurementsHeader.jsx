@@ -1,13 +1,10 @@
 import { t } from '@shared/lib/i18n/i18n.js'
-import Icon from '@shared/ui/Icon.jsx'
 import PageHeader from '@shared/ui/PageHeader.jsx'
-import { manageMeasurementsSheet } from './measurement-sheets.jsx'
 
 export default function MeasurementsHeader({ nav, isFa, setShowShareDialog, setShowInfoDialog }) {
   return (
-    <>
     <PageHeader
-      title={t('Body measurements')}
+      title={isFa ? 'سایز بدن' : t('Body measurements')}
       subtitle={t('Circumference & composition')}
       icon="ruler"
       iconColor="blue"
@@ -17,18 +14,6 @@ export default function MeasurementsHeader({ nav, isFa, setShowShareDialog, setS
       shareTitle={t("Share measurements")}
       onInfo={() => setShowInfoDialog(true)}
       infoTitle={t("Measurements & symmetry guide")}
-      actions={
-        <button
-          type="button"
-          className="iconbtn"
-          onClick={manageMeasurementsSheet}
-          aria-label={t('Choose measurements')}
-          title={t('Choose measurements')}
-        >
-          <Icon name="gear" />
-        </button>
-      }
     />
-    </>
   )
 }

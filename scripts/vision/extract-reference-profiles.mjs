@@ -32,7 +32,19 @@ const TARGET_CLIPS = [
   { ruleId: 'bicep_curl', clipId: '0294', metric: 'jointAngle', joints: { left: [11, 13, 15], right: [12, 14, 16] }, decreasing: true },
   { ruleId: 'deadlift', clipId: '0032', metric: 'jointAngle', joints: { left: [11, 23, 25], right: [12, 24, 26] }, decreasing: true },
   { ruleId: 'shoulder_press', clipId: '0426', metric: 'jointAngle', joints: { left: [11, 13, 15], right: [12, 14, 16] }, decreasing: false },
+  { ruleId: 'front_raise', clipId: '4341', metric: 'jointAngle', joints: { left: [23, 11, 13], right: [24, 12, 14] }, decreasing: false },
   { ruleId: 'lateral_raise', clipId: '0334', metric: 'lateralRaise', joints: { left: [23, 11, 13], right: [24, 12, 14] }, decreasing: false },
+  { ruleId: 'lunge', clipId: '0612', metric: 'jointAngle', joints: { left: [23, 25, 27], right: [24, 26, 28] }, decreasing: true },
+  { ruleId: 'barbell_row', clipId: '0293', metric: 'jointAngle', joints: { left: [11, 13, 15], right: [12, 14, 16] }, decreasing: true },
+  { ruleId: 'pull_up', clipId: '0652', metric: 'jointAngle', joints: { left: [11, 13, 15], right: [12, 14, 16] }, decreasing: true },
+  { ruleId: 'lat_pulldown', clipId: '0150', metric: 'jointAngle', joints: { left: [11, 13, 15], right: [12, 14, 16] }, decreasing: true },
+  { ruleId: 'calf_raise', clipId: '0417', metric: 'jointAngle', joints: { left: [25, 27, 31], right: [26, 28, 32] }, decreasing: false },
+  { ruleId: 'hip_thrust', clipId: '1060', metric: 'jointAngle', joints: { left: [11, 23, 25], right: [12, 24, 26] }, decreasing: false },
+  { ruleId: 'triceps_extension', clipId: '0061', metric: 'jointAngle', joints: { left: [11, 13, 15], right: [12, 14, 16] }, decreasing: false },
+  { ruleId: 'leg_extension', clipId: '0585', metric: 'jointAngle', joints: { left: [23, 25, 27], right: [24, 26, 28] }, decreasing: false },
+  { ruleId: 'leg_curl', clipId: '0586', metric: 'jointAngle', joints: { left: [23, 25, 27], right: [24, 26, 28] }, decreasing: true },
+  { ruleId: 'crunch', clipId: '0001', metric: 'jointAngle', joints: { left: [11, 23, 25], right: [12, 24, 26] }, decreasing: true },
+  { ruleId: 'shrug', clipId: '0095', metric: 'jointAngle', joints: { left: [23, 11, 13], right: [24, 12, 14] }, decreasing: false },
   { ruleId: 'side_bend', clipId: '0222', metric: 'trunkTilt', joints: null, decreasing: false },
 ];
 
@@ -160,12 +172,62 @@ function resample(values, targetLen) {
   return out;
 }
 
-function extractCanonicalCycle(series, decreasing) {
-  if (series.length < 6) return { curve: resample(series, CURVE_LENGTH), normalizedCurve: [] };
-  const clean = series.map((v, i) => {
-    const win = [series[Math.max(0, i - 1)], v, series[Math.min(series.length - 1, i + 1)]].sort((a, b) => a - b);
+function interpolateGaps(samples) {
+  const validIndices = [];
+  for (let i = 0; i < samples.length; i++) {
+    if (Number.isFinite(samples[i])) validIndices.push(i);
+  }
+  if (!validIndices.length) return [];
+  const out = samples.slice();
+  const first = validIndices[0];
+  const last = validIndices[validIndices.length - 1];
+  for (let i = 0; i < first; i++) out[i] = out[first];
+  for (let i = last + 1; i < out.length; i++) out[i] = out[last];
+  for (let k = 0; k < validIndices.length - 1; k++) {
+    const a = validIndices[k];
+    const b = validIndices[k + 1];
+    if (b - a > 1) {
+      const va = out[a];
+      const vb = out[b];
+      for (let i = a + 1; i < b; i++) {
+        out[i] = va + ((vb - va) * (i - a)) / (b - a);
+      }
+    }
+  }
+  return out;
+}
+
+function smoothSeries(values, passes = 3) {
+  if (values.length < 3) return values;
+  // 1) Median-3 despiking
+  let cur = values.map((v, i) => {
+    const win = [values[Math.max(0, i - 1)], v, values[Math.min(values.length - 1, i + 1)]].sort((a, b) => a - b);
     return win[1];
   });
+  // 2) Binomial/Gaussian [0.25, 0.5, 0.25] smoothing
+  for (let p = 0; p < passes; p++) {
+    cur = cur.map((v, i) => {
+      if (i === 0 || i === cur.length - 1) return v;
+      return 0.25 * cur[i - 1] + 0.5 * v + 0.25 * cur[i + 1];
+    });
+  }
+  return cur;
+}
+
+function maxFlatRunOf(arr) {
+  if (!arr.length) return 0;
+  let best = 1;
+  let run = 1;
+  for (let i = 1; i < arr.length; i++) {
+    run = arr[i] === arr[i - 1] ? run + 1 : 1;
+    if (run > best) best = run;
+  }
+  return best;
+}
+
+function extractCanonicalCycle(series, decreasing) {
+  if (series.length < 6) return { curve: resample(series, CURVE_LENGTH), normalizedCurve: [] };
+  const clean = smoothSeries(series, 3);
   // Rotate cyclic clip so index 0 sits at the start-position extremum.
   let startIdx = 0;
   for (let i = 1; i < clean.length; i++) {
@@ -202,8 +264,9 @@ function loadImage(src) {
 }
 
 async function processClip(landmarker, target) {
-  const angles = [];
+  const rawAngles = [];
   const orientations = [];
+  let detectedFrames = 0;
 
   for (const frame of target.frames) {
     const img = await loadImage('/frames/' + target.clipId + '/' + frame);
@@ -211,7 +274,10 @@ async function processClip(landmarker, target) {
     const res = landmarker.detect(img);
     const lm = res.landmarks?.[0];
     const world = res.worldLandmarks?.[0];
-    if (!lm) continue;
+    if (!lm) {
+      rawAngles.push(null);
+      continue;
+    }
 
     orientations.push(detectOrientation(lm));
     const geom = world?.length === lm.length
@@ -238,19 +304,38 @@ async function processClip(landmarker, target) {
       else if (l) angle = l.angle;
       else if (r) angle = r.angle;
     }
-    if (Number.isFinite(angle)) angles.push(angle);
+    if (Number.isFinite(angle)) {
+      detectedFrames++;
+      rawAngles.push(angle);
+    } else {
+      rawAngles.push(null);
+    }
   }
 
+  const angles = interpolateGaps(rawAngles);
   const { curve, normalizedCurve } = extractCanonicalCycle(angles, target.decreasing);
   const sideCount = orientations.filter(o => o === 'side').length;
   const orientation = sideCount > orientations.length * 0.5 ? 'side' : 'front';
-  const minAngle = angles.length ? Math.min(...angles) : null;
-  const maxAngle = angles.length ? Math.max(...angles) : null;
+  const minAngle = angles.length ? Math.round(Math.min(...angles)) : null;
+  const maxAngle = angles.length ? Math.round(Math.max(...angles)) : null;
+  const rawDetectedRatio = target.frames.length ? Number((detectedFrames / target.frames.length).toFixed(2)) : 0;
+  const maxFlatRun = maxFlatRunOf(curve);
+  const span = (maxAngle ?? 0) - (minAngle ?? 0);
+  const calibrationConfidence =
+    rawDetectedRatio >= 0.85 && maxFlatRun <= 4 && span >= 20
+      ? 'high'
+      : rawDetectedRatio >= 0.6 && maxFlatRun <= 8 && span >= 12
+        ? 'medium'
+        : 'low';
 
   return {
     clipId: target.clipId,
-    detectedFrames: angles.length,
+    detectedFrames,
     totalSamples: target.frames.length,
+    rawDetectedRatio,
+    maxFlatRun,
+    smoothingMethod: 'interpolate+median3+gaussian3',
+    calibrationConfidence,
     orientation,
     minAngle,
     maxAngle,

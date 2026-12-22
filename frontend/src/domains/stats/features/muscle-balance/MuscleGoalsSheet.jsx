@@ -13,6 +13,39 @@ import { buildSyncedGoals } from '../../../goals/lib/goals-model.js'
 
 const CORE_OR_SMALL_MUSCLES = new Set(['abs', 'obliques', 'forearm', 'serratus', 'tibialis', 'hip-flexors', 'adductors'])
 
+const PRESETS = [
+  { id: 'maintain', major: 8, minor: 5, labelFa: 'حفظ حجم', labelEn: 'Maintain', setsFa: '۸ ست', setsEn: '8 sets' },
+  { id: 'balanced', major: 12, minor: 8, labelFa: 'رشد متعادل', labelEn: 'Balanced', setsFa: '۱۲ ست', setsEn: '12 sets' },
+  { id: 'high', major: 16, minor: 10, labelFa: 'حجم بالا', labelEn: 'High', setsFa: '۱۶ ست', setsEn: '16 sets' },
+]
+
+const REGION_TABS = [
+  {
+    id: 'primary',
+    labelFa: 'اصلی',
+    labelEn: 'Main',
+    muscles: ['chest', 'upper-back', 'deltoids', 'biceps', 'triceps', 'quadriceps', 'hamstring', 'gluteal', 'abs', 'calves'],
+  },
+  {
+    id: 'upper',
+    labelFa: 'بالاتنه',
+    labelEn: 'Upper',
+    muscles: ['chest', 'upper-back', 'deltoids', 'trapezius', 'biceps', 'triceps', 'forearm', 'serratus'],
+  },
+  {
+    id: 'lower',
+    labelFa: 'پایین‌تنه',
+    labelEn: 'Lower',
+    muscles: ['quadriceps', 'hamstring', 'gluteal', 'calves', 'adductors', 'hip-flexors', 'tibialis'],
+  },
+  {
+    id: 'all',
+    labelFa: 'همه',
+    labelEn: 'All',
+    muscles: MUSCLES,
+  },
+]
+
 /**
  * Counts direct (primary) sets per muscle programmed in the user's live weekly plan.
  * Unlike effective load (which adds 0.4× for every supporting muscle and can inflate
@@ -68,6 +101,7 @@ export default function MuscleGoalsSheet({ close }) {
 
   const savedTargets = S?.goals?.performance?.weeklyTargetSetsPerMuscle || {}
 
+  const [region, setRegion] = useState('primary')
   const [targets, setTargets] = useState(() => {
     const initial = {}
     for (const m of MUSCLES) {
@@ -86,6 +120,26 @@ export default function MuscleGoalsSheet({ close }) {
     () => Object.values(targets).reduce((sum, val) => sum + (Number(val) || 0), 0),
     [targets],
   )
+
+  const activePresetId = useMemo(() => {
+    for (const p of PRESETS) {
+      const matches = MUSCLES.every(m => targets[m] === (CORE_OR_SMALL_MUSCLES.has(m) ? p.minor : p.major))
+      if (matches) return p.id
+    }
+    return null
+  }, [targets])
+
+  const visibleMuscles = useMemo(() => {
+    const found = REGION_TABS.find(r => r.id === region)
+    return found ? found.muscles.filter(m => MUSCLES.includes(m)) : MUSCLES
+  }, [region])
+
+  const setMuscleTarget = (muscle, value) => {
+    setTargets(prev => ({
+      ...prev,
+      [muscle]: Math.max(0, Math.min(40, Math.round(Number(value) || 0))),
+    }))
+  }
 
   const stepMuscle = (muscle, delta) => {
     setTargets(prev => ({
@@ -130,105 +184,145 @@ export default function MuscleGoalsSheet({ close }) {
   const num = v => (isFa ? toPersianDigits(fmtNum(v)) : fmtNum(v))
 
   return (
-    <div className="flex flex-col gap-3 w-full min-w-0 overflow-x-hidden">
-      <div className="flex items-start justify-between gap-2 pb-2 border-b border-[var(--sep)] min-w-0">
+    <div className="flex flex-col gap-3.5 w-full min-w-0 overflow-x-hidden">
+      {/* Clean Header */}
+      <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[var(--sep)] min-w-0">
         <div className="flex items-center gap-2.5 min-w-0">
-          <span className="h-9 w-9 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] flex items-center justify-center shrink-0 text-[var(--label)]">
+          <span className="h-9 w-9 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
             <Icon name="target" size={18} />
           </span>
-          <div className="min-w-0">
-            <h3 className="m-0 text-base font-extrabold text-[var(--label)] truncate">
-              {t("Weekly Muscle Goals")}
-            </h3>
-            <p className="m-0 mt-0.5 text-xs text-[var(--label-2)]">
-              {isFa
-                ? 'تعداد ست هدف هفتگی هر گروه عضلانی را مشخص کنید'
-                : t('Set your weekly target sets for each muscle group')}
-            </p>
-          </div>
+          <h3 className="m-0 text-[17px] font-black text-[var(--label)] truncate">
+            {t("Weekly Muscle Goals")}
+          </h3>
         </div>
-        <button
-          type="button"
-          className="iconbtn sm shrink-0"
-          onClick={close}
-          aria-label={t('Close')}
-        >
-          <Icon name="xmark" size={16} />
-        </button>
-      </div>
-
-      {/* Presets & Total */}
-      <div className="flex flex-col gap-2 w-full min-w-0">
-        <div className="grid grid-cols-3 gap-1.5 w-full min-w-0">
-          <button
-            type="button"
-            onClick={() => applyPreset(8, 5)}
-            className="w-full min-w-0 truncate rounded-full border border-[var(--sep)] bg-[var(--surface-2)] px-2 py-1.5 text-[11px] font-bold text-[var(--label)] hover:bg-[var(--surface-3)] transition-colors"
-          >
-            {t("Maintain (8)")}
-          </button>
-          <button
-            type="button"
-            onClick={() => applyPreset(12, 8)}
-            className="w-full min-w-0 truncate rounded-full border border-[var(--sep)] bg-[var(--surface-2)] px-2 py-1.5 text-[11px] font-bold text-[var(--label)] hover:bg-[var(--surface-3)] transition-colors"
-          >
-            {t("Balanced (12)")}
-          </button>
-          <button
-            type="button"
-            onClick={() => applyPreset(16, 10)}
-            className="w-full min-w-0 truncate rounded-full border border-[var(--sep)] bg-[var(--surface-2)] px-2 py-1.5 text-[11px] font-bold text-[var(--label)] hover:bg-[var(--surface-3)] transition-colors"
-          >
-            {t("High (16)")}
-          </button>
-        </div>
-        <div className="flex items-center justify-end">
-          <span className="text-xs font-extrabold tabular-nums text-[var(--label-2)]">
-            {isFa ? `مجموع: ${num(totalTargetSets)} ست` : `Total: ${num(totalTargetSets)} sets`}
+        <div className="flex items-center gap-2 shrink-0">
+          <span className="rounded-full bg-[var(--surface-2)] px-2.5 py-1 text-[11px] font-extrabold tabular-nums text-[var(--label-2)]">
+            {isFa ? `${num(totalTargetSets)} ست` : `${num(totalTargetSets)} sets`}
           </span>
+          <button
+            type="button"
+            className="iconbtn sm shrink-0"
+            onClick={close}
+            aria-label={t('Close')}
+          >
+            <Icon name="xmark" size={16} />
+          </button>
         </div>
       </div>
 
-      {/* Muscle Rows */}
-      <div className="flex flex-col gap-1.5 w-full min-w-0">
-        {MUSCLES.map(m => {
+      {/* Quick Presets */}
+      <div className="grid grid-cols-3 gap-2 w-full min-w-0">
+        {PRESETS.map(p => {
+          const active = activePresetId === p.id
+          return (
+            <button
+              key={p.id}
+              type="button"
+              aria-pressed={active}
+              onClick={() => applyPreset(p.major, p.minor)}
+              className={`flex flex-col items-center justify-center gap-0.5 rounded-2xl border px-2 py-2.5 text-center transition-all cursor-pointer active:scale-95 ${
+                active
+                  ? 'border-blue-500 bg-blue-500/12 text-blue-700 dark:text-blue-300 shadow-xs'
+                  : 'border-[var(--sep)] bg-[var(--surface-2)]/70 text-[var(--label)] hover:bg-[var(--surface-2)]'
+              }`}
+            >
+              <span className="text-[12px] font-extrabold leading-tight truncate max-w-full">
+                {isFa ? p.labelFa : p.labelEn}
+              </span>
+              <span className={`text-[10.5px] font-bold tabular-nums ${active ? 'text-blue-600 dark:text-blue-300' : 'text-[var(--label-2)]'}`}>
+                {isFa ? p.setsFa : p.setsEn}
+              </span>
+            </button>
+          )
+        })}
+      </div>
+
+      {/* Region Filter Tabs */}
+      <div
+        role="tablist"
+        aria-label={isFa ? 'دسته‌بندی عضلات' : 'Muscle groups'}
+        className="grid grid-cols-4 gap-1 rounded-xl bg-[var(--surface-2)] p-1"
+      >
+        {REGION_TABS.map(tab => {
+          const active = region === tab.id
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setRegion(tab.id)}
+              className={`min-h-8 rounded-lg px-2 text-[11.5px] font-bold transition-colors cursor-pointer border-0 ${
+                active
+                  ? 'bg-[var(--surface)] text-[var(--label)] shadow-xs'
+                  : 'bg-transparent text-[var(--label-2)] hover:text-[var(--label)]'
+              }`}
+            >
+              {isFa ? tab.labelFa : tab.labelEn}
+            </button>
+          )
+        })}
+      </div>
+
+      {/* Muscle Rows with Slider + Stepper */}
+      <div className="flex flex-col gap-2 w-full min-w-0 max-h-[46vh] overflow-y-auto pe-0.5">
+        {visibleMuscles.map(m => {
           const val = targets[m] ?? 0
           const done = Math.round((currentWeekLoad[m] || 0) * 10) / 10
           const planned = Math.round(plannedSets[m] || 0)
+          const sliderMax = Math.max(30, val)
           return (
             <div
               key={m}
-              className="flex items-center justify-between gap-2 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)]/65 px-3 py-2"
+              className="rounded-2xl border border-[var(--sep)] bg-[var(--surface-2)]/55 px-3.5 py-2.5 flex flex-col gap-2"
             >
-              <div className="min-w-0">
-                <div className="text-xs font-bold text-[var(--label)] truncate">
-                  {t(MUSCLE_NAME[m])}
+              <div className="flex items-center justify-between gap-2 min-w-0">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="text-[13.5px] font-extrabold text-[var(--label)] truncate">
+                    {t(MUSCLE_NAME[m])}
+                  </span>
+                  {done > 0 && (
+                    <span className="shrink-0 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-bold tabular-nums text-emerald-700 dark:text-emerald-300">
+                      {isFa ? `انجام: ${num(done)}` : `Done: ${num(done)}`}
+                    </span>
+                  )}
+                  {planned > 0 && done === 0 && (
+                    <span className="shrink-0 rounded-full bg-[var(--surface)] px-2 py-0.5 text-[10px] font-semibold tabular-nums text-[var(--label-2)]">
+                      {isFa ? `برنامه: ${num(planned)}` : `Plan: ${num(planned)}`}
+                    </span>
+                  )}
                 </div>
-                <div className="text-[11px] text-[var(--label-2)] tabular-nums truncate">
-                  {planned > 0
-                    ? (isFa ? `برنامه: ${num(planned)} ست · این هفته: ${num(done)} ست` : `Plan: ${num(planned)} · This week: ${num(done)}`)
-                    : (isFa ? `این هفته: ${num(done)} ست` : `This week: ${num(done)} sets`)}
-                </div>
+                <span className="shrink-0 text-[14px] font-black tabular-nums text-blue-600 dark:text-blue-400">
+                  {isFa ? `${num(val)} ست` : `${num(val)} sets`}
+                </span>
               </div>
-              <div className="flex items-center gap-1.5 shrink-0">
+
+              <div className="flex items-center gap-2.5">
                 <button
                   type="button"
                   onClick={() => stepMuscle(m, -1)}
                   disabled={val <= 0}
                   aria-label={isFa ? `کاهش هدف ${t(MUSCLE_NAME[m])}` : `Decrease ${t(MUSCLE_NAME[m])}`}
-                  className="h-8 w-8 rounded-lg border border-[var(--sep)] bg-[var(--surface)] flex items-center justify-center text-[var(--label)] disabled:opacity-40 active:scale-95 transition-transform"
+                  className="h-9 w-9 shrink-0 rounded-xl border border-[var(--sep)] bg-[var(--surface)] flex items-center justify-center text-[var(--label)] disabled:opacity-35 active:scale-95 transition-transform cursor-pointer"
                 >
                   <Icon name="minus" size={14} />
                 </button>
-                <span className="min-w-[3.2rem] text-center text-xs font-extrabold tabular-nums text-[var(--label)]">
-                  {isFa ? `${num(val)} ست` : `${num(val)}`}
-                </span>
+                <input
+                  type="range"
+                  min={0}
+                  max={sliderMax}
+                  step={1}
+                  value={val}
+                  onChange={e => setMuscleTarget(m, e.target.value)}
+                  aria-label={isFa ? `هدف هفتگی ${t(MUSCLE_NAME[m])}` : `Weekly target for ${t(MUSCLE_NAME[m])}`}
+                  className="flex-1 min-w-0 h-2 accent-blue-600 cursor-pointer"
+                />
                 <button
                   type="button"
                   onClick={() => stepMuscle(m, 1)}
                   disabled={val >= 40}
                   aria-label={isFa ? `افزایش هدف ${t(MUSCLE_NAME[m])}` : `Increase ${t(MUSCLE_NAME[m])}`}
-                  className="h-8 w-8 rounded-lg border border-[var(--sep)] bg-[var(--surface)] flex items-center justify-center text-[var(--label)] disabled:opacity-40 active:scale-95 transition-transform"
+                  className="h-9 w-9 shrink-0 rounded-xl border border-[var(--sep)] bg-[var(--surface)] flex items-center justify-center text-[var(--label)] disabled:opacity-35 active:scale-95 transition-transform cursor-pointer"
                 >
                   <Icon name="plus" size={14} />
                 </button>
@@ -239,7 +333,7 @@ export default function MuscleGoalsSheet({ close }) {
       </div>
 
       {/* Footer Actions — one full-width button per row */}
-      <div className="flex flex-col gap-2 pt-2 border-t border-[var(--sep)] w-full min-w-0">
+      <div className="flex flex-col gap-2 pt-2.5 border-t border-[var(--sep)] w-full min-w-0">
         <Button variant="primary" className="w-full" onClick={handleSave}>
           {t("Save goals")}
         </Button>

@@ -1,6 +1,7 @@
 import { t } from '@shared/lib/i18n/i18n.js'
 import { useState, useMemo } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
+import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { todayISO } from '@shared/lib/i18n/format.js'
 import {
@@ -90,7 +91,7 @@ export default function SatietyDigestionCard({
         <div className="flex w-full items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
             <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-emerald-500/12 text-emerald-600 ring-1 ring-emerald-500/20 dark:text-emerald-400">
-              <Icon name="heart" size={20} />
+              <IllustratedIcon name="dietDigestion" size={36} />
             </span>
             <div className="flex min-w-0 flex-col items-start gap-1">
               <strong className="text-sm font-black leading-snug text-[var(--label)]">

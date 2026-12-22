@@ -3,6 +3,7 @@ import { useState, useMemo, useEffect, useCallback } from 'react'
 import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import Icon from '@shared/ui/Icon.jsx'
+import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { FOOD_DATABASE } from '@shared/lib/nutrition/calorie-dataset.js'
 import { fetchFoods } from '@domains/nutrition/lib/calorie/calorie-api.js'
@@ -22,7 +23,7 @@ const CATEGORY_LABELS_FA = {
 }
 
 function getCategoryIcon(category = '') {
-  if (category === 'fitness_protein') return 'dumbbell'
+  if (category === 'fitness_protein') return 'proteinFood'
   if (category === 'fruits_salads') return 'apple'
   if (category === 'dairy_breakfast') return 'cup'
   if (category === 'fast_food') return 'flame'
@@ -205,7 +206,7 @@ export default function DietFoodSwapSheet({
             <div className="flex items-center justify-between gap-3 border-b border-[var(--sep)] bg-[var(--surface-1)] px-4 pt-2 pb-3">
               <div className="flex min-w-0 items-center gap-2.5">
                 <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-emerald-500/12 text-emerald-600 ring-1 ring-emerald-500/20 dark:text-emerald-400">
-                  <Icon name="repeat" size={18} />
+                  <IllustratedIcon name="dietFoodSwap" size={32} />
                 </span>
                 <div className="min-w-0">
                   <h3 className="m-0 truncate text-sm font-black text-[var(--label)]">
@@ -308,7 +309,7 @@ export default function DietFoodSwapSheet({
                         <div className="flex items-center justify-between gap-3">
                           <div className="flex min-w-0 items-center gap-2.5">
                             <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-600 ring-1 ring-emerald-500/15 dark:text-emerald-400">
-                              <Icon name={getCategoryIcon(swap.category)} size={18} />
+                              <IllustratedIcon name={getCategoryIcon(swap.category)} size={24} />
                             </span>
                             <div className="min-w-0">
                               <strong className="block truncate text-[13.5px] font-black leading-snug text-[var(--label)]">

@@ -4,4 +4,5 @@ export { default as CheckIn, moveGymCard, openAddCard, openEditCard } from './Ch
 export { default as DailyNotesView } from './DailyNotesView.jsx'
 export { default as ThirtyDayChallengesView } from './ThirtyDayChallengesView.jsx'
 export { default as GuidedProgramsView } from './GuidedProgramsView.jsx'
+export { default as GuidedProgramDetailView } from './GuidedProgramDetailView.jsx'
 export { default as StreakMilestonesView } from './StreakMilestonesView.jsx'

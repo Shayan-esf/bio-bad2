@@ -37,7 +37,7 @@ describe('BloodOxygenCard', () => {
     expect(text).toContain('۹۹') // spo2
     expect(text).not.toContain('ارزیابی ریوی')
     expect(text).not.toContain('کمینه شب')
-    expect(host.querySelector('header img[src$="oxygen-text.svg"]')).not.toBeNull()
+    expect(host.querySelector('header img[src$="oxygen-o2.png"]')).not.toBeNull()
     expect(host.querySelector('.oxygen-panel svg.oxygen-symbol')).not.toBeNull()
     const panelChildren = [...host.querySelectorAll('.oxygen-panel > div:last-child > div')]
     expect(panelChildren[0]?.className).toBe('oxygen-value')

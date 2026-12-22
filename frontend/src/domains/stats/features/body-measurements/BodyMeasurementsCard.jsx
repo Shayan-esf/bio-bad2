@@ -12,18 +12,18 @@ export default function BodyMeasurementsCard({ S, nav }) {
 
   if (!list.length) {
     return (
-      <div className="card card-sleep card-spec overflow-hidden" {...tappable(() => nav('/measurements'))} style={{ cursor: 'pointer' }}>
+      <div className="card card-stress card-spec overflow-hidden" {...tappable(() => nav('/measurements'))} style={{ cursor: 'pointer' }}>
         <CardHeader
           title={t("Body measurements")}
           subtitle={t("Body measurement trends")}
           icon="ruler"
-          tone="purple"
+          tone="blue"
           openLabel={t('Open')}
           onOpen={() => nav('/measurements')}
         />
 
         <div className="card-spec-empty">
-          <div className="card-spec-empty-icon purple">
+          <div className="card-spec-empty-icon blue">
             <Icon name="ruler" />
           </div>
           <div className="card-spec-empty-title">
@@ -86,12 +86,12 @@ export default function BodyMeasurementsCard({ S, nav }) {
   }
 
   return (
-    <div className="card card-sleep card-spec overflow-hidden" {...tappable(() => nav('/measurements'))} style={{ cursor: 'pointer' }}>
+    <div className="card card-stress card-spec overflow-hidden" {...tappable(() => nav('/measurements'))} style={{ cursor: 'pointer' }}>
       <CardHeader
         title={t("Body measurements")}
         subtitle={t("Body measurement trends")}
         icon="ruler"
-        tone="purple"
+        tone="blue"
         openLabel={t('Open')}
         onOpen={() => nav('/measurements')}
       />
@@ -109,7 +109,7 @@ export default function BodyMeasurementsCard({ S, nav }) {
           </span>
         </div>
         {waistDelta != null && (
-          <div className={`card-spec-badge ${waistDelta <= 0 ? 'good' : 'purple'}`}>
+          <div className={`card-spec-badge ${waistDelta <= 0 ? 'good' : 'blue'}`}>
             <span className="card-spec-dot" />
             <span>
               {waistDelta > 0 ? '+' : ''}{isFa ? toPersianDigits(waistDelta) : waistDelta} {unit}
@@ -126,7 +126,7 @@ export default function BodyMeasurementsCard({ S, nav }) {
         <div className="card-spec-chart card-measure-chart">
           <svg viewBox="0 0 300 75" className="measure-sparkline-svg">
             <line x1="15" y1="36" x2="285" y2="36" stroke="currentColor" strokeDasharray="4 4" className="measure-spark-guide" />
-            <polyline points={polylinePts} fill="none" stroke="var(--purple)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+            <polyline points={polylinePts} fill="none" stroke="var(--brand-blue)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
             {sparkPoints.map((pt, i) => {
               const vals = sparkPoints.map(p => p.v)
               const minV = Math.min(...vals), maxV = Math.max(...vals)
@@ -137,7 +137,7 @@ export default function BodyMeasurementsCard({ S, nav }) {
               const y = 60 - ((pt.v - plotMin) / (plotMax - plotMin)) * 45
               const isLatest = i === sparkPoints.length - 1
               return (
-                <circle key={i} cx={x} cy={y} r={isLatest ? 4.5 : 3} fill={isLatest ? 'var(--purple)' : 'var(--surface)'} stroke="var(--purple)" strokeWidth="2" />
+                <circle key={i} cx={x} cy={y} r={isLatest ? 4.5 : 3} fill={isLatest ? 'var(--brand-blue)' : 'var(--surface)'} stroke="var(--brand-blue)" strokeWidth="2" />
               )
             })}
           </svg>

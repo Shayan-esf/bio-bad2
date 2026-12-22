@@ -1,40 +1,49 @@
-import PersianDateField from '@shared/ui/pickers/PersianDateField.jsx'
-// Moved verbatim out of src/app/sheets.jsx (P4). Day override, day note, weekday assignment and a workout's date and duration editors.
 import { useRef, useState } from 'react'
 import { useStore } from '@store/core/useStore.js'
 import { fmtDate, fmtDur, todayISO, exCount, DAYN, toPersianDigits } from '@shared/lib/i18n/format.js'
-import { effectiveRoutineIds, NOTE_MAX, workoutDay } from '@domains/workout/lib/history/history.js'
+import { effectiveRoutineIds, workoutDay } from '@domains/workout/lib/history/history.js'
 import { t, getLang, baseLang } from '@shared/lib/i18n/i18n.js'
 import { closeThenNav } from '@app/lib/nav.js'
 import Icon from '@shared/ui/Icon.jsx'
 import CardIcon from '@shared/ui/CardIcon.jsx'
-import { Button, Row, Stepper } from '@shared/ui/controls.jsx'
+import RoutineIllustration, { ROUTINE_ILLUSTRATIONS } from '@shared/ui/RoutineIllustration.jsx'
+import { Button } from '@shared/ui/controls.jsx'
 import { glyphOf } from '@app/lib/glyphs.js'
 import { useSheetKeyboard, tappable } from '@shared/hooks/use-sheet-keyboard.js'
 import { deriveSessionName } from '@domains/workout/lib/session-merge.js'
 import { workoutsOn } from '@domains/workout/lib/history/backfill.js'
 import { isWeeklyPlanWorkout } from '@domains/workout/lib/independent-program.js'
-import { moveWorkout, sameWorkout, startTimeOf, durationMinOf, setWorkoutDuration, MAX_DURATION_MIN, endsInFuture } from '@domains/workout/lib/workout-date.js'
 import { queueRemaining, pinState } from '@domains/sync/lib/queue.js'
-import { DAY_NOTE_TAGS, DAY_NOTE_LABEL, DAY_NOTE_ICON, dayNoteOf, canNoteDay, withDayNote } from '@domains/workout/lib/day-notes.js'
+import { DAY_NOTE_LABEL, DAY_NOTE_ICON, dayNoteOf, canNoteDay } from '@domains/workout/lib/day-notes.js'
 import { logPastWorkoutSheet, workoutDetailSheet } from '@app/sheets.jsx'
 import { useUI } from '@store/ui/useUI.js'
 import { chooseFixedWeek } from '@domains/workout/lib/rotation.js'
 import { completedRoutineWorkoutInWeek } from '@domains/today/features/week-strip/lib/routine-substitution.js'
 import { figureOf } from '@domains/exercises/lib/exercises.js'
-import ExercisePreviewRow from '@domains/today/features/workout-hero/components/ExercisePreviewRow.jsx'
+import { ExercisePreviewRow } from '@domains/today/index.js'
 import { buildRoutineExercises } from '@domains/today/features/workout-hero/lib/hero-plan.js'
+import WorkoutChoiceSheet from '@shared/ui/WorkoutChoiceSheet.jsx'
+import { DayNote, dayNoteSheet, WorkoutDateEdit, workoutDateSheet, WorkoutDurationEdit, workoutDurationSheet } from './day-sheets-editors.jsx'
+import { DayAssign, dayAssignSheet } from './day-sheets-assign.jsx'
+export { DayNote, dayNoteSheet, WorkoutDateEdit, workoutDateSheet, WorkoutDurationEdit, workoutDurationSheet, DayAssign, dayAssignSheet }
 
 const S = () => useStore.getState().S
 const update = (...a) => useStore.getState().update(...a)
 const ui = () => useUI.getState()
 const toast = m => ui().toast(m)
 
+const normalizeRoutineSearch = value => String(value ?? '').normalize('NFKC').toLowerCase()
+  .replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/[\s\u200c]+/g, ' ').trim()
+
 export function DayOverride({ iso, close, onSelectRoutine }) {
   const st = useStore(s => s.S)
   const [isExercisesExpanded, setExercisesExpanded] = useState(false)
+  const [query, setQuery] = useState('')
+  const searchRef = useRef(null)
   const dayPlan = st?.dayPlan || {}
   const routines = Array.isArray(st?.routines) ? st.routines : []
+  const showSearch = Boolean(onSelectRoutine && routines.length >= 4)
+  const onSearchFocus = useSheetKeyboard(searchRef, showSearch)
   const hasOvr = dayPlan[iso] !== undefined
   // A fulfilled pin (a coach session pinned here and since done) reads as no override, as it does
   // everywhere else — the row to clear the leftover entry stays.
@@ -218,32 +227,45 @@ export function DayOverride({ iso, close, onSelectRoutine }) {
           ? 'indigo'
           : 'slate'
 
+    const RowElement = onSelectRoutine ? 'button' : 'div'
+    const rowAction = onSelectRoutine
+      ? { type: 'button', disabled: Boolean(completedWorkout), onClick: () => set(r.id) }
+      : completedWorkout ? {} : tappable(() => set(r.id))
+
     return (
-      <div
+      <RowElement
         key={r.id}
         className={`item transition-all duration-150 ${itemSurfaceClass}`}
         aria-disabled={Boolean(completedWorkout)}
         aria-current={isPlannedForDay && !isCompletedEarlier ? 'true' : undefined}
-        {...(completedWorkout ? {} : tappable(() => set(r.id)))}
+        {...rowAction}
       >
-        <CardIcon
-          className={isCompletedEarlier ? 'opacity-65' : ''}
-          name={isCompletedOnThisDay ? 'trophy' : (glyphOf(r.emoji) || 'dumbbell')}
-          tone={iconTone}
-          size="md"
-        />
-        <div className="grow" style={{ minWidth: 0 }}>
-          <div className="flex items-center gap-1.5 min-w-0">
-            <div className={`tt font-semibold text-[14.5px] leading-tight truncate ${isCompletedEarlier ? 'text-[var(--label-2)]' : 'text-[var(--label)]'}`}>
+        {(() => {
+          const displayIcon = glyphOf(r.emoji) || 'dumbbell'
+          const useRoutineArt = !isCompletedOnThisDay && ROUTINE_ILLUSTRATIONS.includes(displayIcon)
+          return (
+            <CardIcon
+              className={isCompletedEarlier ? 'opacity-65' : ''}
+              name={isCompletedOnThisDay ? 'trophy' : displayIcon}
+              tone={iconTone}
+              size="md"
+            >
+              {useRoutineArt ? <RoutineIllustration name={displayIcon} size={28} /> : undefined}
+            </CardIcon>
+          )
+        })()}
+        <span className="grow" style={{ minWidth: 0 }}>
+          <span className="flex items-center gap-1.5 min-w-0">
+            <span className={`tt font-semibold text-[14.5px] leading-tight ${onSelectRoutine ? 'workout-choice__routine-title' : 'truncate'} ${isCompletedEarlier ? 'text-[var(--label-2)]' : 'text-[var(--label)]'}`}>
               {r.name}
-            </div>
-          </div>
-          <div className="mt-1 flex items-center flex-wrap gap-1.5">
-            <div className={`ss text-xs leading-tight ${isCompletedEarlier ? 'text-emerald-700/80 dark:text-emerald-300/80 font-medium' : 'text-[var(--label-2)]'}`}>
+            </span>
+          </span>
+          <span className="mt-1 flex items-center flex-wrap gap-1.5">
+            <span className={`ss text-xs leading-tight ${isCompletedEarlier ? 'text-emerald-700/80 dark:text-emerald-300/80 font-medium' : 'text-[var(--label-2)]'}`}>
               {completedWorkout
                 ? (isFa ? `انجام‌شده · ${fmtDate(completedDateIso, true)}` : `Completed · ${fmtDate(completedDateIso, true)}`)
                 : isPinnedOther ? fmtDate(pinnedOn[r.id], true) : exCount(exCountNum)}
-            </div>
+            </span>
             {isWeeklyDefault && !onSelectRoutine && (
               <span className="inline-flex items-center gap-1 rounded-full bg-indigo-500/10 dark:bg-indigo-400/15 px-1.5 py-0.5 text-[10px] font-bold leading-none text-indigo-700 dark:text-indigo-300">
                 <Icon name="star" style={{ fontSize: 10 }} aria-hidden="true" />
@@ -255,8 +277,8 @@ export function DayOverride({ iso, close, onSelectRoutine }) {
                 {t("Pinned elsewhere")}
               </span>
             )}
-          </div>
-        </div>
+          </span>
+        </span>
         {isCompletedOnThisDay ? (
           <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#eaf9f1] dark:bg-emerald-500/20 px-2.5 py-1 text-[10.5px] font-bold text-[#15803d] dark:text-emerald-300">
             <Icon name="checkCircle" style={{ fontSize: 13 }} aria-hidden="true" />
@@ -268,29 +290,74 @@ export function DayOverride({ iso, close, onSelectRoutine }) {
             {t("Done")}
           </span>
         ) : isPlannedForDay ? (
-          <div className={`w-6 h-6 rounded-full flex items-center justify-center flex-none shadow-xs ${
+          <span className={`w-6 h-6 rounded-full flex items-center justify-center flex-none shadow-xs ${
             missed
               ? 'bg-rose-500 text-white dark:bg-rose-400 dark:text-rose-950'
               : 'bg-blue-600 text-white dark:bg-blue-400 dark:text-blue-950'
           }`}>
             <Icon name="check" className="text-xs font-bold" aria-hidden="true" />
-          </div>
+          </span>
+        ) : onSelectRoutine ? (
+          <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} size={16} className="shrink-0 text-[var(--label-2)]" />
         ) : (
-          <div className="w-6 h-6 flex items-center justify-center flex-none" aria-hidden="true">
-            <div className="w-5 h-5 rounded-full border-2 border-slate-300/90 dark:border-white/20 transition-colors" />
-          </div>
+          <span className="w-6 h-6 flex items-center justify-center flex-none" aria-hidden="true">
+            <span className="w-5 h-5 rounded-full border-2 border-slate-300/90 dark:border-white/20 transition-colors" />
+          </span>
         )}
-      </div>
+      </RowElement>
     )
   }
-  if (onSelectRoutine) return <>
-    <h3>{t("Choose a workout routine")}</h3>
-    {routines.length ? (
-      <div className="list">{[...coach, ...routines.filter(r => !remaining.includes(r.id))].map(row)}</div>
-    ) : (
-      <p className="muted">{t("You have no workout routines yet.")}</p>
-    )}
-  </>
+  if (onSelectRoutine) {
+    const searchLabel = isFa ? 'جست‌وجوی روتین' : 'Search routines'
+    const searchTerm = normalizeRoutineSearch(query)
+    const choices = [...coach, ...routines.filter(r => !remaining.includes(r.id))]
+      .filter(r => normalizeRoutineSearch(r.name).includes(searchTerm))
+
+    return (
+      <WorkoutChoiceSheet
+        title={t("Choose a workout routine")}
+        subtitle={fmtDate(iso, true)}
+        icon="dumbbell"
+        tone="blue"
+        close={close}
+        toolbar={showSearch && (
+          <div className="picker-search workout-choice__search" data-nodrag>
+            <Icon name="search" size={18} />
+            <input
+              type="search"
+              ref={searchRef}
+              value={query}
+              onChange={event => setQuery(event.target.value)}
+              onFocus={onSearchFocus}
+              aria-label={searchLabel}
+              placeholder={searchLabel}
+              autoComplete="off"
+            />
+            {query && (
+              <button
+                type="button"
+                className="workout-choice__icon-button"
+                aria-label={isFa ? 'پاک کردن جست‌وجو' : 'Clear search'}
+                onClick={() => { setQuery(''); searchRef.current?.focus() }}
+              >
+                <Icon name="x" />
+              </button>
+            )}
+          </div>
+        )}
+      >
+        {choices.length ? (
+          <div className="list workout-choice__routines">{choices.map(row)}</div>
+        ) : (
+          <p className="workout-choice__empty" role="status">
+            {routines.length
+              ? (isFa ? 'روتینی با این نام پیدا نشد.' : 'No matching routines.')
+              : t("You have no workout routines yet.")}
+          </p>
+        )}
+      </WorkoutChoiceSheet>
+    )
+  }
 
   const pickerHeadingText = isRestDay
     ? (t("Want to train? Pick a routine"))
@@ -621,172 +688,4 @@ export function DayOverride({ iso, close, onSelectRoutine }) {
 
 export const dayOverrideSheet = (iso, onSelectRoutine) => ui().openSheet(close => (
   <DayOverride iso={iso} close={close} onSelectRoutine={onSelectRoutine} />
-))
-
-export function DayNote({ iso, close }) {
-  const noteRef = useRef(null)
-  const onNoteFocus = useSheetKeyboard(noteRef)
-  const st = useStore(s => s.S)
-  const had = dayNoteOf(st, iso)
-  const [tag, setTag] = useState(had?.tag || null)
-  const [text, setText] = useState(had?.text || '')
-  const write = v => {
-    update(s => { s.dayNotes = withDayNote(s.dayNotes, iso, v) })
-    close()
-  }
-  const save = () => {
-    const clean = text.trim().slice(0, NOTE_MAX)
-    if (!tag && !clean && !had) { close(); return }
-    write({ tag, text: clean })
-    toast(tag || clean ? t('Noted. See you next session!') : t('Note removed'))
-  }
-  const remove = () => { write(null); toast(t('Note removed')) }
-  return <>
-    <h3>{fmtDate(iso, true)}</h3>
-    <div className="muted small" style={{ marginBottom: 12 }}>{t('Life happens. Leave yourself a note, and the missed-day nudge lets this one go.')}</div>
-    <div className="chips" style={{ margin: '0 0 12px' }}>
-      {DAY_NOTE_TAGS.map(k => <button key={k} className={'chip nocap' + (tag === k ? ' on' : '')} aria-pressed={tag === k}
-        onClick={() => setTag(tag === k ? null : k)}><Icon name={DAY_NOTE_ICON[k]} /> {t(DAY_NOTE_LABEL[k])}</button>)}
-    </div>
-    <textarea ref={noteRef} className="input" rows={3} maxLength={NOTE_MAX} value={text}
-      placeholder={t('Anything else? (optional)')}
-      onFocus={onNoteFocus} onChange={e => setText(e.target.value)} />
-    <div style={{ height: 18 }} />
-    <Button variant="primary" onClick={save}>{t('Save')}</Button>
-    {had && <><div style={{ height: 10 }} /><Button variant="ghost" icon="trash" onClick={remove}>{t('Remove note')}</Button></>}
-  </>
-}
-
-export const dayNoteSheet = iso => ui().openSheet(close => <DayNote iso={iso} close={close} />)
-
-export function DayAssign({ day, close }) {
-  const st = useStore(s => s.S)
-  const week = st?.week || {}
-  const routines = Array.isArray(st?.routines) ? st.routines : []
-  const cur = [].concat(week[day] || [])
-  const toggle = id => update(s => {
-    s.week = s.week || {}
-    const ids = [].concat(s.week[day] || [])
-    const willAdd = !ids.includes(id)
-    if (willAdd) {
-      // Remove id from any other weekday in s.week so routine moves exclusively
-      Object.keys(s.week).forEach(d => {
-        if (Number(d) !== Number(day)) {
-          const remaining = [].concat(s.week[d] || []).filter(x => x !== id)
-          if (remaining.length) s.week[d] = remaining
-          else delete s.week[d]
-        }
-      })
-      s.week[day] = [id]
-    } else {
-      delete s.week[day]
-    }
-    // Clean up stale dayPlan overrides that assigned this routine
-    if (s.dayPlan) {
-      Object.entries(s.dayPlan).forEach(([dIso, val]) => {
-        if (val === id) {
-          delete s.dayPlan[dIso]
-        }
-      })
-    }
-  })
-  const rest = () => {
-    update(s => {
-      s.week = s.week || {}
-      delete s.week[day]
-    })
-    close()
-  }
-  return <>
-    <h3 style={{ marginBottom: 2 }}>{t(DAYN[day])}</h3>
-    <div className="muted small" style={{ marginBottom: 10 }}>
-      {baseLang(getLang()) === 'fa'
-        ? 'یک روتین یا روز استراحت را برای این روز انتخاب کنید.'
-        : 'Pick one routine or rest day for this weekday.'}
-    </div>
-    <div className="list menu-list">
-      <div className="item menu-item" {...tappable(rest)}><span className="lrow-i" style={{ background: 'var(--surface-3)' }}><Icon name="batteryCharging" /></span><div className="grow"><div className="tt">{t('Rest day')}</div></div><span className={'menu-on' + (!cur.length ? ' is-on' : '')}><Icon name="check" /></span></div>
-      {routines.map(r => {
-        const on = cur.includes(r.id)
-        const count = (r?.ex || r?.exercises || []).length
-        return <div key={r.id} className="item menu-item" aria-pressed={on} {...tappable(() => toggle(r.id))}>
-          <span className="lrow-i"><Icon name={glyphOf(r.emoji)} /></span>
-          <div className="grow"><div className="tt">{r.name}</div><div className="ss">{exCount(count)}</div></div>
-          <span className={'menu-on' + (on ? ' is-on' : '')}><Icon name="check" /></span>
-        </div>
-      })}
-    </div>
-    <div style={{ height: 12 }} />
-    <Button variant="primary" onClick={close}>{t('Done')}</Button>
-  </>
-}
-
-export const dayAssignSheet = day => ui().openSheet(close => <DayAssign day={day} close={close} />)
-
-export function WorkoutDateEdit({ w, onDone, close }) {
-  const [date, setDate] = useState(w.d)
-  const [time, setTime] = useState(startTimeOf(w))
-  const today = todayISO()
-  const save = () => {
-    if (!date || date > today) { toast(t('Pick a day up to today')); return }
-    // Nothing to do, and nothing to push: a no-op save and a workout deleted from another
-    // sheet both just close.
-    if (date === w.d && time === startTimeOf(w)) { close(); return }
-    if (!(S().workouts || []).some(x => sameWorkout(x, w))) { close(); return }
-    // It keeps its length, so the end it would have is what has to be in the past.
-    if (endsInFuture(date, time, durationMinOf(w))) { toast(t('That’s still in the future. Try an earlier start.')); return }
-    update(s => {
-      const next = moveWorkout(s.workouts, w, date, time)
-      if (next) s.workouts = next
-    })
-    close()
-    onDone && onDone()
-    toast(t('Workout moved'))
-  }
-  return <>
-    <h3>{t('Change date & time')}</h3>
-    <div className="muted small" style={{ marginBottom: 12 }}>{t('The session keeps its length. Personal records are worked out again from the new order.')}</div>
-    <Row icon="calendar" title={t('Date')}>
-      <PersianDateField className="timef" value={date} max={today} onChange={e => setDate(e.target.value)} /></Row>
-    <Row icon="clock" title={t('Start time')}>
-      <input type="time" className="timef" value={time} onChange={e => setTime(e.target.value)} /></Row>
-    <div style={{ height: 18 }} />
-    <Button variant="primary" onClick={save}>{t('Save')}</Button>
-  </>
-}
-
-export const workoutDateSheet = (w, onDone) => ui().openSheet(close => <WorkoutDateEdit w={w} onDone={onDone} close={close} />)
-
-export function WorkoutDurationEdit({ w, onDone, close }) {
-  const [dur, setDur] = useState(durationMinOf(w))
-  // A cleared field reads as 0, and saving that made the session one minute long without a word
-  // (QA 1.3.9): it is refused with the reason under the field, and the saved length stays.
-  const durInvalid = !(dur >= 1)
-  const durTooLong = dur > MAX_DURATION_MIN
-  const save = () => {
-    if (durInvalid) { toast(t('Enter how long it took (at least 1 minute).')); return }
-    if (durTooLong) { toast(t('That’s more than a day. Keep it to 24 hours or less.')); return }
-    let changed = false
-    update(s => {
-      const next = setWorkoutDuration(s.workouts, w, dur)   // at least a minute, however the field was left
-      if (next) { s.workouts = next; changed = true }
-    })
-    close()
-    if (!changed) return
-    onDone && onDone()
-    toast(t('Duration changed'))
-  }
-  return <>
-    <h3>{t('Change duration')}</h3>
-    <div className="muted small" style={{ marginBottom: 12 }}>{t('Forgot to finish on time? Set how long the session really took. It keeps its start time and its sets.')}</div>
-    {/* min 0, not 1: the stepper would put a cleared field back to 1 as it lost focus to Save. */}
-    {/* No max either: one would cut a typo down to a day on blur and save that without a word. */}
-    <Stepper label={t('Duration')} unit={t('min')} value={dur} step={5} min={0} decimal={false} invalid={durInvalid || durTooLong} onChange={v => setDur(Math.round(v))} />
-    {durInvalid && <div className="small" style={{ color: 'var(--red)', marginTop: 6 }}>{t('Enter how long it took (at least 1 minute).')}</div>}
-    {durTooLong && <div className="small" style={{ color: 'var(--red)', marginTop: 6 }}>{t('That’s more than a day. Keep it to 24 hours or less.')}</div>}
-    <div style={{ height: 18 }} />
-    <Button variant="primary" onClick={save}>{t('Save')}</Button>
-  </>
-}
-
-export const workoutDurationSheet = (w, onDone) => ui().openSheet(close => <WorkoutDurationEdit w={w} onDone={onDone} close={close} />)
+), { cls: onSelectRoutine ? 'workout-choice-sheet' : '' })

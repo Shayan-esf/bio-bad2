@@ -6,7 +6,7 @@ import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import Icon from '@shared/ui/Icon.jsx'
 import { DailyIntakeCardHeader } from '@domains/nutrition/index.js'
 import { useStore } from '@store/core/useStore.js'
-import { scheduledOn } from '@domains/nutrition/lib/medication/schedule.js'
+import { courseProgress, reminderTimes, scheduledOn } from '@domains/nutrition/lib/medication/schedule.js'
 import { formatDose } from '@domains/nutrition/lib/medication/dose.js'
 import {
   doseStepSize,
@@ -18,6 +18,7 @@ import {
 } from '@domains/nutrition/lib/medication/inventory.js'
 import { addNutritionEntry, removeNutritionEntry } from '@domains/nutrition/lib/nutrition/nutrition.js'
 import { localIntake, localReminders, setLocalIntake } from '@domains/nutrition/lib/medication/local-routine.js'
+import MedicationDailyInsightsCard from './MedicationDailyInsightsCard.jsx'
 
 const routineLink = '/nutrition?tab=settings&section=medications'
 const minutes = time => Number(time.slice(0, 2)) * 60 + Number(time.slice(3))
@@ -34,7 +35,9 @@ function useDueReminders(items, isToday) {
   if (!hasSchedule) return due
   const zones = new Map()
   for (const row of items) {
-    if (!row.active || !row.time) continue
+    if (!row || !row.active) continue
+    const slots = reminderTimes(row)
+    if (!slots.length) continue
     if (!zones.has(row.tz)) {
       try {
         zones.set(row.tz, new Intl.DateTimeFormat('en-GB', {
@@ -42,8 +45,10 @@ function useDueReminders(items, isToday) {
         }).format(now))
       } catch { continue }
     }
-    const late = minutes(zones.get(row.tz)) - minutes(row.time)
-    if (late >= 0 && late < 10) due.add(row.id)
+    const nowMin = minutes(zones.get(row.tz))
+    if (slots.some(slot => { const late = nowMin - minutes(slot); return late >= 0 && late < 10 })) {
+      due.add(row.id)
+    }
   }
   return due
 }
@@ -207,9 +212,11 @@ function DailyCard({ isFa, date, today, jump, access, renderSupplements, updateS
         const dueNow = !checked && due.has(row.id)
         const failed = saveError?.id === row.id
         const doseText = formatDose(row.dose, isFa)
-        const timeText = row.time ? (isFa ? toPersianDigits(row.time) : row.time) : ''
+        const slots = reminderTimes(row)
+        const timeText = slots.length ? slots.map(s => (isFa ? toPersianDigits(s) : s)).join(isFa ? '، ' : ', ') : ''
         const invStatus = inventoryStatus(row)
         const invWarning = formatInventoryWarning(row, isFa)
+        const courseInfo = courseProgress(row, date)
         return (
           <li key={row.id} className={'rounded-xl border ' + (checked || dueNow ? 'border-blue-500/25 bg-blue-500/5' : 'border-[var(--sep)]')}>
             <label className="relative flex min-h-12 cursor-pointer items-center gap-2.5 px-2.5 py-2 has-disabled:cursor-default has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-blue-500">
@@ -265,6 +272,7 @@ function DailyCard({ isFa, date, today, jump, access, renderSupplements, updateS
         const nutrientText = formatDoseNutrients(row, isFa)
         const invStatus = inventoryStatus(row)
         const invWarning = formatInventoryWarning(row, isFa)
+        const courseInfo = courseProgress(row, date)
         const timeText = row.time ? (isFa ? toPersianDigits(row.time) : row.time) : ''
         return (
           <li key={row.id} className={'rounded-2xl border transition-all ' +
@@ -300,6 +308,9 @@ function DailyCard({ isFa, date, today, jump, access, renderSupplements, updateS
                     {timeText && <span className="inline-flex items-center gap-0.5 tabular-nums text-[var(--label-2)]">
                       <Icon name="clock" size={11} className="shrink-0 opacity-75" />
                       <bdi>{timeText}</bdi>
+                    </span>}
+                    {courseInfo && !courseInfo.finished && <span className="inline-flex items-center rounded-md bg-indigo-500/10 px-1.5 py-0.5 font-bold text-indigo-700 dark:text-indigo-300 tabular-nums">
+                      <bdi>{isFa ? `روز ${toPersianDigits(courseInfo.day)} از ${toPersianDigits(courseInfo.total)}` : `Day ${courseInfo.day}/${courseInfo.total}`}</bdi>
                     </span>}
                     {!doseText && !nutrientText && !timeText && dueNow && <span className="font-bold text-blue-700 dark:text-blue-300">{t("Reminder due")}</span>}
                   </>}
@@ -373,6 +384,9 @@ function DailyCard({ isFa, date, today, jump, access, renderSupplements, updateS
           {medications.length > 0 && renderRows(medications)}
         </div>
       </section>
+      {access !== 'ghost' && (
+        <MedicationDailyInsightsCard medications={medications} date={date} />
+      )}
     </>
   )
 }

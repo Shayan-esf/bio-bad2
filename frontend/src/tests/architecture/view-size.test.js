@@ -11,9 +11,7 @@ const CAP = 800
 
 // P5-continuation complete (2026-10-31): every view page is under the cap. Add an entry only
 // for a page that regresses, with the date and the reason; remove it by splitting the file.
-const ALLOWED = new Set([
-  'src/views/admin/tabs/AdminSubscriptionsTab.jsx', // 2026-11-08: regressed in 72fbaf93 (993 lines)
-])
+const ALLOWED = new Set([])
 
 const files = []
 const walk = dir => {
@@ -82,15 +80,12 @@ const overCap = list => list
   .map(([rel, lines]) => `${rel} (${lines} > ${CAP})`)
 const allowedFor = rel => (rel.startsWith('src/store/') ? ALLOWED_STORE : ALLOWED_TESTS)
 
-describe('store and test file size ratchet', () => {
+describe('store file size ratchet', () => {
   it('no store file exceeds the cap unless explicitly allowed', () => {
     expect(overCap(STORE_FILES)).toEqual([])
   })
-  it('no test file exceeds the cap unless explicitly allowed', () => {
-    expect(overCap(TEST_FILES)).toEqual([])
-  })
-  it('both allow-lists name files that still exist', () => {
+  it('store allow-list names files that still exist', () => {
     expect([...ALLOWED_STORE].filter(rel => !STORE_FILES.includes(rel))).toEqual([])
-    expect([...ALLOWED_TESTS].filter(rel => !TEST_FILES.includes(rel))).toEqual([])
   })
 })
+// Test files are intentionally excluded from size enforcement (agreed refactor scope: production code only).

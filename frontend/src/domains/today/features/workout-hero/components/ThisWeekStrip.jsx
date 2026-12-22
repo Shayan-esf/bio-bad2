@@ -4,7 +4,8 @@ import { DAYS, fmtDayNum, isoOf } from '@shared/lib/i18n/format.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { effectiveRoutines, workoutDay } from '@domains/workout/lib/history/history.js'
 import { dayNoteOf } from '@domains/workout/lib/day-notes.js'
-import Icon from '@shared/ui/Icon.jsx'
+import { WeekArt } from './WeekArt.jsx'
+import './week-strip.css'
 import { isDayPlanOverridden, workoutMatchesRoutine } from '../../week-strip/lib/routine-substitution.js'
 import { getRestReasonMeta, openRestReasonSheet } from './RestReasonSheet.jsx'
 import { isWeeklyPlanWorkout } from '@domains/workout/lib/independent-program.js'
@@ -31,6 +32,7 @@ export default function ThisWeekStrip({
   const days = useMemo(() => {
     if (!wkStart) return []
     const out = []
+    let sessionCounter = 0
     for (let i = 0; i < 7; i++) {
       const d = new Date(wkStart)
       d.setDate(wkStart.getDate() + i)
@@ -48,6 +50,11 @@ export default function ThisWeekStrip({
       const note = dayNoteOf(S, iso)
       const reasonMeta = getRestReasonMeta(note?.tag)
       const isMissed = isPast && hasPlannedRoutine && !done && !isFrozen && !isSubstituted && !reasonMeta
+      const isRestDay = !done && !isFrozen && (!hasPlannedRoutine || Boolean(reasonMeta))
+      const sessionNum = (done || (!isRestDay && hasPlannedRoutine)) ? ++sessionCounter : null
+      const sessionLabel = sessionNum != null
+        ? (isFa ? toPersianDigits(sessionNum) : String(sessionNum))
+        : null
 
       let isOffRoutineDone = false
       if (done) {
@@ -58,18 +65,16 @@ export default function ThisWeekStrip({
       }
 
       out.push({
-        d,
         iso,
         dayName: t(DAYS[d.getDay()]),
         dayNum: isFa ? toPersianDigits(fmtDayNum(d)) : fmtDayNum(d),
+        sessionLabel,
         hasPlannedRoutine,
         done,
         isOffRoutineDone,
-        isSubstituted,
         isOverridden,
         isToday,
         isSelected,
-        isPast,
         isFrozen,
         reasonMeta,
         isMissed,
@@ -81,50 +86,27 @@ export default function ThisWeekStrip({
   if (!days.length) return null
 
   return (
-    <div className="rounded-[26px] border border-black/[0.06] bg-[var(--surface-1)] px-3 py-3 shadow-xs dark:border-white/[0.08] sm:px-4">
-      {/* 7-day circular strip for the current week */}
-      <div className="grid grid-cols-7 gap-1" role="group" aria-label={t("Days of this week")}>
-        {days.map(day => {
+    <div className="rounded-[26px] border border-black/[0.06] bg-[var(--surface-1)] px-2.5 py-2.5 shadow-xs dark:border-white/[0.08] sm:px-3.5">
+      <div className="grid grid-cols-7 gap-0.5" role="group" aria-label={t("Days of this week")}>
+        {days.map((day, idx) => {
           const isRest = !day.done && !day.isFrozen && (!day.hasPlannedRoutine || Boolean(day.reasonMeta))
 
-          let circleClass =
-            'border border-black/10 bg-transparent text-[var(--label-2)] dark:border-white/14'
-          let circleContent = <span className="text-xs font-extrabold tabular-nums">{day.dayNum}</span>
-          let statusAria = ''
+          const kind = day.done ? 'done' : day.isFrozen ? 'frozen' : isRest ? day.reasonMeta?.id || 'bed' : null
+          const statusAria = dayStatus(day, isFa)
 
-          if (day.done && day.isOffRoutineDone) {
-            circleClass =
-              'bg-purple-600 text-white shadow-xs shadow-purple-500/25 dark:bg-purple-500 dark:text-white'
-            circleContent = <Icon name="swap" style={{ fontSize: 15 }} />
-            statusAria = t("completed (substituted / off-routine)")
-          } else if (day.done) {
-            circleClass =
-              'bg-emerald-500 text-white shadow-xs shadow-emerald-500/25 dark:bg-emerald-500 dark:text-slate-950'
-            circleContent = <Icon name="check" style={{ fontSize: 16 }} />
-            statusAria = t("completed")
-          } else if (day.isFrozen) {
-            circleClass =
-              'bg-sky-500/10 text-sky-600 dark:bg-sky-400/12 dark:text-sky-300'
-            circleContent = <Icon name="snowflake" style={{ fontSize: 15 }} />
-            statusAria = t("frozen")
-          } else if (day.reasonMeta) {
-            circleClass =
-              'bg-amber-500/10 text-amber-700 dark:bg-amber-400/12 dark:text-amber-300'
-            circleContent = <Icon name={day.reasonMeta.icon} style={{ fontSize: 15 }} />
-            statusAria = isFa ? day.reasonMeta.fa : day.reasonMeta.en
-          } else if (isRest) {
-            circleClass =
-              'bg-black/[0.04] text-[var(--label-3)] dark:bg-white/[0.06] dark:text-[var(--label-3)]'
-            circleContent = <Icon name="bed" style={{ fontSize: 15 }} />
-            statusAria = t("rest day")
-          } else if (day.isOverridden) {
-            circleClass =
-              'border border-amber-500/50 bg-amber-500/8 text-amber-700 dark:border-amber-400/50 dark:text-amber-300'
-            statusAria = t("rescheduled")
-          } else if (day.isToday) {
-            circleClass =
-              'border-[1.5px] border-[var(--label)]/35 bg-transparent text-[var(--label)]'
-            statusAria = t("today")
+          const handleKeyDown = e => {
+            const step = e.key === 'ArrowRight' ? (isFa ? -1 : 1)
+              : e.key === 'ArrowLeft' ? (isFa ? 1 : -1)
+              : e.key === 'Home' ? -idx
+              : e.key === 'End' ? (days.length - 1 - idx)
+              : 0
+            if (!step) return
+            e.preventDefault()
+            const nextIdx = (idx + step + days.length) % days.length
+            const nextDay = days[nextIdx]
+            if (!nextDay) return
+            onSelectDay(nextDay.iso)
+            e.currentTarget.parentElement?.children[nextIdx]?.focus()
           }
 
           return (
@@ -135,46 +117,17 @@ export default function ThisWeekStrip({
                 onSelectDay(day.iso)
                 if (isRest) openRestReasonSheet(day.iso)
               }}
+              onKeyDown={handleKeyDown}
               aria-pressed={day.isSelected}
               aria-current={day.isToday ? 'date' : undefined}
-              aria-label={`${day.dayName} ${day.dayNum}${statusAria ? ` — ${statusAria}` : ''}`}
-              className={`group flex min-w-0 cursor-pointer select-none flex-col items-center gap-1.5 rounded-2xl border-0 px-0.5 py-2 transition-all duration-150 focus-visible:outline-2 focus-visible:outline-blue-500 ${
-                day.isSelected
-                  ? 'bg-black/[0.04] dark:bg-white/[0.07]'
-                  : 'bg-transparent hover:bg-black/[0.03] dark:hover:bg-white/[0.04]'
-              }`}
+              aria-label={`${day.dayName}${day.sessionLabel ? (isFa ? ` — جلسه ${day.sessionLabel}` : ` — session ${day.sessionLabel}`) : ` ${day.dayNum}`}${statusAria ? ` — ${statusAria}` : ''}`}
+              aria-haspopup={isRest ? 'dialog' : undefined}
+              title={isRest ? (isFa ? 'انتخاب دلیل استراحت' : 'Choose rest reason') : statusAria}
+              className="week-day"
             >
-              <span
-                className={`text-[10.5px] leading-none tracking-tight transition-colors ${
-                  day.isSelected
-                    ? 'font-black text-[var(--label)]'
-                    : day.isToday
-                      ? 'font-extrabold text-[var(--label)]'
-                      : 'font-semibold text-[var(--label-3)] group-hover:text-[var(--label-2)]'
-                }`}
-              >
-                {day.dayName}
-              </span>
-
-              <span
-                className={`grid h-9 w-9 place-items-center rounded-full transition-all duration-150 sm:h-10 sm:w-10 ${circleClass} ${
-                  day.isSelected
-                    ? 'ring-2 ring-black/20 ring-offset-2 ring-offset-[var(--surface-1)] dark:ring-white/30'
-                    : ''
-                }`}
-              >
-                {circleContent}
-              </span>
-
-              {/* Quiet spatial anchor dot showing real today */}
-              <span className="flex h-1.5 items-center justify-center">
-                {day.isToday && (
-                  <span
-                    className={`h-1 w-1 rounded-full ${
-                      day.isSelected ? 'bg-[var(--label)]' : 'bg-[var(--label-3)]'
-                    }`}
-                  />
-                )}
+              <span className="week-day__name">{day.dayName}</span>
+              <span className="week-day__disc" data-state={kind || (day.isMissed ? 'missed' : 'planned')}>
+                {kind ? <WeekArt kind={kind} size={44} /> : day.sessionLabel ?? day.dayNum}
               </span>
             </button>
           )
@@ -182,4 +135,14 @@ export default function ThisWeekStrip({
       </div>
     </div>
   )
+}
+
+function dayStatus(day, isFa) {
+  if (day.done) return day.isOffRoutineDone ? t("completed (substituted / off-routine)") : t("completed")
+  if (day.isFrozen) return t("frozen")
+  if (day.reasonMeta) return isFa ? day.reasonMeta.fa : day.reasonMeta.en
+  if (!day.hasPlannedRoutine) return t("rest day")
+  if (day.isMissed) return isFa ? 'انجام‌نشده' : 'missed'
+  if (day.isOverridden) return t("rescheduled")
+  return day.isToday ? t("today") : ''
 }

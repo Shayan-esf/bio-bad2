@@ -64,7 +64,7 @@ export default function ExerciseProgressCard({ S, workouts = [], onShare }) {
     <CardHeader
       title={t("Exercise progress")}
       subtitle={t("Records and progressive overload curve")}
-      icon="dumbbell"
+      icon="workoutProgression"
       tone="mint"
       openLabel={t('History')}
       onOpen={() => nav(RECORDS_ROUTE)}

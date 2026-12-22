@@ -8,6 +8,7 @@ import {
   resolveThemeOptions,
   resolveThemePackId,
 } from '@app/lib/theme-registry.js'
+import SettingsIllustration from './SettingsIllustration.jsx'
 
 /**
  * Redesigned Theme Manager & Display Options Studio:
@@ -41,8 +42,8 @@ export default function ThemeManagerSection({ S, update, footer }) {
 
   const modeCards = [
     { value: 'light', icon: 'sun', label: t("Light") },
-    { value: 'dark', icon: 'moon', label: t("Dark") },
-    { value: 'system', icon: 'mobile', label: t("System") },
+    { value: 'dark', icon: 'theme-moon', label: t("Dark") },
+    { value: 'system', icon: 'theme-system', label: t("System") },
   ]
 
   return (
@@ -51,9 +52,7 @@ export default function ThemeManagerSection({ S, update, footer }) {
       <div className="rounded-[24px] border border-[var(--border)] bg-[var(--surface-card)] p-4 shadow-xs">
         <div className="flex items-center justify-between gap-2 mb-3">
           <div className="flex items-center gap-2.5 min-w-0">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-indigo-500/12 text-indigo-600 dark:text-indigo-400">
-              <Icon name={previewMode === 'dark' ? 'moon' : 'sun'} style={{ fontSize: 17 }} />
-            </span>
+            <SettingsIllustration name="theme-modes" size={40} />
             <div className="min-w-0">
               <h3 className="m-0 text-[13.5px] font-black text-[var(--label)]">
                 {t("Theme")}
@@ -80,7 +79,7 @@ export default function ThemeManagerSection({ S, update, footer }) {
                     : 'border-[var(--border)] bg-[var(--surface-2)] text-[var(--label-2)] hover:text-[var(--label)]'
                 }`}
               >
-                <Icon name={item.icon} style={{ fontSize: 16 }} />
+                <SettingsIllustration name={item.icon} size={32} />
                 <span className="truncate">{item.label}</span>
               </button>
             )
@@ -120,7 +119,7 @@ export default function ThemeManagerSection({ S, update, footer }) {
                   className="relative flex flex-col rounded-2xl border border-dashed border-[var(--border)] bg-[var(--surface-2)]/60 p-2.5 text-start opacity-75 select-none"
                 >
                   <div className="relative w-full h-14 rounded-xl mb-2 border border-dashed border-[var(--border)] bg-[var(--surface-3)]/50 flex flex-col items-center justify-center gap-1 text-[var(--label-3)]">
-                    <Icon name="sparkles" style={{ fontSize: 15 }} />
+                    <SettingsIllustration name="theme-upcoming" size={24} />
                     <span className="text-[9.5px] font-extrabold">
                       {t("Coming soon")}
                     </span>
@@ -163,7 +162,7 @@ export default function ThemeManagerSection({ S, update, footer }) {
                     />
                     <span
                       className="h-2.5 w-2.5 rounded-full"
-                      style={{ backgroundColor: palette?.accent || '#15803d' }}
+                      style={{ backgroundColor: palette?.accent || 'var(--acc)' }}
                     />
                   </div>
                   <div
@@ -215,8 +214,7 @@ export default function ThemeManagerSection({ S, update, footer }) {
           : 'Stored in the theme engine and honored across future app themes.')}
       >
         <Row
-          icon="grid"
-          iconTint="var(--blue)"
+          iconNode={<SettingsIllustration name="theme-corners" size={34} />}
           title={t("Corner radius")}
         >
           <Segmented
@@ -232,8 +230,7 @@ export default function ThemeManagerSection({ S, update, footer }) {
         </Row>
 
         <Row
-          icon="layout"
-          iconTint="var(--teal)"
+          iconNode={<SettingsIllustration name="theme-density" size={34} />}
           title={t("Layout density")}
         >
           <Segmented
@@ -249,8 +246,7 @@ export default function ThemeManagerSection({ S, update, footer }) {
         </Row>
 
         <Row
-          icon="sparkles"
-          iconTint="var(--purple)"
+          iconNode={<SettingsIllustration name="theme-surfaces" size={34} />}
           title={t("Surface style")}
         >
           <Segmented
@@ -266,8 +262,7 @@ export default function ThemeManagerSection({ S, update, footer }) {
         </Row>
 
         <Row
-          icon="bolt"
-          iconTint="var(--orange)"
+          iconNode={<SettingsIllustration name="theme-motion" size={34} />}
           title={t("Reduce motion")}
           subtitle={t("Minimize transitions and visual motion")}
         >

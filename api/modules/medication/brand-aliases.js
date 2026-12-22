@@ -1,5 +1,5 @@
-// Brand names are checked independently of the generated product rows in the workbook.
-export const medicationBrands = new Map([
-  // https://www.darooha.com/brands/gelofen
-  ['Ibuprofen', [{ fa: 'ژلوفن', en: 'Gelofen' }]],
-]);
+/* Iranian pharmaceutical brand aliases — merged lookup Map. */
+import { BRAND_ALIASES_A } from './brand-aliases-a.js';
+import { BRAND_ALIASES_B } from './brand-aliases-b.js';
+
+export const medicationBrands = new Map([...BRAND_ALIASES_A, ...BRAND_ALIASES_B]);

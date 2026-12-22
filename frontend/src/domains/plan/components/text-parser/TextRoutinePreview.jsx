@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { clampSessionCount, daysLabel, MAX_SESSIONS_PER_WEEK, MIN_SESSIONS_PER_WEEK } from '../../lib/week-schedule.js'
 import Icon from '@shared/ui/Icon.jsx'
@@ -54,6 +54,7 @@ function SessionsPerWeekPicker({ total, value, max, days, onChange }) {
 export default function TextRoutinePreview({
   routine,
   sessionIndex = 0,
+  sessionNames = [],
   unmatched = [],
   sessionsTotal = 1,
   lowConfidenceCount = 0,
@@ -66,6 +67,8 @@ export default function TextRoutinePreview({
   onApply,
   onBack,
   onPickForLine,
+  onDismissUnmatched,
+  onConfirmAll,
   onAddExercise
 }) {
   const [applyMode, setApplyMode] = useState('add') // 'add' | 'replace'
@@ -73,12 +76,15 @@ export default function TextRoutinePreview({
   // «A + B» on one line is one unit of work, so the pair is drawn in one card in the order it is
   // performed instead of as two unrelated rows. Groups are rebuilt from the live list, so removing
   // or reordering a lift can never leave a stale pairing behind.
-  const groups = []
-  exercises.forEach((item, idx) => {
-    const last = groups[groups.length - 1]
-    if (item.sg && last && last.sg === item.sg) last.rows.push({ item, idx })
-    else groups.push({ sg: item.sg || null, rows: [{ item, idx }] })
-  })
+  const groups = useMemo(() => {
+    const out = []
+    exercises.forEach((item, idx) => {
+      const last = out[out.length - 1]
+      if (item.sg && last && last.sg === item.sg) last.rows.push({ item, idx })
+      else out.push({ sg: item.sg || null, rows: [{ item, idx }] })
+    })
+    return out
+  }, [exercises])
 
   const handleApply = () => onApply({
     routine,
@@ -113,9 +119,20 @@ export default function TextRoutinePreview({
             <div className="text-xs font-black text-[var(--label)] flex items-center gap-1.5 flex-wrap">
               <span>پیش‌نمایش روتین استخراج‌شده</span>
               {lowConfidenceCount > 0 && (
-                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-amber-500/12 text-amber-700 dark:text-amber-300">
-                  {toPersianDigits(lowConfidenceCount)} نیاز به تأیید
-                </span>
+                <>
+                  <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-amber-500/12 text-amber-700 dark:text-amber-300">
+                    {toPersianDigits(lowConfidenceCount)} نیاز به تأیید
+                  </span>
+                  {onConfirmAll && (
+                    <button
+                      type="button"
+                      onClick={onConfirmAll}
+                      className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25 hover:bg-emerald-500/20 cursor-pointer transition-colors"
+                    >
+                      تأیید همه
+                    </button>
+                  )}
+                </>
               )}
             </div>
             <div className="text-[11px] text-[var(--label-2)] mt-0.5">
@@ -237,40 +254,63 @@ export default function TextRoutinePreview({
             <Icon name="info" style={{ fontSize: 13 }} />
             <span>خطوطی که در کاتالوگ تشخیص داده نشدند ({toPersianDigits(unmatched.length)} خط):</span>
           </div>
-          {unmatched.map((u, i) => (
-            <div key={i} className="flex flex-col gap-1.5 p-2 rounded-lg bg-[var(--surface-3)] border border-amber-500/15">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[10px] opacity-90 min-w-0 flex-1">{u.line}</span>
-                {onPickForLine && (
-                  <button
-                    type="button"
-                    onClick={() => onPickForLine(u)}
-                    className="text-[10px] font-bold px-2 py-1 rounded-lg bg-[var(--surface-2)] border border-amber-500/30 text-amber-800 dark:text-amber-200 hover:bg-amber-500/15 transition-colors cursor-pointer flex items-center gap-1 shrink-0"
-                  >
-                    <Icon name="swap" style={{ fontSize: 11 }} />
-                    <span>انتخاب حرکت</span>
-                  </button>
+          {unmatched.map((u, i) => {
+            const fromSession = sessionsTotal > 1 && typeof u.sessionIndex === 'number' && sessionNames[u.sessionIndex]
+              ? sessionNames[u.sessionIndex]
+              : null
+            return (
+              <div key={i} className="flex flex-col gap-1.5 p-2 rounded-lg bg-[var(--surface-3)] border border-amber-500/15">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="min-w-0 flex-1 flex flex-col gap-0.5">
+                    {fromSession && (
+                      <span className="text-[9.5px] font-bold opacity-75">{fromSession}</span>
+                    )}
+                    <span className="text-[10px] opacity-90 break-words">{u.line}</span>
+                  </div>
+                  <div className="flex items-center gap-1 shrink-0">
+                    {onPickForLine && (
+                      <button
+                        type="button"
+                        onClick={() => onPickForLine(u)}
+                        className="text-[10px] font-bold px-2 py-1 rounded-lg bg-[var(--surface-2)] border border-amber-500/30 text-amber-800 dark:text-amber-200 hover:bg-amber-500/15 transition-colors cursor-pointer flex items-center gap-1"
+                      >
+                        <Icon name="swap" style={{ fontSize: 11 }} />
+                        <span>انتخاب حرکت</span>
+                      </button>
+                    )}
+                    {onDismissUnmatched && (
+                      <button
+                        type="button"
+                        onClick={() => onDismissUnmatched(u)}
+                        className="p-1 rounded-lg text-amber-700/70 dark:text-amber-300/70 hover:text-rose-500 hover:bg-rose-500/10 border-0 bg-transparent cursor-pointer transition-colors"
+                        title="نادیده گرفتن این خط"
+                        aria-label="نادیده گرفتن این خط"
+                      >
+                        <Icon name="xmark" style={{ fontSize: 11 }} />
+                      </button>
+                    )}
+                  </div>
+                </div>
+                {/* The table knows a few hundred names; the closest bank rows are offered so a line
+                    the person wrote is one tap from a real lift instead of a dead end. */}
+                {(u.alternatives || []).length > 0 && onPickForLine && (
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <span className="text-[10px] opacity-75">نزدیک‌ترین‌ها:</span>
+                    {u.alternatives.map(alt => (
+                      <button
+                        key={alt.id}
+                        type="button"
+                        onClick={() => onPickForLine(u, alt)}
+                        className="text-[10px] font-bold px-2 py-1 rounded-lg bg-[var(--surface-2)] border border-amber-500/30 text-amber-800 dark:text-amber-200 hover:bg-amber-500/15 transition-colors cursor-pointer"
+                      >
+                        {alt.name || alt.nameFa || alt.nameEn}
+                      </button>
+                    ))}
+                  </div>
                 )}
               </div>
-              {/* The table knows a few hundred names; the closest bank rows are offered so a line
-                  the person wrote is one tap from a real lift instead of a dead end. */}
-              {(u.alternatives || []).length > 0 && onPickForLine && (
-                <div className="flex items-center gap-1.5 flex-wrap">
-                  <span className="text-[10px] opacity-75">نزدیک‌ترین‌ها:</span>
-                  {u.alternatives.map(alt => (
-                    <button
-                      key={alt.id}
-                      type="button"
-                      onClick={() => onPickForLine(u, alt)}
-                      className="text-[10px] font-bold px-2 py-1 rounded-lg bg-[var(--surface-2)] border border-amber-500/30 text-amber-800 dark:text-amber-200 hover:bg-amber-500/15 transition-colors cursor-pointer"
-                    >
-                      {alt.name || alt.nameFa || alt.nameEn}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-          ))}
+            )
+          })}
         </div>
       )}
 

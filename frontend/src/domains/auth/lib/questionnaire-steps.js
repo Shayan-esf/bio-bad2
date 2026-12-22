@@ -1,3 +1,4 @@
+import { DEFAULT_AVATAR_ID } from '@shared/lib/profile/profile-model.js'
 // Pure data and helpers for onboarding questionnaire flow
 import {
   checkBirthDate, checkInt, checkName, checkNumber,
@@ -70,6 +71,11 @@ export function buildOnboardingProfileUpdates({
   medicalConditionsOther,
   medications,
   medicationsOther,
+  foodAllergies,
+  foodAllergiesOther,
+  foodAllergySeverity,
+  drugAllergies,
+  drugAllergiesOther,
 }) {
   const fName = (firstName || '').trim()
   const lName = (lastName || '').trim()
@@ -92,7 +98,7 @@ export function buildOnboardingProfileUpdates({
     city: (city || '').trim(),
     gender: gender || 'male',
     birthDate: (birthDate || '').trim(),
-    avatarId: avatarId || 'gym_titan',
+    avatarId: avatarId || DEFAULT_AVATAR_ID,
     heightCm: numHeight > 0 ? numHeight : null,
     weightKg: numWeight > 0 ? numWeight : null,
     bloodType: bloodType || currentProfile?.bloodType || '',
@@ -102,5 +108,10 @@ export function buildOnboardingProfileUpdates({
     medicalConditionsOther: (medicalConditions || []).includes('other') ? (medicalConditionsOther || '').trim() : '',
     medications: Array.isArray(medications) ? medications : [],
     medicationsOther: (medications || []).includes('other') ? (medicationsOther || '').trim() : '',
+    foodAllergies: Array.isArray(foodAllergies) ? foodAllergies : [],
+    foodAllergiesOther: (foodAllergies || []).includes('other') ? (foodAllergiesOther || '').trim() : '',
+    foodAllergySeverity: foodAllergySeverity && typeof foodAllergySeverity === 'object' ? foodAllergySeverity : {},
+    drugAllergies: Array.isArray(drugAllergies) ? drugAllergies : [],
+    drugAllergiesOther: (drugAllergies || []).includes('other') ? (drugAllergiesOther || '').trim() : '',
   }
 }

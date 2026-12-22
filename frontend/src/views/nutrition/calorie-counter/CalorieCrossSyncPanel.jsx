@@ -40,36 +40,96 @@ export default function CalorieCrossSyncPanel({
     return toFaNum(String(p).replace('_', ':'))
   }
 
+  const formatDuration = (ms) => {
+    const totalMins = Math.max(0, Math.floor((Number(ms) || 0) / 60000))
+    const h = Math.floor(totalMins / 60)
+    const m = totalMins % 60
+    return `${toFaNum(h)}:${toFaNum(String(m).padStart(2, '0'))}`
+  }
+
   return (
     <div className="flex flex-col gap-3.5">
       {/* 1. Fasting Window Status Card */}
-      {fastingStatus?.enabled && (
-        <section
-          className={`card select-none border ${
-            fastingStatus.isFasting
-              ? 'purple border-purple-500/25'
-              : 'emerald border-emerald-500/25'
-          }`}
-          data-tone={fastingStatus.isFasting ? 'purple' : 'emerald'}
-          aria-label="وضعیت فستینگ"
-        >
-          <CardHeader
-            title={fastingStatus.isFasting ? 'در حال فستینگ' : 'پنجره غذاخوری'}
-            subtitle={
-              fastingStatus.isFasting
-                ? (fastingStatus.remainingHours > 0 || fastingStatus.remainingMins > 0
-                    ? `پروتکل ${formatProtocol(fastingStatus.protocol)} · ${toFaNum(fastingStatus.remainingHours)}:${toFaNum(String(fastingStatus.remainingMins).padStart(2, '0'))} مانده`
-                    : `پروتکل ${formatProtocol(fastingStatus.protocol)} · تکمیل شده`)
-                : `پروتکل ${formatProtocol(fastingStatus.protocol)} · وقت تغذیه`
-            }
-            icon="clock"
-            tone={fastingStatus.isFasting ? 'purple' : 'emerald'}
-            openLabel="فستینگ"
-            onOpen={() => nav?.('/fasting')}
-            className="!mb-0"
-          />
-        </section>
-      )}
+      {fastingStatus?.enabled && (() => {
+        const isFasting = Boolean(fastingStatus.isFasting)
+        const elapsedMs = Math.max(0, Number(fastingStatus.elapsedMs) || 0)
+        const remainingMs = Math.max(0, Number(fastingStatus.remainingMs) || 0)
+        const totalMs = elapsedMs + remainingMs
+        const progressPct = isFasting && totalMs > 0 ? Math.min(100, Math.round((elapsedMs / totalMs) * 100)) : 0
+        const isCompleted = isFasting && remainingMs <= 0 && elapsedMs > 0
+        return (
+          <section
+            className={`card flex flex-col gap-3 select-none border ${
+              isFasting
+                ? 'purple border-purple-500/25'
+                : 'emerald border-emerald-500/25'
+            }`}
+            data-tone={isFasting ? 'purple' : 'emerald'}
+            aria-label="وضعیت فستینگ"
+          >
+            <CardHeader
+              title={isFasting ? 'در حال فستینگ' : 'پنجره غذاخوری'}
+              icon="clock"
+              tone={isFasting ? 'purple' : 'emerald'}
+              openLabel="فستینگ"
+              onOpen={() => nav?.('/fasting')}
+              className="!mb-0"
+            />
+
+            <div className="flex flex-col gap-2.5">
+              <div className="flex items-center justify-between gap-2 text-[11.5px]">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-(--surface-2) px-2.5 py-0.5 font-bold text-(--label)">
+                  پروتکل {formatProtocol(fastingStatus.protocol)}
+                </span>
+                {isFasting ? (
+                  <span className={`font-extrabold tabular-nums ${isCompleted ? 'text-emerald-600 dark:text-emerald-400' : 'text-purple-700 dark:text-purple-300'}`}>
+                    {isCompleted ? 'هدف تکمیل شد' : `${toFaNum(progressPct)}٪ پیشرفت`}
+                  </span>
+                ) : (
+                  <span className="font-bold text-emerald-700 dark:text-emerald-300">
+                    وقت تغذیه
+                  </span>
+                )}
+              </div>
+
+              {isFasting && (
+                <>
+                  <div
+                    className="h-2 w-full overflow-hidden rounded-full bg-black/[0.06] dark:bg-white/[0.1]"
+                    role="progressbar"
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={progressPct}
+                    aria-label="پیشرفت فستینگ"
+                  >
+                    <div
+                      className={`h-full rounded-full transition-all duration-300 ${
+                        isCompleted ? 'bg-emerald-500' : 'bg-purple-600 dark:bg-purple-400'
+                      }`}
+                      style={{ width: `${progressPct}%` }}
+                    />
+                  </div>
+
+                  <dl className="m-0 grid grid-cols-2 gap-2">
+                    <div className="rounded-xl bg-(--surface-2) px-3 py-2">
+                      <dt className="text-[10.5px] font-medium text-(--label-2)">زمان سپری‌شده</dt>
+                      <dd className="m-0 mt-0.5 text-[14px] font-black tabular-nums text-(--label)" dir="ltr">
+                        {formatDuration(elapsedMs)}
+                      </dd>
+                    </div>
+                    <div className="rounded-xl bg-(--surface-2) px-3 py-2">
+                      <dt className="text-[10.5px] font-medium text-(--label-2)">باقیمانده تا پایان</dt>
+                      <dd className="m-0 mt-0.5 text-[14px] font-black tabular-nums text-(--label)" dir={isCompleted ? 'rtl' : 'ltr'}>
+                        {isCompleted ? 'تکمیل شده' : formatDuration(remainingMs)}
+                      </dd>
+                    </div>
+                  </dl>
+                </>
+              )}
+            </div>
+          </section>
+        )
+      })()}
 
       {/* 2. Active Dietary Restrictions Chips */}
       {activeRestrictions.length > 0 && (

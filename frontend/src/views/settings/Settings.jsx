@@ -11,7 +11,7 @@ import { referencedFiles } from '@domains/media/lib/media-refs.js'
 import { checkServerUpdate as checkForUpdate, downloadAndInstall } from '@app/lib/update.js'
 import { REST_MAX, fmtRest } from '@domains/workout/lib/progression/duration.js'
 import { confirmSheet } from '@app/sheets.jsx'
-import SubPageHeader from '@shared/ui/SubPageHeader.jsx'
+import PageHeader from '@shared/ui/PageHeader.jsx'
 import { useBackupFolder } from '@domains/sync/components/BackupFolderRow.jsx'
 import { leaveServer } from '@domains/sync/components/ServerSync.jsx'
 import { passwordOn } from '@domains/auth/components/PasswordAuth.jsx'
@@ -53,6 +53,19 @@ import {
 } from '@domains/settings/index.js'
 
 export { pickRestSound, RestSoundSheet, NotificationsCard }
+
+const PAGE_HEADER_TONE = {
+  'var(--green)': 'mint',
+  'var(--pink)': 'pink',
+  'var(--red)': 'rose',
+  'var(--orange)': 'peach',
+  'var(--teal)': 'cyan',
+  'var(--indigo)': 'indigo',
+  'var(--purple)': 'purple',
+  'var(--blue)': 'blue',
+  '#155dfc': 'blue',
+  'var(--grey)': 'slate',
+}
 
 export function SettingsRoute() {
   const { page: paramPage } = useParams()
@@ -326,8 +339,15 @@ export default function Settings({ page = null, find = null, via = null }) {
 
   if (page && pages[page]) {
     const parent = PAGES[page].parent
+    const backLabel = parent ? t(PAGES[parent].title) : t('Settings')
     return <div className="narrow" ref={body}>
-      <SubPageHeader title={t(PAGES[page].title)} backLabel={parent ? t(PAGES[parent].title) : t('Settings')} onBack={back} />
+      <PageHeader
+        title={t(PAGES[page].title)}
+        icon={PAGES[page].icon}
+        iconColor={PAGE_HEADER_TONE[PAGES[page].tint] || 'blue'}
+        onBack={back}
+        backAriaLabel={backLabel}
+      />
       {pages[page]()}
     </div>
   }

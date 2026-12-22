@@ -6,6 +6,7 @@ import { t, getLang, baseLang } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { tappable } from '@shared/hooks/use-sheet-keyboard.js'
 import Icon from '@shared/ui/Icon.jsx'
+import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
 
 const INITIAL_ROWS = 6
 
@@ -79,7 +80,7 @@ export default function WeeklyPlanVolume({ S, nav: navProp }) {
       <CardHeader
         title={t("Weekly muscle volume")}
         subtitle={t("Weekly programmed sets")}
-        icon="layers"
+        icon="workoutVolume"
         tone="mint"
         openLabel={t('Plan')}
         onOpen={() => nav('/plan')}
@@ -225,7 +226,7 @@ export default function WeeklyPlanVolume({ S, nav: navProp }) {
       ) : (
         <div className="card-spec-empty">
           <div className="card-spec-empty-icon">
-            <Icon name="layers" />
+            <IllustratedIcon name="workoutVolume" size={38} />
           </div>
           <div className="card-spec-empty-title">
             {t("No planned volume")}
@@ -234,7 +235,7 @@ export default function WeeklyPlanVolume({ S, nav: navProp }) {
             {t("Assign routines to days in your Plan to see weekly muscle volume distribution.")}
           </div>
           <button className="card-spec-empty-btn" onClick={() => nav('/plan')} type="button">
-            <Icon name="calendar" />
+            <IllustratedIcon name="calendar" size={20} />
             <span>{t("Go to Plan")}</span>
           </button>
         </div>

@@ -47,11 +47,9 @@ describe('TraineeCard Avatar Rendering', () => {
     expect(img.getAttribute('src')).toBe('https://example.com/photo.png')
   })
 
-  it('renders CharacterAvatar svg when trainee has avatarId and no photo', () => {
+  it('renders the default portrait when the trainee has a removed avatar', () => {
     render({ trainee: { ...baseTrainee, photoUrl: '', avatarId: 'iron_power' } })
-    const svg = container.querySelector('.trainee-card__avatar svg')
-    expect(svg).toBeTruthy()
-    expect(container.querySelector('.trainee-card__avatar img')).toBeFalsy()
+    expect(container.querySelector('.trainee-card__avatar img')?.getAttribute('src')).toMatch(/\/profile-avatars\/lion_beast\.webp$/)
   })
 
   it('renders initials when trainee has neither photo nor avatarId', () => {

@@ -85,7 +85,11 @@ export function ScanHeader({ scanMode, onClose }) {
       <div className="flex items-center gap-3">
         <CardIcon name="camera" tone="emerald" size="md" />
         <h2 className="text-[15px] font-black text-[var(--label)] m-0 leading-tight">
-          {scanMode === 'barcode' ? 'اسکن بارکد' : 'اسکن بشقاب'}
+          {scanMode === 'barcode'
+            ? 'اسکن بارکد'
+            : scanMode === 'label'
+              ? 'انتخاب آگاهانه (برچسب)'
+              : 'اسکن بشقاب'}
         </h2>
       </div>
 

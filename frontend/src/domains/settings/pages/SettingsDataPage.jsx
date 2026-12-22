@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react'
-import Icon from '@shared/ui/Icon.jsx'
-import { Section, Row, Switch } from '@shared/ui/controls.jsx'
+import { Section, Switch } from '@shared/ui/controls.jsx'
+import SettingsIllustration, { SettingsOptionRow } from '../components/SettingsIllustration.jsx'
 import { t, tn, baseLang } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { todayISO } from '@shared/lib/i18n/format.js'
@@ -244,29 +244,30 @@ export function SettingsDataPage({
 
   return <>
     <Section title={t('Back up')}>
-      <Row
-        icon="share"
-        iconTint="var(--blue)"
+      <SettingsOptionRow
+        illustration="backup-export"
         title={t('Export backup (JSON)')}
         subtitle={isExportingBackup ? (lang === 'fa' ? 'در حال آماده‌سازی فایل پشتیبان...' : 'Preparing export...') : (hasMedia ? t('Without photos and videos') : (lang === 'fa' ? 'شامل سوابق تمرین، برنامه‌ها، پرونده و آنبوردینگ' : undefined))}
         accessory="chevron"
         onClick={isExportingBackup ? undefined : doExport}
       />
       {hasMedia && (
-        <Row
-          icon="share"
-          iconTint="var(--blue)"
+        <SettingsOptionRow
+          illustration="media-export"
           title={t('Export with photos & videos (.zip)')}
           subtitle={isExportingBackup ? (lang === 'fa' ? 'در حال آماده‌سازی فایل پشتیبان کامل...' : 'Preparing full export...') : (lang === 'fa' ? 'پشتیبان کامل شامل ویدیوها، تصاویر و سوابق تمرین' : undefined)}
           accessory="chevron"
           onClick={isExportingBackup ? undefined : doExportZip}
         />
       )}
-      {MOBILE && <Row icon="folder" iconTint="var(--blue)" title={t('Auto-backup on changes')}
+      {MOBILE && <SettingsOptionRow illustration="data" title={t('Auto-backup on changes')}
         subtitle={autoBackupSubtitle(android && S.autoBackup ? backupDir : null, 14)}>
         <Switch checked={!!S.autoBackup} onChange={v => update(s => { s.autoBackup = v })} />
-      </Row>}
-      {MOBILE && android && S.autoBackup && <BackupFolderRow />}
+      </SettingsOptionRow>}
+      {MOBILE && android && S.autoBackup && <BackupFolderRow
+        iconNode={<SettingsIllustration name="data" size={34} />}
+        defaultFolderIcon={<SettingsIllustration name="sync" size={34} />}
+      />}
     </Section>
     {MOBILE && android && <HealthConnectCard S={S} toast={toast} update={update} />}
     <Section title={t('Bring data in')}>
@@ -348,7 +349,7 @@ export function SettingsDataPage({
             transition: 'transform 0.2s ease',
           }}
         >
-          <Icon name={isImportingBackup ? 'clock' : (isDraggingBackup ? 'download' : 'folder')} size={20} />
+          <SettingsIllustration name={isImportingBackup ? 'clock' : 'backup-import'} size={38} />
         </div>
 
         <div>
@@ -367,21 +368,21 @@ export function SettingsDataPage({
         </div>
       </div>
 
-      <Row icon="download" iconTint="var(--teal)" title={t('Import backup')} accessory="chevron" onClick={() => fileRef.current.click()} />
-      <Row icon="activity" iconTint="var(--acc)"
+      <SettingsOptionRow illustration="backup-import" title={t('Import backup')} accessory="chevron" onClick={() => fileRef.current.click()} />
+      <SettingsOptionRow illustration="clock"
         title={lang === 'fa' ? 'فایل‌های تخصصی ساعت ورزشی (FIT / GPX / TCX)' : t('Sports watch files (FIT / GPX / TCX)')}
         subtitle={lang === 'fa' ? 'ایمپورت از Garmin، Polar، Coros و Suunto (توان، ضربان ثانیه‌ای و مسیر)' : t('Import from Garmin, Polar, Coros & Suunto (power, HR, track)')}
         accessory="chevron" onClick={() => sportsWatchFileRef.current?.click()} />
-      <Row icon="download" iconTint="var(--teal)" title={t('Import from another app')}
+      <SettingsOptionRow illustration="app-transfer" title={t('Import from another app')}
         subtitle={t('FitNotes, Strong, Hevy, or body weight from Apple Health')}
         accessory="chevron" onClick={() => importRef.current.click()} />
-      <Row icon="download" iconTint="var(--acc)" title={lang === 'fa' ? 'انتقال داده از Hevy' : t('Import from Hevy')}
+      <SettingsOptionRow illustration="workout" title={lang === 'fa' ? 'انتقال داده از Hevy' : t('Import from Hevy')}
         subtitle={lang === 'fa' ? 'فایل تمرین و اندازه‌گیری یا حساب Hevy Pro' : 'Workout and measurement CSVs or a Hevy Pro account'}
         accessory="chevron" onClick={importFromHevy} />
     </Section>
     {hasMedia && <Section><MediaRow /></Section>}
     <Section>
-      <Row icon="trash" iconTint="var(--red)" title={t('Reset everything')} danger onClick={resetEverything} />
+      <SettingsOptionRow illustration="reset-data" title={t('Reset everything')} danger onClick={resetEverything} />
     </Section>
     <input ref={fileRef} type="file" accept=".json,.zip,application/json,application/zip" style={{ display: 'none' }} onChange={doImport} />
     <input ref={sportsWatchFileRef} type="file" accept=".fit,.gpx,.tcx" style={{ display: 'none' }}

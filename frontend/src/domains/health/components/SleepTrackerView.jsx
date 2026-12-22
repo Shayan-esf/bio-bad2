@@ -31,6 +31,7 @@ import DateStrip from '@shared/ui/DateStrip.jsx'
 import SleepShareDialog from './SleepShareDialog.jsx'
 import SleepInfoDialog from './SleepInfoDialog.jsx'
 import SleepBlogCard from './SleepBlogCard.jsx'
+import RecoveryPeerNormsCard from '../features/sleep-details/RecoveryPeerNormsCard.jsx'
 import FeatureUnlockGate from '@shared/ui/FeatureUnlockGate.jsx'
 import { withProfileUpdated } from '@shared/lib/profile/profile-model.js'
 
@@ -365,6 +366,14 @@ export default function SleepTrackerView() {
           ))}
         </div>
       </section>
+
+      {/* Age & Sex Sleep / Recovery Peer Norms */}
+      <div className="mb-4">
+        <RecoveryPeerNormsCard
+          S={S}
+          sleepHours={hasRecorded ? Math.round((sleepEntry.totalMinutes / 60) * 10) / 10 : null}
+        />
+      </div>
 
       {/* Educational & Blog Carousel */}
       <SleepBlogCard />

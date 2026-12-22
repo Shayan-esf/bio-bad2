@@ -2,6 +2,7 @@ import { canonicalMuscle, MUSCLE_NAME, MUSCLES, musclesOf } from '@domains/exerc
 import { smOf } from '@domains/exercises/lib/exercises.js'
 import { getLang, RTL_LANGS, t } from '@shared/lib/i18n/i18n.js'
 import { calculateAngle } from '@domains/workout/lib/vision/biomechanics.js'
+import { drawLegMuscleGroup } from './muscle-overlay-legs.js'
 
 function groups(values) {
   const list = Array.isArray(values) ? values : [values]
@@ -93,150 +94,10 @@ export function curlSide(pose, aspect, previous) {
 
 // Separate anatomical profiles for male and female physiques: distinct muscle proportions,
 // chest geometry, waist curvature, glute/shoulder balance, and tissue shading tone.
-export const BODY_PROFILES = {
-  male: {
-    waistPinch: .03,
-    striationDepth: .34,
-    baseAlpha: .48,
-    palette: {
-      deep: [76, 12, 30],
-      edge: [118, 18, 42],
-      mid: [188, 34, 54],
-      active: [242, 86, 46],
-      hot: [255, 198, 126],
-      glow: [239, 68, 68],
-      glowActive: [251, 146, 60],
-      groove: 'rgba(54,6,20,',
-    },
-    limbScale: {
-      deltoids: 1.12,
-      biceps: 1.10,
-      triceps: 1.10,
-      forearm: 1.08,
-      quadriceps: 1.06,
-      hamstring: 1.04,
-      adductors: 1.00,
-      'hip-flexors': 1.00,
-      gluteal: .96,
-      calves: 1.06,
-      tibialis: 1.00,
-    },
-    trunk: {
-      // Male pectoralis major: 3 converging fan heads (clavicular, sternocostal, abdominal)
-      chest: [
-        { x: .09, y: .06, u: .93, v: .11, r: .058, shape: 'fan', taper: .48 },
-        { x: .06, y: .19, u: .94, v: .14, r: .072, shape: 'fan', taper: .42 },
-        { x: .09, y: .32, u: .91, v: .18, r: .064, shape: 'fan', taper: .38 },
-      ],
-      trapezius: [
-        { x: .08, y: -.15, u: .91, v: .05, r: .088, shape: 'fan', taper: .45 },
-        { x: .06, y: .04, u: .68, v: .22, r: .066, shape: 'fan', taper: .55 },
-      ],
-      'upper-back': [
-        { x: .24, y: .62, u: .90, v: .12, r: .125, shape: 'fan', taper: .52 },
-        { x: .30, y: .36, u: .88, v: .07, r: .095, shape: 'fan', taper: .50 },
-      ],
-      'lower-back': [
-        { x: .22, y: .48, u: .24, v: .95, r: .085, shape: 'fusiform' },
-      ],
-      obliques: [
-        { x: .91, y: .37, u: .76, v: .88, r: .082, shape: 'ribbon' },
-        { x: .78, y: .45, u: .64, v: .85, r: .058, shape: 'ribbon' },
-      ],
-      serratus: [
-        { x: .91, y: .25, u: .67, v: .34, r: .038, shape: 'teardrop' },
-        { x: .92, y: .34, u: .67, v: .43, r: .038, shape: 'teardrop' },
-        { x: .89, y: .43, u: .68, v: .52, r: .036, shape: 'teardrop' },
-      ],
-      // Sculpted 4-tier rectus abdominis blocks tapering slightly toward the pelvis
-      abs: [
-        { x: .24, y: .35, u: .24, v: .48, r: .072, shape: 'block' },
-        { x: .23, y: .49, u: .22, v: .62, r: .070, shape: 'block' },
-        { x: .21, y: .63, u: .20, v: .76, r: .066, shape: 'block' },
-        { x: .19, y: .77, u: .16, v: .92, r: .058, shape: 'teardrop' },
-      ],
-    },
-  },
-  female: {
-    waistPinch: .14,
-    striationDepth: .24,
-    baseAlpha: .44,
-    palette: {
-      deep: [82, 14, 38],
-      edge: [130, 24, 56],
-      mid: [198, 42, 74],
-      active: [246, 98, 76],
-      hot: [255, 208, 156],
-      glow: [244, 63, 94],
-      glowActive: [251, 146, 92],
-      groove: 'rgba(64,10,28,',
-    },
-    limbScale: {
-      deltoids: .85,
-      biceps: .83,
-      triceps: .83,
-      forearm: .82,
-      quadriceps: .97,
-      hamstring: .98,
-      adductors: .96,
-      'hip-flexors': .95,
-      gluteal: 1.16,
-      calves: .92,
-      tibialis: .90,
-    },
-    trunk: {
-      // Female upper-pectoral / clavicular fan seated naturally above the bust line
-      chest: [
-        { x: .10, y: .06, u: .90, v: .10, r: .048, shape: 'fan', taper: .46 },
-        { x: .12, y: .16, u: .88, v: .14, r: .052, shape: 'fan', taper: .40 },
-      ],
-      trapezius: [
-        { x: .10, y: -.10, u: .88, v: .05, r: .066, shape: 'fan', taper: .42 },
-        { x: .08, y: .05, u: .62, v: .20, r: .052, shape: 'fan', taper: .52 },
-      ],
-      'upper-back': [
-        { x: .28, y: .58, u: .86, v: .13, r: .102, shape: 'fan', taper: .48 },
-        { x: .34, y: .36, u: .84, v: .09, r: .078, shape: 'fan', taper: .46 },
-      ],
-      'lower-back': [
-        { x: .21, y: .50, u: .23, v: .94, r: .072, shape: 'fusiform' },
-      ],
-      obliques: [
-        { x: .86, y: .39, u: .78, v: .86, r: .068, shape: 'ribbon' },
-      ],
-      serratus: [
-        { x: .87, y: .27, u: .65, v: .36, r: .030, shape: 'teardrop' },
-        { x: .87, y: .36, u: .65, v: .45, r: .030, shape: 'teardrop' },
-      ],
-      // Sleek elongated athletic rectus abdominis lines following an hourglass waist
-      abs: [
-        { x: .21, y: .34, u: .19, v: .61, r: .060, shape: 'ribbon' },
-        { x: .19, y: .62, u: .16, v: .89, r: .056, shape: 'teardrop' },
-      ],
-    },
-  },
-}
-
-// Cool anatomical cyan-teal palette for secondary / stabilizer muscles so they clearly
-// complement primary crimson target muscles without competing for visual focus.
-const SECONDARY_PALETTE = {
-  deep: [10, 52, 74],
-  edge: [14, 92, 124],
-  mid: [34, 168, 206],
-  active: [56, 208, 238],
-  hot: [186, 244, 255],
-  glow: [34, 211, 238],
-  glowActive: [103, 232, 249],
-  groove: 'rgba(8,40,62,',
-}
-
-// Nominal anatomical limb-to-torso ratios so foreshortened limbs keep true girth.
-const BONE_RATIO = {
-  arm: .58,
-  forearm: .50,
-  thigh: .82,
-  shin: .78,
-}
+import { BODY_PROFILES, SECONDARY_PALETTE, BONE_RATIO } from './muscle-overlay-profiles.js'
+export { BODY_PROFILES } from './muscle-overlay-profiles.js'
+import { detectBodyFacing, isMuscleVisibleFromFacing, getHiddenMuscleHint } from './muscle-facing.js'
+export { detectBodyFacing, isMuscleVisibleFromFacing, getHiddenMuscleHint }
 
 function clamp(v, min, max) {
   return Math.max(min, Math.min(max, v))
@@ -682,224 +543,22 @@ function drawLimbGroup(ctx, key, offset, point, bodyInfo, profile, mirrored, int
     return
   }
 
-  if (key === 'quadriceps' || key === 'hamstring' || key === 'adductors' || key === 'hip-flexors' || key === 'gluteal') {
-    const hip = point(23 + offset)
-    const knee = point(25 + offset)
-    if (!hip || !knee) return
-    const ankle = point(27 + offset)
-    const farHip = point(24 - offset)
-    const boneLen = Math.hypot(knee.x - hip.x, knee.y - hip.y)
-    if (boneLen < 8) return
-    const girth = limbGirthBasis(boneLen, bodyInfo.scale, BONE_RATIO.thigh)
-    let outX = -(knee.y - hip.y) / boneLen * outSign
-    let outY = (knee.x - hip.x) / boneLen * outSign
-    if (farHip) {
-      const ox = hip.x - farHip.x
-      const oy = hip.y - farHip.y
-      const oLen = Math.hypot(ox, oy)
-      if (oLen > 8) { outX = ox / oLen; outY = oy / oLen }
-    }
-    // Knee bends posteriorly (invertBend = true -> ant points toward quadriceps)
-    const ant = limbNormal(hip, knee, ankle, true, facingSign ?? outSign, bodyInfo.torsoTurn)
-    const aw = ant.weight
-
-    if (key === 'quadriceps') {
-      // Rectus femoris (central anterior spindle)
-      head(
-        segmentPoint(hip, knee, .04, ant.x, ant.y, girth * .045 * aw),
-        segmentPoint(hip, knee, .90, ant.x, ant.y, girth * .025 * aw),
-        girth * .092,
-        { shape: 'fusiform' },
-      )
-      // Vastus lateralis (sweeping outer quad)
-      head(
-        segmentPoint(hip, knee, .08, outX * .82 + ant.x * .35 * aw, outY * .82 + ant.y * .35 * aw, girth * .095),
-        segmentPoint(hip, knee, .86, outX * .55 + ant.x * .25 * aw, outY * .55 + ant.y * .25 * aw, girth * .055),
-        girth * .108,
-        { shape: 'teardrop' },
-      )
-      // Vastus medialis oblique (VMO teardrop above inner knee)
-      head(
-        segmentPoint(hip, knee, .36, -outX * .78 + ant.x * .35 * aw, -outY * .78 + ant.y * .35 * aw, girth * .078),
-        segmentPoint(hip, knee, .93, -outX * .48 + ant.x * .25 * aw, -outY * .48 + ant.y * .25 * aw, girth * .045),
-        girth * .090,
-        { shape: 'teardrop' },
-      )
-      return
-    }
-
-    if (key === 'hamstring') {
-      const postShift = girth * .065 * Math.max(.35, aw)
-      const latShift = girth * .036 * (1 - aw * .4)
-      // Biceps femoris (lateral posterior)
-      head(
-        segmentPoint(hip, knee, .08, -ant.x * postShift + outX * latShift, -ant.y * postShift + outY * latShift, 1),
-        segmentPoint(hip, knee, .88, -ant.x * postShift * .55 + outX * latShift * .5, -ant.y * postShift * .55 + outY * latShift * .5, 1),
-        girth * .095,
-        { shape: 'fusiform' },
-      )
-      // Semitendinosus (medial posterior)
-      head(
-        segmentPoint(hip, knee, .10, -ant.x * postShift - outX * latShift, -ant.y * postShift - outY * latShift, 1),
-        segmentPoint(hip, knee, .86, -ant.x * postShift * .55 - outX * latShift * .5, -ant.y * postShift * .55 - outY * latShift * .5, 1),
-        girth * .088,
-        { shape: 'fusiform' },
-      )
-      return
-    }
-
-    if (key === 'gluteal') {
-      const isFemale = profile === BODY_PROFILES.female
-      // Gluteus maximus (rounded posterior-lateral fan)
-      head(
-        segmentPoint(hip, knee, isFemale ? -.18 : -.16, -outX * .35 - ant.x * .55, -outY * .35 - ant.y * .55, girth * .085),
-        segmentPoint(hip, knee, isFemale ? .26 : .22, outX * .45 - ant.x * .48, outY * .45 - ant.y * .48, girth * .075),
-        girth * (isFemale ? .165 : .145),
-        { shape: 'fan', taper: isFemale ? .68 : .56, tendonStart: false },
-      )
-      // Gluteus medius (upper outer hip shelf)
-      head(
-        segmentPoint(hip, knee, -.20, outX * .55, outY * .55, girth * .065),
-        segmentPoint(hip, knee, .08, outX * .72, outY * .72, girth * .085),
-        girth * (isFemale ? .110 : .092),
-        { shape: 'teardrop', tendonStart: false },
-      )
-      return
-    }
-
-    if (key === 'adductors') {
-      head(
-        segmentPoint(hip, knee, .02, -outX, -outY, girth * .095),
-        segmentPoint(hip, knee, .68, -outX, -outY, girth * .045),
-        girth * .095,
-        { shape: 'fan', taper: .42 },
-      )
-      return
-    }
-
-    // hip-flexors (iliopsoas / TFL)
-    head(
-      segmentPoint(hip, knee, -.10, ant.x * .45 - outX * .25, ant.y * .45 - outY * .25, girth * .05),
-      segmentPoint(hip, knee, .32, ant.x * .35 + outX * .15, ant.y * .35 + outY * .15, girth * .03),
-      girth * .100,
-      { shape: 'teardrop' },
-    )
-    return
-  }
-
-  if (key === 'calves' || key === 'tibialis') {
-    const knee = point(25 + offset)
-    const ankle = point(27 + offset)
-    if (!knee || !ankle) return
-    const hip = point(23 + offset)
-    const heel = point(29 + offset)
-    const foot = point(31 + offset)
-    const boneLen = Math.hypot(ankle.x - knee.x, ankle.y - knee.y)
-    if (boneLen < 8) return
-    const girth = limbGirthBasis(boneLen, bodyInfo.scale, BONE_RATIO.shin)
-    const px = -(ankle.y - knee.y) / boneLen * outSign
-    const py = (ankle.x - knee.x) / boneLen * outSign
-    const post = shinPosteriorNormal(knee, ankle, hip, heel, foot, -(facingSign ?? outSign), bodyInfo.torsoTurn)
-    const pw = post.weight
-
-    if (key === 'calves') {
-      // Twin gastrocnemius heads tapering into the Achilles tendon
-      const postShift = girth * .06 * Math.max(.35, pw)
-      const latShift = girth * .038 * (1 - pw * .4)
-      // Medial head (slightly fuller & lower)
-      head(
-        segmentPoint(knee, ankle, .08, -px * latShift + post.x * postShift, -py * latShift + post.y * postShift, 1),
-        segmentPoint(knee, ankle, .64, -px * latShift * .25 + post.x * postShift * .5, -py * latShift * .25 + post.y * postShift * .5, 1),
-        girth * .086,
-        { shape: 'teardrop' },
-      )
-      // Lateral head (slightly higher)
-      head(
-        segmentPoint(knee, ankle, .05, px * latShift + post.x * postShift, py * latShift + post.y * postShift, 1),
-        segmentPoint(knee, ankle, .58, px * latShift * .25 + post.x * postShift * .5, py * latShift * .25 + post.y * postShift * .5, 1),
-        girth * .080,
-        { shape: 'teardrop' },
-      )
-      return
-    }
-
-    // tibialis anterior
-    const antShift = girth * .045 * Math.max(.3, pw)
-    head(
-      segmentPoint(knee, ankle, .10, px * girth * .018 - post.x * antShift, py * girth * .018 - post.y * antShift, 1),
-      segmentPoint(knee, ankle, .86, px * girth * .008 - post.x * antShift * .6, py * girth * .008 - post.y * antShift * .6, 1),
-      girth * .078,
-      { shape: 'ribbon' },
-    )
-  }
-}
-
-const POSTERIOR_ONLY = new Set(['upper-back', 'lower-back', 'gluteal', 'hamstring', 'calves', 'triceps'])
-const ANTERIOR_ONLY = new Set(['chest', 'abs', 'serratus', 'quadriceps', 'hip-flexors', 'tibialis', 'biceps'])
-
-/**
- * Determine whether the athlete is facing the camera ('front'), turned away ('back'),
- * or in side profile ('side') using raw (un-mirrored) MediaPipe landmark chirality:
- * facing camera => anatomical left (11/23) sits at larger x than right (12/24).
- */
-export function detectBodyFacing(landmarks) {
-  if (!landmarks) return 'unknown'
-  const lSh = landmarks[11]
-  const rSh = landmarks[12]
-  const lHip = landmarks[23]
-  const rHip = landmarks[24]
-  const nose = landmarks[0]
-
-  const isVis = (p, min = 0.5) => Boolean(p && (p.visibility ?? 1) >= min)
-
-  const torsoSamples = []
-  if (isVis(lSh) && isVis(lHip)) torsoSamples.push(Math.hypot(lSh.x - lHip.x, lSh.y - lHip.y))
-  if (isVis(rSh) && isVis(rHip)) torsoSamples.push(Math.hypot(rSh.x - rHip.x, rSh.y - rHip.y))
-  const torsoH = torsoSamples.length ? torsoSamples.reduce((a, b) => a + b, 0) / torsoSamples.length : null
-
-  const shoulderDx = isVis(lSh) && isVis(rSh) ? lSh.x - rSh.x : null
-  const hipDx = isVis(lHip) && isVis(rHip) ? lHip.x - rHip.x : null
-  const shoulderW = shoulderDx != null ? Math.abs(shoulderDx) : null
-
-  if (torsoH && shoulderW != null && shoulderW / Math.max(torsoH * .60, 1e-4) < .62) {
-    return 'side'
-  }
-
-  let frontScore = 0
-  let backScore = 0
-  if (shoulderDx != null && Math.abs(shoulderDx) > .03) {
-    if (shoulderDx > 0) frontScore += 2
-    else backScore += 2
-  }
-  if (hipDx != null && Math.abs(hipDx) > .025) {
-    if (hipDx > 0) frontScore += 1
-    else backScore += 1
-  }
-  if (nose && isVis(lSh) && isVis(rSh) && Number.isFinite(nose.z) && Number.isFinite(lSh.z) && Number.isFinite(rSh.z)) {
-    const shMidZ = (lSh.z + rSh.z) / 2
-    if (nose.z < shMidZ - .04) frontScore += 1
-    else if (nose.z > shMidZ + .04) backScore += 1
-  }
-
-  if (frontScore >= 2 && frontScore > backScore) return 'front'
-  if (backScore >= 2 && backScore > frontScore) return 'back'
-  return 'unknown'
-}
-
-export function isMuscleVisibleFromFacing(key, facing = 'unknown') {
-  if (facing === 'front' && POSTERIOR_ONLY.has(key)) return false
-  if (facing === 'back' && ANTERIOR_ONLY.has(key)) return false
-  return true
-}
-
-export function getHiddenMuscleHint(keys = [], facing = 'unknown') {
-  if (!keys?.length || (facing !== 'front' && facing !== 'back')) return null
-  const hidden = keys.filter(key => !isMuscleVisibleFromFacing(key, facing))
-  if (!hidden.length) return null
-  const hasVisible = keys.some(key => isMuscleVisibleFromFacing(key, facing))
-  if (hasVisible) return null
-  if (facing === 'front') return t('To see back muscles, face away or turn sideways.')
-  return t('To see front muscles, face the camera or turn sideways.')
+  drawLegMuscleGroup({
+    key,
+    offset,
+    point,
+    bodyInfo,
+    profile,
+    outSign,
+    facingSign,
+    head,
+    segmentPoint,
+    limbGirthBasis,
+    limbNormal,
+    shinPosteriorNormal,
+    BONE_RATIO,
+    BODY_PROFILES,
+  })
 }
 
 export function drawMuscles(ctx, pose, primary, side, mirrored, pulse, video, body = 'male', secondary = [], athleteProfile = null) {

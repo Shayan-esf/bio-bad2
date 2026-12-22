@@ -12,8 +12,9 @@ import {
   DEFAULT_SUBSCRIPTION,
   effectiveSubscription,
 } from '../lib/subscription.js'
-import SubPageHeader from '@shared/ui/SubPageHeader.jsx'
+import PageHeader from '@shared/ui/PageHeader.jsx'
 import Icon from '@shared/ui/Icon.jsx'
+import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
 import SubscriptionHeroSection from './SubscriptionHeroSection.jsx'
 import SubscriptionVoucherCouponSection from './SubscriptionVoucherCouponSection.jsx'
 import SubscriptionPlanCard from './SubscriptionPlanCard.jsx'
@@ -124,10 +125,12 @@ export default function SubscriptionPlansView() {
       }}
     >
       {/* 1. Header Navigation */}
-      <SubPageHeader
+      <PageHeader
         title={t("Subscription Plans")}
-        backLabel={t("Back")}
+        icon="subscriptionGem"
+        iconColor="purple"
         onBack={() => nav(-1)}
+        backAriaLabel={t("Back")}
       />
 
       {/* 2. Hero Gem & Billing Cycle */}
@@ -143,7 +146,7 @@ export default function SubscriptionPlansView() {
         <div className="p-3.5 mb-3 rounded-2xl bg-gradient-to-r from-amber-500/15 to-orange-500/15 border border-amber-500/30 flex items-center justify-between gap-3 shadow-xs">
           <div className="flex items-center gap-2.5">
             <span className="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-500 flex items-center justify-center shrink-0">
-              <Icon name="gift" style={{ fontSize: 16 }} />
+              <IllustratedIcon name="subscriptionGift" size={24} />
             </span>
             <div>
               <div className="text-[12.5px] font-extrabold text-amber-600 dark:text-amber-400">
@@ -246,7 +249,7 @@ export default function SubscriptionPlansView() {
             onClick={() => setReceiptOpen(true)}
             className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[var(--acc)] text-[13px] font-extrabold text-[var(--on-acc)] shadow-[0_10px_24px_-14px_var(--acc)] transition-transform active:scale-[0.98]"
           >
-            <Icon name="camera" className="text-[16px]" />
+            <IllustratedIcon name="billingReceipt" size={23} />
             <span>{t("Pay by bank transfer receipt")}</span>
           </button>
         </div>

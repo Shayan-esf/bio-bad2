@@ -13,6 +13,7 @@ import { openExerciseFilterSheet } from '@domains/exercises/components/ExerciseF
 import { equipmentProfileSheet } from '@app/sheets.jsx'
 import { Button } from '@shared/ui/controls.jsx'
 import Icon from '@shared/ui/Icon.jsx'
+import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
 
 // Sub-features
 import CatalogPromoSlider from '@domains/exercises/components/CatalogPromoSlider.jsx'
@@ -234,9 +235,17 @@ export default function ExercisesView() {
           aria-label={t('Search exercises…')}
           aria-expanded={searchOpen || !!q}
           title={t('Search exercises…')}
-          className={`iconbtn ${searchOpen || q ? 'on' : ''}`}
+          className={`inline-flex h-10 w-10 items-center justify-center rounded-2xl border transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--brand-blue)] cursor-pointer ${
+            searchOpen || q
+              ? 'bg-[var(--primary-action,#0a090a)] text-[var(--on-primary,#ffffff)] border-transparent dark:bg-white dark:text-[#0a090a]'
+              : 'bg-[#F7F7F7] dark:bg-[var(--surface-2)] border-[var(--sep)] text-[var(--label-2)] hover:text-[var(--label-1)]'
+          }`}
         >
-          <Icon name={searchOpen && !q ? 'xmark' : 'magnifier'} />
+          {searchOpen && !q ? (
+            <Icon name="xmark" size={18} />
+          ) : (
+            <IllustratedIcon name="searchBlue" size={26} />
+          )}
         </button>
       </header>
 

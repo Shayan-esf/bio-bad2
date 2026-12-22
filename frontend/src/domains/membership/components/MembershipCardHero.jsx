@@ -1,5 +1,6 @@
 import { t } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
+import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
 import QrCanvas from '@shared/ui/qr/QrCanvas.jsx'
 import { toPersianDigits, formatPersianDateShort } from '@shared/lib/i18n/persian-date.js'
 
@@ -72,7 +73,7 @@ export default function MembershipCardHero({
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', zIndex: 2 }}>
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
-                  <span style={{ fontSize: 13, color: tierConfig.chipColor }}>✦</span>
+                  <IllustratedIcon name="gymMembership" size={25} className="shrink-0" />
                   <h2 style={{ margin: 0, fontSize: 16, fontWeight: 700, letterSpacing: '-0.02em', color: '#F8FAFC' }}>
                     {membership.gymName}
                   </h2>

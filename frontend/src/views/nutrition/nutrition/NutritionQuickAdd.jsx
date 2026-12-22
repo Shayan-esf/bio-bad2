@@ -101,6 +101,7 @@ export default function NutritionQuickAdd({ isFa, presets, onAdd }) {
       <CardHeader
         title={t("Quick add")}
         icon="foodQuickAdd"
+        style={{ '--card-header-glyph-size': '34px' }}
         tone="blue"
         showOpen={false}
       />

@@ -98,6 +98,14 @@ export default function VisionSetReview({ summary, onCorrectReps }) {
             </span>
           )}
           {!hasScore && <span className="text-slate-300">{t('Full-set form cannot be evaluated')}</span>}
+          {summary.calibrationConfidence === 'low' && (
+            <span
+              data-testid="vision-calibration-warning"
+              className="rounded-full border border-amber-400/30 bg-amber-500/10 px-2.5 py-0.5 text-amber-200"
+            >
+              {t('Reference angle limited — prioritize rep count')}
+            </span>
+          )}
           {hasTempo && (
             <span dir="ltr" className="rounded-full border border-white/12 bg-white/5 px-2.5 py-0.5 tabular-nums text-slate-200">
               ↑{avgWork}s · ↓{avgLower}s

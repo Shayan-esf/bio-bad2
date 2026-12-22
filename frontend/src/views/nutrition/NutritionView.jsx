@@ -41,6 +41,7 @@ import './nutrition/nutrition-detail.css'
 
 const MedicationSection = lazy(() => import('./nutrition/MedicationSection.jsx'))
 const MedicationDailyLog = lazy(() => import('./nutrition/MedicationDailyLog.jsx'))
+const MedicationAdherenceCard = lazy(() => import('./nutrition/MedicationAdherenceCard.jsx'))
 const QUICK_ADD_IDS = ['whey', 'eggs', 'chicken', 'yogurt_greek', 'creatine']
 const greekYogurt = FOOD_DATABASE.find(food => food.id === 'yogurt_greek')
 
@@ -195,7 +196,7 @@ export default function NutritionView() {
     <div className="nutrition-detail narrow pb-28 relative isolate min-h-screen">
       {/* 1. Universal Centralized Page Header */}
       <PageHeader
-        title={t("Nutrition")}
+        title={isFa ? 'تغذیه و دارو' : 'Nutrition & Meds'}
         icon="pill"
         subtitle={t("Log intake and track targets")}
         iconColor="blue"
@@ -272,12 +273,9 @@ export default function NutritionView() {
           />
 
           <section className="card mb-4 rounded-2xl p-4">
-            <div className="mb-3 flex items-center gap-2">
+            <div className="mb-3 flex items-center gap-2.5">
               <CardIcon name="utensils" tone="blue" size="md" />
-              <div>
-                <h2 className="m-0 text-sm font-extrabold">{t("Nutrition tools")}</h2>
-                <p className="m-0 mt-0.5 text-xs text-[var(--label-2)]">{t("Log water and calories or manage your meal plan")}</p>
-              </div>
+              <h2 className="m-0 text-[18px] font-extrabold">{t("Nutrition tools")}</h2>
             </div>
             <div className="grid grid-cols-2 gap-2">
               {[
@@ -305,6 +303,9 @@ export default function NutritionView() {
       {/* Tab 2: Analytics & Trends */}
       {activeTab === 'analytics' && (
         <>
+          <Suspense fallback={null}>
+            <MedicationAdherenceCard todayIso={today} isFa={isFa} />
+          </Suspense>
           <NutritionAnalyticsSection
             nutritionState={S?.nutrition}
             targetProtein={targetProtein}

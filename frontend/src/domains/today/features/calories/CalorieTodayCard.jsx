@@ -72,6 +72,7 @@ export default function CalorieTodayCard({ S, todayISO = localTodayISO(), showOp
         title={t("Calories")}
         icon="calorieFood"
         tone="mint"
+        style={{ '--card-header-glyph-size': '34px' }}
         showOpen={showOpen}
         openLabel={t("View calorie details")}
         openButtonProps={{ as: Link, to: '/calories' }}

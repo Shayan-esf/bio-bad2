@@ -3,6 +3,7 @@ import React from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { ADDON_ACCESS } from '@domains/addons/lib/addons-data.js'
 import { addonStatusOf, ADDON_STATUS } from '@domains/addons/lib/addon-store.js'
+import AddonArtwork from './AddonArtwork.jsx'
 
 export default function AddonMarketCard({
   addon,
@@ -19,7 +20,6 @@ export default function AddonMarketCard({
 
   const name = isFa ? addon.name : addon.englishName
   const primaryColor = addon.colors?.[0] || '#0284C7'
-  const secondaryColor = addon.colors?.[1] || primaryColor
   const detailsLabel = t("Details")
   const actionLabel = hasAccess
     ? (t("Activate"))
@@ -28,13 +28,8 @@ export default function AddonMarketCard({
   return (
     <article
       dir={isFa ? 'rtl' : 'ltr'}
-      className="card !m-0 !border-0 !p-4 group relative isolate text-start transition-opacity active:opacity-95"
-      style={{
-        '--card-glow-1': `color-mix(in srgb, ${primaryColor} 20%, transparent)`,
-        '--card-glow-2': `color-mix(in srgb, ${primaryColor} 6%, transparent)`,
-        '--card-glow-1-dark': `color-mix(in srgb, ${primaryColor} 16%, transparent)`,
-        '--card-glow-2-dark': `color-mix(in srgb, ${primaryColor} 5%, transparent)`,
-      }}
+      className="addon-market-card"
+      style={{ '--addon-color': primaryColor }}
     >
       <button
         type="button"
@@ -43,14 +38,8 @@ export default function AddonMarketCard({
         className="absolute inset-0 z-10 cursor-pointer rounded-3xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
       />
 
-      <div className="flex items-start gap-3.5">
-        <div
-          aria-hidden="true"
-          className="grid size-11 shrink-0 place-items-center rounded-2xl text-white shadow-xs"
-          style={{ background: `linear-gradient(135deg, ${primaryColor}, ${secondaryColor})` }}
-        >
-          <Icon name={addon.icon || 'sparkles'} size={20} />
-        </div>
+      <div className="addon-market-card-body">
+        <AddonArtwork id={addon.id} icon={addon.icon} size={60} />
 
         <div className="min-w-0 flex-1">
           <h3 className="m-0 break-words text-[14px] font-extrabold leading-snug text-[var(--label)] sm:text-[15px]">
@@ -62,15 +51,15 @@ export default function AddonMarketCard({
         </div>
       </div>
 
-      <div className="mt-3.5 pt-3 border-t border-black/[0.05] dark:border-white/[0.08] flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+      <div className="addon-market-card-footer">
         <div className="flex min-w-0 flex-wrap items-center gap-2 text-[11px]">
           {isActive ? (
             <span className="rounded-lg bg-emerald-500/12 px-2.5 py-1 font-bold text-emerald-700 dark:text-emerald-300">
-              {t("Active")}
+              {isFa ? 'فعال' : t("Active")}
             </span>
           ) : isDisabled ? (
             <span className="rounded-lg bg-[var(--surface-2)] px-2.5 py-1 font-bold text-[var(--label-2)]">
-              {t("Off")}
+              {isFa ? 'خاموش' : t("Off")}
             </span>
           ) : (
             <span className="rounded-lg px-2.5 py-1 font-bold" style={{ background: accessMeta.bg, color: accessMeta.color }}>
@@ -95,7 +84,7 @@ export default function AddonMarketCard({
             type="button"
             aria-label={`${actionLabel} ${name}`}
             onClick={onQuickActivate}
-            className={`relative z-20 inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl px-3.5 text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 ${
+            className={`relative z-20 inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-xl px-3.5 text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 ${
               hasAccess
                 ? 'bg-sky-500/12 text-sky-700 hover:bg-sky-500/18 dark:text-sky-300'
                 : 'bg-[var(--surface-2)] text-[var(--label-2)] hover:bg-[var(--surface-3)]'

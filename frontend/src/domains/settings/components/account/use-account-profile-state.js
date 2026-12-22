@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo, useCallback } from 'react'
 import {
+  DEFAULT_AVATAR_ID,
   profileOf,
   withProfileUpdated,
   calculateProfileCompletion,
@@ -18,7 +19,7 @@ export function useAccountProfileState({ S, user, update }) {
   const [gender, setGender] = useState(currentProfile.gender || 'male')
   const [country, setCountry] = useState(currentProfile.country || 'ایران')
   const [city, setCity] = useState(currentProfile.city || '')
-  const [avatarId, setAvatarId] = useState(currentProfile.avatarId || 'gym_titan')
+  const [avatarId, setAvatarId] = useState(currentProfile.avatarId || DEFAULT_AVATAR_ID)
   const [photoUrl, setPhotoUrl] = useState(currentProfile.photoUrl || '')
   const [mascotName, setMascotName] = useState(currentProfile.mascotName || 'فندق')
   const [mascotColor, setMascotColor] = useState(currentProfile.mascotColor || 'blue')
@@ -72,7 +73,7 @@ export function useAccountProfileState({ S, user, update }) {
     setGender(p.gender || 'male')
     setCountry(p.country || 'ایران')
     setCity(p.city || '')
-    setAvatarId(p.avatarId || 'gym_titan')
+    setAvatarId(p.avatarId || DEFAULT_AVATAR_ID)
     setPhotoUrl(p.photoUrl || '')
     setMascotName(p.mascotName || 'فندق')
     setMascotColor(p.mascotColor || 'blue')

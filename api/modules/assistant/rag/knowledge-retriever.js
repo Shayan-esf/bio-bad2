@@ -4,6 +4,9 @@
  */
 
 import { LIBRARY, LIB_BY_ID } from '../../exercises/library.js';
+import { SPORTS_SCIENCE_KB, searchSportsScienceKB, formatSportsScienceChunks } from './sports-science-kb.js';
+
+export { SPORTS_SCIENCE_KB, searchSportsScienceKB, formatSportsScienceChunks };
 
 // Persian to English muscle mapping
 const MUSCLE_MAP = {
@@ -134,38 +137,9 @@ export function getSmartSubstitutions(query) {
 }
 
 /**
- * Retrieves a concise sports science reference block matching the query
+ * Retrieves concise, cited sports science reference blocks matching the query.
  */
-export function getSportsScienceKnowledgeChunk(query) {
-  const q = String(query || '').toLowerCase();
-  const chunks = [];
-
-  // Progressive Overload
-  if (q.includes('اضافه‌بار') || q.includes('وزنه') || q.includes('rir') || q.includes('rpe') || q.includes('استپ')) {
-    chunks.push(`
-[دانش علمی اضافه‌بار تدریجی و RIR]
-• پیشرفت دوگانه (Double Progression): ابتدا تکرارها در تمام ست‌ها تثبیت می‌شوند (مثلاً ۳ ست ۱۰ تکرار) و سپس بار وزنه ۲.۵ تا ۵ درصد اضافه می‌شود.
-• مقیاس RIR (تکرار ذخیره): در حرکات چندمفصلی RIR 1-2 (توقف ۱ الی ۲ تکرار قبل از واماندگی) و در حرکات ایزولیشن RIR 0 (واماندگی کامل).
-`.trim());
-  }
-
-  // Warmup & Ramp-up
-  if (q.includes('گرم') || q.includes('موبیلیتی') || q.includes('آماده‌سازی')) {
-    chunks.push(`
-[پروتکل گرم‌کردن و سِت‌های صعودی]
-• مرحله ۱: موبیلیتی دینامیک مفاصل اصلی (۴ دقیقه).
-• مرحله ۲: ست‌های صعودی رمپ‌آپ با ۵۰٪، ۷۵٪ و ۹۰٪ وزنه کاری با تکرارهای کم (۳-۱ تکرار) بدون تولید اسید لاکتیک.
-`.trim());
-  }
-
-  // Splits & Weekly Volume
-  if (q.includes('اسپلیت') || q.includes('برنامه') || q.includes('تقسیم') || q.includes('ppl')) {
-    chunks.push(`
-[طراحی اسپلیت و حجم بهینه هفتگی]
-• حجم هایپرتروفی: ۱۰ الی ۲۰ ست موثر به ازای هر گروه عضلانی در طول هفته.
-• فرکانس ایده‌آل: تحریک هر عضله ۲ بار در هفته برای دو برابر کردن بازه‌های سنتز پروتئین عضلانی (MPS).
-`.trim());
-  }
-
-  return chunks.join('\n\n');
+export function getSportsScienceKnowledgeChunk(query, options = {}) {
+  const matches = searchSportsScienceKB(query, { limit: options.limit ?? 3, category: options.category ?? null });
+  return formatSportsScienceChunks(matches);
 }

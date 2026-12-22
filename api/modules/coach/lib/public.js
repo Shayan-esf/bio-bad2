@@ -95,6 +95,7 @@ export function createCoachPublic({
         { id: 'vip_coaching', title: 'کوچینگ VIP تمام‌عیار بیوپاد', price: c.vipPackagePrice || 2400000, period: 'ماهانه', desc: 'پایش بیومتریک روزانه، اصلاح هفتگی برنامه و چت مستقیم' },
       ],
       showInDedicatedSheet: c.showInDedicatedSheet !== false,
+      featured: Boolean(c.featured),
       solarEnabled: Boolean(c.solarEnabled),
       solarPublic: Boolean(c.solarPublic),
       features: c.features && typeof c.features === 'object' ? c.features : {},

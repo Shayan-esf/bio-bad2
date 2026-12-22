@@ -39,7 +39,7 @@ export default function DietRegimenTodayCard({ S, todayISO = localTodayISO(), vi
         <CardHeader
           title={t("Meal Plan")}
           subtitle={subtitle}
-          icon="clipboard"
+          icon="dietPlan"
           tone="emerald"
           openLabel={hasPlan
             ? (t("View meal plan"))

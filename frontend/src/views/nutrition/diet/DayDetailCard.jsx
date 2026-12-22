@@ -1,6 +1,7 @@
 import { WEEK_DAYS_FA } from '@domains/nutrition/lib/diet/diet-service.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import Icon from '@shared/ui/Icon.jsx'
+import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
 
 export function DayDetailCard({
   activeDayRegimen,
@@ -61,7 +62,7 @@ export function DayDetailCard({
               aria-label="کپی این روز به روزهای دیگر"
               className="flex min-h-10 cursor-pointer items-center gap-1 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] px-2.5 text-xs font-bold text-[var(--label-2)] transition-colors hover:border-emerald-500/30 hover:text-[var(--label)]"
             >
-              <Icon name="clipboard" size={13} />
+              <IllustratedIcon name="dietPlan" size={20} />
               <span className="hidden sm:inline">کپی</span>
             </button>
           )}

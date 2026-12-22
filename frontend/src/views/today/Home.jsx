@@ -10,6 +10,7 @@ import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { dayOverrideSheet, startFlow, beginWorkout } from '@app/sheets.jsx'
 import Icon from '@shared/ui/Icon.jsx'
+import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
 import ToolsShortcutPeek from '@domains/tools/components/ToolsShortcutPeek.jsx'
 import {
   HomeFolder,
@@ -301,24 +302,29 @@ export default function TodayView() {
             />
             <span className="flex h-full items-center justify-center text-base font-extrabold leading-none tabular-nums pt-1">{streakCount}</span>
           </button>
-          <button
-            className="iconbtn relative flex-none"
-            onClick={() => nav('/notifications')}
-            aria-label={t('Notifications')}
-            title={t('Notifications')}
-          >
-            <Icon name="bell" size={20} />
-            {hasNotifications && <span className="tab-dot" aria-hidden="true" />}
-          </button>
-          <button
-            className="iconbtn relative flex-none"
-            onClick={() => nav('/settings')}
-            aria-label={trouble ? t('Settings') + ', ' + t('Connection problem') : t('Settings')}
-            title={t('Settings')}
-          >
-            <Icon name="gear" size={20} />
-            {trouble && <span className="tab-dot" aria-hidden="true" />}
-          </button>
+          <div className="inline-flex items-center p-0.5 rounded-2xl bg-[#F7F7F7] dark:bg-[var(--surface-2)] border border-[var(--sep)]">
+            <button
+              type="button"
+              className="relative inline-flex h-9 w-9 items-center justify-center rounded-xl border-0 bg-transparent text-[var(--label-2)] transition-colors hover:bg-[var(--surface)]/75 hover:text-[var(--label-1)] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--brand-blue)] cursor-pointer"
+              onClick={() => nav('/notifications')}
+              aria-label={t('Notifications')}
+              title={t('Notifications')}
+            >
+              <IllustratedIcon name="homeBellBlue" size={24} />
+              {hasNotifications && <span className="tab-dot" aria-hidden="true" />}
+            </button>
+            <span className="h-4 w-px bg-[var(--sep)]" aria-hidden="true" />
+            <button
+              type="button"
+              className="relative inline-flex h-9 w-9 items-center justify-center rounded-xl border-0 bg-transparent text-[var(--label-2)] transition-colors hover:bg-[var(--surface)]/75 hover:text-[var(--label-1)] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--brand-blue)] cursor-pointer"
+              onClick={() => nav('/settings')}
+              aria-label={trouble ? t('Settings') + ', ' + t('Connection problem') : t('Settings')}
+              title={t('Settings')}
+            >
+              <IllustratedIcon name="homeGearBlue" size={24} />
+              {trouble && <span className="tab-dot" aria-hidden="true" />}
+            </button>
+          </div>
         </div>
       </header>
 

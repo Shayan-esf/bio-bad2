@@ -86,7 +86,7 @@ export default function ComprehensiveBodyAnalysisSheet({
 
   const [step, setStep] = useState(initialStep)
 
-  const { fields, draft, syncCurrentDataToStore } = useAnalysisForm({ currentProfile, update })
+  const { fields, draft, syncCurrentDataToStore } = useAnalysisForm({ S, currentProfile, update })
   const {
     setGender, setBirthDate, setHeightCm, setWeightKg, setTrainingExperience, setWorkoutDays,
   } = fields
@@ -268,7 +268,7 @@ export default function ComprehensiveBodyAnalysisSheet({
                 <Icon name="check" size={13} /> {t('Quick step complete')}
               </span>
               <h2 className="text-2xl font-black text-[var(--label)]">{t('Great start!')}</h2>
-              <p className="text-sm font-medium leading-7 text-[var(--label-2)]">{t('You completed the 7 quick questions. Finish the rest so BioPad can personalize your plan and recommendations.')}</p>
+              <p className="text-sm font-medium leading-7 text-[var(--label-2)]">{t('You completed the {0} quick questions. Finish the rest so BioPad can personalize your plan and recommendations.', fmtNum(QUICK_STEP_INDICES.length))}</p>
             </div>
 
             <div className="w-full rounded-3xl border border-sky-500/15 bg-sky-500/[0.06] p-4 text-start dark:bg-sky-400/[0.08]">
@@ -338,5 +338,5 @@ export function openMandatoryQuestionnaireSheet({ onComplete } = {}) {
   )
 }
 
-export { DEFERRED_STEPS, QUICK_STEP_INDICES, STEP_HEADERS, LIST_SELECTION_REACTIONS } from './comprehensive/step-presets.js'
+export { ADDONS_STEP_INDEX, DEFERRED_STEPS, QUICK_STEP_INDICES, STEP_HEADERS, LIST_SELECTION_REACTIONS } from './comprehensive/step-presets.js'
 export { PersianBirthDatePicker } from './comprehensive/fields.jsx'

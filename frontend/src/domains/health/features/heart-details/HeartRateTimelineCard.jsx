@@ -179,7 +179,7 @@ export default function HeartRateTimelineCard({
     <section className="p-4 sm:p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-white/10 shadow-xs text-start">
       {/* 1. Standardized Card Header with Accessible Range Tabs */}
       <HeartCardHeader
-        icon="heartPulse"
+        icon="heartRate"
         tone="rose"
         title={t("Heart Rate Timeline")}
         controls={

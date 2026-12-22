@@ -22,6 +22,14 @@ function scanItem(source, { id, foodId, barcode, grams, unit, icon, brand = '' }
     carbs: nut.carbs,
     fat: nut.fat,
     icon,
+    ...(source.ingredientsText ? { ingredientsText: source.ingredientsText } : {}),
+    ...(Array.isArray(source.allergensTags) && source.allergensTags.length ? { allergensTags: source.allergensTags } : {}),
+    ...(Array.isArray(source.tracesTags) && source.tracesTags.length ? { tracesTags: source.tracesTags } : {}),
+    ...(source.iranTrafficLight && Object.keys(source.iranTrafficLight).length ? { iranTrafficLight: source.iranTrafficLight } : {}),
+    ...(source.sodiumMgPer100g != null ? { sodiumMgPer100g: source.sodiumMgPer100g } : {}),
+    ...(source.sugarsPer100g != null ? { sugarsPer100g: source.sugarsPer100g } : {}),
+    ...(source.saturatedFatPer100g != null ? { saturatedFatPer100g: source.saturatedFatPer100g } : {}),
+    ...(source.transFatPer100g != null ? { transFatPer100g: source.transFatPer100g } : {}),
   }
 }
 
@@ -68,6 +76,8 @@ export function customBarcodeProduct(form, barcode) {
     carbsPer100g: carbs,
     fatPer100g: fat,
     servingGrams,
+    ...(Array.isArray(form.allergensTags) && form.allergensTags.length ? { allergensTags: form.allergensTags } : {}),
+    ...(form.iranTrafficLight && Object.keys(form.iranTrafficLight).length ? { iranTrafficLight: form.iranTrafficLight } : {}),
     source: 'user_contributed',
   }
 }

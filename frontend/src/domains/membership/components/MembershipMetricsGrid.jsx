@@ -1,5 +1,6 @@
 import { t } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
+import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { formatCurrencyToman } from '../lib/membership-model.js'
 
@@ -35,7 +36,7 @@ export default function MembershipMetricsGrid({
               fontSize: 14,
             }}
           >
-            <Icon name="figureStrength" />
+            <IllustratedIcon name="figureStrength" size={26} />
           </div>
         </div>
         <div style={{ marginTop: 8, display: 'flex', alignItems: 'baseline', gap: 6 }}>
@@ -95,7 +96,7 @@ export default function MembershipMetricsGrid({
               fontSize: 14,
             }}
           >
-            <Icon name="clock" />
+            <IllustratedIcon name="clock" size={26} />
           </div>
         </div>
         <div style={{ marginTop: 8, display: 'flex', alignItems: 'baseline', gap: 6 }}>
@@ -142,7 +143,7 @@ export default function MembershipMetricsGrid({
               fontSize: 14,
             }}
           >
-            <Icon name="warning" />
+            <IllustratedIcon name="warning" size={26} />
           </div>
         </div>
         <div style={{ marginTop: 8, display: 'flex', alignItems: 'baseline', gap: 6 }}>
@@ -179,7 +180,7 @@ export default function MembershipMetricsGrid({
               fontSize: 14,
             }}
           >
-            <Icon name="medal" />
+            <IllustratedIcon name="trophy" size={26} />
           </div>
         </div>
         <div style={{ marginTop: 8, fontSize: 17, fontWeight: 800, color: 'var(--label)' }}>

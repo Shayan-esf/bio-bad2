@@ -122,8 +122,11 @@ export default function AdminCommandPalette({
       onClick={onClose}
       style={{
         position: 'fixed',
-        inset: 0,
-        zIndex: 140,
+        top: 0,
+        right: 0,
+        bottom: 0,
+        left: 0,
+        zIndex: 90,
         background: 'rgba(10, 9, 10, 0.55)',
         backdropFilter: 'blur(4px)',
         display: 'flex',

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
 import Icon from '@shared/ui/Icon.jsx'
+import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -16,6 +17,7 @@ import {
   CartSheet
 } from '@domains/shop/index.js'
 import CheckoutSheet from '@domains/shop/components/CheckoutSheet.jsx'
+import ProductDetailTabs from './ProductDetailTabs.jsx'
 
 export default function ProductDetailView() {
   const { id } = useParams()
@@ -142,7 +144,7 @@ export default function ProductDetailView() {
   if (error || !product) {
     return (
       <div className="narrow py-20 text-center" dir="rtl">
-        <Icon name="package" size={44} className="mx-auto mb-3 text-[var(--label-3)]" />
+        <IllustratedIcon name="shopOrder" size={64} className="mx-auto mb-3 text-[var(--label-3)]" />
         <h3 className="text-[14px] font-black text-[var(--label)]">
           {error || 'کالای مورد نظر یافت نشد یا غیرفعال شده است'}
         </h3>
@@ -181,11 +183,11 @@ export default function ProductDetailView() {
 
   return (
     <div className="narrow pb-32 text-start" dir="rtl">
-      {/* Sticky Top Header */}
+      {/* Sticky Top Header — title fades in only after scrolling past hero */}
       <header
         className={`sticky top-0 z-30 -mx-4 -mt-[calc(var(--sat,0px)+var(--conn,0px)+var(--ghost,0px)+10px)] flex items-center justify-between gap-2 px-4 pb-2.5 pt-[calc(var(--sat,0px)+10px)] transition-all duration-200 ${
           isScrolled
-            ? 'border-b border-[var(--border)] bg-[var(--surface)]/70 shadow-xs backdrop-blur-xl dark:bg-[var(--surface)]/80'
+            ? 'border-b border-[var(--border)] bg-[var(--surface)]/85 shadow-xs backdrop-blur-xl'
             : 'border-b border-transparent bg-transparent'
         }`}
       >
@@ -193,68 +195,62 @@ export default function ProductDetailView() {
         <button
           type="button"
           onClick={() => (window.history.length > 1 ? nav(-1) : nav('/shop'))}
-          className="iconbtn"
+          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-[var(--sep)] bg-[#F7F7F7] text-[var(--label-2)] transition-colors hover:text-[var(--label)] dark:bg-[var(--surface-2)] cursor-pointer"
           title="بازگشت به فروشگاه"
           aria-label="بازگشت به فروشگاه"
         >
           <Icon name="chevronRight" size={18} />
         </button>
 
-        {/* Center Title & Category */}
-        <div className="min-w-0 flex-1 px-2 text-center">
-          <h1 className="m-0 truncate text-[13.5px] font-black leading-tight text-[var(--label)] sm:text-[14.5px]">
+        {/* Center Title (visible only on scroll to avoid duplicating hero title) */}
+        <div
+          className={`min-w-0 flex-1 px-1 text-center transition-opacity duration-200 ${
+            isScrolled ? 'opacity-100' : 'opacity-0 pointer-events-none'
+          }`}
+        >
+          <span className="block truncate text-[15px] font-black leading-tight text-[var(--label)]">
             {title || 'جزئیات کالا'}
-          </h1>
-          {categoryLabel && (
-            <span className="mt-0.5 block truncate text-[10.5px] font-medium text-[var(--label-3)]">
-              {categoryLabel}
-            </span>
-          )}
+          </span>
         </div>
 
-        {/* Actions */}
-        <div className="flex items-center gap-1.5 shrink-0">
+        {/* Clean Action Capsule */}
+        <div className="inline-flex shrink-0 items-center rounded-2xl border border-[var(--sep)] bg-[#F7F7F7] p-0.5 dark:bg-[var(--surface-2)]">
           {isAdmin && (
-            <button
-              type="button"
-              onClick={() => setAdminModalOpen(true)}
-              className="iconbtn text-purple-600 dark:text-purple-400 hover:bg-purple-500/10"
-              title="ویرایش کالا"
-              aria-label="ویرایش کالا"
-            >
-              <Icon name="pencil" size={15} />
-            </button>
+            <>
+              <button
+                type="button"
+                onClick={() => setAdminModalOpen(true)}
+                className="inline-flex h-9 w-9 items-center justify-center rounded-xl border-0 bg-transparent text-[var(--label-2)] transition-colors hover:bg-[var(--surface)]/75 hover:text-[var(--label)] cursor-pointer"
+                title="ویرایش کالا"
+                aria-label="ویرایش کالا"
+              >
+                <Icon name="pencil" size={15} />
+              </button>
+              <span className="h-4 w-px bg-[var(--sep)]" aria-hidden="true" />
+            </>
           )}
 
           <button
             type="button"
             onClick={() => setCartOpen(true)}
-            className="iconbtn relative"
+            className="relative inline-flex h-9 w-9 items-center justify-center rounded-xl border-0 bg-transparent text-[var(--label-2)] transition-colors hover:bg-[var(--surface)]/75 hover:text-[var(--label)] cursor-pointer"
             title="سبد خرید"
             aria-label="سبد خرید"
           >
-            <Icon name="shoppingBag" size={17} />
+            <IllustratedIcon name="shopCart" size={21} />
             {cartCount > 0 && (
-              <span className="absolute -top-1 -end-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[9px] font-black text-white">
+              <span className="absolute -top-0.5 -end-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[9px] font-black text-white">
                 {toPersianDigits(cartCount)}
               </span>
             )}
           </button>
 
-          <button
-            type="button"
-            onClick={() => nav('/shop/orders')}
-            className="iconbtn"
-            title="سفارش‌های من"
-            aria-label="سفارش‌های من"
-          >
-            <Icon name="package" size={17} />
-          </button>
+          <span className="h-4 w-px bg-[var(--sep)]" aria-hidden="true" />
 
           <button
             type="button"
             onClick={handleShare}
-            className="iconbtn"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border-0 bg-transparent text-[var(--label-2)] transition-colors hover:bg-[var(--surface)]/75 hover:text-[var(--label)] cursor-pointer"
             title="اشتراک‌گذاری کالا"
             aria-label="اشتراک‌گذاری کالا"
           >
@@ -263,10 +259,10 @@ export default function ProductDetailView() {
         </div>
       </header>
 
-      <div className="space-y-4 pt-3">
+      <div className="space-y-4 pt-2">
         {/* Main Product Hero Image & Gallery */}
-        <div className="space-y-2">
-          <div className="relative aspect-square w-full overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface-2)] shadow-sm">
+        <div className="space-y-2.5">
+          <div className="relative aspect-[4/3] max-h-[360px] w-full overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface-2)] shadow-xs">
             {activeImage ? (
               <img
                 src={activeImage}
@@ -275,31 +271,26 @@ export default function ProductDetailView() {
               />
             ) : (
               <div className="flex h-full w-full items-center justify-center text-[var(--label-3)]">
-                <Icon name="package" size={64} />
+                <IllustratedIcon name="shopOrder" size={84} />
               </div>
             )}
 
-            {/* Badges on image */}
-            <div className="absolute inset-x-3 top-3 flex items-start justify-between pointer-events-none">
-              <div className="flex flex-col gap-1 items-start">
-                {categoryLabel && (
-                  <span className="rounded-lg bg-black/65 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur-md">
-                    {categoryLabel}
-                  </span>
-                )}
-                {badge && (
-                  <span className="rounded-lg bg-emerald-600 px-2.5 py-1 text-[11px] font-black text-white shadow-xs">
+            {/* Minimal image badges (no duplicate category pill) */}
+            {(badge || discount > 0) && (
+              <div className="pointer-events-none absolute inset-x-3 top-3 flex items-start justify-between gap-2">
+                {badge ? (
+                  <span className="rounded-xl bg-emerald-600/95 px-2.5 py-1 text-[11px] font-black text-white shadow-xs backdrop-blur-xs">
                     {badge}
+                  </span>
+                ) : <span />}
+
+                {discount > 0 && (
+                  <span className="rounded-xl bg-rose-600/95 px-2.5 py-1 text-[11px] font-black text-white shadow-xs backdrop-blur-xs">
+                    {toPersianDigits(discount)}٪ تخفیف
                   </span>
                 )}
               </div>
-
-              {discount > 0 && (
-                <span className="rounded-xl bg-rose-600 px-2 py-0.5 text-[11px] font-black text-white shadow-xs">
-                  {toPersianDigits(discount)}٪ تخفیف
-                </span>
-              )}
-            </div>
+            )}
           </div>
 
           {/* Gallery Thumbnails Strip */}
@@ -323,37 +314,33 @@ export default function ProductDetailView() {
           )}
         </div>
 
-        {/* Product Brand & Title */}
-        <div>
-          {brand && (
-            <div className="flex items-center gap-2">
-              <span className="text-[11px] font-black tracking-widest text-[var(--label-3)] uppercase">
-                {brand}
-              </span>
-              <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-[9.5px] font-bold text-emerald-600 dark:text-emerald-400">
-                برند اصیل بین‌المللی
-              </span>
+        {/* Product Category, Brand & Title (single clear hierarchy) */}
+        <div className="space-y-2 px-0.5">
+          {(brand || categoryLabel) && (
+            <div className="flex flex-wrap items-center gap-2 text-[12.5px] font-bold text-[var(--label-3)]">
+              {categoryLabel && <span>{categoryLabel}</span>}
+              {brand && categoryLabel && <span aria-hidden="true">·</span>}
+              {brand && <span className="tracking-wider uppercase text-[var(--label-2)]">{brand}</span>}
             </div>
           )}
 
-          <h1 className="mt-1.5 text-[17px] font-black leading-snug text-[var(--label)]">
+          <h1 className="m-0 text-[22px] font-black leading-[1.4] text-[var(--label)]">
             {title}
           </h1>
 
           {titleEn && (
-            <p className="mt-0.5 text-[11.5px] font-medium text-[var(--label-3)]" dir="ltr">
+            <p className="m-0 text-[13px] font-medium text-[var(--label-3)]" dir="ltr">
               {titleEn}
             </p>
           )}
 
           {Array.isArray(tags) && tags.length > 0 && (
-            <div className="mt-2 flex flex-wrap gap-1.5">
-              {tags.map(tag => (
+            <div className="flex flex-wrap gap-1.5 pt-1">
+              {tags.slice(0, 4).map(tag => (
                 <span
                   key={tag?.id || tag?.label}
-                  className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--surface-2)] px-2 py-0.5 text-[9.5px] font-bold text-[var(--label-2)]"
+                  className="inline-flex items-center rounded-full bg-[var(--surface-2)] px-3 py-1 text-[12px] font-semibold text-[var(--label-2)]"
                 >
-                  <Icon name="tag" size={9} />
                   {tag?.label || tag?.id}
                 </span>
               ))}
@@ -363,16 +350,16 @@ export default function ProductDetailView() {
 
         {/* Interactive Flavors & Weights Selector */}
         {(flavors.length > 0 || weights.length > 0) && (
-          <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5 shadow-2xs space-y-3">
+          <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-2xs space-y-3.5">
             {flavors.length > 0 && (
               <div>
-                <div className="flex items-center justify-between text-[11px] font-bold">
+                <div className="flex items-center justify-between text-[13px] font-bold">
                   <span className="text-[var(--label-2)]">انتخاب طعم / رنگ:</span>
                   <span className="text-emerald-600 dark:text-emerald-400">
                     {selectedFlavor || flavors[0]}
                   </span>
                 </div>
-                <div className="mt-1.5 flex flex-wrap gap-1.5">
+                <div className="mt-2 flex flex-wrap gap-2">
                   {flavors.map((flv, idx) => {
                     const isSelected = (selectedFlavor || flavors[0]) === flv
                     return (
@@ -380,7 +367,7 @@ export default function ProductDetailView() {
                         key={idx}
                         type="button"
                         onClick={() => setSelectedFlavor(flv)}
-                        className={`rounded-xl border px-3 py-1.5 text-[11px] font-bold transition-all ${
+                        className={`rounded-xl border px-3.5 py-2 text-[13px] font-bold transition-all ${
                           isSelected
                             ? 'border-emerald-600 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 shadow-2xs'
                             : 'border-[var(--border)] bg-[var(--surface-2)] text-[var(--label-2)] hover:border-[var(--label-3)]'
@@ -396,13 +383,13 @@ export default function ProductDetailView() {
 
             {weights.length > 0 && (
               <div>
-                <div className="flex items-center justify-between text-[11px] font-bold">
+                <div className="flex items-center justify-between text-[13px] font-bold">
                   <span className="text-[var(--label-2)]">وزن / سایز / تعداد سروینگ:</span>
                   <span className="text-emerald-600 dark:text-emerald-400">
                     {selectedWeight || weights[0]}
                   </span>
                 </div>
-                <div className="mt-1.5 flex flex-wrap gap-1.5">
+                <div className="mt-2 flex flex-wrap gap-2">
                   {weights.map((w, idx) => {
                     const isSelected = (selectedWeight || weights[0]) === w
                     return (
@@ -410,7 +397,7 @@ export default function ProductDetailView() {
                         key={idx}
                         type="button"
                         onClick={() => setSelectedWeight(w)}
-                        className={`rounded-xl border px-3 py-1.5 text-[11px] font-bold transition-all ${
+                        className={`rounded-xl border px-3.5 py-2 text-[13px] font-bold transition-all ${
                           isSelected
                             ? 'border-emerald-600 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 shadow-2xs'
                             : 'border-[var(--border)] bg-[var(--surface-2)] text-[var(--label-2)] hover:border-[var(--label-3)]'
@@ -426,50 +413,36 @@ export default function ProductDetailView() {
           </div>
         )}
 
-        {/* Buy Box Card (Selected / Best Price Offer) */}
+        {/* Seller & Shipping Card (CTAs live cleanly in the sticky bottom bar) */}
         {selectedOffer ? (
-          <div className="relative overflow-hidden rounded-3xl border border-emerald-500/40 bg-gradient-to-br from-emerald-500/8 via-[var(--surface)] to-[var(--surface)] p-3.5 shadow-sm">
-            {/*
-              Seller identity: BioPad itself (platform offer) or a verified coach.
-              Both ship the item; checkout collects the address.
-            */}
+          <div className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-xs">
             {(() => {
               const isPlatform = selectedOffer.sellerType === 'platform' || selectedOffer.coachId === 'biopad'
-              const sellerName = isPlatform ? 'بیوپاد' : selectedOffer.coachName
-              const shortName = isPlatform
-                ? 'بیوپاد'
-                : String(selectedOffer.coachName || '').split('(')[0].trim() || 'فروشنده'
+              const sellerName = isPlatform ? 'فروش مستقیم بیوپاد' : selectedOffer.coachName
               const lowStock = Number(selectedOffer.stock) > 0 && Number(selectedOffer.stock) <= 5
 
               return (
-                <>
-                  <div className="flex items-start gap-2.5">
-                    <div className={`flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 bg-[var(--surface-2)] ${
-                      isPlatform ? 'border-blue-500/50 text-blue-600 dark:text-blue-400' : 'border-emerald-500 text-[var(--label-3)]'
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div className={`flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-[var(--surface-2)] ${
+                      isPlatform ? 'text-blue-600 dark:text-blue-400' : 'text-emerald-600 dark:text-emerald-400'
                     }`}>
                       {!isPlatform && selectedOffer.coachAvatar ? (
                         <img src={selectedOffer.coachAvatar} alt="" className="h-full w-full object-cover" />
                       ) : (
-                        <Icon name={isPlatform ? 'shield' : 'personCircle'} size={isPlatform ? 18 : 22} />
+                        <Icon name={isPlatform ? 'shield' : 'personCircle'} size={22} />
                       )}
                     </div>
 
-                    <div className="min-w-0 flex-1">
-                      <div className="truncate text-[13px] font-black text-[var(--label)]">{sellerName}</div>
-                      <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] font-bold text-[var(--label-3)]">
-                        <span className={`rounded-md px-1.5 py-0.5 text-[9px] font-black ${
-                          isPlatform
-                            ? 'bg-blue-500/10 text-blue-600 dark:text-blue-300'
-                            : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
-                        }`}>
-                          {isPlatform ? 'فروش مستقیم بیوپاد' : 'مربی رسمی'}
-                        </span>
-                        <span className="inline-flex items-center gap-0.5">
-                          <Icon name="bolt" size={10} className="text-amber-500" />
+                    <div className="min-w-0">
+                      <div className="truncate text-[15px] font-extrabold text-[var(--label)]">{sellerName}</div>
+                      <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[12.5px] font-medium text-[var(--label-2)]">
+                        <span className="inline-flex items-center gap-1">
+                          <Icon name="bolt" size={13} className="text-amber-500" />
                           <span>{selectedOffer.deliveryDays || '۱ تا ۳ روز کاری'}</span>
                         </span>
-                        <span className="inline-flex items-center gap-0.5">
-                          <Icon name="package" size={10} className="text-sky-500" />
+                        <span className="inline-flex items-center gap-1">
+                          <Icon name="package" size={13} className="text-sky-500" />
                           <span>
                             {Number(selectedOffer.shippingCost) > 0
                               ? `ارسال ${fmtToman(selectedOffer.shippingCost)}`
@@ -478,54 +451,20 @@ export default function ProductDetailView() {
                         </span>
                       </div>
                     </div>
-
-                    <div className="shrink-0 text-end">
-                      {discount > 0 && (
-                        <div className="flex items-center justify-end gap-1">
-                          <span className="rounded-md bg-rose-500/15 px-1.5 py-0.5 text-[9px] font-black text-rose-600 dark:text-rose-400">
-                            {toPersianDigits(discount)}٪
-                          </span>
-                          <span className="text-[10px] font-bold text-[var(--label-3)] line-through">
-                            {fmtToman(selectedOffer.originalPrice)}
-                          </span>
-                        </div>
-                      )}
-                      <div className="text-[18px] font-black text-emerald-600 dark:text-emerald-400">
-                        {fmtToman(selectedOffer.price)}
-                      </div>
-                      {lowStock && (
-                        <div className="text-[9px] font-bold text-amber-600 dark:text-amber-400">
-                          تنها {toPersianDigits(selectedOffer.stock)} عدد
-                        </div>
-                      )}
-                    </div>
                   </div>
 
-                  <div className="mt-3 flex gap-2">
-                    <button
-                      type="button"
-                      onClick={handleAddToCart}
-                      className="flex h-11 flex-1 items-center justify-center gap-1.5 rounded-2xl border-2 border-emerald-600 bg-emerald-500/10 text-[12px] font-black text-emerald-700 dark:text-emerald-300 transition-transform active:scale-[0.98]"
-                    >
-                      <Icon name="plus" size={14} />
-                      <span>افزودن به سبد</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleContactCoach(selectedOffer)}
-                      className="flex h-11 flex-[1.4] items-center justify-center gap-1.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 text-[12px] font-black text-white shadow-md shadow-emerald-600/25 transition-transform active:scale-[0.98]"
-                    >
-                      <Icon name="shoppingBag" size={15} />
-                      <span className="truncate">خرید مستقیم</span>
-                    </button>
-                  </div>
-                </>
+                  {lowStock && (
+                    <span className="shrink-0 rounded-full bg-amber-500/12 px-2.5 py-1 text-[11.5px] font-bold text-amber-700 dark:text-amber-300">
+                      فقط {toPersianDigits(selectedOffer.stock)} عدد
+                    </span>
+                  )}
+                </div>
               )
             })()}
           </div>
         ) : (
           <div className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 text-center shadow-xs">
-            <Icon name="package" size={30} className="mx-auto mb-2 text-[var(--label-3)]" />
+            <IllustratedIcon name="shopOrder" size={46} className="mx-auto mb-2 text-[var(--label-3)]" />
             <span className="text-[12.5px] font-bold text-[var(--label-2)]">
               این کالا فعلاً موجود نیست
             </span>
@@ -548,116 +487,45 @@ export default function ProductDetailView() {
           </div>
         )}
 
-        {/* Trust & Guarantee Badges Strip */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+        {/* Quiet 2x2 Trust Badges Grid */}
+        <div className="grid grid-cols-2 gap-2">
           {[
             ['checkCircle', 'اصالت تضمینی'],
-            ['bolt', 'ارسال توسط فروشنده'],
+            ['bolt', 'ارسال سریع فروشنده'],
             ['creditCard', 'پرداخت پس از تأیید'],
-            ['undo', 'ضمانت بازگشت']
+            ['undo', 'ضمانت بازگشت کالا']
           ].map(([icon, label]) => (
             <span
               key={label}
-              className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-[var(--surface-2)] px-2 py-1 text-[10px] font-bold text-[var(--label-2)]"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--surface-2)]/80 px-3 py-2.5 text-[12.5px] font-semibold text-[var(--label-2)]"
             >
-              <Icon name={icon} size={11} className="text-emerald-600 dark:text-emerald-400" />
-              <span>{label}</span>
+              <Icon name={icon} size={15} className="shrink-0 text-emerald-600 dark:text-emerald-400" />
+              <span className="truncate">{label}</span>
             </span>
           ))}
         </div>
 
-        {/* Content Tabs Navigation — supplement tabs only appear for supplements */}
-        {(() => {
-          const tabs = [
-            { id: 'info', label: 'مشخصات کالا' },
-            ...(supplementDetails
-              ? [
-                  { id: 'facts', label: 'ارزش غذایی' },
-                  { id: 'directions', label: 'نحوه مصرف' }
-                ]
-              : [])
-          ]
-
-          return (
-            <>
-              <div className="flex overflow-x-auto rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] p-1 text-[11.5px] font-bold">
-                {tabs.map(tab => (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setActiveTab(tab.id)}
-                    className={`flex-1 whitespace-nowrap rounded-xl px-3 py-2 text-center transition-all ${
-                      activeTab === tab.id
-                        ? 'bg-[var(--surface)] font-black text-[var(--label)] shadow-xs'
-                        : 'text-[var(--label-3)] hover:text-[var(--label)]'
-                    }`}
-                  >
-                    {tab.label}
-                  </button>
-                ))}
-              </div>
-
-              {activeTab === 'info' && (
-                <div className="space-y-3">
-                  {description && (
-                    <div className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-xs">
-                      <h4 className="text-[12px] font-black text-[var(--label)]">معرفی کالا</h4>
-                      <p className="mt-1.5 text-[11.5px] font-medium leading-relaxed text-[var(--label-2)]">
-                        {description}
-                      </p>
-                    </div>
-                  )}
-
-                  {supplementDetails && (
-                    <SupplementFactsTable supplementDetails={supplementDetails} />
-                  )}
-
-                  {specs.length > 0 && (
-                    <div className="overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface)] shadow-xs">
-                      <div className="border-b border-[var(--border)] px-4 py-2.5 text-[12px] font-black text-[var(--label)]">
-                        مشخصات فنی
-                      </div>
-                      <div className="divide-y divide-[var(--border)]">
-                        {specs.map((spec, idx) => (
-                          <div key={idx} className="flex items-center justify-between gap-3 px-4 py-2.5 text-[11.5px]">
-                            <span className="text-[var(--label-3)]">{spec.label || spec.key}</span>
-                            <span className="text-end font-bold text-[var(--label)]">{spec.value}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {!description && specs.length === 0 && !supplementDetails && (
-                    <div className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-5 text-center text-[11.5px] text-[var(--label-3)]">
-                      توضیحات تکمیلی برای این کالا ثبت نشده است.
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {activeTab === 'facts' && supplementDetails && (
-                <SupplementFactsTable supplementDetails={supplementDetails} />
-              )}
-
-              {activeTab === 'directions' && supplementDetails && (
-                <SupplementDirections supplementDetails={supplementDetails} specs={specs} />
-              )}
-            </>
-          )
-        })()}
+        <ProductDetailTabs
+          activeTab={activeTab}
+          setActiveTab={setActiveTab}
+          description={description}
+          specs={specs}
+          supplementDetails={supplementDetails}
+          SupplementFactsTable={SupplementFactsTable}
+          SupplementDirections={SupplementDirections}
+        />
 
         {/* Related products from the same category */}
         {related.length > 0 && (
           <div className="pt-2">
-            <div className="mb-2 flex items-center justify-between">
-              <h3 className="text-[12.5px] font-black text-[var(--label)]">کالاهای مشابه</h3>
+            <div className="mb-2.5 flex items-center justify-between">
+              <h3 className="text-[16px] font-black text-[var(--label)]">کالاهای مشابه</h3>
               <Link
                 to="/shop"
-                className="inline-flex items-center gap-0.5 text-[10.5px] font-black text-emerald-600 dark:text-emerald-400"
+                className="inline-flex items-center gap-0.5 text-[12.5px] font-bold text-emerald-600 dark:text-emerald-400"
               >
                 <span>همه کالاها</span>
-                <Icon name="chevronLeft" size={11} />
+                <Icon name="chevronLeft" size={13} />
               </Link>
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
@@ -669,39 +537,42 @@ export default function ProductDetailView() {
         )}
       </div>
 
-      {/* Sticky Bottom Action Bar for Mobile UX */}
+      {/* Single Authoritative Sticky Bottom Action Bar */}
       {selectedOffer && (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--border)] bg-[var(--surface)]/95 p-3 backdrop-blur-md shadow-xl">
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--border)] bg-[var(--surface)]/95 px-4 py-3 backdrop-blur-xl shadow-[0_-8px_24px_rgba(15,23,42,0.08)]">
           <div className="mx-auto flex max-w-md items-center justify-between gap-3">
-            <div>
-              <div className="flex items-center gap-1 text-[10px] font-bold text-[var(--label-3)]">
-                <span className={`h-1.5 w-1.5 rounded-full ${selectedOffer.sellerType === 'platform' || selectedOffer.coachId === 'biopad' ? 'bg-blue-500' : 'bg-emerald-500'}`} />
-                <span>
-                  فروشنده: {selectedOffer.sellerType === 'platform' || selectedOffer.coachId === 'biopad'
-                    ? 'بیوپاد'
-                    : selectedOffer.coachName}
-                </span>
-              </div>
-              <div className="text-[16px] font-black text-emerald-600 dark:text-emerald-400">
+            <div className="min-w-0">
+              {discount > 0 && (
+                <div className="flex items-center gap-1.5">
+                  <span className="text-[12px] font-semibold text-[var(--label-3)] line-through">
+                    {fmtToman(selectedOffer.originalPrice)}
+                  </span>
+                  <span className="rounded-md bg-rose-500/12 px-1.5 py-0.5 text-[11px] font-black text-rose-600 dark:text-rose-400">
+                    {toPersianDigits(discount)}٪
+                  </span>
+                </div>
+              )}
+              <div className="text-[19px] font-black tabular-nums text-[var(--label)]">
                 {fmtToman(selectedOffer.price)}
               </div>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex shrink-0 items-center gap-2">
               <button
                 type="button"
                 onClick={handleAddToCart}
-                className="flex h-11 w-11 items-center justify-center rounded-2xl border-2 border-emerald-600 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 active:scale-95 transition-transform"
+                className="flex h-12 w-12 items-center justify-center rounded-2xl border border-emerald-600/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 transition-transform active:scale-95 cursor-pointer"
                 title="افزودن به سبد خرید"
+                aria-label="افزودن به سبد خرید"
               >
-                <Icon name="plus" size={18} />
+                <Icon name="plus" size={20} />
               </button>
               <button
                 type="button"
                 onClick={() => handleContactCoach(selectedOffer)}
-                className="inline-flex h-11 items-center gap-1.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 px-4 text-[12px] font-black text-white shadow-md shadow-emerald-600/30 transition-transform active:scale-95"
+                className="inline-flex h-12 items-center gap-2 rounded-2xl bg-emerald-600 px-5 text-[14px] font-black text-white shadow-md shadow-emerald-600/25 transition-transform active:scale-95 cursor-pointer"
               >
-                <Icon name="shoppingBag" size={15} />
+                <Icon name="shoppingBag" size={17} />
                 <span>خرید مستقیم</span>
               </button>
             </div>

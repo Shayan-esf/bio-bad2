@@ -15,8 +15,8 @@ import {
   checkKneeValgus,
   checkElbowFlare,
   checkExcessiveLean,
-} from '../../frontend/src/lib/vision/biomechanics.js';
-import { RepCounterFSM, FSM_STATES } from '../../frontend/src/lib/vision/rep-counter-fsm.js';
+} from '../../frontend/src/domains/workout/lib/vision/biomechanics.js';
+import { RepCounterFSM, FSM_STATES } from '../../frontend/src/domains/workout/lib/vision/rep-counter-fsm.js';
 import { DEFAULT_RULES, findRuleForExercise } from '../modules/vision/rules.js';
 
 // ── 1. Geometric & Trigonometric Vector Calculations ──────────────────────────
@@ -219,7 +219,7 @@ test('RepCounterFSM: detects full Squat repetition sequence', () => {
   assert.equal(summaryReport.completedReps, 1);
 });
 
-test('RepCounterFSM: detects Partial ROM rep and flags incomplete depth', () => {
+test('RepCounterFSM: rejects Partial ROM attempt without inflating repCount', () => {
   const squatRule = DEFAULT_RULES.squat;
   let repDataResult = null;
 
@@ -236,23 +236,23 @@ test('RepCounterFSM: detects Partial ROM rep and flags incomplete depth', () => 
   time += 400;
   fsm.update(140, [], time); // Eccentric
 
-  // Partial rep: reverses early at 115° instead of going to 85°
+  // Partial rep: reverses early at 115° instead of reaching parallel/full depth
   time += 400;
   fsm.update(115, [], time);
 
   time += 300;
-  fsm.update(130, [], time); // Reversing up early
-  assert.equal(fsm.state, FSM_STATES.INFLECTION);
+  fsm.update(130, [], time); // Reversing up early — waits in ECCENTRIC until depth or return
+  assert.equal(fsm.state, FSM_STATES.ECCENTRIC);
 
   time += 300;
-  fsm.update(145, [], time); // Concentric
+  fsm.update(145, [], time);
 
   time += 300;
-  fsm.update(167, [], time); // Lockout
+  fsm.update(167, [], time); // Returned to lockout without hitting depth
 
-  assert.ok(repDataResult, 'Partial rep should still complete and count');
-  assert.equal(repDataResult.isFullRom, false, 'Should be flagged as partial ROM');
-  assert.ok(repDataResult.romPct < 75, 'ROM percentage must reflect incomplete depth');
+  assert.equal(repDataResult, null, 'Shallow attempt must not count as a completed rep');
+  assert.equal(fsm.repCount, 0, 'repCount stays 0 on incomplete depth');
+  assert.equal(fsm.partialReps, 1, 'Incomplete attempt should be tracked in partialReps');
 });
 
 test('RepCounterFSM: detects Bench Press sequence with fault capturing', () => {
@@ -288,12 +288,16 @@ test('RepCounterFSM: detects Bench Press sequence with fault capturing', () => {
   assert.ok(fsm.repsHistory[0].faults.includes('elbowFlaring'));
 });
 
-test('RepCounterFSM: automatic hands-free set completion after 3.5s standing lockout', () => {
+test('RepCounterFSM: flags mid-set pause after dynamic lockout pause and finishes on explicit finishSet()', () => {
   const squatRule = DEFAULT_RULES.squat;
   let finished = false;
+  let paused = false;
 
   const fsm = new RepCounterFSM(squatRule, {
     targetReps: 10,
+    onPauseChange: (isPaused) => {
+      paused = isPaused;
+    },
     onSetFinished: () => {
       finished = true;
     },
@@ -309,13 +313,18 @@ test('RepCounterFSM: automatic hands-free set completion after 3.5s standing loc
 
   assert.equal(fsm.repCount, 1);
   assert.equal(finished, false);
+  assert.equal(paused, false);
 
-  // Lifter stands still in lockout (racking weight)
-  // 1 second later: still waiting
+  // 1 second later: still active
   fsm.update(166, [], time += 1000);
+  assert.equal(paused, false);
   assert.equal(finished, false);
 
-  // 3.6 seconds later (exceeds 3.5s inactivity threshold): auto-finishes set!
-  fsm.update(166, [], time += 2600);
-  assert.equal(finished, true, 'Set must auto-complete when lifter holds lockout without another rep');
+  // 3.6 seconds later (exceeds MIN_PAUSE_MS=3500): reports pause instead of abruptly ending set
+  fsm.update(166, [], time += 3000);
+  assert.equal(paused, true, 'Standing lockout past 4.0s (dynamic 3960ms threshold) should trigger mid-set pause');
+  assert.equal(finished, false, 'Set should remain open until targetReps or explicit finishSet()');
+
+  fsm.finishSet();
+  assert.equal(finished, true, 'Explicit finishSet() completes the set cleanly');
 });

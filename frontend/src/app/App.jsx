@@ -26,6 +26,7 @@ import TabBar from './components/TabBar.jsx'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
 import Modals from './components/Modals.jsx'
 import Toast from './components/Toast.jsx'
+import MedicationReminderBanner from './components/MedicationReminderBanner.jsx'
 import SyncBanner from '@domains/sync/components/SyncBanner.jsx'
 import GhostModeBanner from '@shared/ui/GhostModeBanner.jsx'
 import ChangelogModal from '@shared/ui/ChangelogModal.jsx'
@@ -463,6 +464,7 @@ function Shell() {
       <PresenterModePill />
       {!inWorkout && <RestTimer />}
       <Modals />
+      <MedicationReminderBanner disabled={!authed || inWorkout || isPanel || isIntroView || presenterMode} />
       <Toast />
       <TimerFlash />
       <RestGlowOverlay />

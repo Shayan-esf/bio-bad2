@@ -351,3 +351,55 @@ test('GET /api/medications/reminders returns lightweight nutrientTimingTips with
   assert.equal(ironTip.pairWith, 'کلسیم');
   assert.ok(ironTip.textFa.includes('ویتامین C'));
 });
+
+test('Iranian brand aliases and catalog normalization resolve DDInter interactions', async t => {
+  const { interactionNameCandidates } = await import('../modules/medication/ddinter.js');
+  const { searchMedications } = await import('../modules/medication/routes.js');
+
+  assert.ok(interactionNameCandidates('Aspirin').includes('acetylsalicylicacid'));
+  assert.ok(interactionNameCandidates('Adrenaline auto-injector').includes('epinephrine'));
+  assert.ok(interactionNameCandidates('Acetazolamide tablets (glaucoma)').includes('acetazolamide'));
+  assert.ok(interactionNameCandidates('Diclofenac Sodium').includes('diclofenac'));
+  assert.ok(interactionNameCandidates('HCTZ').includes('hydrochlorothiazide'));
+  assert.ok(interactionNameCandidates('L-Thyroxine').includes('levothyroxine'));
+
+  const plavixHits = await searchMedications('پلویکس');
+  assert.ok(plavixHits.some(row => row.en === 'Clopidogrel'));
+  const ozempicHits = await searchMedications('اوزمپیک');
+  assert.ok(ozempicHits.some(row => row.en === 'Semaglutide'));
+  const concorHits = await searchMedications('کونکور');
+  assert.ok(concorHits.some(row => row.en === 'Bisoprolol'));
+
+  const DATA = mkdtempSync(join(tmpdir(), 'ddinter-iran-'));
+  t.after(() => rmSync(DATA, { recursive: true, force: true }));
+  installTestDataset(DATA, [
+    'DDInter101,Acetylsalicylic acid,DDInter202,Warfarin,Major',
+    'DDInter301,Clopidogrel,DDInter401,Omeprazole,Major',
+    'DDInter501,Diclofenac,DDInter202,Warfarin,Major',
+  ]);
+  const user = { id: 'iran-brand-user' };
+  const routes = medicationRoutes({
+    DATA, db: { users: [user] }, sessionOf: () => ({ user }),
+    json: (_res, status, value) => ({ status, value }),
+    readBody: async req => req.body, saveDb() {},
+  });
+  const save = name => routes['PUT /api/medications/reminders']({
+    body: { name, time: null, tz: 'Asia/Tehran', active: true, push: false, fa: true },
+  });
+
+  // Brand "کومادین" -> Warfarin, then "آسپرین" -> Aspirin -> Acetylsalicylic acid
+  assert.equal((await save('کومادین')).status, 200);
+  const aspirinBlocked = await save('آسپرین');
+  assert.equal(aspirinBlocked.status, 409);
+  assert.equal(aspirinBlocked.value.interactions[0].severity, 'major');
+
+  // Salt form "Diclofenac Sodium" -> Diclofenac vs Warfarin
+  const diclofenacBlocked = await save('Diclofenac Sodium');
+  assert.equal(diclofenacBlocked.status, 409);
+
+  // Brand "پلویکس" (Clopidogrel) vs brand "لوسک" (Omeprazole)
+  assert.equal((await save('لوسک')).status, 200);
+  const plavixBlocked = await save('پلویکس');
+  assert.equal(plavixBlocked.status, 409);
+  assert.equal(plavixBlocked.value.interactions[0].severity, 'major');
+});

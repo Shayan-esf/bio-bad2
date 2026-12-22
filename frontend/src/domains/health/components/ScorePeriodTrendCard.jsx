@@ -116,11 +116,11 @@ function bucketPoints(daily, bucketSize, isFa) {
   return buckets
 }
 
-function buildInsight({ validBuckets, recordedDays, totalDays, period, tab, unitLabel, tr }) {
+function buildInsight({ validBuckets, recordedDays, totalDays, period, tab, unitLabel, tx }) {
   if (!validBuckets.length) {
     return {
       tone: 'muted',
-      text: tr(
+      text: tx(
         `در بازهٔ ${period.labelFa} هنوز داده‌ای ثبت نشده است. با ثبت منظم، روند و تحلیل هوشمند اینجا نمایش داده می‌شود.`,
         `No data recorded in this ${period.labelEn} window yet. Log consistently to unlock trend insights.`
       ),
@@ -129,7 +129,7 @@ function buildInsight({ validBuckets, recordedDays, totalDays, period, tab, unit
   if (validBuckets.length < 2) {
     return {
       tone: 'muted',
-      text: tr(
+      text: tx(
         `فقط ${fmtNum(recordedDays)} روز از ${fmtNum(totalDays)} روز داده دارد؛ با افزودن روزهای بیشتر مقایسهٔ روند دقیق‌تر می‌شود.`,
         `Only ${recordedDays} of ${totalDays} days logged; add more days to compare trend direction.`
       ),
@@ -144,15 +144,15 @@ function buildInsight({ validBuckets, recordedDays, totalDays, period, tab, unit
   const coveragePct = Math.round((recordedDays / totalDays) * 100)
 
   const metricName = tab === 'stamina'
-    ? tr('بار تمرینی', 'training load')
+    ? tx('بار تمرینی', 'training load')
     : tab === 'recovery'
-      ? tr('کیفیت ریکاوری', 'recovery quality')
-      : tr('امتیاز آمادگی', 'readiness score')
+      ? tx('کیفیت ریکاوری', 'recovery quality')
+      : tx('امتیاز آمادگی', 'readiness score')
 
   if (delta >= 4) {
     return {
       tone: 'good',
-      text: tr(
+      text: tx(
         `روند ${metricName} در بازهٔ ${period.labelFa} صعودی است (+${fmtNum(delta)} ${unitLabel}). اوج در «${best.label}» با ${fmtNum(best.value)} ثبت شده (پوشش داده ${fmtNum(coveragePct)}٪).`,
         `${metricName} is trending upward over ${period.labelEn} (+${delta} ${unitLabel}). Peak was ${best.value} on ${best.label} (${coveragePct}% coverage).`
       ),
@@ -161,7 +161,7 @@ function buildInsight({ validBuckets, recordedDays, totalDays, period, tab, unit
   if (delta <= -4) {
     return {
       tone: 'warn',
-      text: tr(
+      text: tx(
         `${metricName} در نیمهٔ اخیر بازهٔ ${period.labelFa} کاهش داشته (${fmtNum(delta)} ${unitLabel}). بهتر است خواب، آب‌رسانی یا حجم تمرین را بازبینی کنی (پوشش داده ${fmtNum(coveragePct)}٪).`,
         `${metricName} dipped in the second half of ${period.labelEn} (${delta} ${unitLabel}). Review sleep, hydration, or training volume (${coveragePct}% coverage).`
       ),
@@ -169,7 +169,7 @@ function buildInsight({ validBuckets, recordedDays, totalDays, period, tab, unit
   }
   return {
     tone: 'steady',
-    text: tr(
+    text: tx(
       `${metricName} در بازهٔ ${period.labelFa} پایدار است (تغییر ${fmtNum(Math.abs(delta))} ${unitLabel}). اوج ثبت‌شده: ${fmtNum(best.value)} در «${best.label}».`,
       `${metricName} stayed steady over ${period.labelEn} (${delta >= 0 ? '+' : ''}${delta} ${unitLabel}). Peak recorded: ${best.value} (${best.label}).`
     ),
@@ -186,6 +186,7 @@ export default function ScorePeriodTrendCard({
   tr,
   isFa = true,
 }) {
+  const tx = (fa, en) => (isFa ? fa : (tr ? tr(fa, en) : en))
   const [periodId, setPeriodId] = useState('7d')
   const period = PERIODS.find(p => p.id === periodId) || PERIODS[0]
 
@@ -211,7 +212,7 @@ export default function ScorePeriodTrendCard({
   const minVal = validBuckets.length ? Math.min(...validBuckets.map(b => b.value)) : null
   const avgVal = validBuckets.length ? Math.round(mean(validBuckets.map(b => b.value))) : null
   const maxVal = validBuckets.length ? Math.max(...validBuckets.map(b => b.value)) : null
-  const unitLabel = tab === 'stamina' ? tr('بار', 'load') : tr('امتیاز', 'pts')
+  const unitLabel = tab === 'stamina' ? tx('بار', 'load') : tx('امتیاز', 'pts')
 
   const insight = buildInsight({
     validBuckets,
@@ -220,14 +221,14 @@ export default function ScorePeriodTrendCard({
     period,
     tab,
     unitLabel,
-    tr,
+    tx,
   })
 
   const title = tab === 'stamina'
-    ? tr('روند و تحلیل استقامت', 'Stamina trend & insight')
+    ? tx('روند و تحلیل استقامت', 'Stamina trend & insight')
     : tab === 'recovery'
-      ? tr('روند و تحلیل ریکاوری', 'Recovery trend & insight')
-      : tr('روند و تحلیل آمادگی', 'Readiness trend & insight')
+      ? tx('روند و تحلیل ریکاوری', 'Recovery trend & insight')
+      : tx('روند و تحلیل آمادگی', 'Readiness trend & insight')
 
   const handlePeriodChange = id => {
     setPeriodId(id)
@@ -242,7 +243,7 @@ export default function ScorePeriodTrendCard({
       <div
         className="mt-3 grid grid-cols-4 gap-1 rounded-xl bg-[var(--rscore-soft)] p-1"
         role="tablist"
-        aria-label={tr('بازهٔ زمانی نمودار', 'Chart period')}
+        aria-label={tx('بازهٔ زمانی نمودار', 'Chart period')}
       >
         {PERIODS.map(p => {
           const active = p.id === period.id
@@ -277,13 +278,13 @@ export default function ScorePeriodTrendCard({
           </span>
         </div>
         <span className="text-[10.5px] font-semibold text-[var(--rscore-muted)] tabular-nums">
-          {tr(`${fmtNum(recordedDays)} از ${fmtNum(period.days)} روز`, `${recordedDays}/${period.days} days`)}
+          {tx(`${fmtNum(recordedDays)} از ${fmtNum(period.days)} روز`, `${recordedDays}/${period.days} days`)}
         </span>
       </div>
 
       {!validBuckets.length ? (
         <div className="mt-3 rounded-xl bg-[var(--rscore-soft)] px-3 py-5 text-center text-[11.5px] text-[var(--rscore-muted)]">
-          {tr('برای این بازه هنوز داده‌ای ثبت نشده است.', 'No recorded data for this period yet.')}
+          {tx('برای این بازه هنوز داده‌ای ثبت نشده است.', 'No recorded data for this period yet.')}
         </div>
       ) : (
         <>
@@ -321,9 +322,9 @@ export default function ScorePeriodTrendCard({
           {/* Summary stats: avg / max / min */}
           <dl className="m-0 mt-3 grid grid-cols-3 gap-2">
             {[
-              [tr('میانگین', 'Avg'), avgVal],
-              [tr('بیشینه', 'Peak'), maxVal],
-              [tr('کمینه', 'Low'), minVal],
+              [tx('میانگین', 'Avg'), avgVal],
+              [tx('بیشینه', 'Peak'), maxVal],
+              [tx('کمینه', 'Low'), minVal],
             ].map(([label, val]) => (
               <div key={label} className="rounded-xl bg-[var(--rscore-soft)] px-2.5 py-2 text-center">
                 <dt className="text-[10px] font-semibold text-[var(--rscore-muted)]">{label}</dt>

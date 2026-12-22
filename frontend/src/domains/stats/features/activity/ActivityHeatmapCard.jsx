@@ -13,6 +13,7 @@ import { Segmented } from '@shared/ui/controls.jsx'
 import Heatmap from '@shared/ui/charts/Heatmap.jsx'
 import ActivityStatsDetailModal from '../../dialogs/ActivityStatsDetailModal.jsx'
 import ActivityDayModal from '../../dialogs/ActivityDayModal.jsx'
+import { getConsistencyCardInsight } from '../../lib/activity-stats-insights.js'
 import './activity-heatmap.css'
 
 export default function ActivityHeatmapCard({ S, nav, workouts, monthW, bwDelta30 }) {
@@ -58,6 +59,14 @@ export default function ActivityHeatmapCard({ S, nav, workouts, monthW, bwDelta3
   }), [S, todayIso, weeklyTarget, isFa])
   const streak = streakData.streakWeeks
   const frozenDays = useMemo(() => new Set(streakData.frozenDays), [streakData.frozenDays])
+
+  const consistencyInsight = useMemo(() => getConsistencyCardInsight({
+    workouts,
+    adherence,
+    streakData,
+    weeklyTarget,
+    isFa,
+  }), [workouts, adherence, streakData, weeklyTarget, isFa])
 
   const num = (n) => (isFa ? toPersianDigits(n) : n)
 
@@ -105,7 +114,7 @@ export default function ActivityHeatmapCard({ S, nav, workouts, monthW, bwDelta3
               onChange={next => useStore.getState().update(s => { s.heatmapMetric = next })}
               options={[
                 { value: 'time', label: t("Time") },
-                { value: 'vol', label: t("Volume"), 'aria-label': t("Training volume") },
+                { value: 'vol', label: isFa ? 'حجم' : t("Volume"), 'aria-label': t("Training volume") },
               ]}
             />
           }
@@ -177,17 +186,29 @@ export default function ActivityHeatmapCard({ S, nav, workouts, monthW, bwDelta3
           ))}
         </div>
 
-        <div className="card-spec-insight">
-          <Icon name="sparkles" />
-          <span>
-            {streak >= 3
-              ? (isFa
-                  ? `عالی است! پیوستگی ${toPersianDigits(streak)} هفته‌ای شما پایه‌ای قوی برای سازگاری عصبی-عضلانی و پیشرفت بلندمدت است.`
-                  : `Great consistency! Your ${streak}-week streak ensures solid neuromuscular adaptations and progressive gains.`)
-              : (isFa
-                  ? 'پیوستگی منظم در تمرین هفتگی حتی با جلسات کوتاه‌تر، نتایج بهتری نسبت به تمرینات سنگین نامنظم دارد.'
-                  : t('Consistency in weekly training drives far better adaptations than sporadic high-volume sessions.'))}
-          </span>
+        <div className="card-spec-insight !flex !items-center !gap-2.5 !rounded-xl !border-0 !bg-[var(--surface-2)] !px-3 !py-2.5">
+          <Icon
+            name={consistencyInsight.icon}
+            size={16}
+            className={`shrink-0 !m-0 ${
+              consistencyInsight.tone === 'emerald'
+                ? '!text-emerald-600 dark:!text-emerald-400'
+                : consistencyInsight.tone === 'blue'
+                  ? '!text-blue-600 dark:!text-blue-400'
+                  : '!text-amber-500 dark:!text-amber-400'
+            }`}
+          />
+          <p className="m-0 min-w-0 flex-1 text-[11.5px] leading-5 text-[var(--label-2)]">
+            {consistencyInsight.parts.map((part, idx) =>
+              part.bold ? (
+                <strong key={idx} className="font-bold text-[var(--label)]">
+                  {part.text}
+                </strong>
+              ) : (
+                <span key={idx}>{part.text}</span>
+              )
+            )}
+          </p>
         </div>
       </section>
 

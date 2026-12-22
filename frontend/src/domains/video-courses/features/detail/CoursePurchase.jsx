@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { CardHeader } from '@shared/ui'
 import Icon from '@shared/ui/Icon.jsx'
+import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
 import { useUI } from '@store/ui/useUI.js'
 import { api } from '@shared/api/api.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -15,7 +16,7 @@ function PurchaseSheet({ course, busy, close, onRequest }) {
     <div className="space-y-3.5 text-start" dir="rtl">
       <CardHeader
         title="خرید دوره"
-        icon="shoppingBag"
+        icon="shopCart"
         tone="mint"
         showOpen={false}
         className="!mb-0"
@@ -59,7 +60,7 @@ function PurchaseSheet({ course, busy, close, onRequest }) {
         onClick={() => { close(); nav('/subscription/plans') }}
         className="flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] text-[12.5px] font-extrabold text-[var(--label)] transition-colors hover:bg-[var(--surface-2)] active:scale-[0.985]"
       >
-        <Icon name="crown" size={15} className="text-[var(--brand-blue)]" />
+        <IllustratedIcon name="subscriptionGem" size={22} className="text-[var(--brand-blue)]" />
         <span>خرید یا ارتقای اشتراک پریمیوم</span>
       </button>
 

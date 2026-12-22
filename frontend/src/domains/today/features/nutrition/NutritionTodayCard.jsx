@@ -3,6 +3,7 @@ import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { CardHeader } from '@shared/ui'
 import { useNutritionTodayModel } from './useNutritionTodayModel.js'
 import NutritionGoalTile from './NutritionGoalTile.jsx'
+import NutritionMedicationRow from './NutritionMedicationRow.jsx'
 import NutritionVitaminsTile from './NutritionVitaminsTile.jsx'
 import NutritionSupplementsTile from './NutritionSupplementsTile.jsx'
 
@@ -75,7 +76,7 @@ export default function NutritionTodayCard({ S, todayISO: iso, hideSupplements =
           <div className="relative z-10 flex flex-col gap-3">
             {/* Top Header Row */}
             <CardHeader
-              title={t("Daily Nutrition")}
+              title={isFa ? 'تغذیه و داروی روز' : 'Daily Nutrition & Meds'}
               subtitle={t("Set protein & supplement goals")}
               icon="pill"
               tone="blue"
@@ -113,7 +114,7 @@ export default function NutritionTodayCard({ S, todayISO: iso, hideSupplements =
     <section className="mb-2">
       <div className="card blue overflow-hidden !p-4" data-tone="blue">
         <CardHeader
-          title={t("Daily Nutrition")}
+          title={isFa ? 'تغذیه و داروی روز' : 'Daily Nutrition & Meds'}
           subtitle={nutritionSubtitle}
           icon="pill"
           tone="blue"
@@ -155,6 +156,8 @@ export default function NutritionTodayCard({ S, todayISO: iso, hideSupplements =
             />
           </NutritionGoalTile>
         </div>
+
+        <NutritionMedicationRow isFa={isFa} iso={iso} />
 
         {(showVitamins || showSupplementsTile) && (
           <div className={`mt-2 grid gap-2 ${oddExtra ? 'grid-cols-2 sm:grid-cols-1' : 'grid-cols-2'}`}>

@@ -4,6 +4,7 @@ import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
 import PageHeader from '@shared/ui/PageHeader.jsx'
 import Icon from '@shared/ui/Icon.jsx'
+import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { todayISO } from '@shared/lib/i18n/format.js'
@@ -33,9 +34,7 @@ import {
   fetchDietTemplate,
 } from '@domains/nutrition/lib/diet/diet-api.js'
 import DietDayEditorSheet from '@domains/today/features/diet-regimen/DietDayEditorSheet.jsx'
-import DietRegimenInfoModal from '@domains/today/features/diet-regimen/DietRegimenInfoModal.jsx'
 import DietUgcShareModal from '@domains/today/features/diet-regimen/DietUgcShareModal.jsx'
-import PlanExportModal from '@domains/plan/components/PlanExportModal.jsx'
 import {
   getTodayTemptationLogs,
   calcTodayScore,
@@ -50,11 +49,10 @@ import { WeeklyIntelligenceCard } from './diet/WeeklyIntelligenceCard.jsx'
 import { WeekDayStrip } from './diet/WeekDayStrip.jsx'
 import { DayDetailCard } from './diet/DayDetailCard.jsx'
 import { DayMealsCard } from './diet/DayMealsCard.jsx'
-import DietPresetsBottomSheet from './diet/DietPresetsBottomSheet.jsx'
-import DietConfirmSheet from './diet/DietConfirmSheet.jsx'
-import DietFoodSwapSheet from './diet/DietFoodSwapSheet.jsx'
-import DietCopyDaySheet from './diet/DietCopyDaySheet.jsx'
 import DietToolsSection from './diet/DietToolsSection.jsx'
+import DietPlanModals from './DietPlanModals.jsx'
+import DietPlanSyncAndEditors from './DietPlanSyncAndEditors.jsx'
+import { DietPlanTabBar, DietPlanActiveDaySection } from './DietPlanSections.jsx'
 
 export default function DietPlanView() {
   const nav = useNavigate()
@@ -485,7 +483,7 @@ export default function DietPlanView() {
           subtitle={t("Meals and weekly targets")}
           backTo="/"
           showBack={true}
-          icon="clipboard"
+          icon="dietPlan"
           iconColor="emerald"
           iconSize="lg"
           heroImage="hero-diet-plan.webp"
@@ -499,50 +497,7 @@ export default function DietPlanView() {
 
       {/* Top Segmented Tabs: Meal Plan vs Diet Companion Tools */}
       {editingDayIdx === null && (
-        <div
-          role="tablist"
-          aria-label={t("Diet plan sections")}
-          className="mb-4 grid grid-cols-2 gap-1.5 rounded-2xl border border-emerald-500/15 bg-[var(--surface-1)] p-1.5 shadow-2xs"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'plan'}
-            onClick={() => setActiveTab('plan')}
-            className={`flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl px-3 text-xs font-black transition-all ${
-              activeTab === 'plan'
-                ? 'bg-emerald-600 text-white shadow-sm'
-                : 'text-[var(--label-2)] hover:bg-emerald-500/10 hover:text-emerald-700 dark:hover:text-emerald-300'
-            }`}
-          >
-            <Icon name="clipboard" size={15} />
-            <span>{t("Meal plan")}</span>
-          </button>
-
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'tools'}
-            onClick={() => setActiveTab('tools')}
-            className={`flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl px-3 text-xs font-black transition-all ${
-              activeTab === 'tools'
-                ? 'bg-emerald-600 text-white shadow-sm'
-                : 'text-[var(--label-2)] hover:bg-emerald-500/10 hover:text-emerald-700 dark:hover:text-emerald-300'
-            }`}
-          >
-            <Icon name="sparkles" size={15} />
-            <span>{t("Diet tools")}</span>
-            <span
-              className={`rounded-full px-1.5 py-0.5 text-[10px] font-black leading-none tabular-nums ${
-                activeTab === 'tools'
-                  ? 'bg-white/20 text-white'
-                  : 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
-              }`}
-            >
-              {isFa ? toPersianDigits(10) : '10'}
-            </span>
-          </button>
-        </div>
+        <DietPlanTabBar activeTab={activeTab} setActiveTab={setActiveTab} isFa={isFa} />
       )}
 
       {/* TAB 1: Meal Plan */}
@@ -580,39 +535,25 @@ export default function DietPlanView() {
               />
 
               {/* Active Day Detailed Container */}
-              {activeDayRegimen && (
-                <>
-                  <DayDetailCard
-                    activeDayRegimen={activeDayRegimen}
-                    activeDayTotals={activeDayTotals}
-                    todayActualNutrition={todayActualNutrition}
-                    selectedDayIdx={selectedDayIdx}
-                    currentDayIdx={currentDayIdx}
-                    isEditingCeiling={isEditingCeiling}
-                    tempCeilingInput={tempCeilingInput}
-                    onTempCeilingChange={setTempCeilingInput}
-                    onStartCeilingEdit={() => {
-                      setTempCeilingInput(String(activeDayRegimen.targetKcal || 2000))
-                      setIsEditingCeiling(true)
-                    }}
-                    onCancelCeiling={() => setIsEditingCeiling(false)}
-                    onSaveCeiling={handleUpdateCalorieCeiling}
-                    onEditDay={() => setEditingDayIdx(selectedDayIdx)}
-                    onOpenCopyDay={() => setIsCopyDayOpen(true)}
-                    onSyncGoals={handleSyncSelectedDayGoals}
-                    onLogMeals={handleLogSelectedDayMeals}
-                  />
-
-                  <DayMealsCard
-                    activeDayRegimen={activeDayRegimen}
-                    todayCalorieLogs={todayCalorieLogs}
-                    isToday={selectedDayIdx === currentDayIdx}
-                    onEditDay={() => setEditingDayIdx(selectedDayIdx)}
-                    onOpenSwap={(slotKey, itemIndex, item) => setSwapTarget({ slotKey, itemIndex, item })}
-                    onLogSingleMeal={handleLogSingleMeal}
-                  />
-                </>
-              )}
+              <DietPlanActiveDaySection
+                activeDayRegimen={activeDayRegimen}
+                activeDayTotals={activeDayTotals}
+                todayActualNutrition={todayActualNutrition}
+                todayCalorieLogs={todayCalorieLogs}
+                selectedDayIdx={selectedDayIdx}
+                currentDayIdx={currentDayIdx}
+                isEditingCeiling={isEditingCeiling}
+                tempCeilingInput={tempCeilingInput}
+                setTempCeilingInput={setTempCeilingInput}
+                setIsEditingCeiling={setIsEditingCeiling}
+                handleUpdateCalorieCeiling={handleUpdateCalorieCeiling}
+                setEditingDayIdx={setEditingDayIdx}
+                setIsCopyDayOpen={setIsCopyDayOpen}
+                handleSyncSelectedDayGoals={handleSyncSelectedDayGoals}
+                handleLogSelectedDayMeals={handleLogSelectedDayMeals}
+                setSwapTarget={setSwapTarget}
+                handleLogSingleMeal={handleLogSingleMeal}
+              />
 
               {/* Weekly Intelligence & Sync Card */}
               <WeeklyIntelligenceCard
@@ -627,51 +568,21 @@ export default function DietPlanView() {
                 onToggleAutoSync={handleToggleAutoSync}
               />
 
-              {/* Plan Sync & PDF Utility Actions */}
-              {editingDayIdx === null && (
-                <div className="mb-4 grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    onClick={handlePullFromBackend}
-                    disabled={isSyncing}
-                    className="flex min-h-12 cursor-pointer items-center justify-center gap-1.5 rounded-2xl border border-emerald-500/20 bg-emerald-500/10 px-2.5 text-xs font-extrabold text-emerald-700 transition-colors hover:bg-emerald-500/15 disabled:cursor-not-allowed disabled:opacity-50 dark:text-emerald-300"
-                  >
-                    <Icon name="refresh" className={isSyncing ? 'animate-spin shrink-0' : 'shrink-0'} size={14} />
-                    <span className="truncate">{t("Refresh")}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setIsExportModalOpen(true)}
-                    disabled={!plan}
-                    className="flex min-h-12 cursor-pointer items-center justify-center gap-1.5 rounded-2xl border border-[var(--sep)] bg-[var(--surface-1)] px-2.5 text-xs font-extrabold text-[var(--label)] transition-colors hover:border-emerald-500/30 hover:text-emerald-700 disabled:cursor-not-allowed disabled:opacity-50 dark:hover:text-emerald-300"
-                  >
-                    <Icon name="share" className="shrink-0" size={14} />
-                    <span className="truncate">{t("Export PDF")}</span>
-                  </button>
-                </div>
-              )}
-
-              {/* Fullscreen Day Editor Sheet Modal */}
-              {editingDayIdx !== null && activeDayRegimen && (
-                <DietDayEditorSheet
-                  isOpen={true}
-                  onClose={() => setEditingDayIdx(null)}
-                  dayIndex={editingDayIdx}
-                  dayData={getDayRegimen(plan, editingDayIdx)}
-                  onSaveDay={handleSaveDay}
-                  onDuplicateToDay={handleDuplicateToDay}
-                />
-              )}
-
-              {/* Today UGC Share Modal */}
-              {todayRegimenData && (
-                <DietUgcShareModal
-                  isOpen={showUgcShareModal}
-                  onClose={() => setShowUgcShareModal(false)}
-                  todayRegimenData={todayRegimenData}
-                  onCopySuccess={msg => toast(msg)}
-                />
-              )}
+              <DietPlanSyncAndEditors
+                editingDayIdx={editingDayIdx}
+                setEditingDayIdx={setEditingDayIdx}
+                isSyncing={isSyncing}
+                handlePullFromBackend={handlePullFromBackend}
+                setIsExportModalOpen={setIsExportModalOpen}
+                plan={plan}
+                activeDayRegimen={activeDayRegimen}
+                handleSaveDay={handleSaveDay}
+                handleDuplicateToDay={handleDuplicateToDay}
+                todayRegimenData={todayRegimenData}
+                showUgcShareModal={showUgcShareModal}
+                setShowUgcShareModal={setShowUgcShareModal}
+                toast={toast}
+              />
             </>
           )}
 
@@ -705,54 +616,26 @@ export default function DietPlanView() {
         />
       )}
 
-      <DietRegimenInfoModal isOpen={showInfoModal} onClose={() => setShowInfoModal(false)} />
-
-      <DietPresetsBottomSheet
-        isOpen={isPresetsModalOpen}
-        onClose={() => setIsPresetsModalOpen(false)}
-        onApplyPreset={handleApplySportsPreset}
-        authorName={S?.profile?.name || (t("Self"))}
+      <DietPlanModals
+        showInfoModal={showInfoModal}
+        setShowInfoModal={setShowInfoModal}
+        isPresetsModalOpen={isPresetsModalOpen}
+        setIsPresetsModalOpen={setIsPresetsModalOpen}
+        handleApplySportsPreset={handleApplySportsPreset}
+        S={S}
         isFa={isFa}
-      />
-
-      <DietFoodSwapSheet
-        target={swapTarget}
-        isFa={isFa}
-        onSelectSwap={handleReplaceMealItem}
-        onClose={() => setSwapTarget(null)}
-      />
-
-      <DietCopyDaySheet
-        isOpen={isCopyDayOpen}
+        swapTarget={swapTarget}
+        setSwapTarget={setSwapTarget}
+        handleReplaceMealItem={handleReplaceMealItem}
+        isCopyDayOpen={isCopyDayOpen}
+        setIsCopyDayOpen={setIsCopyDayOpen}
         plan={plan}
-        sourceDayIdx={selectedDayIdx}
-        isFa={isFa}
-        onConfirmCopy={handleCopyToMultipleDays}
-        onClose={() => setIsCopyDayOpen(false)}
-      />
-
-      <DietConfirmSheet
-        isOpen={Boolean(confirmState)}
-        title={confirmState?.title || ''}
-        message={confirmState?.message || ''}
-        confirmLabel={confirmState?.confirmLabel}
-        tone={confirmState?.tone || 'emerald'}
-        isFa={isFa}
-        onConfirm={confirmState?.onConfirm}
-        onClose={() => setConfirmState(null)}
-      />
-
-      {/* 10. Universal Official Plan PDF Export Modal */}
-      <PlanExportModal
-        isOpen={isExportModalOpen}
-        onClose={() => setIsExportModalOpen(false)}
-        mode="athlete"
-        athlete={S?.profile || { name: 'ورزشکار بیوپاد', weightKg: S?.profile?.weight || 75 }}
-        routines={S?.routines || []}
-        dietPlan={plan}
-        nutrition={S?.nutrition}
-        coachName={plan?.author || S?.coach?.name || 'مربی رسمی بیوپاد'}
-        gymName="سامانه هوشمند بیوپاد (BioPod Performance)"
+        selectedDayIdx={selectedDayIdx}
+        handleCopyToMultipleDays={handleCopyToMultipleDays}
+        confirmState={confirmState}
+        setConfirmState={setConfirmState}
+        isExportModalOpen={isExportModalOpen}
+        setIsExportModalOpen={setIsExportModalOpen}
       />
     </div>
   )

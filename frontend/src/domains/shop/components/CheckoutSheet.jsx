@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Icon from '@shared/ui/Icon.jsx'
+import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -225,7 +226,7 @@ export default function CheckoutSheet({
         <div className="flex items-start justify-between border-b border-[var(--border)] pb-3">
           <div className="flex items-center gap-2">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
-              <Icon name={placedOrder ? 'checkCircle' : 'shoppingBag'} size={18} />
+              <IllustratedIcon name={placedOrder ? 'shopOrder' : 'shopCart'} size={29} />
             </div>
             <div>
               <h3 className="text-[13.5px] font-black text-[var(--label)]">
@@ -249,7 +250,7 @@ export default function CheckoutSheet({
         {placedOrder ? (
           <div className="space-y-4 pt-4">
             <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/5 p-4 text-center">
-              <Icon name="checkCircle" size={36} className="mx-auto mb-2 text-emerald-600 dark:text-emerald-400" />
+              <IllustratedIcon name="checkCircle" size={55} className="mx-auto mb-2 text-emerald-600 dark:text-emerald-400" />
               <div className="text-[13px] font-black text-[var(--label)]">سفارش {placedOrder.number} با موفقیت ثبت شد</div>
               <p className="mt-1.5 text-[11px] leading-relaxed text-[var(--label-2)]">
                 {paymentMethod === 'online'
@@ -268,7 +269,7 @@ export default function CheckoutSheet({
                 onClick={() => { onClose?.(); nav('/shop/orders') }}
                 className="flex h-11 flex-1 items-center justify-center gap-1.5 rounded-2xl bg-emerald-600 text-[12px] font-black text-white shadow-xs"
               >
-                <Icon name="package" size={15} />
+                <IllustratedIcon name="shopOrder" size={23} />
                 <span>پیگیری سفارش‌ها</span>
               </button>
               <button
@@ -293,7 +294,7 @@ export default function CheckoutSheet({
                         <img src={it.image} alt="" className="h-full w-full object-cover" />
                       ) : (
                         <div className="flex h-full w-full items-center justify-center text-[var(--label-3)]">
-                          <Icon name="package" size={18} />
+                          <IllustratedIcon name="shopOrder" size={25} />
                         </div>
                       )}
                     </div>
@@ -419,7 +420,7 @@ export default function CheckoutSheet({
                 >
                   <div className="flex w-full items-center justify-between">
                     <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[var(--surface-2)] text-[var(--label-3)]">
-                      <Icon name="creditCard" size={13} />
+                      <IllustratedIcon name="billingCard" size={19} />
                     </span>
                     <span className="rounded-md bg-amber-500/15 px-1.5 py-0.5 text-[8.5px] font-black text-amber-600 dark:text-amber-400">
                       به‌زودی
@@ -440,7 +441,7 @@ export default function CheckoutSheet({
                 >
                   <div className="flex w-full items-center justify-between">
                     <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-emerald-600 text-white shadow-xs">
-                      <Icon name="creditCard" size={13} />
+                      <IllustratedIcon name="billingCard" size={19} />
                     </span>
                     <input
                       type="radio"

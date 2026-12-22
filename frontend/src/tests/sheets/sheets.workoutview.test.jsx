@@ -10,10 +10,6 @@ import { beginWorkout, logPastWorkoutSheet } from '../../app/sheets.jsx'
 // re-lay-out the running session without touching the saved default.
 
 const mounted = []
-function type(el, value) {
-  Object.getOwnPropertyDescriptor(el.constructor.prototype, 'value').set.call(el, value)
-  el.dispatchEvent(new Event('input', { bubbles: true }))
-}
 function mountTopSheet() {
   const sheet = useUI.getState().sheets.at(-1)
   const host = document.createElement('div')
@@ -55,9 +51,8 @@ describe('workout view is snapshot onto the active session', () => {
 
   it('a backfilled session snapshots it too', () => {
     useStore.setState(s => ({ S: { ...s.S, workoutView: 'focus' } }))
-    logPastWorkoutSheet()
+    logPastWorkoutSheet({ iso: '2020-01-02' })
     const host = mountTopSheet()
-    act(() => { type(host.querySelector('input[type=date]'), '2020-01-02') })
     act(() => { button(host, 'Continue').click() })
     expect(useStore.getState().S.active.workoutView).toBe('focus')
   })

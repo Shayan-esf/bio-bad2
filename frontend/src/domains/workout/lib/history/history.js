@@ -3,23 +3,34 @@
 // Three families live beside this file and are re-exported from it, so every importer keeps
 // reading them here: ./history-rows.js edits the set rows of one exercise, ./history-supersets.js
 // pairs them and orders a session, ./history-metrics.js reads a logged session back as numbers.
-import { todayISO, isoOf, fmtNum } from '@shared/lib/i18n/format.js'
-import { fmtSpeed } from '../progression/speed.js'
-import { hasIncline, inclineFrom } from '../incline.js'
-import { isCardio, isBodyweightEq, betterWeight, isMachineExercise } from '../../../exercises/lib/exercises.js'
+import { todayISO, isoOf } from '@shared/lib/i18n/format.js'
+import { inclineFrom } from '../incline.js'
+import { betterWeight, isMachineExercise } from '../../../exercises/lib/exercises.js'
 import { barWeightFor } from '../bar.js'
-import { isWarmupRow, isFailureSet, nextDropWeight, splitBurstReps, makeSideSet, isSideSet, syncSideAggregate, dropsOf, clustersOf } from '../workout-model.js'
-import { backoffStepOf, backoffWeights } from '../progression/backoff.js'
-import { dbLoadOf, bellsIn, historyAs } from '../../../exercises/lib/dumbbells.js'
+import { isWarmupRow, nextDropWeight, splitBurstReps, makeSideSet, isSideSet, syncSideAggregate } from '../workout-model.js'
+import { historyAs } from '../../../exercises/lib/dumbbells.js'
 import { insertWarmupRow, isPerSide } from './history-rows.js'
 import { bestWeightForEntry } from './history-metrics.js'
-// i18n-core, not i18n: this file is imported by mcp/, which is plain Node with no Vite and no
-// React. i18n.js is the Vite half — import.meta.glob over the locale packs, useSyncExternalStore
-// for the hook — and it re-exports this very `t` from core, so nothing changes here except what
-// gets dragged along behind it.
-import { t } from '@shared/lib/i18n/i18n-core.js'
 import { queueNext, pinState, queueLiveOn } from '../../../sync/lib/queue.js'
-import { isPyramid, pyramidLabel, pyramidTargetAt, pyramidWeightAt, PYRAMID_MAX } from '../progression/pyramid.js'
+import { isPyramid, pyramidTargetAt, pyramidWeightAt, PYRAMID_MAX } from '../progression/pyramid.js'
+import { modeOf } from './history-labels.js'
+export {
+  EFFORT,
+  capEffort,
+  defaultConfig,
+  effortOf,
+  exLine,
+  fmtSec,
+  isBw,
+  isTimed,
+  modeOf,
+  repStep,
+  setLabel,
+  setsFromRows,
+  setsRepsOf,
+  sideReps,
+  stepEffort,
+} from './history-labels.js'
 
 // When a workout happened, as epoch ms: its own recorded start, else noon on its calendar day.
 // Noon rather than midnight because `new Date('2026-09-22')` parses as UTC midnight, which any
@@ -34,240 +45,6 @@ export const workoutAt = w => {
   return typeof day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(day)
     ? new Date(day + 'T12:00:00').getTime()
     : NaN
-}
-
-// How an exercise is logged (issue #16). This used to be derived from the body part alone,
-// which meant a plank or a farmer's carry could only be timed by filing it under cardio.
-// A routine entry can now say so explicitly:
-//   reps   — weight × reps      sets look like { w, r }
-//   time   — a work duration    sets look like { sec, w }   (w = 0 for bodyweight)
-//   cardio — duration + speed   sets look like { min, speed }
-// An entry without `mode` behaves exactly as before, so every existing plan, workout and
-// plan file is read unchanged and nothing needs migrating.
-export function modeOf(cfg) {
-  const m = cfg && cfg.mode
-  if (m === 'reps' || m === 'time' || m === 'cardio') return m
-  return isCardio(cfg && cfg.id) ? 'cardio' : 'reps'
-}
-export const isTimed = cfg => modeOf(cfg) === 'time'
-
-// Two flags that ride on top of a mode rather than making new ones (issues #31/#32), because
-// "bodyweight" and "per side" are true of a rep set and of a timed hold alike:
-//   bodyweight — the exercise carries no load of its own, so `w` means *added* weight and is
-//                asked for only once you say there is some. Seeded from the equipment field.
-//                Spelled out rather than `bw`, which a workout already uses for the weigh-in
-//                it was logged at — two different things one letter apart is a bug waiting.
-//   side       — the exercise is unilateral. You still log what you did: 16, the total across
-//                both sides. The split is derived for planning ("8 per side"), never entered
-//                — a number that sometimes means one side and sometimes both is the thing
-//                that made this ambiguous in the first place, and one rep count that always
-//                means the same thing beats two that need a legend.
-// Both are absent on every plan, workout and backup written before they existed, and absent
-// reads as false, so nothing needs migrating.
-export const isBw = cfg => (cfg && cfg.bodyweight != null ? !!cfg.bodyweight : isBodyweightEq(cfg && cfg.id))
-// What one side did, for display only. Half of an odd total is shown as it falls (8.5) rather
-// than rounded away: it means the sides were not even, which is worth seeing.
-export const sideReps = reps => (reps || 0) / 2
-// Unilateral work moves in pairs, so its rep target steps by two — 16, 18, 20 — and a total
-// that stayed odd would put a rep on one side and not the other.
-export const repStep = cfg => (isPerSide(cfg) ? 2 : 1)
-// How many planned sets a count of logged work rows stands for: the inverse of buildSets, which
-// lays a per-side timed hold out as one left and one right row per set. Without it a copy of
-// such a session (Repeat today, Save as routine) read 2 sets as 4 and buildSets doubled them
-// again. A pair with only one side logged still counts as its set.
-export const setsFromRows = (cfg, rows) => {
-  const n = Math.max(0, Number(rows) || 0)
-  return modeOf(cfg) === 'time' && isPerSide(cfg) ? Math.ceil(n / 2) : n
-}
-
-// mm:ss for a work duration — seconds alone read badly past a minute ("90 s" vs "1:30").
-export function fmtSec(sec) {
-  const n = Math.max(0, Math.round(Number(sec) || 0))
-  return Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0')
-}
-
-// How hard a set felt, if the profile logs it at all. Two scales for the same thing, kept in
-// their own fields: RIR counts the reps still in the tank, RPE reads the same effort off a
-// 10-point scale from the top (RPE 8 ≈ RIR 2). A set logged on one scale is never silently
-// rewritten as the other — switching the setting changes what new sets ask for, nothing else.
-// `min`..`max` is the range the stepper walks. RIR bottoms out at 0 (a set taken to failure);
-// RPE bottoms out at 6, since the scale is only meaningful for working sets and anything
-// lighter is a warm-up nobody rates.
-export const EFFORT = {
-  rir: { f: 'rir', hd: 'RIR', step: 0.5, min: 0, max: 10 },
-  rpe: { f: 'rpe', hd: 'RPE', step: 0.5, min: 6, max: 10 }
-}
-// One tap of an effort stepper. Empty is not 0 — an unlogged effort must not become "went to
-// failure" from one stray tap — so − on an empty cell leaves it empty, and + starts at the
-// bottom of the scale and walks up from there in even steps. Stepping back off the bottom
-// clears the cell again, so a mistap is undoable. null means "nothing logged"; the caller
-// stores that by dropping the key rather than writing a null.
-export function stepEffort(kind, cur, dir) {
-  const e = EFFORT[kind]
-  if (!e) return cur ?? null
-  if (cur == null) return dir < 0 ? null : e.min
-  const n = Math.round((cur + dir * e.step) * 100) / 100
-  if (dir < 0 && n < e.min) return null
-  // only the ceiling is enforced on the way up: a value typed below the floor (nothing stops
-  // someone entering RPE 3) still steps in even increments instead of snapping to the floor.
-  return dir > 0 ? Math.min(e.max, n) : Math.max(e.min, n)
-}
-// A typed effort is capped but not floored — clamping up while someone types "10" would turn
-// the first keystroke into the floor and fight the input.
-export const capEffort = (kind, v) =>
-  (v == null || !EFFORT[kind] ? v : Math.min(EFFORT[kind].max, v))
-// Which scale a profile logs. `showRir` is the boolean this replaced and is only consulted
-// when the profile has no answer of its own — an explicit 'none' has to win over it, or a
-// backup or another device that still carries the old flag would switch the column back on.
-export const effortOf = S => {
-  const e = S && S.effort
-  return e === 'none' || EFFORT[e] ? e : (S && S.showRir ? 'rir' : 'none')
-}
-// The "(RIR 2)" / "(RPE 8)" tail on a set summary, empty when nothing was logged.
-const effortTail = s => {
-  const k = s.rir != null ? 'rir' : s.rpe != null ? 'rpe' : null
-  return k ? ` (${EFFORT[k].hd} ${fmtNum(s[k])})` : ''
-}
-
-// One-line summary of a logged set. `cfg` carries the mode when the caller has it (a routine
-// entry or a workout entry); passing an id alone keeps the old body-part behaviour.
-// `speedUnit` is the profile's (lib/progression/speed.js speedUnitOf); without one a cardio set reads km/h.
-const EXPLICIT_MODES = new Set(['reps', 'time', 'cardio'])
-export function setLabel(id, s, cfg, speedUnit) {
-  // The id is the caller's when the config does not carry one: a freestyle target is built
-  // without it, and modeOf would then fall back to 'reps' and print a run as "0×0".
-  const c = cfg ? { ...cfg, id: cfg.id ?? id } : { id }
-  let mode = modeOf(c)
-  // A set saved by an older build carries no target with it; the set's own fields still say what
-  // it was — seconds for a timed set, minutes for cardio — so those are not read back as "0 reps".
-  if (!cfg && !(s.r > 0)) { if (s.min > 0 || s.speed > 0) mode = 'cardio'; else if (s.sec > 0) mode = 'time' }
-  // A target with no mode of its own takes it from the exercise, and an exercise can change: a
-  // custom one moved to Cardio after months of rep sets read them all as "0 min @ 0 km/h", next
-  // to the volume those same sets still count. A set with reps and nothing cardio was a rep set.
-  if (!EXPLICIT_MODES.has(cfg?.mode) && mode !== 'reps' && s.r > 0 && !(s.min > 0 || s.speed > 0 || s.sec > 0)) mode = 'reps'
-  // A treadmill grade rides along when the set has one (lib/workout/incline.js); a flat set reads as it did.
-  if (mode === 'cardio') {
-    if (s.level != null) return `${s.min || 0} min · ${t('Level')} ${s.level}` + (hasIncline(s) ? ' · ' + t('{0}% incline', fmtNum(Number(s.incline))) : '')
-    return `${s.min || 0} min @ ${fmtSpeed(s.speed || 0, speedUnit)}` + (hasIncline(s) ? ' · ' + t('{0}% incline', fmtNum(Number(s.incline))) : '')
-  }
-  // A set taken to failure carries its "F" behind the numbers, the mark lifting logs use for it;
-  // the history, the text export and the set menu all read it from here.
-  const fail = isFailureSet(s) ? ' ' + t('F') : ''
-  if (mode === 'time') {
-    const isMach = isMachineExercise(c?.id, c) || s.level != null || s.min != null
-    if (isMach) {
-      const min = s.min ?? (s.sec ? Math.round(s.sec / 60) : 0)
-      const lvl = s.level ?? (s.w || 1)
-      return `${min} ${t('min')} · ${t('Level')} ${lvl}` + fail
-    }
-    return fmtSec(s.sec) + (s.w > 0 ? ` · ${fmtNum(s.w)}` : '') + fail
-  }
-  const bw = isBw(c)
-  // A dumbbell weight that says what it means (lib/exercise/dumbbells.js, issue #474) says it here too:
-  // "20 each × 8" is one 20 in each hand, "40 total × 8" both together. Spaced like the "+10 × 12"
-  // of added weight, since the number is no longer the whole load on its own. As entered, and a
-  // one-arm exercise (one bell, so both meanings are the same number), read as they always did.
-  const meaning = !bw && bellsIn(c) === 2 ? dbLoadOf(c.dbLoad) : null
-  const load = (w, reps) => (bw ? (w > 0 ? `+${fmtNum(w)} × ` : '') + reps
-    : meaning === 'each' ? `${t('{0} each', fmtNum(w || 0))} × ${reps}`
-      : meaning === 'total' ? `${t('{0} total', fmtNum(w || 0))} × ${reps}`
-        : `${fmtNum(w || 0)}×${reps}`)
-  // A rest-pause set's reps read as its bursts, "60×10+4+2", the way the protocol is written
-  // down. The row's own `r` is the total either way; a planned set's bursts already add up to it
-  // (applyIntensifierPlan), while bursts added live sit on top of the activation set, which is
-  // then whatever the total leaves over. Bursts that do not fit the total are not shown.
-  // A planned set has no activation set in front of its bursts, so when its total was raised by
-  // hand the leftover is not one: "60×2+6+3+2+1" read as a two-rep set nobody did. Which burst
-  // the extra reps belong to is not known, so such a set reads as its plain total. The target
-  // says whether the exercise plans rest-pause; a row added to it and given bursts live can only
-  // be told apart by that, and reads as its plain total too, which is still what was lifted.
-  const planned = c.intensifier?.type === 'restpause'
-  const repsOf = side => {
-    const reps = side.r || 0
-    const bursts = clustersOf(side).map(b => Number(b?.r) || 0).filter(r => r > 0)
-    const sum = bursts.reduce((a, b) => a + b, 0)
-    if (!bursts.length || sum > reps || (planned && sum !== reps)) return reps
-    return (reps > sum ? [reps - sum, ...bursts] : bursts).join('+')
-  }
-  // One side's "weight×reps" (or bodyweight "reps" / "+belt × reps"), the same shape a whole
-  // straight set reads as — reused for each side of a unilateral set below. A drop-set's drops
-  // follow it ("100×8 ↘ 80×6"): the volume of the workout counts them, so the list has to show
-  // them, or the total includes weight nobody can see where it came from.
-  const oneSide = side => {
-    const drops = dropsOf(side).filter(d => (Number(d?.r) || 0) > 0)
-    return load(side.w, repsOf(side)) + drops.map(d => ' ↘ ' + load(Number(d.w) || 0, Number(d.r))).join('')
-  }
-  // A unilateral set logged per side (issue #60) reads "L 15×8 · R 15×7" — the asymmetry is the
-  // whole point, so both sides are shown rather than a single combined total.
-  if (isSideSet(s)) {
-    const partial = s.sides.L.done !== s.sides.R.done
-    return ['L', 'R'].map(key => {
-      const side = s.sides[key]
-      return `${t(key)} ${partial && !side.done ? '–' : oneSide(side) + effortTail(side)}`
-    }).join(' · ') + fail
-  }
-  // Bodyweight reads as what you did — "12", or "+10 × 12" once there is a belt involved —
-  // rather than "0×12", which says a set was performed with no weight and means nothing.
-  return oneSide(s) + fail + effortTail(s)
-}
-// Default config for a freshly added exercise.
-export function defaultConfig(id, mode) {
-  const m = mode || modeOf({ id })
-  if (m === 'cardio') return { sets: 1, min: 20, speed: 8 }
-  // Written only when it is true, so a barbell config is byte-for-byte what it was before
-  // the flag existed and a plan file gains nothing it does not need.
-  const bw = isBodyweightEq(id) ? { bodyweight: true } : {}
-  if (m === 'time') return { sets: 3, sec: 45, weight: 0, mode: 'time', ...bw }
-  return { sets: 3, reps: 10, weight: 0, mode: 'reps', ...bw }
-}
-// A double-progression range is stored as its top (`reps`) and its bottom (`repsMin`), and
-// reads as the range it is: "8–12". Printing the top alone made "Reps from 10, up to 15" read
-// as "2 × 15" in the plan and then open at 10. `fmt` formats each bound (a per-side split).
-const hasRange = cfg => cfg.repsMin > 0 && cfg.repsMin < cfg.reps
-const repsOf = (cfg, fmt = v => String(v)) => (hasRange(cfg) ? `${fmt(cfg.repsMin)}–${fmt(cfg.reps)}` : fmt(cfg.reps))
-
-/** "2 × 10", "3 × 8–12", "2 × 0:45": what a plan asks for per set, without its load. */
-export function setsRepsOf(cfg) {
-  const mode = modeOf(cfg)
-  const n = cfg.sets || 1
-  if (mode === 'cardio') return `${n} × ${cfg.min || 20} min`
-  if (mode === 'time') {
-    if (isMachineExercise(cfg.id, cfg) || cfg.min != null) {
-      return `${n} × ${cfg.min || (cfg.sec ? Math.round(cfg.sec / 60) : 10)} min`
-    }
-    return `${n} × ${fmtSec(cfg.sec || 45)}`
-  }
-  if (isPyramid(cfg)) return pyramidLabel(cfg.pyramid)
-  // Triple progression's set range reads as a range too: "3–5 × 8–12".
-  const sets = cfg.setsMax > n ? `${n}–${cfg.setsMax}` : n
-  return `${sets} × ${repsOf(cfg)}`
-}
-
-// One-line summary of a planned exercise ("3 × 10 · 60 kg"), shared by the routine editor
-// and the plan export so a mode is described the same way everywhere. `speedUnit` as setLabel.
-export function exLine(cfg, unit, speedUnit) {
-  const mode = modeOf(cfg)
-  const n = cfg.sets || 1
-  // Added weight reads as added: "+10 kg" on a dip belt, "60 kg" on a barbell.
-  // Back-off sets read as the sequence they open at: "3 × 6 · 26 → 24 → 22 kg".
-  const backoff = mode === 'reps' && cfg.weight > 0 ? backoffStepOf(cfg, unit) : 0
-  const load = !cfg.weight ? ''
-    : backoff ? ' · ' + (isBw(cfg) ? '+' : '') + backoffWeights(cfg.weight, n, backoff).map(fmtNum).join(' → ') + ' ' + unit
-      : ' · ' + (isBw(cfg) ? '+' : '') + fmtNum(cfg.weight) + ' ' + unit
-  if (mode === 'cardio') return `${n} × ${cfg.min || 20} min @ ${fmtSpeed(cfg.speed || 8, speedUnit)}`
-  // A timed hold has no rep count to spell a split out of ("8/side" below) — "per side" says it
-  // happens twice, once each side (buildWorkSets), rather than trying to divide a duration.
-  if (mode === 'time') {
-    if (isMachineExercise(cfg.id, cfg)) {
-      const min = cfg.min || (cfg.sec ? Math.round(cfg.sec / 60) : 10)
-      const lvl = cfg.level ?? (cfg.weight || 1)
-      return `${n} × ${min} min · ${t('Level')} ${lvl}${isPerSide(cfg) ? ' · ' + t('per side') : ''}`
-    }
-    return `${setsRepsOf(cfg)}${load}${isPerSide(cfg) ? ' · ' + t('per side') : ''}`
-  }
-  // This is the line with room for it, so the split is spelled out: "3 × 16 · 8/side".
-  const split = isPerSide(cfg) ? ' · ' + t('{0}/side', repsOf(cfg, v => fmtNum(sideReps(v)))) : ''
-  return `${setsRepsOf(cfg)}${load}${split}`
 }
 
 /**

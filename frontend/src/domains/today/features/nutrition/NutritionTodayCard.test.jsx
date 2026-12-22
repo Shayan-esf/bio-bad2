@@ -58,7 +58,7 @@ describe('NutritionTodayCard Empty State & Goal Configuration', () => {
     })
 
     const text = host.textContent
-    expect(text).toContain('تغذیه و پروتئین')
+    expect(text).toContain('تغذیه و داروی روز')
     expect(host.querySelector('[role="progressbar"]')).toBeNull()
     expect(text).toContain('تنظیم هدف پروتئین و مکمل')
     expect(text).not.toContain('۰ از ۱۶۰ گرم پروتئین')
@@ -96,7 +96,7 @@ describe('NutritionTodayCard Empty State & Goal Configuration', () => {
     })
 
     const text = host.textContent
-    expect(text).toContain('تغذیه و پروتئین')
+    expect(text).toContain('تغذیه و داروی روز')
     expect(text).toContain('پروتئین')
     expect(text).toContain('کراتین')
     expect(Array.from(host.querySelectorAll('[role="progressbar"]'), el => el.getAttribute('aria-valuenow'))).toEqual(['0', '0'])

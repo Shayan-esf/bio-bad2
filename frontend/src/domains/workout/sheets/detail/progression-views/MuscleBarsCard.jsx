@@ -1,6 +1,6 @@
 import { t } from '@shared/lib/i18n/i18n.js'
 import { useMemo } from 'react'
-import MuscleRadarDetails from '@domains/stats/features/muscle-balance/MuscleRadarDetails.jsx'
+import { MuscleRadarDetails } from '@domains/stats/index.js'
 
 /* Muscle Distribution Radar Card */
 export function MuscleBarsCard({ isFa, body = 'male', loadMap = null, muscleList = [], selectedMuscle, setSelectedMuscle }) {

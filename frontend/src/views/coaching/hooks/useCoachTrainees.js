@@ -14,7 +14,7 @@ import { useUI } from '@store/ui/useUI.js'
 
 import { api } from '@shared/api/api.js'
 
-import { profileOf } from '@shared/lib/profile/profile-model.js'
+import { DEFAULT_AVATAR_ID, profileOf } from '@shared/lib/profile/profile-model.js'
 import { ensureTrainerState, getGhostCoach, isCoachUser } from '@domains/coaching/lib/trainer/trainer.js'
 
 import { DEFAULT_COACHES } from '@domains/coaching/components/CoachBrowsePanel.jsx'
@@ -92,7 +92,7 @@ export function useCoachTrainees() {
       profile.avatarId ||
       user?.avatarId ||
       found?.avatarId ||
-      'gym_titan'
+      DEFAULT_AVATAR_ID
     const name = found?.name || profile.fullName || user?.name || 'مربی'
 
     if (found) {

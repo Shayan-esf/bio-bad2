@@ -8,6 +8,7 @@ import { calculateDailyHabitsProgress } from '@domains/goals/lib/goals-model.js'
 import { goalHubSheet, todayGoalDetailSheet } from '@app/sheets.jsx'
 import { CardOpenButton } from '@shared/ui'
 import Icon from '@shared/ui/Icon.jsx'
+import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
 
 const MAIN_PILLAR_IDS = ['workout', 'protein', 'calories', 'water']
 const FA_SHORT_LABELS = { workout: 'تمرین', protein: 'پروتئین', calories: 'کالری', water: 'آب' }
@@ -136,10 +137,12 @@ export default function TodayGoalRingCard() {
                 <div className="flex items-center justify-between gap-1">
                   <span
                     aria-hidden="true"
-                    className="grid size-5 shrink-0 place-items-center rounded-md"
+                    className="grid size-6 shrink-0 place-items-center rounded-md"
                     style={{ color, backgroundColor: `${color}18` }}
                   >
-                    <Icon name={isComplete ? 'check' : pillar.icon} size={12} />
+                    {isComplete
+                      ? <Icon name="check" size={13} />
+                      : <IllustratedIcon name={pillar.icon} size={21} />}
                   </span>
                   <span
                     dir={pillar.id === 'workout' ? undefined : 'ltr'}

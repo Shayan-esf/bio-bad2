@@ -1,6 +1,7 @@
 // Sheets for choosing a custom rest alarm audio file or Android system notification ringtone.
 import React, { useEffect, useState } from 'react'
-import { Section, Row, Button } from '@shared/ui/controls.jsx'
+import { Section, Button } from '@shared/ui/controls.jsx'
+import { SettingsOptionRow } from './SettingsIllustration.jsx'
 import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import {
   listNotificationSounds,
@@ -43,9 +44,8 @@ export function SystemNotifSoundSheet({ S, update, close }) {
       </div>
 
       <Section>
-        <Row
-          icon="bell"
-          iconTint="#155dfc"
+        <SettingsOptionRow
+          illustration="reminders"
           title={t("Phone default")}
           accessory={!currentUri ? 'check' : 'none'}
           onClick={() => pick({ uri: '', title: null })}
@@ -56,10 +56,9 @@ export function SystemNotifSoundSheet({ S, update, close }) {
           </div>
         )}
         {!loading && sounds.slice(0, 24).map(item => (
-          <Row
+          <SettingsOptionRow
             key={item.uri}
-            icon="speaker"
-            iconTint="#7131f5"
+            illustration="sound-wave"
             title={item.title}
             accessory={currentUri === item.uri ? 'check' : 'none'}
             onClick={() => pick(item)}
@@ -114,24 +113,21 @@ export function CustomAlarmSoundSheet({ S, update, toast, close }) {
       </div>
 
       <Section>
-        <Row
-          icon="play"
-          iconTint="#155dfc"
+        <SettingsOptionRow
+          illustration="tour"
           title={t("Preview sound")}
           onClick={onPreview}
         />
-        <Row
-          icon="folder"
-          iconTint="#7131f5"
+        <SettingsOptionRow
+          illustration="data"
           title={t("Choose audio file from device")}
           subtitle={t("MP3, WAV, or OGG")}
           accessory="chevron"
           onClick={onChoose}
         />
         {S.alarmSoundUri && (
-          <Row
-            icon="reset"
-            iconTint="#ef4444"
+          <SettingsOptionRow
+            illustration="sync"
             title={t("Reset to default")}
             onClick={onReset}
           />

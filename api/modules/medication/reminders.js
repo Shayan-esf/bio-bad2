@@ -4,6 +4,12 @@ const MINUTE = 60000;
 const WINDOW = 10 * MINUTE;
 export const reminderList = user => Array.isArray(user.medicationReminders) ? user.medicationReminders : [];
 export const validTime = time => typeof time === 'string' && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time);
+export const reminderTimes = reminder => {
+  if (Array.isArray(reminder?.times) && reminder.times.length > 0) {
+    return [...new Set(reminder.times.filter(validTime))].sort();
+  }
+  return validTime(reminder?.time) ? [reminder.time] : [];
+};
 // Weekdays use Date#getDay() indices (0 = Sunday … 6 = Saturday). A reminder written before
 // this field existed has no `days`, and keeps firing every day.
 export const ALL_DAYS = [0, 1, 2, 3, 4, 5, 6];
@@ -29,8 +35,8 @@ function wallClock(tz, timestamp) {
   return { current: format(timestamp), at: format };
 }
 
-function dueSlot(reminder, clock, now) {
-  const [hours, minutes] = reminder.time.split(':').map(Number);
+function dueSlot(reminder, clock, now, slotTime = reminder.time) {
+  const [hours, minutes] = slotTime.split(':').map(Number);
   const day = 86400000;
   const today = Math.floor(clock.current / day) * day;
   let due = today + (hours * 60 + minutes) * MINUTE;
@@ -41,7 +47,8 @@ function dueSlot(reminder, clock, now) {
   if (late >= WINDOW || reminder.armedAt >= timestamp + MINUTE || (late && clock.at(timestamp) !== due)) return null;
   const date = new Date(due).toISOString().slice(0, 10);
   if (!reminderDays(reminder).includes(new Date(due).getUTCDay())) return null;
-  return date === reminder.lastSent ? null : { date, expiresAt: timestamp + WINDOW };
+  const mark = Array.isArray(reminder.times) && reminder.times.length > 1 ? `${date}@${slotTime}` : date;
+  return (mark === reminder.lastSent || date === reminder.lastSent) ? null : { date, mark, slotTime, expiresAt: timestamp + WINDOW };
 }
 
 export function createMedicationTick({ db, saveDb, sendPush }) {
@@ -54,12 +61,14 @@ export function createMedicationTick({ db, saveDb, sendPush }) {
       if (!subscribed.has(user.id) || user.banned || user.disabled) continue;
       for (const reminder of reminderList(user)) {
         if (!reminder.active || !reminder.push || inFlight.has(reminder.id)) continue;
-        if (!validTime(reminder.time)) continue;
+        const slots = reminderTimes(reminder);
+        if (!slots.length) continue;
         if (!clocks.has(reminder.tz)) {
           try { clocks.set(reminder.tz, wallClock(reminder.tz, now)); }
           catch { continue; }
         }
-        const slot = dueSlot(reminder, clocks.get(reminder.tz), now);
+        const clock = clocks.get(reminder.tz);
+        const slot = slots.map(t => dueSlot(reminder, clock, now, t)).find(Boolean);
         if (!slot) continue;
         inFlight.add(reminder.id);
         jobs.push({ user, reminder, slot });
@@ -83,7 +92,7 @@ export function createMedicationTick({ db, saveDb, sendPush }) {
         const current = reminderList(user).find(row => row.id === reminder.id);
         if (current?.time !== reminder.time || current.tz !== reminder.tz ||
             reminderDays(current).join(',') !== reminderDays(reminder).join(',')) return null;
-        current.lastSent = slot.date;
+        current.lastSent = slot.mark || slot.date;
         return current;
       } catch (error) {
         log.error('Medication push could not be sent', error.message);

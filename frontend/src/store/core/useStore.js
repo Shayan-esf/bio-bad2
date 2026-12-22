@@ -29,6 +29,13 @@ import { EMPTY_FIRST_RUN_USER, PRESENTER_DEMO_USER } from '@app/lib/presenter.js
 import { buildPresenterState, buildEmptyPresenterState } from '@app/lib/presenterSeed.js'
 import { ensureHydratedProfileOnImport } from '@shared/lib/profile/profile-model.js'
 import { createPersistence, readStoredSync, storedOwed } from './sync-marks.js'
+import { splitByPre, preOf } from './adopt-helpers.js'
+import { readInitialUser, readInitialBanInfo, persistBanInfo } from './initial-auth.js'
+import { sameCopy, readWid, readOwner, readWidOwner, readSaved, carryActive, joinTabs } from './tab-sync.js'
+import { statusOf, sameError, isNetworkError, refused, readFingerprint } from './sync-status.js'
+import { stashKey, createStashHelpers } from './store-stash.js'
+import { createPresenterActions } from './store-presenter.js'
+import { createBackupActions } from './store-backup.js'
 import {
   KEY, SYNC_KEY, WID_KEY, WID_OWNER_KEY, DIRTY_KEY, LEGACY_KEY, SYNCED_AT_KEY, SYNCED_FP_KEY,
   STASH_KEY, STASH_FILE, ADOPT_KEY, MIRROR_OWNER_FILE, CHECK_MIN_MS, POLL_MS, POLL_RETRY_MS, AUTO_BACKUP_SOON_MS,
@@ -123,29 +130,20 @@ export const useStore = create((set, get) => {
      device syncs with, or null on a phone that has none. */
   // 'held': a sign-in's question about this device's own entries is still open (adoptProfile), and
   // nothing syncs until it is answered — said after a failed connection, which is why it is held.
-  const statusOf = (x, user) => x.auth ? 'auth' : !user ? 'local' : x.offline ? 'offline' : x.lastError ? 'error' : x.held ? 'held' : x.pending ? 'pending' : 'ok'
-  const sameError = (a, b) => (a && b ? a.status === b.status && a.code === b.code : a === b)
+  // statusOf, sameError, isNetworkError, refused, readFingerprint live in ./sync-status.js.
   const setSync = patch => {
     const cur = get().sync
     const next = { ...cur, ...patch }
     next.status = statusOf(next, get().user)
     if (Object.keys(next).some(k => (k === 'lastError' ? !sameError(next[k], cur[k]) : next[k] !== cur[k]))) set({ sync: next })
   }
-  const isNetworkError = e => e && e.status == null   // fetch itself failed, or gave up: no response at all
-  const refused = e => e?.status === 401 || e?.code === 'not-paired'
-  // The server answered: whatever was wrong with the connection is over.
   const reached = (extra = {}) => { retryAttempt = 0; setSync({ offline: false, auth: false, lastError: null, ...extra }) }
-  // What a failed request says about the connection. A refused token and a phone without a
-  // pairing are the same thing to the person holding it — the device has to be paired or signed
-  // in again, and nothing on it is lost meanwhile.
   const failed = (e, extra = {}) => {
     const lastError = { status: e?.status ?? 0, code: e?.code || (e?.status === 401 ? 'auth' : isNetworkError(e) ? 'network' : 'http') }
     if (refused(e)) setSync({ auth: true, offline: false, lastError, ...extra })
     else if (isNetworkError(e)) setSync({ offline: true, lastError, ...extra })
     else setSync({ offline: false, lastError, ...extra })
   }
-  // This device and the server hold the same copy: a push landed, a pull adopted, or a check found
-  // that nothing moved on either side. The fingerprint is what signing out counts changes against.
   const confirmed = S => {
     const at = Date.now()
     try {
@@ -154,7 +152,6 @@ export const useStore = create((set, get) => {
     } catch { /* storage refused — only the count is lost */ }
     reached({ pending: false, lastSynced: at })
   }
-  const readFingerprint = () => { try { return JSON.parse(localStorage.getItem(SYNCED_FP_KEY)) } catch { return null } }
 
   // The server this device syncs with: the paired address on a phone, the page's own origin and
   // subpath (#238) in a browser. null on a phone without one — local mode, or a pairing lost
@@ -207,11 +204,7 @@ export const useStore = create((set, get) => {
      into its own first, the way two devices merge (joinSaved), and a tab told of one by the
      browser (the storage event below) takes it into memory straight away. The running workout
      belongs to the browser, not the tab: it is the saved copy's unless this change touched it. */
-  const sameCopy = (a, b) => JSON.stringify({ ...a, _ts: 0 }) === JSON.stringify({ ...b, _ts: 0 })
-  const readWid = () => { try { return localStorage.getItem(WID_KEY) } catch { return null } }
-  const readOwner = () => { try { return localStorage.getItem('gym_owner') } catch { return null } }
-  // The owner the saved copy was written under; null for a copy saved before this was recorded.
-  const readWidOwner = () => { try { return localStorage.getItem(WID_OWNER_KEY) } catch { return null } }
+  // Cross-tab read/merge helpers live in ./tab-sync.js.
   // The saved copy is the one this tab may join: written under the owner this tab holds. QA
   // 2026-10-06: a sign-out (or another account signing in) wrote its wiped copy while the owner
   // key still named the previous account, a second tab joined its whole in-memory copy into it,
@@ -221,15 +214,7 @@ export const useStore = create((set, get) => {
     const tag = readWidOwner()
     return tag === null || tag === (seenOwner || '')
   }
-  const readSaved = () => {
-    try { const raw = localStorage.getItem(KEY); return raw ? Object.assign(clone(DEF), JSON.parse(raw)) : null } catch { return null }
-  }
-  // Another tab's copy joined into `mine`; `touched` when this change set the running workout.
-  const joinTabs = (mine, theirs, touched) => {
-    const merged = Object.assign(clone(DEF), mergeStates(mine, theirs))
-    merged.active = touched ? carryActive(mine, merged) : carryActive(theirs, merged)
-    return merged
-  }
+  // readSaved and joinTabs live in ./tab-sync.js.
   // `S` with what another tab saved since this one last read or wrote the copy; null when there is
   // nothing to join (the same write, no saved copy, or a copy another account's sign-in replaced).
   const joinSaved = (S, prev) => {
@@ -420,11 +405,7 @@ export const useStore = create((set, get) => {
   // copy's unit: a merge or a pull can bring the other device's switch to lb along, and a session
   // left in kg would then log kg numbers under an lb label. A switch that only changed the label
   // (`unitSet.convert === false`) relabels the session as it relabels the history (inUnitOf).
-  const carryActive = (from, to) => {
-    const a = from?.active || null
-    const fu = from?.unit || 'kg', tu = to?.unit || 'kg'
-    return !a || fu === tu ? a : inUnitOf({ unit: fu, active: a }, to).active
-  }
+  // carryActive lives in ./tab-sync.js.
   // Take the server's copy as this device's own, timestamp and all (see persist).
   const adopt = (next, rev) => { persist(next, false, false); writeSync(rev, next._ts, next._wid); markOwed(false) }
 
@@ -699,26 +680,8 @@ export const useStore = create((set, get) => {
      Keyed by server and account — '' for the server of a phone whose pairing was lost with its
      address — in localStorage and, on a phone, in a file beside the state mirror, since the
      sign-out wipes the rest. */
-  const stashKey = (server, uid) => (server || '') + '|' + uid
-  const readStashes = async () => {
-    let all = {}
-    try { all = JSON.parse(localStorage.getItem(STASH_KEY)) || {} } catch { /* none */ }
-    if (MOBILE) { const f = await readJsonFile(STASH_FILE); if (f && typeof f === 'object') all = { ...all, ...f } }
-    return all
-  }
-  // True when at least one durable copy of the stashes was written.
-  const writeStashes = async all => {
-    const empty = !Object.keys(all).length
-    let ok = false
-    try { if (empty) localStorage.removeItem(STASH_KEY); else localStorage.setItem(STASH_KEY, JSON.stringify(all)); ok = true } catch { /* full */ }
-    if (MOBILE) {
-      await writeJsonFile(STASH_FILE, all)
-      const back = await readJsonFile(STASH_FILE)
-      ok = ok || (!!back && Object.keys(back).length === Object.keys(all).length)
-    }
-    set({ keptRev: get().keptRev + 1 })
-    return ok || empty
-  }
+  // Stash helpers live in ./store-stash.js.
+  const { readStashes, writeStashes, keepAside, keepDeviceCopy } = createStashHelpers({ set, get, serverBase })
   // A different account signing in on a copy whose session ended without a sign-out (it expired,
   // was revoked, the server no longer knows the account) — or on a live one that still owes it or
   // runs a workout: the copy goes, as it always has — it
@@ -836,16 +799,7 @@ export const useStore = create((set, get) => {
   // "Keep profile as is": what this device held before the sign-in leaves the screen, but not the
   // device. It is kept aside like a kept change (its own key, never added back on its own) and can
   // be saved as a backup file from Settings, in case the answer was the wrong one.
-  const keepAside = async (S, name, keepUid) => {
-    if (!hasData(S)) return
-    const state = clone(S)
-    const all = await readStashes()
-    const uid = keepUid || 'device-' + Date.now().toString(36)
-    all[stashKey(serverBase(), uid)] = { server: serverBase() || null, uid, name, at: Date.now(), state }
-    await writeStashes(all)
-    set({ keptRev: get().keptRev + 1 })
-  }
-  const keepDeviceCopy = () => keepAside(get().S, t('This device, before signing in'))
+  // keepAside and keepDeviceCopy live in ./store-stash.js.
 
   // adoptProfile's work (see there). Every way out answers the question — releaseAdopt — before
   // the decision is written and pushed; only a server that could not be reached leaves it owed.
@@ -966,27 +920,7 @@ export const useStore = create((set, get) => {
   // A copy's workouts, weigh-ins and custom exercises split by the names a sign-in recorded when it
   // began (`pre`, see setUser): `before` holds what was there then, `later` — null when nothing
   // is — what was logged since, with the custom exercises its workouts use, in this copy's unit.
-  const ADOPT_FIELDS = ['workouts', 'bodyweight', 'customEx']
-  const splitByPre = (S, pre) => {
-    const before = { ...S }
-    const later = { _ts: S._ts, unit: S.unit, ...(S.unitSet ? { unitSet: S.unitSet } : {}) }
-    let any = false
-    for (const f of ADOPT_FIELDS) {
-      const had = new Set(Array.isArray(pre?.[f]) ? pre[f] : [])
-      const xs = Array.isArray(S[f]) ? S[f].filter(x => x != null) : []
-      before[f] = xs.filter(x => had.has(entryKey(f, x)))
-      later[f] = xs.filter(x => !had.has(entryKey(f, x)))
-      if (later[f].length) any = true
-    }
-    if (!any) return { before, later: null }
-    const used = new Set(later.workouts.flatMap(w => (Array.isArray(w?.entries) ? w.entries : []).map(e => e?.id)))
-    later.customEx = [...later.customEx, ...before.customEx.filter(c => used.has(c.id))]
-    return { before, later }
-  }
-  const preOf = S => {
-    const ids = resetIdsOf(S)
-    return Object.fromEntries(ADOPT_FIELDS.map(f => [f, ids[f] || []]))
-  }
+  // splitByPre and preOf live in ./adopt-helpers.js.
 
   // The file mirror is the durable copy: WebView storage can be evicted while the files
   // directory survives. A mirror newer than what localStorage holds is a change this phone made
@@ -1019,42 +953,7 @@ export const useStore = create((set, get) => {
   // check has to ask (lib/media/media-owed.js). A copy without any leaves the media store unopened.
   if (referencedHashes(S0).size) loadPending()
   meta.set(S0, { base: readStoredSync(), owed: storedOwed() })
-  const user0 = (() => {
-    try {
-      const stored = JSON.parse(localStorage.getItem('gym_user'))
-      if (stored) return stored
-      // Auto default admin on localhost (never on Capacitor mobile builds, where hostname is localhost)
-      const isLocal = !MOBILE && typeof window !== 'undefined' && (
-        window.location.hostname === 'localhost' ||
-        window.location.hostname === '127.0.0.1' ||
-        window.location.hostname.endsWith('.local') ||
-        window.location.hostname === ''
-      )
-      if (isLocal) {
-        const defaultAdmin = {
-          id: 'usr_admin',
-          name: 'شایان',
-          admin: true,
-          isLocalAdmin: true,
-          email: 'admin@biopod.local',
-          badge: {
-            id: 'admin_badge',
-            title: 'مدیر کل',
-            icon: 'crown',
-            color: '#f59e0b',
-            styleType: 'gold',
-            effect: 'shimmer',
-            description: 'مدیریت و راهبری سامانه بیو پاد',
-          },
-        }
-        localStorage.setItem('gym_user', JSON.stringify(defaultAdmin))
-        localStorage.setItem('gym_owner', defaultAdmin.id)
-        localStorage.removeItem('gym_guest')
-        return defaultAdmin
-      }
-      return null
-    } catch { return null }
-  })()
+  const user0 = readInitialUser()
   adoptHold = !!user0 && readAdopt()?.uid === user0.id
   const sync0 = { offline: false, pending: storedOwed(), auth: false, lastError: null, lastSynced: (() => { try { return +localStorage.getItem(SYNCED_AT_KEY) || 0 } catch { return 0 } })(), server: serverBase(), held: adoptHold }
   sync0.status = statusOf(sync0, user0)
@@ -1062,21 +961,13 @@ export const useStore = create((set, get) => {
   return {
     S: S0,
     user: user0,
-    banInfo: (() => {
-      try {
-        const stored = sessionStorage.getItem('gym_ban_info')
-        return stored ? JSON.parse(stored) : null
-      } catch { return null }
-    })(),
+    banInfo: readInitialBanInfo(),
     setBanInfo(info) {
-      try {
-        if (info) sessionStorage.setItem('gym_ban_info', JSON.stringify(info))
-        else sessionStorage.removeItem('gym_ban_info')
-      } catch {}
+      persistBanInfo(info)
       set({ banInfo: info || null })
     },
     clearBanInfo() {
-      try { sessionStorage.removeItem('gym_ban_info') } catch {}
+      persistBanInfo(null)
       set({ banInfo: null })
     },
     isGhost: false,
@@ -1109,51 +1000,7 @@ export const useStore = create((set, get) => {
     },
     // Isolated Lite Presenter Mode: runs in-memory with best-case sample data and hides all
     // admin/dev UI without touching localStorage or syncing to the server.
-    presenterMode: false,
-    presenterModeKind: null,
-    enterPresenterMode(kind = 'sample') {
-      if (get().presenterMode) return
-      const curS = get().S
-      const curUser = get().user
-      presenterSnapshot = {
-        S: clone(curS),
-        user: curUser ? clone(curUser) : null,
-        isGhost: get().isGhost,
-        ghostAdmin: get().ghostAdmin,
-        ghostReason: get().ghostReason,
-      }
-      const demoS = kind === 'empty' ? buildEmptyPresenterState(curS) : buildPresenterState(curS)
-      registerCustom(demoS.customEx || [])
-      set({
-        presenterMode: true,
-        presenterModeKind: kind === 'empty' ? 'empty' : 'sample',
-        S: demoS,
-        user: { ...(kind === 'empty' ? EMPTY_FIRST_RUN_USER : PRESENTER_DEMO_USER) },
-        isGhost: false,
-        ghostAdmin: null,
-        ghostReason: null,
-      })
-    },
-    exitPresenterMode() {
-      if (!get().presenterMode) return
-      const snap = presenterSnapshot
-      presenterSnapshot = null
-      const restoredS = snap?.S || loadState()
-      const coachExs = Array.isArray(restoredS?.trainer?.bank)
-        ? restoredS.trainer.bank.filter(item => item?.kind === 'exercise' && item?.payload?.id).map(item => item.payload)
-        : []
-      const assignedCoachExs = Array.isArray(restoredS?.coachExercises) ? restoredS.coachExercises : []
-      registerCustom([...(restoredS.customEx || []), ...coachExs, ...assignedCoachExs])
-      set({
-        presenterMode: false,
-        presenterModeKind: null,
-        S: restoredS,
-        user: snap ? snap.user : null,
-        isGhost: snap ? !!snap.isGhost : false,
-        ghostAdmin: snap ? snap.ghostAdmin : null,
-        ghostReason: snap ? snap.ghostReason : null,
-      })
-    },
+    ...createPresenterActions({ set, get }),
     togglePresenterMode() {
       if (get().presenterMode) get().exitPresenterMode()
       else get().enterPresenterMode()
@@ -1240,96 +1087,7 @@ export const useStore = create((set, get) => {
     // deliberate replace and deletes them from the profile; the confirm says so and offers to merge
     // them in instead (importBackup). null when there are none, when nobody is signed in, or when
     // the server cannot be asked — the replace then goes as it always has.
-    async importConflict(backup) {
-      if (!get().user) return null
-      let res
-      try { res = await api('/api/data') } catch { return null }
-      const state = res?.state
-      importRead = { uid: get().user?.id, state: state || null, rev: res?.rev ?? null }
-      if (!state) return null
-      const key = w => entryKey('workouts', w)
-      const inBackup = new Set((Array.isArray(backup?.workouts) ? backup.workouts : []).filter(Boolean).map(key))
-      const server = (Array.isArray(state.workouts) ? state.workouts : []).filter(Boolean)
-      const onServer = new Set(server.map(key))
-      const workouts = server.filter(w => !inBackup.has(key(w))).length
-      // This device's own workouts the server has not received yet go the same way, and count too.
-      const mine = owes() ? (get().S.workouts || []).filter(w => w && !inBackup.has(key(w)) && !onServer.has(key(w))).length : 0
-      return workouts + mine ? { workouts: workouts + mine, state, rev: res.rev, local: mine > 0 || owes() } : null
-    },
-    // A backup in place of this copy. With `mergeWith` — importConflict's answer — the server's copy
-    // is merged in instead of replaced (with this device's changes not yet on it, when there are
-    // any): the backup's settings and plan, every entry of all of them (mergeStates with the backup
-    // preferred, in the backup's unit), pushed against that revision like any other change, so a
-    // workout logged meanwhile elsewhere, or here, is not lost either.
-    //
-    // Either way the backup is a deliberate add-back (lib/sync/sync-merge.js stampRestore): what it holds
-    // stays, though this device or the server recorded it as deleted since, and its settings and
-    // plan are the latest choice, on every device. The replace goes against the revision the check
-    // read (or this copy's own): a change another device synced meanwhile is merged in, not wiped.
-    importBackup(backup, { mergeWith } = {}) {
-      const cur = get().S
-      const uid = get().user?.id
-      const read = mergeWith?.state ? mergeWith : importRead && importRead.uid === uid ? importRead : null
-      importRead = null
-      const server = read?.state || null
-      const now = Math.max(Date.now(), highestStamp(cur) + 1, highestStamp(server) + 1, highestStamp(backup) + 1)
-      const next = sanitizeAccent(Object.assign(clone(DEF), backup))
-      ensureHydratedProfileOnImport(next, get().user)
-
-      // Sync active user if imported profile provides a name and user is guest or lacks name
-      const impName = next.profile?.fullName
-      if (impName && impName.trim()) {
-        try {
-          localStorage.setItem('gym_owner_name', impName.trim())
-          const curUser = get().user
-          if (!curUser || curUser.name === 'Guest' || !curUser.name || curUser.name === 'کاربر') {
-            const updatedUser = { id: curUser?.id || ('usr_' + Date.now()), name: impName.trim() }
-            set({ user: updatedUser })
-            localStorage.setItem('gym_user', JSON.stringify(updatedUser))
-          }
-        } catch {}
-      }
-
-      // Sync companion storage with imported companion or profile data
-      try {
-        const rawComp = backup.companion || next.companion
-        if (rawComp) {
-          localStorage.setItem('biopod_companion_v1', typeof rawComp === 'string' ? rawComp : JSON.stringify(rawComp))
-        }
-      } catch {}
-
-      // A workout running here lives on this device only: no backup and no server copy holds it,
-      // so the import keeps it (in the backup's unit). Only with none running does a backup taken
-      // mid-workout bring its own session back. Both the replace and "Merge them in" dropped it.
-      const running = carryActive(cur, next) || next.active || null
-      const isMerge = Boolean(mergeWith && (mergeWith.mode === 'merge' || mergeWith.state || mergeWith.local))
-
-      if (!isMerge) {
-        stampRestore(next, [cur, server], now)
-        // …and like a reset of what it replaces: an unsent change of another device from before it
-        // no longer brings the replaced workouts back (lib/sync/sync-merge.js stampReplace).
-        stampReplace(next, [cur, server].filter(Boolean), now)
-        next._ts = now
-        next.active = running
-        const at = read?.rev != null ? { rev: read.rev, wid: read.state?._wid } : metaOf().base
-        get().replaceState(next, !!uid, { baseRev: at?.rev ?? null, baseWid: at?.wid })
-        return
-      }
-      const others = mergeWith?.state ? (mergeWith.local ? mergeStates(cur, mergeWith.state) : mergeWith.state) : cur
-      // The merge keeps the backup's reset stamp (prefer); a later one this copy or the server's
-      // holds stays, as it does on a replace.
-      const merged = keepReset(others, keepReset(cur, Object.assign(clone(DEF), mergeStates(next, others, { prefer: 'a' }))))
-      ensureHydratedProfileOnImport(merged, get().user)
-      stampRestore(merged, [cur, mergeWith?.state, next].filter(Boolean), now)
-      merged._ts = now
-      merged.active = carryActive({ unit: next.unit, active: running }, merged)
-      if (uid) {
-        persist(merged, true)
-        if (mergeWith?.rev != null) writeSync(mergeWith.rev, 0, mergeWith.state?._wid)
-      } else {
-        persist(merged, false)
-      }
-    },
+    ...createBackupActions({ set, get, metaOf, owes, persist, writeSync }),
     // A replace that is meant to reach the server (backup import, reset) is a deliberate
     // overwrite, not a change to merge: the push it arms goes without a baseRev — or, given one
     // (an import), against that revision, so a 409 merges what another device wrote since. It

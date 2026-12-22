@@ -4,7 +4,7 @@ import Icon from '@shared/ui/Icon.jsx'
 import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { formatDurationFa, formatDuration } from '../../lib/sleep/sleep-model.js'
-import CaffeineTimePicker24 from '@domains/today/features/caffeine/CaffeineTimePicker24.jsx'
+import { CaffeineTimePicker24 } from '@domains/today/index.js'
 
 const SLEEP_TARGET_PRESETS = [420, 450, 480, 510, 540] // 7h, 7.5h, 8h, 8.5h, 9h
 const WIND_DOWN_PRESETS = [30, 45, 60]

@@ -1,5 +1,6 @@
 import { useRef, useEffect } from 'react'
 import { detectBarcode, analyzePlateOnDevice, playScanFeedback } from '../../lib/calorie/food-scanner.js'
+import { evaluateFoodCompatibility } from '../../lib/calorie/health-compatibility.js'
 
 // Everything that turns a picture into a result: the shutter on the live stream, an uploaded
 // photo, and the on-device pass over a plate.
@@ -7,10 +8,12 @@ export function useScanCapture({
   videoRef,
   stopCamera,
   scanMode,
+  healthProfile,
   setCapturedImage,
   setErrorMsg,
   setStage,
   setScanResult,
+  setLabelResult,
   setPlateItems,
   onBarcodeFound,
 }) {
@@ -54,6 +57,29 @@ export function useScanCapture({
     }, 1000)
   }
 
+  const processLabelImage = async (dataUrl) => {
+    stopCamera()
+    setStage('analyzing')
+    setErrorMsg('')
+    try {
+      const resp = await fetch('/api/calorie/scan-label', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ imageBase64: dataUrl, healthProfile }),
+      })
+      if (!resp.ok) throw new Error('label_scan_failed')
+      const data = await resp.json()
+      const compatibility = data.compatibility || evaluateFoodCompatibility(data, healthProfile)
+      playScanFeedback()
+      setLabelResult?.({ ...data, compatibility })
+      setStage('result')
+    } catch (err) {
+      console.error('Label scan error:', err)
+      setErrorMsg('خطا در تحلیل برچسب محصول. لطفاً مجدداً عکس بگیرید.')
+      setStage('camera')
+    }
+  }
+
   // Capture button (still photo from video stream)
   const handleCaptureFromCamera = () => {
     const video = videoRef.current
@@ -76,6 +102,8 @@ export function useScanCapture({
           setErrorMsg('بارکدی در این کادر تشخیص داده نشد. لطفاً دوربین را نزدیک‌تر بگیرید.')
         }
       })
+    } else if (scanMode === 'label') {
+      processLabelImage(dataUrl)
     } else {
       processPlateCanvas(canvas)
     }
@@ -106,6 +134,8 @@ export function useScanCapture({
               setErrorMsg('بارکدی در این عکس تشخیص داده نشد.')
             }
           })
+        } else if (scanMode === 'label') {
+          processLabelImage(reader.result)
         } else {
           processPlateCanvas(canvas)
         }

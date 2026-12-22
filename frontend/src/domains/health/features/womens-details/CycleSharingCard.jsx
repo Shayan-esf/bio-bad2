@@ -324,7 +324,7 @@ export default function CycleSharingCard({
       {/* 1. Header */}
       <CardHeader
         title={t("Sharing & Companions")}
-        icon="users"
+        icon="shareNetwork"
         tone="pink"
         showOpen={false}
         className="mb-3!"

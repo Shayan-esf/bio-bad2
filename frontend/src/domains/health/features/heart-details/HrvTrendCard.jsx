@@ -11,6 +11,7 @@ import {
   getHrvStatus,
   getHrvTrendData,
 } from '../../lib/heart/heart-helper.js'
+import { evaluateHrvRmssd, resolveAgeGroup } from '../../lib/recovery/sleep-recovery-norms.js'
 
 export default function HrvTrendCard({
   baselineMs = 58,
@@ -20,6 +21,8 @@ export default function HrvTrendCard({
   sample = true,
   hasData = true,
   onInsightTap,
+  age = null,
+  sex = 'male',
 }) {
   const isFa = baseLang(getLang()) === 'fa'
   const [range, setRange] = useState('week') // 'week' | 'month' | 'sixMonths'
@@ -62,6 +65,12 @@ export default function HrvTrendCard({
   }, [points, selectedPointId])
 
   const activeStatus = getHrvStatus(selectedPoint?.hrvMs, baselineMs)
+  const peerHrv = useMemo(() => {
+    if (!hasData) return null
+    const ms = selectedPoint?.hrvMs ?? baselineMs
+    return evaluateHrvRmssd(ms, { age: age || 30, sex })
+  }, [hasData, selectedPoint, baselineMs, age, sex])
+  const ageGroup = resolveAgeGroup(age || 30)
   const trendColor = '#8B5CF6'
 
   const chartData = useMemo(() => {
@@ -79,7 +88,7 @@ export default function HrvTrendCard({
     <section className="p-4 sm:p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-white/10 shadow-xs text-start">
       {/* 1. Standardized Card Header with Range Tabs */}
       <HeartCardHeader
-        icon="chartLine"
+        icon="heartRateVariability"
         tone="purple"
         title={t("Heart Rate Variability")}
         controls={
@@ -109,6 +118,11 @@ export default function HrvTrendCard({
               {!hasData ? '--' : toPersianDigits(selectedPoint?.hrvMs ?? 64)}
             </span>
             <span className="text-[11.5px] font-semibold text-slate-400 dark:text-slate-500 whitespace-nowrap">ms {method}</span>
+            {peerHrv && (
+              <span className="rounded-full bg-purple-500/10 px-2 py-0.5 text-[10px] font-bold text-purple-700 dark:text-purple-300">
+                صدک {toPersianDigits(peerHrv.percentile)} هم‌سن · {ageGroup.labelFa}
+              </span>
+            )}
 
             {hasData && selectedPoint && selectedPoint.diff != null && (
               <span

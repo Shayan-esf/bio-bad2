@@ -13,5 +13,6 @@ export { default as SleepTodayTab } from './SleepTodayTab.jsx'
 export { default as SleepTrendsTab } from './SleepTrendsTab.jsx'
 export { default as SleepSettingsTab } from './SleepSettingsTab.jsx'
 export { default as SleepStatsInsights } from './SleepStatsInsights.jsx'
+export { default as RecoveryPeerNormsCard } from './RecoveryPeerNormsCard.jsx'
 
 

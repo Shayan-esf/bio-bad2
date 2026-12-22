@@ -2,7 +2,57 @@ import Icon from './Icon.jsx'
 
 const illustrations = new Set(['dumbbell', 'calendar', 'chart', 'chartBar', 'clipboard', 'pill', 'coffee', 'ruler', 'camera', 'apple', 'flame', 'moon', 'scale', 'gauge', 'heart', 'heartPulse', 'clock', 'steps', 'thermometer', 'palette', 'fingerprint', 'personCircle', 'trophy', 'timer', 'note', 'bolt', 'trendingUp'])
 
-export default function IllustratedIcon({ name, className = '' }) {
+const webpArtwork = {
+  dietPlan: '/img/addon-market/diet_regimen.webp',
+  dietFoodSwap: '/img/diet-tools/food-swap.webp',
+  dietMealPrep: '/img/diet-tools/meal-prep.webp',
+  dietGroceries: '/img/diet-tools/groceries.webp',
+  dietCalorieBank: '/img/diet-tools/calorie-bank.webp',
+  dietDigestion: '/img/diet-tools/digestion.webp',
+  dietMacroCalculator: '/img/diet-tools/macro-calculator.webp',
+  nutritionAnalytics: '/img/addon-market/nutrition_analytics.webp',
+  nutritionAddons: '/img/settings-3d/addons.webp',
+  glp1Care: '/img/addon-market/glp1_companion.webp',
+  heartRate: '/img/addon-market/health_vitals_heart.webp',
+  heartRateVariability: '/img/addon-market/health_hrv_recovery.webp',
+  menstrualCycle: '/img/addon-market/health_menstrual_cycle.webp',
+  sleepTelemetry: '/img/addon-market/health_sleep_telemetry.webp',
+  dailyHabits: '/img/addon-market/daily_journal.webp',
+  sleepGoal: '/img/addon-market/sleep_recovery.webp',
+  gymMembership: '/img/addon-market/gym_membership.webp',
+  shopStore: '/img/settings-3d/shop.webp',
+  shopCart: '/img/service-icons/cart.webp',
+  shopOrder: '/img/service-icons/order.webp',
+  shopDelivery: '/img/service-icons/delivery.webp',
+  billingCard: '/img/service-icons/payment.webp',
+  billingReceipt: '/img/service-icons/receipt.webp',
+  courseLibrary: '/img/settings-3d/courses.webp',
+  courseReading: '/img/service-icons/lesson-reading.webp',
+  courseAudio: '/img/service-icons/lesson-audio.webp',
+  subscriptionGem: '/img/service-icons/subscription-gem.webp',
+  subscriptionGift: '/img/service-icons/gift.webp',
+  announcement: '/img/service-icons/announcement.webp',
+  routineCreate: '/img/workout-icons/routine-create.webp',
+  routineImport: '/img/workout-icons/routine-import.webp',
+  planImportBlue: '/img/workout-icons/plan-import-blue.webp',
+  planExportBlue: '/img/workout-icons/plan-export-blue.webp',
+  restBatterySlate: '/img/workout-icons/rest-battery-slate.webp',
+  healthHistoryBlue: '/img/workout-icons/health-history-blue.webp',
+  healthGuideBlue: '/img/workout-icons/health-guide-blue.webp',
+  searchBlue: '/img/workout-icons/search-blue.webp',
+  homeBellBlue: '/img/workout-icons/home-bell-blue.webp',
+  homeGearBlue: '/img/workout-icons/home-gear-blue.webp',
+  workoutProgression: '/img/workout-icons/progression.webp',
+  workoutDeload: '/img/workout-icons/deload.webp',
+  workoutSession: '/img/activity-day/session.webp',
+  workoutDuration: '/img/activity-day/duration.webp',
+  workoutVolume: '/img/activity-day/volume.webp',
+  workoutSets: '/img/activity-day/sets.webp',
+  workoutExercises: '/img/plan-3d/exercises.webp',
+  workoutLibrary: '/img/plan-3d/routines.webp',
+}
+
+export default function IllustratedIcon({ name, className = '', size }) {
   const asset = name === 'chartBar' ? 'chart' : name
   const photos = {
     foodQuickAdd: 'food-quick-add',
@@ -51,6 +101,7 @@ export default function IllustratedIcon({ name, className = '' }) {
     notes: 'sticky-note',
     note: 'sticky-note',
     share: 'share-arrow',
+    shareNetwork: 'share-network',
     repeat: 'repeat-cycle',
     refresh: 'repeat-cycle',
     reset: 'repeat-cycle',
@@ -64,13 +115,32 @@ export default function IllustratedIcon({ name, className = '' }) {
     sliders: 'sliders-control',
     slider: 'sliders-control',
     dumbbell: 'dumbbell-3d',
+    kettlebell: 'dumbbell-3d',
+    play: 'video-play',
+    speaker: 'notification-bell',
+    grid: 'layers-stack',
+    folder: 'package-box',
+    wrench: 'settings-gear',
+    gem: 'trophy-award',
+    tag: 'bookmark-tag',
     moon: 'crescent-moon',
     gauge: 'speed-gauge',
     bookOpen: 'open-book',
     flag: 'goal-flag',
+    oxygen: 'oxygen-o2',
+    package: 'package-box',
+    layers: 'layers-stack',
+    plane: 'travel-plane',
+    bandage: 'injury-bandage',
   }
-  if (photos[name]) return <img src={`/assets/health-icons/${photos[name]}.png`} className={className} alt="" width="25" height="25" style={{ objectFit: 'contain' }} />
-  return illustrations.has(name)
-    ? <img src={`/assets/health-icons/${asset}.svg`} className={className} alt="" width="25" height="25" style={{ objectFit: 'contain' }} />
-    : <Icon name={name} className={className} />
+
+  const src = Object.hasOwn(webpArtwork, name)
+    ? `${import.meta.env.BASE_URL}${webpArtwork[name].slice(1)}`
+    : Object.hasOwn(photos, name)
+      ? `/assets/health-icons/${photos[name]}.png`
+      : illustrations.has(name) ? `/assets/health-icons/${asset}.svg` : null
+
+  return src
+    ? <img src={src} className={className} alt="" width={size ?? 25} height={size ?? 25} style={{ objectFit: 'contain' }} />
+    : <Icon name={name} className={className} size={size} />
 }

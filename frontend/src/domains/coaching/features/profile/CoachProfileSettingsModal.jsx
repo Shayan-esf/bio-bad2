@@ -20,8 +20,11 @@ import CoachSubscriptionsTab from './components/CoachSubscriptionsTab.jsx'
 import CoachProfileInfoTab from './components/CoachProfileInfoTab.jsx'
 import CoachSocialTab from './components/CoachSocialTab.jsx'
 import CoachCareerTimelineTab from './components/CoachCareerTimelineTab.jsx'
+import CoachProfileModalTabs from './CoachProfileModalTabs.jsx'
+import { buildCoachProfileChanges, buildUpdatedCoachPreview } from './coach-profile-payload.js'
 
 import { PRODUCT_CATEGORIES } from './constants/coach-profile-constants.js'
+import { buildInitialCoachPackages } from './constants/coach-initial-packages.js'
 
 export { PRODUCT_CATEGORIES }
 
@@ -142,59 +145,7 @@ function CoachProfileSettingsModalContent({
   }, [coach.id])
 
   // Packages / Products State
-  const initialPackages = () => {
-    if (Array.isArray(coach.packages) && coach.packages.length > 0) {
-      return coach.packages.map((p, idx) => ({
-        id: p.id || `pkg_${idx + 1}`,
-        name: p.name || p.title || 'پکیج تمرینی',
-        description: p.description || p.desc || '',
-        category: p.category || (idx === 0 ? 'private_session' : idx === 1 ? 'combo' : 'vip'),
-        price: Number(p.price) || 0,
-        discount: Number(p.discount) || 0,
-        discountActive: p.discountActive !== undefined ? Boolean(p.discountActive) : (Number(p.discount) > 0),
-        active: p.active !== false,
-        period: p.period || 'ماهانه',
-      }))
-    }
-    // Fallback default products based on existing pricing fields
-    return [
-      {
-        id: 'single_session',
-        name: 'جلسه تمرینی خصوصی (آنلاین/حضوری)',
-        description: 'آنالیز بیومکانیک و اجرای اصلاحی حرکات زیر نظر مربی',
-        category: 'private_session',
-        price: Number(coach.sessionPrice) || 400000,
-        discount: 0,
-        discountActive: false,
-        active: true,
-        period: 'هر جلسه',
-      },
-      {
-        id: 'monthly_plan',
-        name: 'پکیج ماهانه برنامه تمرینی و تغذیه',
-        description: 'برنامه اختصاصی هایپرتروفی بر مبنای تیپ بدنی + رژیم ماکروشمار',
-        category: 'combo',
-        price: Number(coach.monthlyPackagePrice) || 1400000,
-        discount: 0,
-        discountActive: false,
-        active: true,
-        period: 'ماهانه',
-      },
-      {
-        id: 'vip_coaching',
-        name: 'کوچینگ VIP تمام‌عیار بیوپاد',
-        description: 'پایش بیومتریک روزانه، اصلاح هفتگی برنامه و چت مستقیم با استاد',
-        category: 'vip',
-        price: Number(coach.vipPackagePrice) || 2800000,
-        discount: 0,
-        discountActive: false,
-        active: true,
-        period: 'ماهانه',
-      },
-    ]
-  }
-
-  const [packages, setPackages] = useState(initialPackages)
+  const [packages, setPackages] = useState(() => buildInitialCoachPackages(coach))
 
   // Product Form State (for Add / Edit)
   const [isProductFormOpen, setIsProductFormOpen] = useState(false)
@@ -588,50 +539,14 @@ function CoachProfileSettingsModalContent({
   const handleSaveAll = async () => {
     setSaving(true)
     try {
-      // Derive sessionPrice, monthlyPackagePrice, vipPackagePrice for compatibility
-      const sessionPkg = packages.find(p => p.id === 'single_session' || p.category === 'private_session')
-      const monthlyPkg = packages.find(p => p.id === 'monthly_plan' || p.category === 'combo')
-      const vipPkg = packages.find(p => p.id === 'vip_coaching' || p.category === 'vip')
-
-      const parsedServices = servicesText
-        .split('\n')
-        .map(s => s.trim())
-        .filter(Boolean)
-
-      const changes = {
-        name: name.trim(),
-        category,
-        location: location.trim(),
-        maxCapacity: Number(maxCapacity) || 20,
-        phone: phone.trim(),
-        email: email.trim(),
-        tiktok: tiktok.trim(),
-        photoUrl: photoUrl.trim(),
-        cardPhotoUrl: cardPhotoUrl.trim(),
-        experienceYears: experienceYears === '' ? undefined : Number(experienceYears) || 0,
-        classesCount: classesCount === '' ? undefined : Number(classesCount) || 0,
-        onlineTrainees: onlineTrainees === '' ? undefined : Number(onlineTrainees) || 0,
-        virtualUsersCount: virtualUsersCount === '' ? undefined : Number(virtualUsersCount) || 0,
-        bio: bio.trim(),
-        aboutStructured: aboutStructured || undefined,
-        specialty: specialty.trim(),
-        gallery: normalizeGallery(galleryPreview),
-        certificates: normalizeCertificates(certificatesPreview),
-        instagram: instagram.trim(),
-        telegram: telegram.trim(),
-        whatsapp: whatsapp.trim(),
-        bale: bale.trim(),
-        sessionPrice: sessionPkg ? sessionPkg.price : (Number(coach.sessionPrice) || 400000),
-        monthlyPackagePrice: monthlyPkg ? monthlyPkg.price : (Number(coach.monthlyPackagePrice) || 1400000),
-        vipPackagePrice: vipPkg ? vipPkg.price : (Number(coach.vipPackagePrice) || 2800000),
-        showInDedicatedSheet,
-        packages,
-        honors,
-        caseStudies,
-        careerTimeline,
-        gymClasses: Array.isArray(coach.gymClasses) ? coach.gymClasses : [],
-        services: parsedServices.length ? parsedServices : (coach.services || []),
+      const fields = {
+        coach, name, category, location, maxCapacity, phone, email, tiktok,
+        photoUrl, cardPhotoUrl, experienceYears, classesCount, onlineTrainees,
+        virtualUsersCount, bio, aboutStructured, specialty, servicesText,
+        galleryPreview, certificatesPreview, instagram, telegram, whatsapp,
+        bale, showInDedicatedSheet, packages, honors, caseStudies, careerTimeline,
       }
+      const changes = buildCoachProfileChanges(fields)
 
       const res = await api('/api/coach/profile-request', {
         method: 'POST',
@@ -646,30 +561,7 @@ function CoachProfileSettingsModalContent({
       if (res?.ok) {
         toast?.('درخواست و مشخصات مربیگری با موفقیت ثبت شد و در صف بررسی و تایید نهایی ادمین قرار گرفت.')
         setPendingRequest(res.request)
-        const updatedCoach = {
-          ...(res.coach || coach),
-          name: name.trim() || coach.name,
-          category,
-          location: location.trim(),
-          maxCapacity: Number(maxCapacity) || 20,
-          phone: phone.trim(),
-          email: email.trim(),
-          tiktok: tiktok.trim(),
-          careerTimeline,
-          packages,
-          honors,
-          caseStudies,
-          bio: bio.trim(),
-          specialty: specialty.trim(),
-          photoUrl: photoUrl.trim(),
-          cardPhotoUrl: cardPhotoUrl.trim(),
-          experienceYears: experienceYears === '' ? coach.experienceYears : Number(experienceYears) || 0,
-          classesCount: classesCount === '' ? coach.classesCount : Number(classesCount) || 0,
-          onlineTrainees: onlineTrainees === '' ? coach.onlineTrainees : Number(onlineTrainees) || 0,
-          virtualUsersCount: virtualUsersCount === '' ? coach.virtualUsersCount : Number(virtualUsersCount) || 0,
-          hasPendingUpdate: true,
-        }
-        onCoachUpdated?.(updatedCoach)
+        onCoachUpdated?.(buildUpdatedCoachPreview(res.coach || coach, fields))
         onClose()
       }
     } catch (err) {
@@ -708,208 +600,58 @@ function CoachProfileSettingsModalContent({
           careerTimeline={careerTimeline}
         />
 
-        {/* TAB 1: PACKAGES & PRODUCTS MANAGEMENT */}
-        {activeTab === 'packages' && (
-          <CoachPackagesTab
-            editingProductId={editingProductId}
-            formCategory={formCategory}
-            formDescription={formDescription}
-            formDiscount={formDiscount}
-            formDiscountActive={formDiscountActive}
-            formName={formName}
-            formPrice={formPrice}
-            formProductActive={formProductActive}
-            handleDeleteProduct={handleDeleteProduct}
-            handleOpenAddProduct={handleOpenAddProduct}
-            handleOpenEditProduct={handleOpenEditProduct}
-            handleSaveProductForm={handleSaveProductForm}
-            handleToggleProductActive={handleToggleProductActive}
-            isProductFormOpen={isProductFormOpen}
-            packages={packages}
-            setFormCategory={setFormCategory}
-            setFormDescription={setFormDescription}
-            setFormDiscount={setFormDiscount}
-            setFormDiscountActive={setFormDiscountActive}
-            setFormName={setFormName}
-            setFormPrice={setFormPrice}
-            setFormProductActive={setFormProductActive}
-            setIsProductFormOpen={setIsProductFormOpen}
-          />
-        )}
-
-        {/* TAB 2: HONORS & ACHIEVEMENTS */}
-        {activeTab === 'honors' && (
-          <CoachHonorsTab
-            editingHonorId={editingHonorId}
-            formHonorIssuer={formHonorIssuer}
-            formHonorRank={formHonorRank}
-            formHonorTitle={formHonorTitle}
-            formHonorType={formHonorType}
-            formHonorYear={formHonorYear}
-            handleDeleteHonor={handleDeleteHonor}
-            handleOpenAddHonor={handleOpenAddHonor}
-            handleOpenEditHonor={handleOpenEditHonor}
-            handleSaveHonorForm={handleSaveHonorForm}
-            honors={honors}
-            isHonorFormOpen={isHonorFormOpen}
-            setFormHonorIssuer={setFormHonorIssuer}
-            setFormHonorRank={setFormHonorRank}
-            setFormHonorTitle={setFormHonorTitle}
-            setFormHonorType={setFormHonorType}
-            setFormHonorYear={setFormHonorYear}
-            setIsHonorFormOpen={setIsHonorFormOpen}
-          />
-        )}
-
-        {/* TAB: CASE STUDIES & TRANSFORMATIONS MANAGEMENT */}
-        {activeTab === 'case-studies' && (
-          <CoachCaseStudiesTab
-            caseStudies={caseStudies}
-            editingCaseStudyId={editingCaseStudyId}
-            formCsAfterPhoto={formCsAfterPhoto}
-            formCsBeforePhoto={formCsBeforePhoto}
-            formCsCategory={formCsCategory}
-            formCsDurationWeeks={formCsDurationWeeks}
-            formCsEndFat={formCsEndFat}
-            formCsEndWeight={formCsEndWeight}
-            formCsKeyResultsText={formCsKeyResultsText}
-            formCsName={formCsName}
-            formCsRole={formCsRole}
-            formCsStartFat={formCsStartFat}
-            formCsStartWeight={formCsStartWeight}
-            formCsStory={formCsStory}
-            handleDeleteCaseStudy={handleDeleteCaseStudy}
-            handleOpenAddCaseStudy={handleOpenAddCaseStudy}
-            handleOpenEditCaseStudy={handleOpenEditCaseStudy}
-            handleSaveCaseStudyForm={handleSaveCaseStudyForm}
-            isCaseStudyFormOpen={isCaseStudyFormOpen}
-            setFormCsAfterPhoto={setFormCsAfterPhoto}
-            setFormCsBeforePhoto={setFormCsBeforePhoto}
-            setFormCsCategory={setFormCsCategory}
-            setFormCsDurationWeeks={setFormCsDurationWeeks}
-            setFormCsEndFat={setFormCsEndFat}
-            setFormCsEndWeight={setFormCsEndWeight}
-            setFormCsKeyResultsText={setFormCsKeyResultsText}
-            setFormCsName={setFormCsName}
-            setFormCsRole={setFormCsRole}
-            setFormCsStartFat={setFormCsStartFat}
-            setFormCsStartWeight={setFormCsStartWeight}
-            setFormCsStory={setFormCsStory}
-            setIsCaseStudyFormOpen={setIsCaseStudyFormOpen}
-          />
-        )}
-
-        {/* TAB: CAREER TIMELINE & CLUB TENURES */}
-        {activeTab === 'career' && (
-          <CoachCareerTimelineTab
-            careerTimeline={careerTimeline}
-            editingCareerId={editingCareerId}
-            formClub={formClub}
-            formDescription={careerDescription}
-            formHighlightsText={formHighlightsText}
-            formIsCurrent={formIsCurrent}
-            formLocation={formLocation}
-            formPeriod={formPeriod}
-            formRole={formRole}
-            handleDeleteCareer={handleDeleteCareer}
-            handleOpenAddCareer={handleOpenAddCareer}
-            handleOpenEditCareer={handleOpenEditCareer}
-            handleSaveCareerForm={handleSaveCareerForm}
-            isCareerFormOpen={isCareerFormOpen}
-            setFormClub={setFormClub}
-            setFormDescription={setCareerDescription}
-            setFormHighlightsText={setFormHighlightsText}
-            setFormIsCurrent={setFormIsCurrent}
-            setFormLocation={setFormLocation}
-            setFormPeriod={setFormPeriod}
-            setFormRole={setFormRole}
-            setIsCareerFormOpen={setIsCareerFormOpen}
-          />
-        )}
-
-        {/* TAB 3: SUBSCRIPTION HISTORY */}
-        {activeTab === 'history' && (
-          <CoachSubscriptionsTab
-            filteredSubscriptions={filteredSubscriptions}
-            historyFilter={historyFilter}
-            historySearch={historySearch}
-            loadSubscriptions={loadSubscriptions}
-            loadingHistory={loadingHistory}
-            setHistoryFilter={setHistoryFilter}
-            setHistorySearch={setHistorySearch}
-          />
-        )}
-
-        {/* TAB 3: COACH PROFILE INFO */}
-        {activeTab === 'profile' && (
-          <CoachProfileInfoTab
-            aboutStructured={aboutStructured}
-            bale={bale}
-            bio={bio}
-            cardPhotoUrl={cardPhotoUrl}
-            category={category}
-            certificatesPreview={certificatesPreview}
-            certificatesText={certificatesText}
-            classesCount={classesCount}
-            experienceYears={experienceYears}
-            galleryPreview={galleryPreview}
-            galleryText={galleryText}
-            instagram={instagram}
-            location={location}
-            maxCapacity={maxCapacity}
-            name={name}
-            onlineTrainees={onlineTrainees}
-            photoUrl={photoUrl}
-            servicesText={servicesText}
-            setAboutStructured={setAboutStructured}
-            setBale={setBale}
-            setBio={setBio}
-            setCardPhotoUrl={setCardPhotoUrl}
-            setCategory={setCategory}
-            setCertificatesText={setCertificatesText}
-            setClassesCount={setClassesCount}
-            setExperienceYears={setExperienceYears}
-            setGalleryText={setGalleryText}
-            setInstagram={setInstagram}
-            setLocation={setLocation}
-            setMaxCapacity={setMaxCapacity}
-            setName={setName}
-            setOnlineTrainees={setOnlineTrainees}
-            setPhotoUrl={setPhotoUrl}
-            setServicesText={setServicesText}
-            setShowInDedicatedSheet={setShowInDedicatedSheet}
-            setSpecialty={setSpecialty}
-            setTelegram={setTelegram}
-            setVirtualUsersCount={setVirtualUsersCount}
-            setWhatsapp={setWhatsapp}
-            showInDedicatedSheet={showInDedicatedSheet}
-            specialty={specialty}
-            telegram={telegram}
-            toast={toast}
-            virtualUsersCount={virtualUsersCount}
-            whatsapp={whatsapp}
-          />
-        )}
-
-        {/* TAB 4: SOCIAL NETWORKS & CHANNELS */}
-        {activeTab === 'socials' && (
-          <CoachSocialTab
-            bale={bale}
-            email={email}
-            instagram={instagram}
-            phone={phone}
-            setBale={setBale}
-            setEmail={setEmail}
-            setInstagram={setInstagram}
-            setPhone={setPhone}
-            setTelegram={setTelegram}
-            setTiktok={setTiktok}
-            setWhatsapp={setWhatsapp}
-            telegram={telegram}
-            tiktok={tiktok}
-            whatsapp={whatsapp}
-          />
-        )}
+        <CoachProfileModalTabs
+          activeTab={activeTab}
+          packagesProps={{
+            editingProductId, formCategory, formDescription, formDiscount, formDiscountActive,
+            formName, formPrice, formProductActive, handleDeleteProduct, handleOpenAddProduct,
+            handleOpenEditProduct, handleSaveProductForm, handleToggleProductActive,
+            isProductFormOpen, packages, setFormCategory, setFormDescription, setFormDiscount,
+            setFormDiscountActive, setFormName, setFormPrice, setFormProductActive, setIsProductFormOpen,
+          }}
+          honorsProps={{
+            editingHonorId, formHonorIssuer, formHonorRank, formHonorTitle, formHonorType,
+            formHonorYear, handleDeleteHonor, handleOpenAddHonor, handleOpenEditHonor,
+            handleSaveHonorForm, honors, isHonorFormOpen, setFormHonorIssuer, setFormHonorRank,
+            setFormHonorTitle, setFormHonorType, setFormHonorYear, setIsHonorFormOpen,
+          }}
+          caseStudiesProps={{
+            caseStudies, editingCaseStudyId, formCsAfterPhoto, formCsBeforePhoto, formCsCategory,
+            formCsDurationWeeks, formCsEndFat, formCsEndWeight, formCsKeyResultsText, formCsName,
+            formCsRole, formCsStartFat, formCsStartWeight, formCsStory, handleDeleteCaseStudy,
+            handleOpenAddCaseStudy, handleOpenEditCaseStudy, handleSaveCaseStudyForm,
+            isCaseStudyFormOpen, setFormCsAfterPhoto, setFormCsBeforePhoto, setFormCsCategory,
+            setFormCsDurationWeeks, setFormCsEndFat, setFormCsEndWeight, setFormCsKeyResultsText,
+            setFormCsName, setFormCsRole, setFormCsStartFat, setFormCsStartWeight, setFormCsStory,
+            setIsCaseStudyFormOpen,
+          }}
+          careerProps={{
+            careerTimeline, editingCareerId, formClub, formDescription: careerDescription,
+            formHighlightsText, formIsCurrent, formLocation, formPeriod, formRole,
+            handleDeleteCareer, handleOpenAddCareer, handleOpenEditCareer, handleSaveCareerForm,
+            isCareerFormOpen, setFormClub, setFormDescription: setCareerDescription,
+            setFormHighlightsText, setFormIsCurrent, setFormLocation, setFormPeriod, setFormRole,
+            setIsCareerFormOpen,
+          }}
+          historyProps={{
+            filteredSubscriptions, historyFilter, historySearch, loadSubscriptions,
+            loadingHistory, setHistoryFilter, setHistorySearch,
+          }}
+          profileProps={{
+            aboutStructured, bale, bio, cardPhotoUrl, category, certificatesPreview,
+            certificatesText, classesCount, experienceYears, galleryPreview, galleryText,
+            instagram, location, maxCapacity, name, onlineTrainees, photoUrl, servicesText,
+            setAboutStructured, setBale, setBio, setCardPhotoUrl, setCategory, setCertificatesText,
+            setClassesCount, setExperienceYears, setGalleryText, setInstagram, setLocation,
+            setMaxCapacity, setName, setOnlineTrainees, setPhotoUrl, setServicesText,
+            setShowInDedicatedSheet, setSpecialty, setTelegram, setVirtualUsersCount, setWhatsapp,
+            showInDedicatedSheet, specialty, telegram, toast, virtualUsersCount, whatsapp,
+          }}
+          socialProps={{
+            bale, email, instagram, phone, setBale, setEmail, setInstagram, setPhone,
+            setTelegram, setTiktok, setWhatsapp, telegram, tiktok, whatsapp,
+          }}
+        />
 
         {/* Modal Footer Buttons */}
         <div className="flex items-center gap-2 pt-3 border-t border-[var(--sep)]">

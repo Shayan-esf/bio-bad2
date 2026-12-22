@@ -3,6 +3,7 @@ import { useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import Icon from '@shared/ui/Icon.jsx'
+import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
 
 export default function DietConfirmSheet({
   isOpen,
@@ -64,7 +65,7 @@ export default function DietConfirmSheet({
                       : 'bg-emerald-500/12 text-emerald-600 ring-emerald-500/20 dark:text-emerald-400'
                   }`}
                 >
-                  <Icon name={isDanger ? 'trash' : 'clipboard'} size={19} />
+                  {isDanger ? <Icon name="trash" size={19} /> : <IllustratedIcon name="dietPlan" size={32} />}
                 </span>
                 <div className="min-w-0">
                   <h3 className="m-0 text-sm font-black text-[var(--label)] sm:text-base">{title}</h3>

@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useStore } from '@store/core/useStore.js'
 import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
-import Icon from '@shared/ui/Icon.jsx'
+import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
 import PageHeader from '@shared/ui/PageHeader.jsx'
 import PlanImportModal from '@domains/plan/components/PlanImportModal.jsx'
 import PlanExportModal from '@domains/plan/components/PlanExportModal.jsx'
@@ -80,31 +80,29 @@ export default function PlanView() {
       {/* Header Row */}
       <PageHeader
         title={t("Plan")}
-        subtitle={isFa
-          ? (mode === 'rotation' ? 'روتین‌های شما در یک چرخه پیوسته' : 'زمان‌بندی هفتگی روتین‌ها')
-          : (mode === 'rotation' ? 'Your routines in a loop' : 'Your weekly routine')}
         icon="dumbbell"
         iconColor="blue"
         showBack={false}
         actions={
-          <div className="plan-header-actions flex items-center gap-1.5 sm:gap-2">
+          <div className="plan-header-actions inline-flex items-center p-0.5 rounded-2xl bg-[#F7F7F7] dark:bg-[var(--surface-2)] border border-[var(--sep)]">
             <button
               type="button"
-              className="iconbtn"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-xl border-0 bg-transparent text-[var(--label-2)] transition-colors hover:bg-[var(--surface)]/75 hover:text-[var(--label-1)] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--brand-blue)] cursor-pointer"
               onClick={() => setExportModalOpen(true)}
               aria-label={t("Export PDF")}
               title={t("Export official PDF")}
             >
-              <Icon name="filePdf" size={20} />
+              <IllustratedIcon name="planExportBlue" size={26} />
             </button>
+            <span className="h-4 w-px bg-[var(--sep)]" aria-hidden="true" />
             <button
               type="button"
-              className="iconbtn"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-xl border-0 bg-transparent text-[var(--label-2)] transition-colors hover:bg-[var(--surface)]/75 hover:text-[var(--label-1)] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--brand-blue)] cursor-pointer"
               onClick={() => setImportModalOpen(true)}
               aria-label={t("Smart Plan Import & AI Routine")}
               title={isFa ? 'درون‌ریزی و ساخت برنامه با متن (هوش مصنوعی)' : 'درون‌ریزی برنامه / Import & Build Routine'}
             >
-              <Icon name="sparkles" size={20} />
+              <IllustratedIcon name="planImportBlue" size={26} />
             </button>
           </div>
         }

@@ -21,7 +21,7 @@ export default function CycleRedFlagsCard() {
       >
         <CardHeader
           title={t("When to see a doctor?")}
-          icon="alertCircle"
+          icon="warning"
           tone="rose"
           showOpen={false}
           className="mb-0!"

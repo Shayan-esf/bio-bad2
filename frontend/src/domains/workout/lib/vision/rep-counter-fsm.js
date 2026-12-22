@@ -82,6 +82,7 @@ export class RepCounterFSM {
 
     // Inactivity / auto-complete tracking
     this.isSetCompleted = false;
+    this.adaptiveApplied = false;
     // A rep may only begin from the start position. Without this, the tail of the return
     // that ended the last rep is itself past the "moved off the start" line and starts a
     // phantom rep — the athlete sees the counter jump while doing nothing.
@@ -128,6 +129,7 @@ export class RepCounterFSM {
     this.currentRepFaults.clear();
     this.currentRepTrajectory = [];
     this.isSetCompleted = false;
+    this.adaptiveApplied = false;
     this.calibration = null;
     this.returnedToStart = true;
     this.lastRepCompletedAt = null;
@@ -565,6 +567,20 @@ export class RepCounterFSM {
 
       this.repsHistory.push(repData);
       this.repQualities = [...this.repQualities, classifyRepQuality(repData)];
+      // Safe adaptive calibration: after the first 2 clean full reps, gently adapt
+      // the effective parallelRom threshold (capped at ±12°) to the athlete's real
+      // range and camera tilt without ever allowing shallow half-reps to count.
+      if (this.repCount === 2 && !this.adaptiveApplied) {
+        const peaks = this.repsHistory.map(r => (isDecreasingMotion ? r.minAngle : r.maxAngle)).filter(Number.isFinite);
+        if (peaks.length === 2) {
+          const avgPeak = (peaks[0] + peaks[1]) / 2;
+          const baseDepth = t.parallelRom ?? t.fullRom;
+          const rawShift = avgPeak - baseDepth;
+          const clampedShift = Math.max(-12, Math.min(12, Math.round(rawShift * 0.5)));
+          this.thresholds = { ...this.thresholds, parallelRom: baseDepth + clampedShift };
+          this.adaptiveApplied = true;
+        }
+      }
       this.onRepComplete(repData, this.repCount);
 
       // Return to READY state — immediately re-armed once the return zone is reached
@@ -615,6 +631,8 @@ export class RepCounterFSM {
       formScore: canScore ? Math.round(100 * clearSamples / formSamples) : null,
       formScope: canScore ? scope : null,
       ...(averageReferenceSimilarity != null ? { averageReferenceSimilarity } : {}),
+      ...(this.referenceProfile?.calibrationConfidence ? { calibrationConfidence: this.referenceProfile.calibrationConfidence } : {}),
+      adaptiveCalibrated: Boolean(this.adaptiveApplied),
       tempo: {
         avgEccentricSec: Number((totalEccentric / count).toFixed(1)),
         avgConcentricSec: Number((totalConcentric / count).toFixed(1)),

@@ -54,3 +54,4 @@ export {
 
 
 export { FirstPlanButton } from './features/workout-hero/FirstPlanCard.jsx'
+export { default as ExercisePreviewRow } from './features/workout-hero/components/ExercisePreviewRow.jsx'

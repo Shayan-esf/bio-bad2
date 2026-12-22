@@ -21,7 +21,7 @@ const HEALTH_PHOTO_ICONS = {
   gauge: 'speed-gauge',
 }
 
-const HEALTH_HEADER_ICONS = new Set(['moon', 'heartPulse', 'heart', 'oxygen', 'flame', 'steps', 'thermometer', 'gauge', 'scale', 'sensors', 'clock'])
+const HEALTH_HEADER_ICONS = new Set(['moon', 'heartPulse', 'heart', 'flame', 'steps', 'thermometer', 'gauge', 'scale', 'sensors', 'clock'])
 
 const ICON_COLOR_TONE_MAP = {
   '#8d5bea': 'purple',
@@ -170,7 +170,7 @@ export function HealthCardHeader({
     <header className="hc-head flex items-center justify-between gap-3">
       <div className="flex items-center gap-2.5 min-w-0 flex-1">
         <CardIcon name={icon} tone={resolvedTone} size="md" aria-hidden="true">
-          {iconNode || (icon === 'oxygen' ? <img src="/assets/health-icons/oxygen-text.svg" alt="" width="25" height="25" /> : Object.hasOwn(HEALTH_PHOTO_ICONS, icon) ? <img src={`/assets/health-icons/${HEALTH_PHOTO_ICONS[icon]}.png`} alt="" width="25" height="25" /> : Object.hasOwn(HEALTH_SPRITE, icon) ? <span aria-hidden="true" style={{ display: 'block', width: 25, height: 25, flex: 'none', backgroundImage: 'url(/assets/health-icons/health-sprite.png)', backgroundSize: '300% 200%', backgroundPosition: `${(HEALTH_SPRITE[icon] % 3) * 50}% ${Math.floor(HEALTH_SPRITE[icon] / 3) * 100}%` }} /> : HEALTH_HEADER_ICONS.has(icon) ? (
+          {iconNode || (Object.hasOwn(HEALTH_PHOTO_ICONS, icon) ? <img src={`/assets/health-icons/${HEALTH_PHOTO_ICONS[icon]}.png`} alt="" width="25" height="25" /> : Object.hasOwn(HEALTH_SPRITE, icon) ? <span aria-hidden="true" style={{ display: 'block', width: 25, height: 25, flex: 'none', backgroundImage: 'url(/assets/health-icons/health-sprite.png)', backgroundSize: '300% 200%', backgroundPosition: `${(HEALTH_SPRITE[icon] % 3) * 50}% ${Math.floor(HEALTH_SPRITE[icon] / 3) * 100}%` }} /> : HEALTH_HEADER_ICONS.has(icon) ? (
             <img src={`/assets/health-icons/${icon}.svg`} alt="" width="25" height="25" />
           ) : null)}
         </CardIcon>

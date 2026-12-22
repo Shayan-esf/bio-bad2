@@ -3,6 +3,7 @@ import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { useUI } from '@store/ui/useUI.js'
 import { api } from '@shared/api/api.js'
+import { confirmSheet } from '@app/sheets.jsx'
 
 export default function AdminBackupTab({ canRestore = false }) {
   const toast = useUI(s => s.toast)
@@ -52,11 +53,7 @@ export default function AdminBackupTab({ canRestore = false }) {
     }
   }
 
-  const handleImportBackup = async (mode) => {
-    if (!backupFile || importPhase) return
-    if (mode === 'restore' && (!preview || !window.confirm(
-      'بخش‌های موجود در فایل و داده‌های ثبت‌شده برای کاربران داخل فایل جایگزین می‌شوند. بازیابی انجام شود؟'
-    ))) return
+  const executeImportBackup = async (mode) => {
     setImportPhase(mode)
     setImportMessage(null)
     try {
@@ -89,18 +86,41 @@ export default function AdminBackupTab({ canRestore = false }) {
     }
   }
 
-  const handleSweepMedia = async () => {
-    if (!confirm('آیا از اجرای فرآیند پاکسازی فایل‌های بدون استفاده و بهینه‌سازی دیسک اطمینان دارید؟')) return
-    try {
-      setSweeping(true)
-      const res = await api('/api/admin/system/sweep', { method: 'POST' })
-      toast(`پاکسازی با موفقیت انجام شد (${toPersianDigits(res?.swept || 0)} فایل یتیم پاک شد).`)
-      await loadStorageStats()
-    } catch (err) {
-      toast(err.message || 'خطا در پاکسازی فایل‌ها')
-    } finally {
-      setSweeping(false)
+  const handleImportBackup = async (mode) => {
+    if (!backupFile || importPhase) return
+    if (mode === 'restore') {
+      if (!preview) return
+      confirmSheet({
+        title: 'بازیابی پشتیبان سیستم',
+        body: 'بخش‌های موجود در فایل و داده‌های ثبت‌شده برای کاربران داخل فایل جایگزین می‌شوند. بازیابی انجام شود؟',
+        confirmText: 'بازیابی',
+        danger: true,
+        onConfirm: () => executeImportBackup('restore'),
+      })
+      return
     }
+    await executeImportBackup(mode)
+  }
+
+  const handleSweepMedia = () => {
+    confirmSheet({
+      title: 'پاکسازی فایل‌های بدون استفاده',
+      body: 'آیا از اجرای فرآیند پاکسازی فایل‌های بدون استفاده و بهینه‌سازی دیسک اطمینان دارید؟',
+      confirmText: 'شروع پاکسازی',
+      danger: true,
+      onConfirm: async () => {
+        try {
+          setSweeping(true)
+          const res = await api('/api/admin/system/sweep', { method: 'POST' })
+          toast(`پاکسازی با موفقیت انجام شد (${toPersianDigits(res?.swept || 0)} فایل یتیم پاک شد).`)
+          await loadStorageStats()
+        } catch (err) {
+          toast(err.message || 'خطا در پاکسازی فایل‌ها')
+        } finally {
+          setSweeping(false)
+        }
+      },
+    })
   }
 
   const formatBytes = (bytes) => {

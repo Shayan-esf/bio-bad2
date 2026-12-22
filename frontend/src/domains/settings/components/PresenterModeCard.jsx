@@ -1,9 +1,9 @@
 import { t } from '@shared/lib/i18n/i18n.js'
 import React from 'react'
 import { useNavigate } from 'react-router-dom'
-import Icon from '@shared/ui/Icon.jsx'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
+import SettingsIllustration from './SettingsIllustration.jsx'
 
 /** Switch between a curated demo profile and a clean first-run profile. */
 export default function PresenterModeCard({ lang = 'fa' }) {
@@ -34,9 +34,7 @@ export default function PresenterModeCard({ lang = 'fa' }) {
       <div className="mb-4 rounded-3xl border border-emerald-500/25 bg-emerald-500/[0.07] p-4 shadow-xs">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
-              <Icon name={empty ? 'user' : 'play'} style={{ fontSize: 18 }} />
-            </span>
+            <SettingsIllustration name={empty ? 'profile' : 'presenter'} size={42} />
             <div className="min-w-0">
               <div className="text-[13.5px] font-black text-[var(--label)]">
                 {isFa ? (empty ? 'حالت کاربر اولیه بدون دیتا فعال است' : 'حالت پرزنت (نسخه لایت) فعال است') : (empty ? 'Empty First-Run User Mode is Active' : 'Lite Presenter Mode is Active')}
@@ -57,9 +55,7 @@ export default function PresenterModeCard({ lang = 'fa' }) {
   return (
     <div className="mb-4 rounded-3xl border border-[var(--border)] bg-[var(--surface-card)] p-4 shadow-xs">
       <div className="flex items-start gap-3">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-sky-500/12 text-sky-600 dark:text-sky-400">
-          <Icon name="sparkles" style={{ fontSize: 20 }} />
-        </span>
+        <SettingsIllustration name="presenter" size={46} />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="m-0 text-[14px] font-black text-[var(--label)]">{t("Presenter & Demo Mode")}</h3>
@@ -72,11 +68,11 @@ export default function PresenterModeCard({ lang = 'fa' }) {
       </div>
       <div className="mt-3.5 flex flex-col sm:flex-row items-center gap-2">
         <button type="button" onClick={() => handleEnter('sample')} className="w-full sm:flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl bg-[var(--primary-action)] text-[var(--on-primary)] font-extrabold text-[12px] active:scale-[0.98] transition-transform cursor-pointer">
-          <Icon name="play" style={{ fontSize: 14 }} />
+          <SettingsIllustration name="tour" size={22} />
           <span>{t("Lite Mode with Sample Data")}</span>
         </button>
         <button type="button" onClick={() => handleEnter('empty')} className="w-full sm:flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] text-[var(--label)] font-bold text-[11.5px] active:scale-[0.98] transition-transform cursor-pointer">
-          <Icon name="user" style={{ fontSize: 14 }} />
+          <SettingsIllustration name="profile" size={22} />
           <span>{t("Empty First-Run User")}</span>
         </button>
       </div>

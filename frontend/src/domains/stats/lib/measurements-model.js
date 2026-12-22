@@ -191,5 +191,5 @@ export function measurementZoneStyle(field) {
   if (g === 'Arms') return { glow: 'card-stress', squircle: 'blue', color: 'var(--brand-blue)', icon: 'dumbbell' }
   if (g === 'Legs') return { glow: 'card-energy', squircle: 'peach', color: 'var(--orange)', icon: 'figureRun' }
   if (g === 'Other') return { glow: 'card-activity', squircle: 'mint', color: 'var(--green)', icon: 'gauge' }
-  return { glow: 'card-sleep', squircle: 'purple', color: 'var(--purple)', icon: field?.key === 'waist' ? 'ruler' : 'shield' }
+  return { glow: 'card-stress', squircle: 'blue', color: 'var(--brand-blue)', icon: field?.key === 'waist' ? 'ruler' : 'shield' }
 }

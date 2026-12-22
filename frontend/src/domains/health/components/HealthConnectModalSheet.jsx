@@ -10,6 +10,8 @@ import { AddonSubscriptionModal } from '@domains/addons/index.js'
 import { isLocalhost } from '@app/lib/dev-auth.js'
 import { MOBILE } from '@app/lib/mobile.js'
 import HealthSyncReport from './HealthSyncReport.jsx'
+import { HealthConnectAddonList, HealthDeviceConfirmDialog } from './HealthConnectAddonCard.jsx'
+import HealthConnectActionsFooter from './HealthConnectActionsFooter.jsx'
 import { readHealthSyncSnapshot } from '../platform/health-sync-report.js'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
@@ -601,181 +603,46 @@ export default function HealthConnectModalSheet({
               </span>
             </div>
 
-            {/* 1-10 Biometric Cards & Addons */}
-            {BIOMETRIC_CARDS.map(card => {
-              const active = card.deviceRequirement ? S?.addons?.[card.id] === 'active' : isAddonActive(S, card.id)
-              return (
-                <div
-                  key={card.id}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    padding: '12px 14px',
-                    borderRadius: 16,
-                    backgroundColor: 'var(--surface-card, var(--surface))',
-                    border: '1px solid var(--border)',
-                    gap: 10,
-                    opacity: active ? 1 : 0.65,
-                    transition: 'opacity 0.2s ease',
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
-                    <CardIcon name={card.icon} tone={card.tone} size="sm" />
-                    <div style={{ minWidth: 0 }}>
-                      <div style={{
-                        fontSize: '13.5px',
-                        fontWeight: 800,
-                        color: 'var(--label)',
-                        whiteSpace: 'nowrap',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                      }}>
-                        {isFa ? card.nameFa : card.nameEn}
-                      </div>
-                      <div style={{
-                        fontSize: '11px',
-                        color: 'var(--label-2)',
-                        marginTop: 2,
-                        whiteSpace: 'nowrap',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                      }}>
-                        {isFa ? card.descFa : card.descEn}
-                      </div>
-                    </div>
-                  </div>
-
-                  <Switch
-                    checked={active}
-                    onChange={nextChecked => {
-                      if (nextChecked && !isAdmin) {
-                        const addonMeta = addonById(card.id)
-                        if (addonMeta && !canAccessAddon(currentSub.tier, addonMeta)) {
-                          setBlockedAddon(addonMeta)
-                          return
-                        }
-                      }
-                      if (nextChecked && card.deviceRequirement) {
-                        setPendingDeviceCard(card)
-                        return
-                      }
-                      toggleAddon(update, card.id, nextChecked, toast, isFa)
-                    }}
-                    isFa={isFa}
-                    tone={card.tone}
-                  />
-                </div>
-              )
-            })}
+            <HealthConnectAddonList
+              cards={BIOMETRIC_CARDS}
+              S={S}
+              isFa={isFa}
+              isAdmin={isAdmin}
+              currentSub={currentSub}
+              isAddonActive={isAddonActive}
+              addonById={addonById}
+              canAccessAddon={canAccessAddon}
+              setBlockedAddon={setBlockedAddon}
+              setPendingDeviceCard={setPendingDeviceCard}
+              toggleAddon={toggleAddon}
+              update={update}
+              toast={toast}
+            />
           </div>
         </div>
 
         <HealthSyncReport report={syncReport} isFa={isFa} />
 
-        {/* Action Controls */}
-        <div style={{ display: 'flex', gap: 10, marginBottom: 14 }}>
-          <button
-            type="button"
-            onClick={handleManualSync}
-            disabled={syncing || !healthConfig.on}
-            style={{
-              flex: 1,
-              padding: '12px 16px',
-              borderRadius: 14,
-              backgroundColor: 'var(--primary-action, #0A090A)',
-              color: 'var(--on-primary, #FFFFFF)',
-              fontWeight: 800,
-              fontSize: '13.5px',
-              border: 'none',
-              cursor: syncing ? 'wait' : (!healthConfig.on ? 'not-allowed' : 'pointer'),
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: 8,
-              opacity: healthConfig.on ? 1 : 0.45,
-              transition: 'opacity 0.2s ease, transform 0.1s ease',
-            }}
-          >
-            <Icon name="history" className={syncing ? 'animate-spin' : ''} style={{ fontSize: 16 }} />
-            <span>
-              {syncing
-                ? (t("Syncing..."))
-                : (t("Sync Now"))}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={handleOpenSystemSettings}
-            style={{
-              padding: '12px 16px',
-              borderRadius: 14,
-              backgroundColor: 'var(--surface-2)',
-              color: 'var(--label)',
-              fontWeight: 700,
-              fontSize: '13px',
-              border: '1px solid var(--border)',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              gap: 6,
-              transition: 'background-color 0.15s ease',
-            }}
-            title={isFa ? `باز کردن برنامه ${providerLabel}` : 'Open System Settings'}
-          >
-            <Icon name="gear" style={{ fontSize: 15 }} />
-            <span>{t("Manage App")}</span>
-          </button>
-        </div>
-
-        {/* Timestamp Footer */}
-        {lastSyncStr && (
-          <div style={{
-            textAlign: 'center',
-            fontSize: '11.5px',
-            color: 'var(--label-2)',
-            fontWeight: 500
-          }}>
-            {isFa
-              ? `آخرین همگام‌سازی موفق: ساعت ${toPersianDigits(lastSyncStr)}`
-              : `Last successful sync: ${lastSyncStr}`}
-          </div>
-        )}
+        <HealthConnectActionsFooter
+          syncing={syncing}
+          healthConfigOn={healthConfig.on}
+          handleManualSync={handleManualSync}
+          handleOpenSystemSettings={handleOpenSystemSettings}
+          isFa={isFa}
+          providerLabel={providerLabel}
+          lastSyncStr={lastSyncStr}
+        />
       </div>
 
-      {pendingDeviceCard && (
-        <dialog
-          ref={deviceDialog}
-          className="card m-auto w-[calc(100%_-_2rem)] max-w-sm space-y-4 p-5 text-start text-[var(--label)] backdrop:bg-black/60"
-          dir={isFa ? 'rtl' : 'ltr'}
-          aria-labelledby="health-device-title"
-          aria-describedby="health-device-description"
-          onClick={event => event.stopPropagation()}
-          onCancel={event => {
-            event.preventDefault()
-            setPendingDeviceCard(null)
-          }}
-        >
-          <h2 id="health-device-title" className="font-bold">
-            {isFa ? pendingDeviceCard.nameFa : pendingDeviceCard.nameEn}
-          </h2>
-          <p id="health-device-description" className="muted text-sm">
-            {pendingDeviceCard.deviceRequirement[isFa ? 'fa' : 'en']}
-          </p>
-          <div className="flex justify-end gap-2">
-            <button type="button" className="btn" onClick={() => setPendingDeviceCard(null)}>
-              {t("Cancel")}
-            </button>
-            <button type="button" className="btn primary" onClick={() => {
-              toggleAddon(update, pendingDeviceCard.id, true, toast, isFa)
-              setPendingDeviceCard(null)
-            }}>
-              {t("Confirm and add card")}
-            </button>
-          </div>
-        </dialog>
-      )}
+      <HealthDeviceConfirmDialog
+        deviceDialog={deviceDialog}
+        pendingDeviceCard={pendingDeviceCard}
+        setPendingDeviceCard={setPendingDeviceCard}
+        isFa={isFa}
+        toggleAddon={toggleAddon}
+        update={update}
+        toast={toast}
+      />
 
       {/* Addon Subscription & Profile Bonus Modal */}
       <AddonSubscriptionModal

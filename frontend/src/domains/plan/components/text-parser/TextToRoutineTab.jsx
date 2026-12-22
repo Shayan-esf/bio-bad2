@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useMemo, useRef, useEffect } from 'react'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
 import { parseTextToRoutine } from '@domains/workout/index.js'
@@ -12,63 +12,14 @@ import {
   MAX_SESSIONS_PER_WEEK, MIN_SESSIONS_PER_WEEK, clampSessionCount, daysLabel, trainingDays,
 } from '../../lib/week-schedule.js'
 import TextRoutinePreview from './TextRoutinePreview.jsx'
+import {
+  SAMPLES,
+  SAMPLE_TEXT,
+  TextToRoutineSyntaxGuide,
+  TextToRoutineSamplesRow,
+} from './TextToRoutineGuideAndSamples.jsx'
 
-export const SAMPLES = [
-  {
-    id: 'chest-arms',
-    title: 'سینه و جلو بازو',
-    category: 'بدنسازی تفکیکی',
-    badge: '۵ حرکت',
-    icon: 'dumbbell',
-    text: `روز اول: سینه و جلو بازو
-پرس سینه با هالتر ۴ ست ۱۰ تایی با ۵۰ کیلو
-پرس بالاسینه دمبل ۳*۱۲ با ۲۰ کیلو
-قفسه سینه با دمبل (فلای) ۳ تا ۱۵
-جلو بازو هالتر ۴ ست ۱۰ تایی
-جلو بازو دمبل ۳*۱۲ با ۱۲ کیلو`,
-  },
-  {
-    id: 'legs',
-    title: 'عضلات پا و اسکوات',
-    category: 'پایین‌تنه و ساق',
-    badge: '۵ حرکت',
-    icon: 'legs',
-    text: `روز دوم: عضلات پا
-اسکوات هالتر ۴ ست ۱۰ تایی با ۶۰ کیلو
-پرس پا با دستگاه ۳*۱۲ با ۱۰۰ کیلو
-لانگز با دمبل ۳ ست ۱۲ تایی
-پشت پا دستگاه ۳ تا ۱۵ با ۳۵ کیلو
-ساق پا ایستاده ۴ ست ۱۵ تایی`,
-  },
-  {
-    id: 'back-pull',
-    title: 'زیربغل و پشت',
-    category: 'عضلات پشتی و فیله',
-    badge: '۵ حرکت',
-    icon: 'pullup',
-    text: `روز سوم: زیربغل و پشت
-بارفیکس ۴ ست ۸ تایی
-زیربغل هالتر خم ۴ ست ۱۰ تایی با ۴۰ کیلو
-زیربغل سیمکش دست باز ۳*۱۲ با ۵۰ کیلو
-قایقی سیمکش ۳ تا ۱۲ با ۴۵ کیلو
-فیله کمر ۳ ست ۱۵ تایی`,
-  },
-  {
-    id: 'home-bodyweight',
-    title: 'فول‌بادی در منزل',
-    category: 'بدون وسیله / وزن بدن',
-    badge: '۵ حرکت',
-    icon: 'house',
-    text: `برنامه تمرین در منزل
-شنا سوئدی ۴ ست ۱۵ تایی
-اسکوات با وزن بدن ۴ تا ۲۰
-پلانک ۳ ست ۶۰ ثانیه
-دیپ روی صندلی ۳*۱۲
-کرانچ شکم ۳ تا ۲۵`,
-  },
-]
-
-export const SAMPLE_TEXT = SAMPLES[0].text
+export { SAMPLES, SAMPLE_TEXT }
 
 // Why the catalogue did not read the note. The routine on screen came from the table on this
 // device either way, and a person reviewing it should know which of the two answers they are
@@ -102,11 +53,20 @@ export default function TextToRoutineTab({ onClose, onSwitchToJson }) {
   // How many sessions of this note go on the week calendar. It starts at the number of sessions the
   // note has, which is the week the person wrote; changing it reshapes the week instead.
   const [sessionsPerWeek, setSessionsPerWeek] = useState(MIN_SESSIONS_PER_WEEK)
+  // Guards against stale async parse responses when the modal closes, cancels, or re-parses.
+  const parseReqIdRef = useRef(0)
 
-  const nonEmptyLines = text.trim() ? text.trim().split(/\r?\n/).map(l => l.trim()).filter(Boolean) : []
-  const lineCount = nonEmptyLines.length
-  const looksLikeJson = /^\s*\{[\s\S]*"routines"/.test(text) || /^\s*\{\s*"opengym_plan"/.test(text)
-  const estimatedDays = nonEmptyLines.filter(l => /^(?:[\s•\-✅🔥💪📌]*)(?:روز|جلسه|شنبه|یک\s*شنبه|دوشنبه|سه\s*شنبه|چهار\s*شنبه|پنج\s*شنبه|جمعه|day|session)\b/i.test(l)).length
+  useEffect(() => () => { parseReqIdRef.current += 1 }, [])
+
+  const { lineCount, looksLikeJson, estimatedDays } = useMemo(() => {
+    const trimmed = text.trim()
+    const lines = trimmed ? trimmed.split(/\r?\n/).map(l => l.trim()).filter(Boolean) : []
+    const json = /^\s*\{[\s\S]*"routines"/.test(text) || /^\s*\{\s*"opengym_plan"/.test(text)
+    // Note: JS `\b` does not treat Persian letters as word chars, so match whitespace/punctuation bounds.
+    const headingRe = /^(?:[\s•●▪▫▸▹►➤➜➔✓✔✅🔥💪🏋️‍♂️🏋️‍♀️🏋️⚡⭐🔹🔸📌🎯📋🗓️📅👉👈\-–—]*)(?:روز|جلسه|شنبه|یک\s*شنبه|دوشنبه|سه\s*شنبه|چهار\s*شنبه|پنج\s*شنبه|جمعه|day|session)(?:$|[\s:.\-–—])/i
+    const days = lines.filter(l => headingRe.test(l)).length
+    return { lineCount: lines.length, looksLikeJson: json, estimatedDays: days }
+  }, [text])
 
   const handleSelectSample = (sample) => {
     setText(sample.text)
@@ -129,6 +89,11 @@ export default function TextToRoutineTab({ onClose, onSwitchToJson }) {
     }
   }
 
+  const handleCancelParse = () => {
+    parseReqIdRef.current += 1
+    setParsing(false)
+  }
+
   const handleParse = async () => {
     setErrorMsg('')
     if (!text.trim()) {
@@ -136,13 +101,18 @@ export default function TextToRoutineTab({ onClose, onSwitchToJson }) {
       return
     }
 
+    const reqId = ++parseReqIdRef.current
     setParsing(true)
     // The person's own exercises travel with the note, so the server can answer «فلان حرکت من»
     // instead of missing it, and the kit they ticked only ever tilts the choice of a lift.
     const remote = await parseTextWithBackend(text, {
       customs: S.customEx || [],
       equipment: profileEquipment(activeProfile(S)),
-    }).finally(() => setParsing(false))
+    })
+
+    // Ignore response if cancelled, unmounted, or superseded by a newer request.
+    if (reqId !== parseReqIdRef.current) return
+    setParsing(false)
 
     if (remote.ok) {
       setActive(0)
@@ -212,6 +182,27 @@ export default function TextToRoutineTab({ onClose, onSwitchToJson }) {
       add(pick)
       picker.close()
     }, { title: 'انتخاب حرکت برای این خط', like: read.alternatives?.[0]?.id })
+  }
+
+  const handleDismissUnmatched = (read) => {
+    setParsedData(prev => {
+      if (!prev) return prev
+      const left = prev.unmatched.filter(u => u !== read)
+      return { ...prev, unmatched: left, unmatchedLines: left.map(u => u.line) }
+    })
+  }
+
+  const handleConfirmAll = () => {
+    setParsedData(prev => {
+      if (!prev) return prev
+      return {
+        ...prev,
+        routines: prev.routines.map(r => ({
+          ...r,
+          ex: (r.ex || []).map(e => e.confidence === 'low' ? { ...e, confidence: 'high', alternatives: [] } : e),
+        })),
+      }
+    })
   }
 
   const handleRemoveDay = (idx) => {
@@ -346,7 +337,7 @@ export default function TextToRoutineTab({ onClose, onSwitchToJson }) {
         <textarea
           autoFocus
           value={text}
-          onChange={e => setText(e.target.value)}
+          onChange={e => { setText(e.target.value); if (errorMsg) setErrorMsg('') }}
           onKeyDown={e => {
             if (e.key === 'Escape') { e.stopPropagation(); setWide(false) }
             if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && text.trim() && !parsing) handleParse()
@@ -355,6 +346,22 @@ export default function TextToRoutineTab({ onClose, onSwitchToJson }) {
           className="flex-1 w-full min-h-0 p-4 bg-transparent text-sm font-medium leading-loose text-[var(--label)] placeholder:text-[var(--label-3)] focus:outline-none resize-none"
           aria-label="متن برنامه تمرینی"
         />
+
+        {looksLikeJson && onSwitchToJson && (
+          <div className="mx-3 mb-2 p-2.5 rounded-xl bg-blue-500/10 border border-blue-500/25 flex items-center justify-between gap-2 text-xs shrink-0">
+            <div className="flex items-center gap-2 text-blue-700 dark:text-blue-300 font-bold text-[11px]">
+              <Icon name="info" style={{ fontSize: 14 }} className="shrink-0" />
+              <span>این متن فرمت JSON دارد. می‌خواهید مستقیماً وارد تب JSON شود؟</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => onSwitchToJson(text)}
+              className="px-2.5 py-1.5 rounded-lg bg-blue-600 text-white text-[11px] font-bold border-0 cursor-pointer shrink-0 hover:bg-blue-700 transition-colors"
+            >
+              بررسی JSON
+            </button>
+          </div>
+        )}
 
         {errorMsg && (
           <div className="mx-3 mb-2 p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-xs text-rose-600 dark:text-rose-400 font-bold flex items-start gap-2 shrink-0">
@@ -368,6 +375,15 @@ export default function TextToRoutineTab({ onClose, onSwitchToJson }) {
             <div>{toPersianDigits(lineCount)} خط</div>
             <div>{toPersianDigits(text.length)} کاراکتر</div>
           </div>
+          {parsing && (
+            <button
+              type="button"
+              onClick={handleCancelParse}
+              className="h-11 px-3 rounded-xl text-xs font-bold bg-black/5 dark:bg-white/10 text-[var(--label-2)] hover:text-[var(--label)] border-0 cursor-pointer shrink-0"
+            >
+              انصراف
+            </button>
+          )}
           <button
             type="button"
             onClick={handleParse}
@@ -456,19 +472,32 @@ export default function TextToRoutineTab({ onClose, onSwitchToJson }) {
         </div>
 
         {notes.length > 0 && (
-          <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-[11px] text-amber-700 dark:text-amber-300 flex flex-col gap-1">
+          <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-[11px] text-amber-700 dark:text-amber-300 flex flex-col gap-1.5">
             {notes.map((n, i) => (
               <div key={i} className="font-bold flex items-start gap-1.5">
                 <Icon name="info" style={{ fontSize: 13 }} className="shrink-0 mt-0.5" />
                 <span>{n}</span>
               </div>
             ))}
+            {parsedData.source === 'local' && (
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  onClick={handleParse}
+                  disabled={parsing}
+                  className="text-[10.5px] font-bold px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-800 dark:text-amber-200 cursor-pointer disabled:opacity-50"
+                >
+                  {parsing ? 'در حال تلاش…' : 'تلاش مجدد با سرور'}
+                </button>
+              </div>
+            )}
           </div>
         )}
 
         <TextRoutinePreview
           routine={parsedData.routines[active]}
           sessionIndex={active}
+          sessionNames={parsedData.routines.map(r => r.name)}
           unmatched={parsedData.unmatched}
           sessionsTotal={parsedData.routines.length}
           totalExercises={totalExercises}
@@ -480,6 +509,8 @@ export default function TextToRoutineTab({ onClose, onSwitchToJson }) {
           onUpdateRoutine={handleUpdateRoutine}
           onRemoveDay={parsedData.routines.length > 1 ? () => handleRemoveDay(active) : null}
           onPickForLine={handlePickForLine}
+          onDismissUnmatched={handleDismissUnmatched}
+          onConfirmAll={lowConfidenceCount > 0 ? handleConfirmAll : null}
           onAddExercise={handleAddExercise}
           onApply={handleApply}
           onBack={() => { setParsedData(null); setWide(false) }}
@@ -596,55 +627,10 @@ export default function TextToRoutineTab({ onClose, onSwitchToJson }) {
       )}
 
       {/* Collapsible Syntax Guide */}
-      {showGuide && (
-        <div className="p-3 rounded-xl bg-[var(--surface-2)] border border-black/8 dark:border-white/8 flex flex-col gap-2 text-[11px] text-[var(--label-2)]">
-          <div className="font-bold text-[var(--label)] flex items-center justify-between">
-            <span>فرمت‌های قابل تشخیص خودکار:</span>
-            <span className="text-[10px] font-normal text-[var(--label-3)]">فارسی و انگلیسی</span>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[10.5px]">
-            <div className="px-2.5 py-1.5 rounded-lg bg-[var(--surface-3)]">
-              <span className="font-bold text-[var(--label)]">ست و تکرار: </span>
-              <span>۴ ست ۱۰ تایی · 3x12 · 3x10-12 · ۳ تا ۱۵</span>
-            </div>
-            <div className="px-2.5 py-1.5 rounded-lg bg-[var(--surface-3)]">
-              <span className="font-bold text-[var(--label)]">وزنه و استراحت: </span>
-              <span>با ۵۰ کیلو · 20kg · استراحت ۶۰ ثانیه</span>
-            </div>
-            <div className="px-2.5 py-1.5 rounded-lg bg-[var(--surface-3)]">
-              <span className="font-bold text-[var(--label)]">سوپرست و هرمی: </span>
-              <span>حرکت ۱ + حرکت ۲ (4*)12+10 · 20-15-12-10</span>
-            </div>
-            <div className="px-2.5 py-1.5 rounded-lg bg-[var(--surface-3)]">
-              <span className="font-bold text-[var(--label)]">تفکیک روزها: </span>
-              <span>روز اول: سینه · شنبه · جلسه ۲</span>
-            </div>
-          </div>
-        </div>
-      )}
+      {showGuide && <TextToRoutineSyntaxGuide />}
 
       {/* Compact Quick Samples Row */}
-      <div className="flex items-center gap-1.5 flex-wrap">
-        <span className="text-[11px] font-bold text-[var(--label-3)] shrink-0">نمونه آماده:</span>
-        {SAMPLES.map(sample => {
-          const isSelected = text.trim() === sample.text.trim()
-          return (
-            <button
-              key={sample.id}
-              type="button"
-              onClick={() => handleSelectSample(sample)}
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition-all cursor-pointer ${
-                isSelected
-                  ? 'bg-blue-500/12 border-blue-500/40 text-blue-600 dark:text-blue-400'
-                  : 'bg-[var(--surface-2)] hover:bg-black/5 dark:hover:bg-white/5 border-black/8 dark:border-white/8 text-[var(--label-2)]'
-              }`}
-            >
-              <Icon name={sample.icon} style={{ fontSize: 12 }} />
-              <span>{sample.title}</span>
-            </button>
-          )
-        })}
-      </div>
+      <TextToRoutineSamplesRow text={text} onSelectSample={handleSelectSample} />
 
       {/* Error Message */}
       {errorMsg && (
@@ -656,6 +642,15 @@ export default function TextToRoutineTab({ onClose, onSwitchToJson }) {
 
       {/* Action CTA */}
       <div className="flex items-center gap-2 pt-0.5">
+        {parsing && (
+          <button
+            type="button"
+            onClick={handleCancelParse}
+            className="h-11 px-3.5 rounded-xl text-xs font-bold bg-black/5 dark:bg-white/10 text-[var(--label-2)] hover:text-[var(--label)] border-0 cursor-pointer shrink-0 transition-colors"
+          >
+            انصراف
+          </button>
+        )}
         <button
           type="button"
           onClick={handleParse}

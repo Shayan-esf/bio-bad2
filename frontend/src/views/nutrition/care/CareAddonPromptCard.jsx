@@ -4,6 +4,7 @@ import { CardIcon } from '@shared/ui'
 import Icon from '@shared/ui/Icon.jsx'
 import {
   ADDON_ACCESS,
+  AddonArtwork,
   addonById,
   canAccessAddon,
   getRequiredTierForAddon,
@@ -49,7 +50,9 @@ export default function CareAddonPromptCard({
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 flex-1 items-start gap-3">
-          <CardIcon name={meta.icon || 'sparkles'} tone={tone} size="md" />
+          <CardIcon tone={tone} size="md">
+            <AddonArtwork id={addonId} icon={meta.icon} size={30} />
+          </CardIcon>
           <div className="min-w-0 flex-1 text-start">
             <div className="flex flex-wrap items-center gap-1.5">
               <h3 className="m-0 text-sm font-extrabold text-[var(--label)]">

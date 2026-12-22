@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import Icon from '@shared/ui/Icon.jsx'
+import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
 import { WEEK_DAYS_FA, getDayRegimen } from '@domains/nutrition/lib/diet/diet-service.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 
@@ -79,7 +80,7 @@ export default function DietCopyDaySheet({
             <div className="flex items-center justify-between gap-3 border-b border-[var(--sep)] px-4 pt-2 pb-3">
               <div className="flex min-w-0 items-center gap-2.5">
                 <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-emerald-500/12 text-emerald-600 ring-1 ring-emerald-500/20 dark:text-emerald-400">
-                  <Icon name="clipboard" size={18} />
+                  <IllustratedIcon name="calendar" size={32} />
                 </span>
                 <div className="min-w-0">
                   <h3 className="m-0 text-sm font-black text-[var(--label)]">

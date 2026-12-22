@@ -1,0 +1,71 @@
+.social-profile-header-details {
+  display: grid;
+  grid-template-areas: "avatar" "identity" "actions";
+  gap: 12px;
+}
+
+.social-profile-header-avatar {
+  grid-area: avatar;
+  justify-self: start;
+}
+
+.social-profile-header-identity {
+  grid-area: identity;
+  min-width: 0;
+}
+
+.social-profile-header-actions {
+  grid-area: actions;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.social-profile-header-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 6px 8px;
+  border: 1px solid var(--sep);
+  border-radius: 13px;
+  background: var(--surface-card);
+  color: var(--label);
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.social-profile-header-action .icn {
+  flex-shrink: 0;
+}
+
+.social-profile-header-action:hover {
+  background: var(--surface-2);
+}
+
+.social-profile-header-action--edit {
+  border-color: color-mix(in srgb, var(--acc) 24%, var(--sep));
+  background: color-mix(in srgb, var(--acc) 12%, var(--surface-card));
+}
+
+.social-profile-header-action--edit:hover {
+  background: color-mix(in srgb, var(--acc) 18%, var(--surface-card));
+}
+
+@media (min-width: 640px) {
+  .social-profile-header-details {
+    grid-template: "avatar actions" auto "identity identity" auto / 1fr auto;
+  }
+
+  .social-profile-header-actions {
+    align-self: end;
+    grid-template-columns: repeat(2, auto);
+    padding-bottom: 4px;
+  }
+
+  .social-profile-header-action {
+    padding-inline: 14px;
+  }
+}

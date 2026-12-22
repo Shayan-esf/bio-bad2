@@ -7,13 +7,12 @@ import CardIcon from '@shared/ui/CardIcon.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 import { timeSheet } from '@shared/ui/pickers/TimePicker24Wheel.jsx'
 import { useStore } from '@store/core/useStore.js'
-import { ALL_DAYS, reminderDays } from '@domains/nutrition/lib/medication/schedule.js'
-import { cleanDose, DEFAULT_DOSE, DOSE_UNITS, formatDose, formatDoseAmount, getDoseUnit } from '@domains/nutrition/lib/medication/dose.js'
+import { ALL_DAYS, buildCourseWindow, normalizeTimes, reminderDays, reminderTimes } from '@domains/nutrition/lib/medication/schedule.js'
+import { cleanDose, DEFAULT_DOSE, formatDose, getDoseUnit } from '@domains/nutrition/lib/medication/dose.js'
 import {
   cleanInventory,
   cleanNutrients,
   detectSupplementNutrients,
-  doseStepSize,
   formatDoseNutrients,
   formatInventorySummary,
   formatInventoryWarning,
@@ -24,34 +23,14 @@ import {
 import { deleteLocalReminder, localReminders, saveLocalReminder } from '@domains/nutrition/lib/medication/local-routine.js'
 import MedicationPushSetup from './MedicationPushSetup.jsx'
 import MedicationSearchCard from './MedicationSearchCard.jsx'
+import MedicationOfflinePackCard from './MedicationOfflinePackCard.jsx'
+import MedicationRoutineList from './MedicationRoutineList.jsx'
+import MedicationDoseFields from './MedicationDoseFields.jsx'
+import { syncMedicationLocalNotifications } from '@app/lib/mobile.js'
+import { checkOfflineMedicationSafety } from '@domains/nutrition/lib/medication/offline-pack.js'
+import { endpoint, newReminder, hasName, timePresets, intervalPresets, validReminderTime, routineActionClass, responseItems, routineError } from './medication-section-helpers.js'
 
-const endpoint = '/api/medications/reminders'
-const newReminder = kind => ({ name: '', kind, time: '', tz: localTZ(), push: false, active: true, days: [...ALL_DAYS], dose: { ...DEFAULT_DOSE }, inventory: null, nutrients: null })
-const inventoryPresets = [30, 60, 90, 120]
-const hasName = value => value.trim().length >= 2 && /[\p{L}\p{N}]/u.test(value)
-const timePresets = ['08:00', '12:00', '20:00', '22:00']
-const validReminderTime = value => !value || /^([01]\d|2[0-3]):[0-5]\d$/.test(value)
-const routineActionClass = 'grid min-h-11 min-w-11 place-items-center rounded-lg border-0 bg-transparent text-[var(--label-2)] transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-blue-500 disabled:opacity-40'
-
-function responseItems(result) {
-  if (!Array.isArray(result.items)) throw Object.assign(new Error('Invalid medication routine response'), { code: 'bad-response' })
-  return result.items
-}
-
-function routineError(error) {
-  const code = error.data?.code || error.data?.error
-  if (code === 'medication_interaction_detected') return 'interaction'
-  if (code === 'medication_interaction_unavailable') return 'interactionUnavailable'
-  if (code === 'medication_reminder_missing') return 'missing'
-  if (code === 'medication_reminder_duplicate') return 'duplicate'
-  if (code === 'medication_reminder_limit') return 'limit'
-  if (error.status === 401) return 'session'
-  if (code === 'medication_private' || code === 'ghost_mode_read_only') return 'access'
-  if (error.status === 403) return 'denied'
-  if (error.status === 400) return 'invalid'
-  if (error.status === 404 || error.status === 405 || error.code === 'bad-response') return 'unavailable'
-  return 'connection'
-}
+const coursePresets = [0, 7, 10, 14, 30]
 
 function MedicationCards({ account, isFa, preferences, jump, isGhost, weekStart, initialKind }) {
   const [form, setForm] = useState(() => newReminder(initialKind))
@@ -93,7 +72,19 @@ function MedicationCards({ account, isFa, preferences, jump, isGhost, weekStart,
     title: t("Reminder time"),
     value: form.time || '00:00',
     isFa,
-    onDone: time => setForm(current => ({ ...current, time })),
+    onDone: time => setForm(current => {
+      const nextTimes = normalizeTimes([...(current.times || (current.time ? [current.time] : [])), time])
+      return { ...current, time: nextTimes[0] || time, times: nextTimes }
+    }),
+  })
+  const formTimes = reminderTimes(form)
+  const addIntervalPreset = times => setForm(current => {
+    const nextTimes = normalizeTimes(times)
+    return { ...current, time: nextTimes[0] || '', times: nextTimes }
+  })
+  const removeFormTime = slot => setForm(current => {
+    const nextTimes = reminderTimes(current).filter(t => t !== slot)
+    return { ...current, time: nextTimes[0] || '', times: nextTimes, ...(nextTimes.length ? {} : { push: false }) }
   })
   const dayText = row => {
     const selected = reminderDays(row)
@@ -133,6 +124,7 @@ function MedicationCards({ account, isFa, preferences, jump, isGhost, weekStart,
     limit: t("The routine is full. Remove one medication first."),
     missing: t("This medication was removed. Check the refreshed list."),
     interaction: t("Drug interaction detected"),
+    allergy: tr('هشدار حساسیت دارویی! این دارو با سوابق حساسیت ثبت‌شده شما مغایرت دارد.', 'Drug allergy conflict detected against your health profile.'),
     interactionUnavailable: t("Interaction checking was unavailable. The change was not saved."),
   }
   const severityLabels = { major: t("Major"), moderate: t("Moderate"), minor: t("Minor") }
@@ -154,10 +146,12 @@ function MedicationCards({ account, isFa, preferences, jump, isGhost, weekStart,
       ...row,
       kind: row.kind || 'medication',
       time: row.time || '',
+      times: reminderTimes(row),
       days: reminderDays(row),
       dose: cleanDose(row.dose),
       inventory: cleanInventory(row.inventory),
       nutrients: cleanNutrients(row.nutrients),
+      course: row.course || null,
     })
     setSuggestions(false)
     setShowDose(false)
@@ -178,6 +172,7 @@ function MedicationCards({ account, isFa, preferences, jump, isGhost, weekStart,
       // A GET that started before the write may still return an older snapshot.
       listVersion.current += 1
       setItems(next)
+      syncMedicationLocalNotifications(next)
       setInteractionAlerts(result.interactionAlerts || [])
       setLoadError(null)
       if (removedId) reload()
@@ -189,7 +184,13 @@ function MedicationCards({ account, isFa, preferences, jump, isGhost, weekStart,
     } catch (error) {
       const type = routineError(error)
       if (type === 'missing') reload()
-      setMessage({ error: true, type, text: errors[type], interactions: type === 'interaction' ? error.data?.interactions : null })
+      setMessage({
+        error: true,
+        type,
+        text: errors[type],
+        interactions: type === 'interaction' ? error.data?.interactions : null,
+        allergyConflicts: type === 'allergy' ? error.data?.allergyConflicts : null,
+      })
     } finally { setBusy(false) }
   }
 
@@ -203,15 +204,38 @@ function MedicationCards({ account, isFa, preferences, jump, isGhost, weekStart,
         proteinPerUnit: detectedNutrients.proteinPerUnit,
         creatinePerUnit: detectedNutrients.creatinePerUnit,
       }) : null)
+    const prof = useStore.getState?.()?.S?.profile || {}
+    const drugAllergies = Array.isArray(prof.drugAllergies) ? prof.drugAllergies.filter(id => id && id !== 'none') : []
+    const drugAllergiesOther = typeof prof.drugAllergiesOther === 'string' ? prof.drugAllergiesOther.trim() : ''
+
+    // If the user opted into the on-device offline pack (APK/iOS), run instant zero-load safety check first
+    const existingNames = (shownItems || []).filter(r => r.id !== form.id).map(r => r.name)
+    const offlineCheck = checkOfflineMedicationSafety(form.name.trim(), existingNames, drugAllergies, drugAllergiesOther)
+    if (offlineCheck.checkedOffline) {
+      if (offlineCheck.allergyConflicts.length > 0) {
+        setMessage({ error: true, type: 'allergy', text: errors.allergy, allergyConflicts: offlineCheck.allergyConflicts })
+        return
+      }
+      if (offlineCheck.interactions.length > 0) {
+        setMessage({ error: true, type: 'interaction', text: errors.interaction, interactions: offlineCheck.interactions })
+        return
+      }
+    }
+
+    const resolvedTimes = reminderTimes(form)
     const body = {
       ...form,
       name: form.name.trim(),
-      time: form.time || null,
+      time: resolvedTimes[0] || null,
+      times: resolvedTimes,
       days: reminderDays(form),
       dose: cleanDose(form.dose),
       inventory: cleanedInv,
       nutrients: cleanedNutrients,
+      ...(form.course ? { course: form.course } : {}),
       fa: isFa,
+      ...(drugAllergies.length ? { drugAllergies } : {}),
+      ...(drugAllergiesOther ? { drugAllergiesOther } : {}),
     }
     if (canManage) {
       mutate({ method: 'PUT', body: JSON.stringify({ ...body, push: Boolean(form.time && form.push) }) })
@@ -219,6 +243,7 @@ function MedicationCards({ account, isFa, preferences, jump, isGhost, weekStart,
     }
     const next = saveLocalReminder(body)
     setLocalItems(next)
+    syncMedicationLocalNotifications(next)
     setMessage({ text: form.id
       ? t("Changes saved on this device.")
       : t("Medication saved on this device.") })
@@ -297,17 +322,15 @@ function MedicationCards({ account, isFa, preferences, jump, isGhost, weekStart,
       <header className="flex items-center gap-2.5 bg-gradient-to-b from-blue-500/10 to-transparent px-3.5 pb-3 pt-3.5 sm:px-4">
         <CardIcon name="pill" tone="blue" size="md" aria-hidden="true" />
         <div className="min-w-0">
-          <h2 id="medication-routine-title" className="m-0 text-[15px] font-extrabold leading-tight">
+          <h2 id="medication-routine-title" className="m-0 text-[18px] font-extrabold leading-tight">
             {editable ? t("Medication and supplement routine") : t("Find a medication")}
           </h2>
-          {editable && <p className="m-0 mt-0.5 text-xs leading-tight text-[var(--label-2)]">
-            {canManage ? t("Daily intake schedule") : t("Saved on this device")}
-          </p>}
         </div>
       </header>
 
       <div className="px-3.5 pb-3.5 sm:px-4">
         {editable ? <>
+          <MedicationOfflinePackCard isFa={isFa} />
           <form onSubmit={save} className="space-y-2.5">
             <fieldset disabled={busy} className="m-0 min-w-0 space-y-2.5 border-0 p-0">
               <fieldset className="m-0 grid grid-cols-2 gap-2 border-0 p-0">
@@ -321,259 +344,26 @@ function MedicationCards({ account, isFa, preferences, jump, isGhost, weekStart,
                 ))}
               </fieldset>
               {searchField}
-              <div className="rounded-xl border border-[var(--sep)] bg-[var(--surface-2)]">
-                <button type="button" aria-expanded={showDose} aria-controls="medication-dose-fields"
-                  onClick={() => setShowDose(value => !value)}
-                  className="flex min-h-11 w-full items-center gap-2 px-3 text-start text-xs font-bold">
-                  <Icon name="pill" size={15} className="shrink-0 text-blue-700 dark:text-blue-300" />
-                  <span className="flex-1">{t("Dosage")}</span>
-                  <span className="text-[var(--label-2)]">
-                    {[doseSummary, doseNutrientSummary].filter(Boolean).join(' · ') || t("Optional")}
-                  </span>
-                  <Icon name="chevronDown" size={14} className={showDose ? 'rotate-180' : ''} />
-                </button>
-                <div id="medication-dose-fields" hidden={!showDose} className="space-y-2.5 border-t border-[var(--sep)] px-3 pb-3 pt-2.5">
-                  <div>
-                    <div className="mb-1.5 flex items-center justify-between gap-2">
-                      <span className="text-xs font-bold">{t("Form and unit")}</span>
-                      {form.dose && <button type="button"
-                        className="min-h-8 px-1.5 text-[11px] font-bold text-blue-700 dark:text-blue-300"
-                        onClick={() => setForm(current => ({ ...current, dose: null }))}>
-                        {t("Clear")}
-                      </button>}
-                    </div>
-                    <select aria-label={t("Form and unit")}
-                      value={form.dose?.unit || ''}
-                      onChange={event => {
-                        const unit = getDoseUnit(event.target.value)
-                        if (unit) selectDoseUnit(unit)
-                        else setForm(current => ({ ...current, dose: null }))
-                      }}
-                      className="min-h-11 w-full rounded-xl border border-[var(--sep)] bg-[var(--surface)] px-3 text-sm font-bold text-[var(--label)] focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 [color-scheme:light] dark:[color-scheme:dark]">
-                      <option value="">{t("Select dosage form")}</option>
-                      {DOSE_UNITS.map(unit => <option key={unit.id} value={unit.id}>{isFa ? unit.fa : unit.en}</option>)}
-                    </select>
-                  </div>
-
-                  {doseUnit?.countable && <div className="border-t border-[var(--sep)] pt-2.5">
-                    <label htmlFor="medication-dose-amount" className="mb-1 block text-xs font-bold">
-                      {t("Amount per dose")}
-                    </label>
-                    <div className="flex items-center gap-1.5">
-                      <button type="button" aria-label={t("Decrease amount")}
-                        onClick={() => stepDoseAmount(-1)}
-                        className="grid size-11 shrink-0 place-items-center rounded-xl border border-[var(--sep)] bg-[var(--surface)] p-2 text-base font-bold leading-none text-[var(--label)] hover:bg-[var(--surface-2)]">
-                        −
-                      </button>
-                      <input id="medication-dose-amount" type="number" inputMode="decimal" dir="ltr" min="0.25" max="10000" step="any"
-                        aria-invalid={!validDose}
-                        value={form.dose?.amount ?? ''}
-                        onChange={event => {
-                          const raw = event.target.value
-                          setForm(current => ({
-                            ...current,
-                            dose: current.dose ? { ...current.dose, amount: raw === '' ? '' : Number(raw) } : null,
-                          }))
-                        }}
-                        className="min-h-11 min-w-0 flex-1 rounded-lg border border-[var(--sep)] bg-[var(--surface)] px-3 text-center text-base font-bold tabular-nums focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20" />
-                      <button type="button" aria-label={t("Increase amount")}
-                        onClick={() => stepDoseAmount(1)}
-                        className="grid size-11 shrink-0 place-items-center rounded-xl border border-[var(--sep)] bg-[var(--surface)] p-2 text-base font-bold leading-none text-[var(--label)] hover:bg-[var(--surface-2)]">
-                        +
-                      </button>
-                      <span className="shrink-0 px-1 text-xs font-bold text-[var(--label-2)]">
-                        {isFa ? doseUnit.fa : doseUnit.enPlural}
-                      </span>
-                    </div>
-                    {doseUnit.presets.length > 0 && <details className="mt-2 text-xs text-[var(--label-2)]">
-                      <summary className="w-fit cursor-pointer py-1 font-bold text-blue-700 dark:text-blue-300">{t("Quick amounts")}</summary>
-                      <div className="mt-1 flex flex-wrap gap-1.5">
-                      {doseUnit.presets.map(preset => {
-                        const activePreset = Number(form.dose?.amount) === preset
-                        return (
-                          <button key={preset} type="button" aria-pressed={activePreset}
-                            onClick={() => setForm(current => ({ ...current, dose: { unit: doseUnit.id, amount: preset } }))}
-                            className={'min-h-9 rounded-lg border px-2.5 text-xs font-bold tabular-nums transition-colors ' +
-                              (activePreset
-                                ? 'border-blue-500 bg-blue-500/10 text-blue-700 dark:text-blue-300'
-                                : 'border-[var(--sep)] bg-[var(--surface)] text-[var(--label-2)] hover:bg-[var(--surface-2)]')}>
-                            <bdi>{formatDoseAmount(preset, isFa)}</bdi>
-                          </button>
-                        )
-                      })}
-                      </div>
-                    </details>}
-                  </div>}
-
-                  {doseUnit && !doseUnit.countable && <p className="m-0 rounded-lg bg-[var(--surface)] px-2.5 py-2 text-[11px] leading-relaxed text-[var(--label-2)]">
-                    {t("Topical application (ointment, cream, or gel) — no numeric count needed.")}
-                  </p>}
-
-                  {showNutrientFields && <div className="space-y-2 border-t border-[var(--sep)] pt-2.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-bold">{t("Nutrient value per unit")}</span>
-                      {doseNutrientSummary && <span className="rounded-md bg-blue-500/10 px-2 py-0.5 text-[11px] font-bold text-blue-700 dark:text-blue-300">
-                        <bdi>{doseNutrientSummary}</bdi>
-                      </span>}
-                    </div>
-                    <div className="grid grid-cols-2 gap-2">
-                      {(detectedNutrients?.isWhey || form.nutrients?.proteinPerUnit > 0) && (
-                        <label className="block text-[11px] font-bold text-[var(--label-2)]">
-                          {tr(`پروتئین در هر ${formInventoryUnit} (گرم)`, `Protein per ${formInventoryUnit} (g)`)}
-                          <input
-                            type="number" inputMode="decimal" dir="ltr" min="0" max="500" step="0.5"
-                            aria-label={t("Protein per unit")}
-                            value={form.nutrients?.proteinPerUnit ?? detectedNutrients?.proteinPerUnit ?? ''}
-                            onChange={event => {
-                              const raw = event.target.value
-                              setForm(current => ({
-                                ...current,
-                                nutrients: {
-                                  ...(current.nutrients || {
-                                    proteinPerUnit: detectedNutrients?.proteinPerUnit || 0,
-                                    creatinePerUnit: detectedNutrients?.creatinePerUnit || 0,
-                                  }),
-                                  proteinPerUnit: raw === '' ? '' : Number(raw),
-                                },
-                              }))
-                            }}
-                            className="mt-1 min-h-10 w-full rounded-lg border border-[var(--sep)] bg-[var(--surface)] px-2.5 text-center text-sm font-bold text-[var(--label)] tabular-nums focus:border-blue-500 focus:outline-none"
-                          />
-                        </label>
-                      )}
-                      {(detectedNutrients?.isCreatine || detectedNutrients?.isWhey || form.nutrients?.creatinePerUnit > 0) && (
-                        <label className="block text-[11px] font-bold text-[var(--label-2)]">
-                          {tr(`کراتین در هر ${formInventoryUnit} (گرم)`, `Creatine per ${formInventoryUnit} (g)`)}
-                          <input
-                            type="number" inputMode="decimal" dir="ltr" min="0" max="500" step="0.5"
-                            placeholder="0"
-                            aria-label={t("Creatine per unit")}
-                            value={form.nutrients?.creatinePerUnit ?? (detectedNutrients?.creatinePerUnit || '')}
-                            onChange={event => {
-                              const raw = event.target.value
-                              setForm(current => ({
-                                ...current,
-                                nutrients: {
-                                  ...(current.nutrients || {
-                                    proteinPerUnit: detectedNutrients?.proteinPerUnit || 0,
-                                    creatinePerUnit: detectedNutrients?.creatinePerUnit || 0,
-                                  }),
-                                  creatinePerUnit: raw === '' ? '' : Number(raw),
-                                },
-                              }))
-                            }}
-                            className="mt-1 min-h-10 w-full rounded-lg border border-[var(--sep)] bg-[var(--surface)] px-2.5 text-center text-sm font-bold text-[var(--label)] tabular-nums focus:border-blue-500 focus:outline-none"
-                          />
-                        </label>
-                      )}
-                    </div>
-                    {resolvedFormNutrients && <p className="m-0 text-[11px] leading-relaxed text-[var(--label-2)]">
-                      {tr(
-                        `با هر بار تیک زدن در ثبت روزانه، ${doseNutrientSummary} خودکار به سهمیهٔ روزانه اضافه می‌شود.`,
-                        `Checking this off in your daily log automatically adds ${doseNutrientSummary} to your daily intake.`,
-                      )}
-                    </p>}
-                  </div>}
-
-                  <div className="space-y-2 border-t border-[var(--sep)] pt-2.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <label htmlFor="medication-inventory-total" className="text-xs font-bold">
-                        {t("Container inventory (optional)")}
-                      </label>
-                      {form.inventory && <button type="button"
-                        className="min-h-8 px-1.5 text-[11px] font-bold text-blue-700 dark:text-blue-300"
-                        onClick={() => setForm(current => ({ ...current, inventory: null }))}>
-                        {t("Clear")}
-                      </button>}
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <input
-                        id="medication-inventory-total"
-                        type="number" inputMode="decimal" dir="ltr" min="1" max="10000" step="any"
-                        placeholder={t("e.g. 60")}
-                        aria-invalid={!validInventory}
-                        value={form.inventory?.total ?? ''}
-                        onChange={event => {
-                          const raw = event.target.value
-                          if (raw === '') {
-                            setForm(current => ({ ...current, inventory: null }))
-                            return
-                          }
-                          const nextTotal = Number(raw)
-                          setForm(current => ({
-                            ...current,
-                            inventory: {
-                              total: nextTotal,
-                              remaining: current.id && current.inventory?.remaining != null
-                                ? Math.min(nextTotal, current.inventory.remaining)
-                                : nextTotal,
-                            },
-                          }))
-                        }}
-                        className="min-h-10 min-w-0 flex-1 rounded-lg border border-[var(--sep)] bg-[var(--surface)] px-3 text-center text-sm font-bold tabular-nums focus:border-blue-500 focus:outline-none"
-                      />
-                      <span className="shrink-0 text-xs font-bold text-[var(--label-2)]">{formInventoryUnit}</span>
-                    </div>
-                    <div className="flex flex-wrap gap-1.5">
-                      {inventoryPresets.map(count => {
-                        const activeCount = Number(form.inventory?.total) === count
-                        return (
-                          <button key={count} type="button" aria-pressed={activeCount}
-                            onClick={() => setForm(current => ({
-                              ...current,
-                              inventory: {
-                                total: count,
-                                remaining: current.id && current.inventory?.remaining != null
-                                  ? Math.min(count, current.inventory.remaining)
-                                  : count,
-                              },
-                            }))}
-                            className={'min-h-8 rounded-lg border px-2.5 text-xs font-bold tabular-nums transition-colors ' +
-                              (activeCount
-                                ? 'border-blue-500 bg-blue-500/10 text-blue-700 dark:text-blue-300'
-                                : 'border-[var(--sep)] bg-[var(--surface)] text-[var(--label-2)] hover:bg-[var(--surface-2)]')}>
-                            <bdi>{formatDoseAmount(count, isFa)}</bdi>
-                          </button>
-                        )
-                      })}
-                    </div>
-                    {form.id && form.inventory && (
-                      <div className="flex items-center gap-2">
-                        <label htmlFor="medication-inventory-remaining" className="text-[11px] font-bold text-[var(--label-2)]">
-                          {t("Remaining")}
-                        </label>
-                        <input
-                          id="medication-inventory-remaining"
-                          type="number" inputMode="decimal" dir="ltr" min="0" max={form.inventory.total || 10000} step="any"
-                          value={form.inventory.remaining ?? ''}
-                          onChange={event => {
-                            const raw = event.target.value
-                            setForm(current => ({
-                              ...current,
-                              inventory: current.inventory ? { ...current.inventory, remaining: raw === '' ? '' : Number(raw) } : null,
-                            }))
-                          }}
-                          className="min-h-9 w-24 rounded-lg border border-[var(--sep)] bg-[var(--surface)] px-2 text-center text-xs font-bold tabular-nums"
-                        />
-                        <button type="button"
-                          onClick={() => setForm(current => ({
-                            ...current,
-                            inventory: current.inventory ? { ...current.inventory, remaining: current.inventory.total } : null,
-                          }))}
-                          className="min-h-9 rounded-lg bg-blue-500/10 px-2.5 text-[11px] font-bold text-blue-700 hover:bg-blue-500/15 dark:text-blue-300">
-                          {t("Refill")}
-                        </button>
-                      </div>
-                    )}
-                    {formInventoryPreview && <p className="m-0 text-[11px] leading-relaxed text-[var(--label-2)]">
-                      {tr(
-                        `با هر بار ثبت روزانه ${formatDoseAmount(doseStepSize(form.dose), isFa)} ${formInventoryUnit} کسر می‌شود · حدود ${toPersianDigits(formInventoryPreview.daysRemaining)} روز دوام دارد (هشدار در ۲۰٪).`,
-                        `Deducts ${formatDoseAmount(doseStepSize(form.dose), false)} ${formInventoryUnit} per log · lasts ~${formInventoryPreview.daysRemaining} days (alerts at 20%).`,
-                      )}
-                    </p>}
-                  </div>
-                </div>
-              </div>
+              <MedicationDoseFields
+                showDose={showDose}
+                setShowDose={setShowDose}
+                form={form}
+                setForm={setForm}
+                isFa={isFa}
+                tr={tr}
+                doseSummary={doseSummary}
+                doseNutrientSummary={doseNutrientSummary}
+                doseUnit={doseUnit}
+                validDose={validDose}
+                selectDoseUnit={selectDoseUnit}
+                stepDoseAmount={stepDoseAmount}
+                showNutrientFields={showNutrientFields}
+                detectedNutrients={detectedNutrients}
+                formInventoryUnit={formInventoryUnit}
+                resolvedFormNutrients={resolvedFormNutrients}
+                validInventory={validInventory}
+                formInventoryPreview={formInventoryPreview}
+              />
 
               <div className="rounded-xl border border-[var(--sep)] bg-[var(--surface-2)]">
                 <button type="button" aria-expanded={showReminder} aria-controls="medication-reminder-fields"
@@ -581,8 +371,8 @@ function MedicationCards({ account, isFa, preferences, jump, isGhost, weekStart,
                   className="flex min-h-11 w-full items-center gap-2 px-3 text-start text-xs font-bold">
                   <Icon name="bell" size={15} className="shrink-0 text-blue-700 dark:text-blue-300" />
                   <span className="flex-1">{t("Set a reminder")}</span>
-                  <span className="text-[var(--label-2)]">{form.time
-                    ? <><bdi>{timeLabel(form.time)}</bdi> · {dayText(form)}</>
+                  <span className="text-[var(--label-2)]">{formTimes.length > 0
+                    ? <><bdi>{formTimes.length > 1 ? `${toPersianDigits(formTimes.length)} نوبت` : timeLabel(formTimes[0])}</bdi> · {dayText(form)}</>
                     : t("Optional")}</span>
                   <Icon name="chevronDown" size={14} className={showReminder ? 'rotate-180' : ''} />
                 </button>
@@ -607,23 +397,62 @@ function MedicationCards({ account, isFa, preferences, jump, isGhost, weekStart,
                         }}
                         aria-invalid={!validReminderTime(form.time)}
                         className="min-h-11 min-w-0 flex-1 cursor-pointer rounded-lg border border-[var(--sep)] bg-[var(--surface)] px-3 text-center text-base font-bold tabular-nums focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20" />
-                      {form.time && <button type="button"
+                      {formTimes.length > 0 && <button type="button"
                         className="min-h-11 shrink-0 px-2 text-xs font-bold text-blue-700 dark:text-blue-300"
-                        onClick={() => setForm(current => ({ ...current, time: '', push: false }))}>
+                        onClick={() => setForm(current => ({ ...current, time: '', times: [], push: false }))}>
                         {t("Clear")}
                       </button>}
                     </div>
+                    {formTimes.length > 0 && (
+                      <div className="mt-1.5 flex flex-wrap gap-1.5" aria-label={tr('نوبت‌های انتخاب‌شده', 'Selected dose times')}>
+                        {formTimes.map(slot => (
+                          <span key={slot} className="inline-flex items-center gap-1 rounded-lg border border-blue-500/35 bg-blue-500/10 px-2 py-1 text-[11px] font-bold text-blue-700 dark:text-blue-300 tabular-nums">
+                            <bdi>{timeLabel(slot)}</bdi>
+                            <button
+                              type="button"
+                              onClick={() => removeFormTime(slot)}
+                              aria-label={tr(`حذف نوبت ${slot}`, `Remove ${slot}`)}
+                              className="inline-flex size-4 items-center justify-center rounded-full border-0 bg-transparent p-0 text-blue-700/70 hover:text-rose-600 dark:text-blue-300/70 cursor-pointer"
+                            >
+                              <Icon name="xmark" size={10} />
+                            </button>
+                          </span>
+                        ))}
+                      </div>
+                    )}
                     <div className="mt-1.5 flex flex-wrap gap-1.5">
                       {timePresets.map(preset => (
-                        <button key={preset} type="button" onClick={() => setForm(current => ({ ...current, time: preset }))}
-                          aria-pressed={form.time === preset}
+                        <button key={preset} type="button" onClick={() => setForm(current => {
+                          const next = normalizeTimes([...reminderTimes(current), preset])
+                          return { ...current, time: next[0] || '', times: next }
+                        })}
+                          aria-pressed={formTimes.includes(preset)}
                           className={'min-h-9 rounded-lg border px-2.5 text-xs font-bold tabular-nums transition-colors ' +
-                            (form.time === preset
+                            (formTimes.includes(preset)
                               ? 'border-blue-500 bg-blue-500/10 text-blue-700 dark:text-blue-300'
                               : 'border-[var(--sep)] bg-[var(--surface)] text-[var(--label-2)] hover:bg-[var(--surface-2)]')}>
                           <bdi>{timeLabel(preset)}</bdi>
                         </button>
                       ))}
+                    </div>
+                    <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                      <span className="text-[10.5px] font-bold text-[var(--label-2)]">{tr('چندنوبته:', 'Intervals:')}</span>
+                      {intervalPresets.map(preset => {
+                        const active = preset.times.join(',') === formTimes.join(',')
+                        return (
+                          <button
+                            key={preset.id}
+                            type="button"
+                            onClick={() => addIntervalPreset(preset.times)}
+                            className={'min-h-8 rounded-lg border px-2 text-[10.5px] font-bold transition-colors cursor-pointer ' +
+                              (active
+                                ? 'border-indigo-500 bg-indigo-500/15 text-indigo-700 dark:text-indigo-300'
+                                : 'border-[var(--sep)] bg-[var(--surface)] text-[var(--label-2)] hover:bg-[var(--surface-2)]')}
+                          >
+                            {tr(preset.labelFa, preset.labelEn)}
+                          </button>
+                        )
+                      })}
                     </div>
                   </div>
 
@@ -658,6 +487,33 @@ function MedicationCards({ account, isFa, preferences, jump, isGhost, weekStart,
                   </div>}
 
                   {form.time && form.tz !== localTZ() && <p className="m-0 text-xs text-[var(--label-2)]"><bdi>{form.tz}</bdi></p>}
+                  <div className="border-t border-[var(--sep)] pt-2.5">
+                    <div className="mb-1.5 flex items-center justify-between gap-2">
+                      <span className="text-xs font-bold">{isFa ? 'دوره مصرف (اختیاری)' : 'Course duration (optional)'}</span>
+                      {form.course && <span className="text-[10.5px] font-bold text-indigo-600 dark:text-indigo-300 tabular-nums">
+                        {isFa ? `تا ${toPersianDigits(form.course.endDate)}` : `Until ${form.course.endDate}`}
+                      </span>}
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {coursePresets.map(daysVal => {
+                        const active = daysVal === 0 ? !form.course : form.course?.days === daysVal
+                        return (
+                          <button
+                            key={daysVal}
+                            type="button"
+                            onClick={() => setForm(cur => ({ ...cur, course: daysVal === 0 ? null : buildCourseWindow(daysVal) }))}
+                            className={`min-h-8 rounded-lg border px-2.5 text-[11px] font-bold transition-colors cursor-pointer ${
+                              active
+                                ? 'border-indigo-500 bg-indigo-500/15 text-indigo-700 dark:text-indigo-300'
+                                : 'border-[var(--sep)] bg-[var(--surface)] text-[var(--label-2)]'
+                            }`}
+                          >
+                            {daysVal === 0 ? (isFa ? 'دائمی' : 'Ongoing') : (isFa ? `${toPersianDigits(daysVal)} روزه` : `${daysVal}d`)}
+                          </button>
+                        )
+                      })}
+                    </div>
+                  </div>
                   {form.time && canManage && <label className="flex min-h-10 items-center gap-2 text-xs">
                     <input type="checkbox" className="size-4 accent-blue-600" checked={form.push}
                       onChange={event => setForm({ ...form, push: event.target.checked })} />
@@ -705,6 +561,11 @@ function MedicationCards({ account, isFa, preferences, jump, isGhost, weekStart,
                   </li>
                 ))}
               </ul>}
+              {message.allergyConflicts?.length > 0 && <ul className="m-0 mt-1 list-disc ps-4">
+                {message.allergyConflicts.map((c, idx) => (
+                  <li key={`${c.allergyId}_${idx}`}>{c.reasonFa}</li>
+                ))}
+              </ul>}
               {message.type === 'interaction' && <p className="m-0 mt-2 leading-relaxed">
                 {t("The routine change wasn’t saved. Ask your clinician or pharmacist to review this combination.")}
               </p>}
@@ -740,77 +601,20 @@ function MedicationCards({ account, isFa, preferences, jump, isGhost, weekStart,
                 <p className="m-0 mt-1">{t("Ask a clinician or pharmacist to review it.")}</p>
               </div>
             )}
-            {shownItems?.length > 0 && <ul aria-label={t("Routine items")} className="m-0 list-none divide-y divide-[var(--sep)] overflow-hidden rounded-xl border border-[var(--sep)] p-0">
-              {[...shownItems].sort((a, b) => (a.time || '99').localeCompare(b.time || '99')).map(row => {
-                const editing = row.id === form.id
-                const isSupplement = row.kind === 'supplement'
-                const rowDose = formatDose(row.dose, isFa)
-                const rowNutrients = formatDoseNutrients(row, isFa)
-                const rowInvStatus = inventoryStatus(row)
-                const rowInvWarning = formatInventoryWarning(row, isFa)
-                const rowInvSummary = formatInventorySummary(row, isFa)
-                const editLabel = t("Edit") + ' ' + row.name
-                const deleteLabel = t("Delete") + ' ' + row.name
-                const noReminderLabel = t("No reminder time")
-                return (
-                  <li key={row.id} className={'grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1 px-2.5 py-2 ' +
-                    (editing ? 'bg-blue-500/10 shadow-[inset_0_0_0_1px] shadow-blue-500/30' : 'bg-[var(--surface-2)]')}>
-                    <span className="grid size-9 place-items-center rounded-lg bg-blue-500/10 text-blue-700 dark:text-blue-300">
-                      <Icon name={isSupplement ? 'supplementBottle' : 'pill'} size={18} />
-                    </span>
-                    <div className="min-w-0">
-                      <div className="flex items-start gap-1">
-                        <strong className="min-w-0 break-words text-sm leading-snug"><bdi>{row.name}</bdi></strong>
-                        {!row.time && <span title={noReminderLabel} className="mt-0.5 shrink-0 text-[var(--label-2)]">
-                          <Icon name="bellOff" size={14} />
-                          <span className="sr-only">{noReminderLabel}</span>
-                        </span>}
-                      </div>
-                      <span className="block text-xs leading-snug text-[var(--label-2)]">
-                        {isSupplement ? t("Supplement") : t("Medication")}
-                        {rowDose && <>{' · '}<bdi>{rowDose}</bdi></>}
-                        {rowNutrients && <>{' · '}<bdi>{rowNutrients}</bdi></>}
-                        {rowInvSummary && !rowInvStatus?.isLow && <>{' · '}<bdi>{rowInvSummary}</bdi></>}
-                        {editing && <span className="text-blue-700 dark:text-blue-300">{' · '}{t("Editing")}</span>}
-                      </span>
-                      {rowInvWarning && <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                        <span className={'inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-bold ' + (rowInvStatus?.isEmpty
-                          ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
-                          : 'bg-amber-500/15 text-amber-800 dark:text-amber-300')}>
-                          <Icon name="warning" size={12} className="shrink-0" aria-hidden="true" />
-                          <bdi>{rowInvWarning}</bdi>
-                        </span>
-                        <button type="button" disabled={busy} onClick={() => refillRow(row)}
-                          className="rounded-md bg-blue-500/10 px-2 py-0.5 text-[11px] font-bold text-blue-700 hover:bg-blue-500/15 dark:text-blue-300">
-                          {t("Refill")}
-                        </button>
-                      </div>}
-                    </div>
-                    <div className="flex items-center">
-                      <button type="button" className={routineActionClass + ' hover:bg-blue-500/10 hover:text-blue-700 dark:hover:text-blue-300'}
-                        aria-label={editLabel} title={editLabel} disabled={busy} onClick={() => edit(row)}>
-                        <Icon name="pencil" size={18} aria-hidden="true" />
-                      </button>
-                      <button type="button" className={routineActionClass + ' hover:bg-rose-500/10 hover:text-rose-700 dark:hover:text-rose-300'}
-                        aria-label={deleteLabel} title={deleteLabel} disabled={busy} onClick={() => remove(row)}>
-                        <Icon name="trash" size={18} aria-hidden="true" />
-                      </button>
-                    </div>
-                    {row.time && <p className="col-span-full m-0 flex items-start gap-1 break-words text-xs leading-relaxed text-[var(--label-2)]">
-                      <Icon name="clock" size={14} className="mt-0.5 shrink-0" />
-                      <span className="min-w-0">
-                        <bdi className="font-semibold tabular-nums">{timeLabel(row.time)}</bdi>
-                        {' · '}{dayText(row)}
-                        {row.tz !== localTZ() && <> · <bdi>{row.tz}</bdi></>}
-                        {' · '}{!row.active ? t("Reminder paused") : canManage
-                          ? (row.push ? t("Push on") : t("Push off"))
-                          : t("In-app reminder")}
-                      </span>
-                    </p>}
-                  </li>
-                )
-              })}
-            </ul>}
+            {shownItems?.length > 0 && (
+              <MedicationRoutineList
+                shownItems={shownItems}
+                form={form}
+                isFa={isFa}
+                busy={busy}
+                canManage={canManage}
+                timeLabel={timeLabel}
+                dayText={dayText}
+                refillRow={refillRow}
+                edit={edit}
+                remove={remove}
+              />
+            )}
             {canManage && shownItems?.some(row => row.active && row.push) && !form.push && <div className="mt-2">
               <MedicationPushSetup account={account} preferences={preferences} isFa={isFa} />
             </div>}
@@ -833,3 +637,4 @@ export default function MedicationSection({ isFa, jump, initialKind = 'medicatio
   const preferences = useStore(state => state.S?.androidPush)
   return <MedicationCards key={account + ':' + isGhost + ':' + initialKind} account={account} isGhost={isGhost} isFa={isFa} preferences={preferences} weekStart={weekStart} jump={jump} initialKind={initialKind} />
 }
+

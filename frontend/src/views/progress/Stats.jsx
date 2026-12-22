@@ -9,7 +9,7 @@ import { t, getLang, baseLang } from '@shared/lib/i18n/i18n.js'
 import { loadOfWeeklyPlan } from '@domains/exercises/lib/muscles.js'
 import { hasEffort, hasEstimableEffort } from '@domains/workout/lib/progression/effort.js'
 import { isAddonActive } from '@domains/addons/lib/addon-store.js'
-import Icon from '@shared/ui/Icon.jsx'
+import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
 import PageHeader from '@shared/ui/PageHeader.jsx'
 import PageInfoDialog from '@shared/ui/PageInfoDialog.jsx'
 import { ShareCardStudio, useShareCard } from '@shared/ui/share/index.js'
@@ -19,6 +19,8 @@ import {
   buildFatBurnShareCard,
   buildWeightTrendShareCard,
   buildExerciseProgressShareCard,
+  buildStrengthStandardsShareCard,
+  StrengthStandardsCard,
 } from '@domains/stats/index.js'
 
 // Sub-features of Stats domain
@@ -52,22 +54,29 @@ export default function StatsView() {
       {/* Header */}
       <PageHeader
         title={t("Stats")}
-        subtitle={t("Progress & history")}
         icon="chart"
         iconColor="indigo"
         showBack={false}
-        onInfo={() => setShowInfoDialog(true)}
-        infoTitle={t("Performance analytics guide")}
         actions={
-          <div className="flex items-center gap-1.5">
+          <div className="inline-flex items-center p-0.5 rounded-2xl bg-[#F7F7F7] dark:bg-[var(--surface-2)] border border-[var(--sep)]">
             <button
               type="button"
-              className="iconbtn"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-xl border-0 bg-transparent text-[var(--label-2)] transition-colors hover:bg-[var(--surface)]/75 hover:text-[var(--label-1)] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--brand-blue)] cursor-pointer"
               onClick={() => nav('/history')}
               aria-label={t('History')}
               title={t('History')}
             >
-              <Icon name="history" />
+              <IllustratedIcon name="healthHistoryBlue" size={26} />
+            </button>
+            <span className="h-4 w-px bg-[var(--sep)]" aria-hidden="true" />
+            <button
+              type="button"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-xl border-0 bg-transparent text-[var(--label-2)] transition-colors hover:bg-[var(--surface)]/75 hover:text-[var(--label-1)] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--brand-blue)] cursor-pointer"
+              onClick={() => setShowInfoDialog(true)}
+              aria-label={t("Performance analytics guide")}
+              title={t("Performance analytics guide")}
+            >
+              <IllustratedIcon name="healthGuideBlue" size={26} />
             </button>
           </div>
         }
@@ -82,6 +91,14 @@ export default function StatsView() {
         monthW={monthW}
         bwDelta30={bwDelta30}
       />
+
+      {/* 1b. Strength Standards (DOTS / Wilks & bodyweight percentiles) */}
+      {workouts.length > 0 && (
+        <StrengthStandardsCard
+          S={S}
+          onShare={info => share.open(buildStrengthStandardsShareCard({ ...info, isFa, unit: S.unit || 'kg' }))}
+        />
+      )}
 
       {/* 2. Muscle Balance & Body Anatomy Card (Placed above Weight Trend) */}
       {(workouts.length > 0 || Object.keys(loadOfWeeklyPlan(S)).length > 0) && (

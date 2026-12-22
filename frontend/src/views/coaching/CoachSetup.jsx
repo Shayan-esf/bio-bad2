@@ -21,6 +21,7 @@ import { HTTP_PROVIDERS, HTTP_PROVIDER_IDS, baseUrlFor, validateBaseUrl } from '
 import { DATA_CATEGORIES } from '@server/modules/coach/core/categories.js'
 import { ConnectSheet } from '@views/auth/index.js'
 import Icon from '@shared/ui/Icon.jsx'
+import PageHeader from '@shared/ui/PageHeader.jsx'
 import { Section, Row, Button, TextField } from '@shared/ui/controls.jsx'
 
 // Literal t() calls, so check-source-strings sees the three lines; t(s) over a list of keys hid them.
@@ -135,10 +136,13 @@ export default function CoachSetup() {
     : t('Off. Choose how the Coach should run.')
 
   return <div className="narrow">
-    <div className="hdr">
-      <button className="iconbtn" onClick={() => nav('/settings')} aria-label={t('Back')}><Icon name="chevronLeft" /></button>
-      <div style={{ flex: 1, marginInlineStart: 10 }}><h1>{t('AI Coach')}</h1></div>
-    </div>
+    <PageHeader
+      title={t('AI Coach')}
+      icon="sparkles"
+      iconColor="mint"
+      onBack={() => nav('/settings')}
+      backAriaLabel={t('Settings')}
+    />
 
     <Section title={t('How should the Coach run?')} footer={current}>
       <Row icon="rocket" iconTint="var(--indigo)" title={t('Use my self-hosted openGym')}

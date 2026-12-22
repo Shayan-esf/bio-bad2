@@ -1,14 +1,19 @@
 import { useState, useRef, useEffect, useCallback, useMemo } from 'react'
 import { motion } from 'framer-motion'
+import { useStore } from '@store/core/useStore.js'
 import { FOOD_DATABASE } from '@shared/lib/nutrition/calorie-dataset.js'
 import { GoalSyncStrip, SlotSelectorStrip } from './food-scan/strips.jsx'
 import { UnknownBarcodeForm } from './food-scan/unknown-barcode.jsx'
 import { AnalyzingStage } from './food-scan/analyzing-stage.jsx'
 import { PlateResult } from './food-scan/plate-result.jsx'
+import { LabelResult } from './food-scan/LabelResult.jsx'
+import { HealthCompatibilityBanner } from './food-scan/HealthCompatibilityBanner.jsx'
 import { ScanCameraStage, ScanHeader } from './food-scan/ScanCameraStage.jsx'
 import { useScanCamera } from './food-scan/useScanCamera.js'
 import { useScanCapture } from './food-scan/useScanCapture.js'
 import { fetchProductByBarcode, calcNutrients, getRecentScans, playScanFeedback } from '../lib/calorie/food-scanner.js'
+import { evaluateFoodCompatibility, extractUserHealthProfile } from '../lib/calorie/health-compatibility.js'
+import { localReminders } from '../lib/medication/local-routine.js'
 import {
   barcodeCartItem,
   recentCartItem,
@@ -27,6 +32,8 @@ const EMPTY_CUSTOM_FORM = {
   carbsPer100g: '',
   fatPer100g: '',
   servingGrams: 100,
+  allergensTags: [],
+  iranTrafficLight: {},
 }
 
 // Orchestrates the scan: which stage is showing, what the basket and plate hold, and how a hit
@@ -38,11 +45,18 @@ export default function FoodScanFlow({
   onClose,
   onConfirmLog,
 }) {
+  const S = useStore(s => s.S)
+  const healthProfile = useMemo(() => {
+    const activeReminderNames = localReminders().filter(r => r && r.active !== false && r.name).map(r => r.name)
+    return extractUserHealthProfile(S, activeReminderNames)
+  }, [S])
+
   const [selectedSlot, setSelectedSlot] = useState(initialSlot)
-  const [scanMode, setScanMode] = useState('plate') // 'plate' | 'barcode'
+  const [scanMode, setScanMode] = useState('plate') // 'plate' | 'barcode' | 'label'
   const [stage, setStage] = useState('camera') // 'camera' | 'analyzing' | 'result'
   const [capturedImage, setCapturedImage] = useState(null)
   const [scanResult, setScanResult] = useState(null)
+  const [labelResult, setLabelResult] = useState(null)
   const [barcodeProduct, setBarcodeProduct] = useState(null)
   const [barcodeGrams, setBarcodeGrams] = useState(100)
   const [plateItems, setPlateItems] = useState([])
@@ -82,10 +96,12 @@ export default function FoodScanFlow({
     videoRef,
     stopCamera,
     scanMode,
+    healthProfile,
     setCapturedImage,
     setErrorMsg,
     setStage,
     setScanResult,
+    setLabelResult,
     setPlateItems,
     onBarcodeFound: code => barcodeFoundRef.current?.(code),
   })
@@ -98,7 +114,8 @@ export default function FoodScanFlow({
       if (prod && !prod.isUnregistered) {
         if (isMultiScanMode && stage === 'camera') {
           // Direct add to multi-scan cart without closing camera!
-          setMultiScanCart(prev => [barcodeCartItem(prod), ...prev])
+          const compatibility = evaluateFoodCompatibility(prod, healthProfile)
+          setMultiScanCart(prev => [{ ...barcodeCartItem(prod), compatibility }, ...prev])
           refreshRecents()
         } else {
           stopCamera()
@@ -216,6 +233,27 @@ export default function FoodScanFlow({
   // Dynamic totals for plate items
   const currentPlateTotals = useMemo(() => sumItemNutrients(plateItems), [plateItems])
 
+  // Live Conscious Choice compatibility for plate items & barcode cart
+  const plateCompatibility = useMemo(() => {
+    if (!scanResult && plateItems.length === 0) return null
+    return evaluateFoodCompatibility(
+      { dishNameFa: scanResult?.dishNameFa, items: plateItems },
+      healthProfile,
+    )
+  }, [scanResult, plateItems, healthProfile])
+
+  const cartWithCompatibility = useMemo(() => (
+    multiScanCart.map(item => ({
+      ...item,
+      compatibility: evaluateFoodCompatibility(item, healthProfile),
+    }))
+  ), [multiScanCart, healthProfile])
+
+  const cartCompatibility = useMemo(() => {
+    if (multiScanCart.length === 0) return null
+    return evaluateFoodCompatibility({ items: multiScanCart }, healthProfile)
+  }, [multiScanCart, healthProfile])
+
   // Multi-scan cart totals
   const multiScanTotals = useMemo(() => sumItemNutrients(multiScanCart), [multiScanCart])
 
@@ -255,7 +293,11 @@ export default function FoodScanFlow({
         {/* Body content based on stage */}
         <div className="p-5 overflow-y-auto flex-1">
           {stage === 'camera' && (
-            <ScanCameraStage
+            <>
+              {scanMode === 'barcode' && cartCompatibility && cartCompatibility.hasProfileData && cartCompatibility.verdict !== 'safe' && (
+                <HealthCompatibilityBanner compatibility={cartCompatibility} compact />
+              )}
+              <ScanCameraStage
               camera={camera}
               scanMode={scanMode}
               onSelectMode={mode => {
@@ -263,7 +305,7 @@ export default function FoodScanFlow({
                 setErrorMsg('')
               }}
               errorMsg={errorMsg}
-              cart={scanMode === 'barcode' ? multiScanCart : []}
+              cart={scanMode === 'barcode' ? cartWithCompatibility : []}
               cartTotals={multiScanTotals}
               selectedSlot={selectedSlot}
               onUpdateCartGrams={handleUpdateCartGrams}
@@ -278,6 +320,7 @@ export default function FoodScanFlow({
               onFileUpload={handleFileUpload}
               onCapture={handleCaptureFromCamera}
             />
+            </>
           )}
 
           {/* Feature 1: Crowdsourcing Modal for Unknown Barcode */}
@@ -302,6 +345,7 @@ export default function FoodScanFlow({
               capturedImage={capturedImage}
               plateItems={plateItems}
               totals={currentPlateTotals}
+              compatibility={plateCompatibility}
               quickFoods={filteredQuickFoods}
               showAddMenu={showAddMenu}
               onToggleAddMenu={() => setShowAddMenu(!showAddMenu)}
@@ -320,6 +364,24 @@ export default function FoodScanFlow({
                 onClose()
               }}
               selectedSlot={selectedSlot}
+            />
+          )}
+
+          {stage === 'result' && scanMode === 'label' && labelResult && (
+            <LabelResult
+              labelResult={labelResult}
+              capturedImage={capturedImage}
+              compatibility={labelResult.compatibility}
+              selectedSlot={selectedSlot}
+              onRescan={() => {
+                setErrorMsg('')
+                setLabelResult(null)
+                setStage('camera')
+              }}
+              onConfirmItem={item => {
+                onConfirmLog(selectedSlot, [item])
+                onClose()
+              }}
             />
           )}
         </div>

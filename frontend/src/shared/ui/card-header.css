@@ -87,6 +87,7 @@
 
 /* Frosted white glass squircle icon */
 .card-header-squircle {
+  --card-header-default-glyph-size: 28px;
   width: 40px;
   height: 40px;
   border-radius: 13px;
@@ -107,35 +108,25 @@
 }
 
 .card-header-squircle--sm {
+  --card-header-default-glyph-size: 24px;
   width: 36px;
   height: 36px;
   border-radius: 12px;
 }
 
 .card-header-squircle--tall {
+  --card-header-default-glyph-size: 30px;
   width: 46px;
   height: 46px;
   border-radius: 15px;
 }
 
 .card-header-squircle .card-header-glyph {
-  width: 21px;
-  height: 21px;
-  font-size: 21px;
+  width: var(--card-header-glyph-size, var(--card-header-default-glyph-size));
+  height: var(--card-header-glyph-size, var(--card-header-default-glyph-size));
+  font-size: var(--card-header-glyph-size, var(--card-header-default-glyph-size));
   display: block;
   filter: drop-shadow(0 2px 4px rgba(var(--ch-rgb), 0.28));
-}
-
-.card-header-squircle--sm .card-header-glyph {
-  width: 19px;
-  height: 19px;
-  font-size: 19px;
-}
-
-.card-header-squircle--tall .card-header-glyph {
-  width: 23px;
-  height: 23px;
-  font-size: 23px;
 }
 
 :root[data-theme="dark"] .card-header-squircle {

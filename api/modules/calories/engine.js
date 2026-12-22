@@ -260,3 +260,108 @@ Respond in pure JSON with:
     }))
   };
 }
+
+/**
+ * Analyze a packaged food nutrition label / ingredients image ("Conscious Choice" scanner).
+ * Uses OpenAI Vision when configured, with a structured Iranian product fallback otherwise.
+ */
+export async function analyzeFoodLabelImage({ imageBase64 = '', hint = '' } = {}) {
+  const config = getCalorieAiConfig();
+
+  if (config.provider === 'openai' && envValue('OPENAI_API_KEY') && imageBase64) {
+    try {
+      const apiKey = envValue('OPENAI_API_KEY');
+      const promptText = `
+You are an expert Iranian food-label OCR and nutrition analyst.
+Extract the product name, brand, ingredients list, trace allergen warnings ("may contain"), Iranian nutrition traffic light colors (sugar, fat, salt, transFat: green|orange|red|unknown), and nutrition facts per 100g from this packaging photo.
+Respond in pure JSON:
+{
+  "productNameFa": "نام محصول به فارسی",
+  "brand": "برند",
+  "servingGrams": 30,
+  "ingredientsRaw": ["ترکیب ۱", "ترکیب ۲"],
+  "tracesRaw": ["ممکن است حاوی ردی از ..."],
+  "iranTrafficLight": { "sugar": "orange", "fat": "orange", "salt": "green", "transFat": "green" },
+  "nutrientsPer100g": { "kcal": 450, "protein": 7, "carbs": 65, "sugars": 18, "fat": 18, "saturatedFat": 6, "transFat": 0, "sodiumMg": 260, "fiber": 4 },
+  "confidence": 0.93
+}
+`;
+      const resp = await fetchWithDeadline('https://api.openai.com/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${apiKey}`,
+        },
+        body: JSON.stringify({
+          model: 'gpt-4o-mini',
+          messages: [
+            {
+              role: 'user',
+              content: [
+                { type: 'text', text: promptText },
+                {
+                  type: 'image_url',
+                  image_url: {
+                    url: imageBase64.startsWith('data:') ? imageBase64 : `data:image/jpeg;base64,${imageBase64}`,
+                  },
+                },
+              ],
+            },
+          ],
+          response_format: { type: 'json_object' },
+          max_tokens: 900,
+        }),
+      });
+      if (resp.ok) {
+        const json = await resp.json();
+        const parsed = JSON.parse(json.choices[0].message.content);
+        return {
+          ok: true,
+          provider: 'openai',
+          productNameFa: parsed.productNameFa || 'محصول بسته‌بندی‌شده',
+          brand: parsed.brand || '',
+          servingGrams: Number(parsed.servingGrams) || 100,
+          ingredientsRaw: Array.isArray(parsed.ingredientsRaw) ? parsed.ingredientsRaw : [],
+          tracesRaw: Array.isArray(parsed.tracesRaw) ? parsed.tracesRaw : [],
+          iranTrafficLight: parsed.iranTrafficLight || {},
+          nutrientsPer100g: parsed.nutrientsPer100g || {},
+          confidence: Number(parsed.confidence) || 0.9,
+        };
+      }
+    } catch (err) {
+      log.warn('[calorie-ai] OpenAI label vision failed, falling back to mock:', err.message);
+    }
+  }
+
+  await new Promise(r => setTimeout(r, 700));
+
+  const mockLabels = [
+    {
+      productNameFa: 'بیسکویت سبوس‌دار رژیمی',
+      brand: 'نمونه اسکن برچسب',
+      servingGrams: 30,
+      ingredientsRaw: ['آرد گندم سبوس‌دار', 'شکر', 'روغن گیاهی', 'لسیتین سویا', 'نمک', 'بیکینگ پودر'],
+      tracesRaw: ['ممکن است حاوی ردی از شیر، کنجد و بادام‌زمینی باشد'],
+      iranTrafficLight: { sugar: 'orange', fat: 'orange', salt: 'green', transFat: 'green' },
+      nutrientsPer100g: { kcal: 445, protein: 8.2, carbs: 66, sugars: 14.5, fat: 16.5, saturatedFat: 5.2, transFat: 0, sodiumMg: 280, fiber: 5.5 },
+      confidence: 0.91,
+    },
+    {
+      productNameFa: 'نوشیدنی آب گریپ‌فروت طبیعی',
+      brand: 'نمونه اسکن برچسب',
+      servingGrams: 250,
+      ingredientsRaw: ['کنسانتره گریپ‌فروت', 'آب', 'شکر', 'ویتامین C'],
+      tracesRaw: [],
+      iranTrafficLight: { sugar: 'red', fat: 'green', salt: 'green', transFat: 'green' },
+      nutrientsPer100g: { kcal: 46, protein: 0.5, carbs: 11, sugars: 10.2, fat: 0, saturatedFat: 0, transFat: 0, sodiumMg: 12, fiber: 0.2 },
+      confidence: 0.93,
+    },
+  ];
+
+  const chosen = hint && /گریپ|نوشیدنی|آبمیوه/i.test(hint) ? mockLabels[1] : mockLabels[0];
+  return {
+    ok: true,
+    provider: 'mock_engine',
+    ...chosen,
+  };
+}

@@ -7,6 +7,7 @@ import { HEALTH_WEEK_AXIS, HEALTH_WEEK_TICKS_FA, healthWeekDates } from '../../l
 import { healthRecordDate, recordTime } from '../../model/provider-records.js'
 import { BiometricTimelineChart } from '@shared/ui/charts/index.js'
 import { getRestingHeartRateTrend } from '../../lib/heart/heart-helper.js'
+import { evaluateRestingHeartRate, resolveAgeGroup } from '../../lib/recovery/sleep-recovery-norms.js'
 
 export default function RestingHeartRateCard({
   baselineBpm = 58,
@@ -15,6 +16,8 @@ export default function RestingHeartRateCard({
   sample = true,
   hasData = true,
   onInsightTap,
+  age = null,
+  sex = 'male',
 }) {
   const isFa = baseLang(getLang()) === 'fa'
   const [range, setRange] = useState('week') // 'week' | 'month' | 'sixMonths'
@@ -49,6 +52,13 @@ export default function RestingHeartRateCard({
   const selectedPoint = useMemo(() => {
     return items.find(p => p.id === selectedPointId) || items[items.length - 1]
   }, [items, selectedPointId])
+
+  const peerEval = useMemo(() => {
+    if (!hasData) return null
+    const bpm = selectedPoint?.bpm ?? baselineBpm
+    return evaluateRestingHeartRate(bpm, { age: age || 30, sex })
+  }, [hasData, selectedPoint, baselineBpm, age, sex])
+  const ageGroup = resolveAgeGroup(age || 30)
 
   const chartData = useMemo(() => {
     return items.map(p => ({
@@ -94,6 +104,11 @@ export default function RestingHeartRateCard({
               {!hasData ? '--' : toPersianDigits(selectedPoint?.bpm ?? baselineBpm)}
             </span>
             <span className="text-[12px] font-semibold text-slate-400 dark:text-slate-500 uppercase">bpm</span>
+            {peerEval && (
+              <span className="ms-1 rounded-full bg-indigo-500/10 px-2 py-0.5 text-[10px] font-bold text-indigo-600 dark:text-indigo-300">
+                {peerEval.labelFa} · {ageGroup.labelFa}
+              </span>
+            )}
 
             {hasData && selectedPoint && (
               selectedPoint.diff !== 0 ? (

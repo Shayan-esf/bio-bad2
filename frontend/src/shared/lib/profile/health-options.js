@@ -43,6 +43,33 @@ export const MEDICATION_OPTIONS = [
   { id: 'other', labelFa: 'داروی دیگر', descFa: 'سایر داروهای نسخه‌ای یا بدون نسخه', isOther: true },
 ]
 
+export const FOOD_ALLERGY_OPTIONS = [
+  { id: 'none', labelFa: 'حساسیت غذایی ندارم', descFa: 'بدون آلرژی یا عدم تحمل غذایی شناخته‌شده', isNone: true },
+  { id: 'gluten', labelFa: 'گلوتن و گندم (سلیاک)', descFa: 'گندم، جو، چاودار، نان و پاستای معمولی' },
+  { id: 'lactose', labelFa: 'لاکتوز و لبنیات', descFa: 'شیر، خامه، پنیر، پودر وی، کازئین' },
+  { id: 'peanuts', labelFa: 'بادام‌زمینی', descFa: 'بادام‌زمینی، کره بادام‌زمینی و روغن آن' },
+  { id: 'tree_nuts', labelFa: 'آجیل و مغزها', descFa: 'گردو، بادام، پسته، فندق، بادام هندی' },
+  { id: 'egg', labelFa: 'تخم‌مرغ', descFa: 'سفیده و زرده تخم‌مرغ، سس مایونز و کیک‌ها' },
+  { id: 'soy', labelFa: 'سویا', descFa: 'شیر سویا، توفو، لسیتین سویا (E322)' },
+  { id: 'sesame', labelFa: 'کنجد و ارده', descFa: 'کنجد، ارده، حلوا ارده، روغن کنجد' },
+  { id: 'seafood', labelFa: 'ماهی و غذاهای دریایی', descFa: 'ماهی، میگو، تن ماهی، صدف' },
+  { id: 'sulfites', labelFa: 'سولفیت و نگهدارنده‌ها', descFa: 'میوه‌های خشک، سرکه، سس‌های صنعتی (E220-E228)' },
+  { id: 'other', labelFa: 'حساسیت غذایی دیگر', descFa: 'مثلاً کیوی، توت‌فرنگی، بادمجان یا ادویه خاص', isOther: true },
+]
+
+export const DRUG_ALLERGY_OPTIONS = [
+  { id: 'none', labelFa: 'حساسیت دارویی ندارم', descFa: 'بدون سابقه واکنش حساسیتی به داروها', isNone: true },
+  { id: 'penicillin', labelFa: 'پنی‌سیلین‌ها', descFa: 'پنی‌سیلین، آموکسی‌سیلین، کوآموکسی‌کلاو، آمپی‌سیلین' },
+  { id: 'cephalosporin', labelFa: 'سفالوسپورین‌ها', descFa: 'سفکسیم، سفالکسین، سفتریاکسون، سفازولین' },
+  { id: 'sulfonamide', labelFa: 'سولفونامیدها (سولفا)', descFa: 'کوتریموکسازول، سولفاسالازین، سولفادیازین' },
+  { id: 'nsaid_aspirin', labelFa: 'مسکن‌های NSAID و آسپرین', descFa: 'آسپرین، بروفن، ژلوفن، ناپروکسن، دیکلوفناک، مفنامیک' },
+  { id: 'opioid', labelFa: 'مخدرها و کدئین', descFa: 'استامینوفن کدئین، ترامادول، مرفین، اکسی‌کدون' },
+  { id: 'macrolide', labelFa: 'ماکرولیدها', descFa: 'آزیترومایسین، کلاریترومایسین، اریترومایسین' },
+  { id: 'fluoroquinolone', labelFa: 'فلوروکینولون‌ها', descFa: 'سیپروفلوکساسین، لووفلوکساسین، افلوکساسین' },
+  { id: 'contrast_iodine', labelFa: 'ماده حاجب و ید', descFa: 'ماده حاجب تصویربرداری (CT/آنژیو) یا بتادین' },
+  { id: 'other', labelFa: 'حساسیت دارویی دیگر', descFa: 'نام دارو یا گروه دارویی حساسیت‌زا را بنویسید', isOther: true },
+]
+
 /**
  * Format human-readable summary for medical conditions list
  */
@@ -72,6 +99,42 @@ export function formatMedicationsSummary(medications = [], otherText = '') {
   const labels = list.map(id => {
     if (id === 'other') return String(otherText || '').trim() || 'سایر داروها'
     const found = MEDICATION_OPTIONS.find(o => o.id === id)
+    return found ? found.labelFa : id
+  }).filter(Boolean)
+
+  if (labels.length === 0) return 'ثبت نشده'
+  return labels.join('، ')
+}
+
+/**
+ * Format human-readable summary for food allergies list
+ */
+export function formatFoodAllergiesSummary(allergies = [], otherText = '') {
+  const list = Array.isArray(allergies) ? allergies : []
+  if (list.length === 0) return 'ثبت نشده'
+  if (list.includes('none')) return 'بدون حساسیت غذایی'
+
+  const labels = list.map(id => {
+    if (id === 'other') return String(otherText || '').trim() || 'سایر حساسیت‌ها'
+    const found = FOOD_ALLERGY_OPTIONS.find(o => o.id === id)
+    return found ? found.labelFa : id
+  }).filter(Boolean)
+
+  if (labels.length === 0) return 'ثبت نشده'
+  return labels.join('، ')
+}
+
+/**
+ * Format human-readable summary for drug allergies list
+ */
+export function formatDrugAllergiesSummary(allergies = [], otherText = '') {
+  const list = Array.isArray(allergies) ? allergies : []
+  if (list.length === 0) return 'ثبت نشده'
+  if (list.includes('none')) return 'بدون حساسیت دارویی'
+
+  const labels = list.map(id => {
+    if (id === 'other') return String(otherText || '').trim() || 'سایر داروها'
+    const found = DRUG_ALLERGY_OPTIONS.find(o => o.id === id)
     return found ? found.labelFa : id
   }).filter(Boolean)
 

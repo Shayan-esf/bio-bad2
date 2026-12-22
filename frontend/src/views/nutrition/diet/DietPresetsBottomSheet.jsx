@@ -3,6 +3,7 @@ import { useState, useMemo, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import Icon from '@shared/ui/Icon.jsx'
+import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { SPORTS_DIET_PRESETS } from '@domains/nutrition/lib/diet/sports-diet-presets.js'
 
@@ -135,7 +136,7 @@ export default function DietPresetsBottomSheet({
             <div className="flex items-center justify-between gap-3 border-b border-[var(--sep)] px-4 pt-2 pb-3.5">
               <div className="flex min-w-0 items-center gap-3">
                 <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-emerald-500/12 text-emerald-600 ring-1 ring-emerald-500/20 dark:text-emerald-400">
-                  <Icon name="clipboard" size={19} />
+                  <IllustratedIcon name="dietPlan" size={34} />
                 </span>
                 <div className="min-w-0">
                   <h3 className="m-0 truncate text-sm font-black text-[var(--label)] sm:text-base">
@@ -190,7 +191,7 @@ export default function DietPresetsBottomSheet({
                               : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
                           }`}
                         >
-                          <Icon name={meta.icon} size={18} />
+                          <IllustratedIcon name={meta.icon} size={28} />
                         </span>
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-1.5">

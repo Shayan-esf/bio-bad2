@@ -1,0 +1,21 @@
+.lrow.sp-root-row > .lrow-i:has(> img.settings-illustration) {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  background: transparent;
+  box-shadow: none;
+}
+
+.settings-illustration {
+  display: block;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
+.lrow:not(.sp-root-row) > .lrow-i:has(> img.settings-illustration) {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  background: transparent;
+  box-shadow: none;
+}

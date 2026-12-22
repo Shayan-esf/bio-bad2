@@ -1,15 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react'
 import { HEALTH_WEEKDAYS_FA, healthWeekDates } from '../lib/health-week.js'
 import { useParams, useNavigate, useLocation } from 'react-router-dom'
-import {
-  ResponsiveContainer,
-  AreaChart,
-  Area,
-  XAxis,
-  YAxis,
-  Tooltip,
-  CartesianGrid,
-} from 'recharts'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
 import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
@@ -18,6 +9,7 @@ import { toPersianDigits, getPersianDate } from '@shared/lib/i18n/persian-date.j
 import { isLocalhost } from '@app/lib/dev-auth.js'
 import { MOBILE } from '@app/lib/mobile.js'
 import Icon from '@shared/ui/Icon.jsx'
+import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
 import PageHeader from '@shared/ui/PageHeader.jsx'
 import DateStrip from '@shared/ui/DateStrip.jsx'
 import HealthDevModeBar from './HealthDevModeBar.jsx'
@@ -27,273 +19,8 @@ import SleepInfoDialog from './SleepInfoDialog.jsx'
 import { fetchHealthDetailRecords } from '../platform/health-detail-data.js'
 import { HEALTH_SAMPLE_SLEEP_DETAIL } from '../lib/health-dev-samples.js'
 
-// Calibrated Historical Trend Series for all 6 metrics
-const METRIC_TREND_DATA = {
-  duration: {
-    week: [
-      { label: 'ش', value: 92, reading: '۷:۲۰ س' },
-      { label: 'ی', value: 86, reading: '۶:۵۵ س' },
-      { label: 'د', value: 90, reading: '۷:۱۰ س' },
-      { label: 'س', value: 92, reading: '۷:۲۰ س' },
-      { label: 'چ', value: 95, reading: '۷:۳۵ س' },
-      { label: 'پ', value: 92, reading: '۷:۲۰ س' },
-      { label: 'ج', value: 97, reading: '۷:۴۵ س' },
-    ],
-    month: [
-      { label: 'هفته اول', value: 91, reading: '۷:۱۵ س' },
-      { label: 'هفته دوم', value: 93, reading: '۷:۲۵ س' },
-      { label: 'هفته سوم', value: 93, reading: '۷:۲۵ س' },
-      { label: 'هفته چهارم', value: 96, reading: '۷:۴۰ س' },
-    ],
-    sixMonths: [
-      { label: 'اسفند', value: 86, reading: '۶:۵۰ س' },
-      { label: 'فروردین', value: 88, reading: '۷:۰۰ س' },
-      { label: 'اردیبهشت', value: 90, reading: '۷:۱۰ س' },
-      { label: 'خرداد', value: 91, reading: '۷:۱۵ س' },
-      { label: 'تیر', value: 94, reading: '۷:۳۰ س' },
-      { label: 'مرداد', value: 98, reading: '۷:۵۰ س' },
-    ],
-  },
-  continuity: {
-    week: [
-      { label: 'ش', value: 88, reading: '۸۸٪ بازدهی' },
-      { label: 'ی', value: 84, reading: '۸۴٪ بازدهی' },
-      { label: 'د', value: 89, reading: '۸۹٪ بازدهی' },
-      { label: 'س', value: 91, reading: '۹۱٪ بازدهی' },
-      { label: 'چ', value: 90, reading: '۹۰٪ بازدهی' },
-      { label: 'پ', value: 88, reading: '۸۸٪ بازدهی' },
-      { label: 'ج', value: 92, reading: '۹۲٪ بازدهی' },
-    ],
-    month: [
-      { label: 'هفته اول', value: 86, reading: '۸۶٪' },
-      { label: 'هفته دوم', value: 88, reading: '۸۸٪' },
-      { label: 'هفته سوم', value: 89, reading: '۸۹٪' },
-      { label: 'هفته چهارم', value: 92, reading: '۹۲٪' },
-    ],
-    sixMonths: [
-      { label: 'اسفند', value: 80, reading: '۸۰٪' },
-      { label: 'فروردین', value: 83, reading: '۸۳٪' },
-      { label: 'اردیبهشت', value: 85, reading: '۸۵٪' },
-      { label: 'خرداد', value: 88, reading: '۸۸٪' },
-      { label: 'تیر', value: 90, reading: '۹۰٪' },
-      { label: 'مرداد', value: 93, reading: '۹۳٪' },
-    ],
-  },
-  timing: {
-    week: [
-      { label: 'ش', value: 90, reading: 'انحراف ۱۵د' },
-      { label: 'ی', value: 88, reading: 'انحراف ۲۰د' },
-      { label: 'د', value: 92, reading: 'انحراف ۱۲د' },
-      { label: 'س', value: 94, reading: 'انحراف ۸د' },
-      { label: 'چ', value: 93, reading: 'انحراف ۱۰د' },
-      { label: 'پ', value: 89, reading: 'انحراف ۱۸د' },
-      { label: 'ج', value: 94, reading: 'انحراف ۸د' },
-    ],
-    month: [
-      { label: 'هفته اول', value: 89, reading: '۹۰٪' },
-      { label: 'هفته دوم', value: 91, reading: '۹۱٪' },
-      { label: 'هفته سوم', value: 92, reading: '۹۲٪' },
-      { label: 'هفته چهارم', value: 94, reading: '۹۴٪' },
-    ],
-    sixMonths: [
-      { label: 'اسفند', value: 84, reading: '۸۴٪' },
-      { label: 'فروردین', value: 86, reading: '۸۶٪' },
-      { label: 'اردیبهشت', value: 89, reading: '۸۹٪' },
-      { label: 'خرداد', value: 90, reading: '۹۰٪' },
-      { label: 'تیر', value: 92, reading: '۹۲٪' },
-      { label: 'مرداد', value: 95, reading: '۹۵٪' },
-    ],
-  },
-  need: {
-    week: [
-      { label: 'ش', value: 88, reading: '۸:۰۰ س' },
-      { label: 'ی', value: 82, reading: '۸:۲۰ س' },
-      { label: 'د', value: 89, reading: '۸:۰۵ س' },
-      { label: 'س', value: 94, reading: '۸:۱۵ س' },
-      { label: 'چ', value: 91, reading: '۸:۱۰ س' },
-      { label: 'پ', value: 87, reading: '۸:۲۵ س' },
-      { label: 'ج', value: 94, reading: '۸:۱۵ س' },
-    ],
-    month: [
-      { label: 'هفته اول', value: 88, reading: '۸:۱۰ س' },
-      { label: 'هفته دوم', value: 90, reading: '۸:۱۵ س' },
-      { label: 'هفته سوم', value: 92, reading: '۸:۲۰ س' },
-      { label: 'هفته چهارم', value: 94, reading: '۸:۱۵ س' },
-    ],
-    sixMonths: [
-      { label: 'اسفند', value: 82, reading: '۷:۵۰ س' },
-      { label: 'فروردین', value: 85, reading: '۸:۰۰ س' },
-      { label: 'اردیبهشت', value: 88, reading: '۸:۱۰ س' },
-      { label: 'خرداد', value: 90, reading: '۸:۱۵ س' },
-      { label: 'تیر', value: 92, reading: '۸:۲۰ س' },
-      { label: 'مرداد', value: 95, reading: '۸:۱۵ س' },
-    ],
-  },
-  stress: {
-    week: [
-      { label: 'ش', value: 76, reading: 'HRV: ۵۸ms' },
-      { label: 'ی', value: 72, reading: 'HRV: ۵۴ms' },
-      { label: 'د', value: 80, reading: 'HRV: ۶۲ms' },
-      { label: 'س', value: 84, reading: 'HRV: ۶۵ms' },
-      { label: 'چ', value: 82, reading: 'HRV: ۶۴ms' },
-      { label: 'پ', value: 78, reading: 'HRV: ۶۰ms' },
-      { label: 'ج', value: 86, reading: 'HRV: ۶۸ms' },
-    ],
-    month: [
-      { label: 'هفته اول', value: 78, reading: '۶۰ms' },
-      { label: 'هفته دوم', value: 80, reading: '۶۲ms' },
-      { label: 'هفته سوم', value: 83, reading: '۶۵ms' },
-      { label: 'هفته چهارم', value: 86, reading: '۶۸ms' },
-    ],
-    sixMonths: [
-      { label: 'اسفند', value: 72, reading: '۵۴ms' },
-      { label: 'فروردین', value: 75, reading: '۵۷ms' },
-      { label: 'اردیبهشت', value: 78, reading: '۶۰ms' },
-      { label: 'خرداد', value: 81, reading: '۶۳ms' },
-      { label: 'تیر', value: 84, reading: '۶۶ms' },
-      { label: 'مرداد', value: 87, reading: '۷۰ms' },
-    ],
-  },
-  recovery: {
-    week: [
-      { label: 'ش', value: 86, reading: 'عمیق: ۹۵د' },
-      { label: 'ی', value: 82, reading: 'عمیق: ۸۸د' },
-      { label: 'د', value: 88, reading: 'عمیق: ۱۰۲د' },
-      { label: 'س', value: 92, reading: 'عمیق: ۱۱۰د' },
-      { label: 'چ', value: 90, reading: 'عمیق: ۱۰۵د' },
-      { label: 'پ', value: 85, reading: 'عمیق: ۹۲د' },
-      { label: 'ج', value: 93, reading: 'عمیق: ۱۱۰د' },
-    ],
-    month: [
-      { label: 'هفته اول', value: 86, reading: '۸۶٪' },
-      { label: 'هفته دوم', value: 88, reading: '۸۸٪' },
-      { label: 'هفته سوم', value: 90, reading: '۹۰٪' },
-      { label: 'هفته چهارم', value: 93, reading: '۹۳٪' },
-    ],
-    sixMonths: [
-      { label: 'اسفند', value: 78, reading: '۷۸٪' },
-      { label: 'فروردین', value: 82, reading: '۸۲٪' },
-      { label: 'اردیبهشت', value: 85, reading: '۸۵٪' },
-      { label: 'خرداد', value: 88, reading: '۸۸٪' },
-      { label: 'تیر', value: 91, reading: '۹۱٪' },
-      { label: 'مرداد', value: 94, reading: '۹۴٪' },
-    ],
-  },
-  deep: {
-    week: [
-      { label: 'ش', value: 95, reading: '۹۵د عمیق' },
-      { label: 'ی', value: 88, reading: '۸۸د عمیق' },
-      { label: 'د', value: 102, reading: '۱۰۲د عمیق' },
-      { label: 'س', value: 110, reading: '۱۱۰د عمیق' },
-      { label: 'چ', value: 105, reading: '۱۰۵د عمیق' },
-      { label: 'پ', value: 92, reading: '۹۲د عمیق' },
-      { label: 'ج', value: 110, reading: '۱۱۰د عمیق' },
-    ],
-    month: [
-      { label: 'هفته اول', value: 95, reading: '۹۵د' },
-      { label: 'هفته دوم', value: 102, reading: '۱۰۲د' },
-      { label: 'هفته سوم', value: 104, reading: '۱۰۴د' },
-      { label: 'هفته چهارم', value: 110, reading: '۱۱۰د' },
-    ],
-    sixMonths: [
-      { label: 'اسفند', value: 85, reading: '۸۵د' },
-      { label: 'فروردین', value: 90, reading: '۹۰د' },
-      { label: 'اردیبهشت', value: 96, reading: '۹۶د' },
-      { label: 'خرداد', value: 100, reading: '۱۰۰د' },
-      { label: 'تیر', value: 105, reading: '۱۰۵د' },
-      { label: 'مرداد', value: 110, reading: '۱۱۰د' },
-    ],
-  },
-  rem: {
-    week: [
-      { label: 'ش', value: 85, reading: '۸۵د REM' },
-      { label: 'ی', value: 80, reading: '۸۰د REM' },
-      { label: 'د', value: 90, reading: '۹۰د REM' },
-      { label: 'س', value: 95, reading: '۹۵د REM' },
-      { label: 'چ', value: 92, reading: '۹۲د REM' },
-      { label: 'پ', value: 88, reading: '۸۸د REM' },
-      { label: 'ج', value: 95, reading: '۹۵د REM' },
-    ],
-    month: [
-      { label: 'هفته اول', value: 85, reading: '۸۵د' },
-      { label: 'هفته دوم', value: 88, reading: '۸۸د' },
-      { label: 'هفته سوم', value: 92, reading: '۹۲د' },
-      { label: 'هفته چهارم', value: 95, reading: '۹۵د' },
-    ],
-    sixMonths: [
-      { label: 'اسفند', value: 78, reading: '۷۸د' },
-      { label: 'فروردین', value: 82, reading: '۸۲د' },
-      { label: 'اردیبهشت', value: 86, reading: '۸۶د' },
-      { label: 'خرداد', value: 90, reading: '۹۰د' },
-      { label: 'تیر', value: 93, reading: '۹۳د' },
-      { label: 'مرداد', value: 95, reading: '۹۵د' },
-    ],
-  },
-  light: {
-    week: [
-      { label: 'ش', value: 230, reading: '۲۳۰د' },
-      { label: 'ی', value: 220, reading: '۲۲۰د' },
-      { label: 'د', value: 235, reading: '۲۳۵د' },
-      { label: 'س', value: 240, reading: '۲۴۰د' },
-      { label: 'چ', value: 238, reading: '۲۳۸د' },
-      { label: 'پ', value: 230, reading: '۲۳۰د' },
-      { label: 'ج', value: 240, reading: '۲۴۰د' },
-    ],
-    month: [
-      { label: 'هفته اول', value: 225, reading: '۲۲۵د' },
-      { label: 'هفته دوم', value: 230, reading: '۲۳۰د' },
-      { label: 'هفته سوم', value: 235, reading: '۲۳۵د' },
-      { label: 'هفته چهارم', value: 240, reading: '۲۴۰د' },
-    ],
-    sixMonths: [
-      { label: 'اسفند', value: 215, reading: '۲۱۵د' },
-      { label: 'فروردین', value: 220, reading: '۲۲۰د' },
-      { label: 'اردیبهشت', value: 228, reading: '۲۲۸د' },
-      { label: 'خرداد', value: 232, reading: '۲۳۲د' },
-      { label: 'تیر', value: 236, reading: '۲۳۶د' },
-      { label: 'مرداد', value: 240, reading: '۲۴۰د' },
-    ],
-  },
-  awake: {
-    week: [
-      { label: 'ش', value: 25, reading: '۲۵د' },
-      { label: 'ی', value: 30, reading: '۳۰د' },
-      { label: 'د', value: 22, reading: '۲۲د' },
-      { label: 'س', value: 18, reading: '۱۸د' },
-      { label: 'چ', value: 20, reading: '۲۰د' },
-      { label: 'پ', value: 26, reading: '۲۶د' },
-      { label: 'ج', value: 20, reading: '۲۰د' },
-    ],
-    month: [
-      { label: 'هفته اول', value: 26, reading: '۲۶د' },
-      { label: 'هفته دوم', value: 24, reading: '۲۴د' },
-      { label: 'هفته سوم', value: 22, reading: '۲۲د' },
-      { label: 'هفته چهارم', value: 20, reading: '۲۰د' },
-    ],
-    sixMonths: [
-      { label: 'اسفند', value: 32, reading: '۳۲د' },
-      { label: 'فروردین', value: 28, reading: '۲۸د' },
-      { label: 'اردیبهشت', value: 25, reading: '۲۵د' },
-      { label: 'خرداد', value: 23, reading: '۲۳د' },
-      { label: 'تیر', value: 21, reading: '۲۱د' },
-      { label: 'مرداد', value: 20, reading: '۲۰د' },
-    ],
-  },
-}
-
-function MetricCustomTooltip({ active, payload, isFa }) {
-  if (!active || !payload || !payload.length) return null
-  const d = payload[0].payload
-  return (
-    <div className="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-black/10 dark:border-white/10 shadow-lg text-[11px] font-bold z-50">
-      <div className="text-[var(--label-2)] text-[10px]">{d.label}</div>
-      <div className="text-purple-600 dark:text-purple-400 font-black mt-0.5">
-        {toPersianDigits(d.value)}٪
-        {d.reading && <span className="ms-1.5 text-[10px] text-[var(--label)] font-bold">({d.reading})</span>}
-      </div>
-    </div>
-  )
-}
+import { METRIC_TREND_DATA } from './sleep-metric-trend-data.js'
+import SleepMetricTrendChart from './SleepMetricTrendChart.jsx'
 
 /**
  * Dedicated Full Screen View for each Sleep Metric
@@ -466,7 +193,7 @@ export default function SleepMetricDetailView() {
   const metricConfigs = {
     duration: {
       title: t("Sleep Duration"),
-      icon: 'moon',
+      icon: 'sleepTelemetry',
       color: '#10B981',
       scoreText: hasData && durationMinutes != null ? `${toPersianDigits(Math.min(100, Math.round((durationMinutes / targetMinutes) * 100)))}٪` : '--',
       statusLabel: hasData ? (t("Optimal & On Target")) : (t("No Data")),
@@ -803,7 +530,7 @@ export default function SleepMetricDetailView() {
               aria-label={t("Ask AI Assistant")}
               title={t("Ask AI Assistant")}
             >
-              <Icon name="sparkles" style={{ fontSize: 16 }} />
+              <IllustratedIcon name="sparkles" size={21} />
             </button>
             <span
               className="px-2.5 py-1 rounded-xl text-[11px] font-black text-white shadow-2xs"
@@ -883,110 +610,21 @@ export default function SleepMetricDetailView() {
         </p>
       </div>
 
-      {/* 4. Historical Trend Chart with Period Tabs */}
-      <div className="card p-5 mb-4 rounded-3xl bg-[var(--surface)] border border-black/[0.06] dark:border-white/[0.08] shadow-xs">
-        <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
-          <div className="flex items-center gap-2">
-            <Icon name="chart" style={{ fontSize: 16, color: currentCfg.color }} />
-            <span className="text-[13.5px] font-black text-[var(--label)]">
-              {t("Historical Trend")}
-            </span>
-          </div>
-
-          {/* Period Selector Tabs */}
-          <div className="flex items-center p-1 rounded-2xl bg-[var(--surface-2)] gap-1">
-            <button
-              type="button"
-              onClick={() => setSelectedPeriod('week')}
-              className={`px-2.5 py-1 rounded-xl text-[11px] font-extrabold cursor-pointer transition-all ${
-                selectedPeriod === 'week'
-                  ? 'bg-white dark:bg-slate-800 text-purple-600 dark:text-purple-400 shadow-2xs'
-                  : 'text-[var(--label-2)] hover:text-[var(--label)]'
-              }`}
-            >
-              {t("Week")}
-            </button>
-            <button
-              type="button"
-              onClick={() => setSelectedPeriod('month')}
-              className={`px-2.5 py-1 rounded-xl text-[11px] font-extrabold cursor-pointer transition-all ${
-                selectedPeriod === 'month'
-                  ? 'bg-white dark:bg-slate-800 text-purple-600 dark:text-purple-400 shadow-2xs'
-                  : 'text-[var(--label-2)] hover:text-[var(--label)]'
-              }`}
-            >
-              {t("Month")}
-            </button>
-            <button
-              type="button"
-              onClick={() => setSelectedPeriod('sixMonths')}
-              className={`px-2.5 py-1 rounded-xl text-[11px] font-extrabold cursor-pointer transition-all ${
-                selectedPeriod === 'sixMonths'
-                  ? 'bg-white dark:bg-slate-800 text-purple-600 dark:text-purple-400 shadow-2xs'
-                  : 'text-[var(--label-2)] hover:text-[var(--label)]'
-              }`}
-            >
-              {t("6 Months")}
-            </button>
-          </div>
-        </div>
-
-        {/* Recharts Area Canvas */}
-        <div className="h-44 w-full pt-2" dir="ltr">
-          {!hasData || !trendSeries.some(point => point.value != null) ? (
-            <div className="h-full w-full rounded-2xl border border-dashed border-slate-200 dark:border-white/10 flex flex-col items-center justify-center p-4 text-center bg-slate-50/50 dark:bg-slate-800/40">
-              <span className="text-[11px] font-bold text-slate-900 dark:text-white">
-                {t("No historical data recorded for this metric")}
-              </span>
-              <span className="text-[10px] text-slate-400 dark:text-slate-500 mt-0.5">
-                {t("Connect wearable to sync sleep telemetry")}
-              </span>
-            </div>
-          ) : (
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={trendSeries} margin={{ top: 8, right: 10, left: -24, bottom: 0 }}>
-                <defs>
-                  <linearGradient id={`grad-page-${metricId}`} x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor={currentCfg.color} stopOpacity={0.35} />
-                    <stop offset="95%" stopColor={currentCfg.color} stopOpacity={0.0} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} opacity={0.3} />
-                <XAxis
-                  dataKey="label"
-                  interval={isFa && selectedPeriod === 'week' ? 0 : undefined}
-                  reversed={isFa && selectedPeriod !== 'sixMonths'}
-                  tickLine={false}
-                  axisLine={false}
-                  tick={{ fontSize: 10, fill: 'var(--label-2)' }}
-                />
-                <YAxis
-                  domain={sample ? [50, 100] : [0, 'auto']}
-                  tickLine={false}
-                  axisLine={false}
-                  tick={{ fontSize: 9.5, fill: 'var(--label-2)' }}
-                  tickFormatter={val => toPersianDigits(val)}
-                  width={32}
-                />
-                <Tooltip content={<MetricCustomTooltip isFa={isFa} />} />
-                <Area
-                  type="monotone"
-                  dataKey="value"
-                  stroke={currentCfg.color}
-                  strokeWidth={2.5}
-                  fill={`url(#grad-page-${metricId})`}
-                  activeDot={{ r: 5, fill: currentCfg.color, stroke: '#ffffff', strokeWidth: 2 }}
-                />
-              </AreaChart>
-            </ResponsiveContainer>
-          )}
-        </div>
-      </div>
+      <SleepMetricTrendChart
+        metricId={metricId}
+        currentCfg={currentCfg}
+        selectedPeriod={selectedPeriod}
+        setSelectedPeriod={setSelectedPeriod}
+        hasData={hasData}
+        trendSeries={trendSeries}
+        isFa={isFa}
+        sample={sample}
+      />
 
       {/* 5. AI Clinical & Athletic Assistant Insight Card */}
       {sample && <div className="card p-5 mb-4 rounded-3xl bg-purple-500/[0.06] dark:bg-purple-500/10 border border-purple-500/15 space-y-2.5">
         <div className="flex items-center gap-2 text-purple-600 dark:text-purple-400">
-          <Icon name="sparkles" style={{ fontSize: 17 }} />
+          <IllustratedIcon name="lightbulb" size={24} />
           <h4 className="m-0 text-[14px] font-black text-[var(--label)]">
             {currentCfg.assistantHeadline}
           </h4>
@@ -1048,3 +686,4 @@ export default function SleepMetricDetailView() {
     </div>
   )
 }
+

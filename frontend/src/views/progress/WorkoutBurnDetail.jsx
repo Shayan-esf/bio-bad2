@@ -4,8 +4,9 @@ import { useStore } from '@store/core/useStore.js'
 import { isLocalhost } from '@app/lib/dev-auth.js'
 import { MOBILE } from '@app/lib/mobile.js'
 import PageHeader from '@shared/ui/PageHeader.jsx'
-import PageInfoDialog from '@shared/ui/PageInfoDialog.jsx'
 import CardIcon from '@shared/ui/CardIcon.jsx'
+import { WorkoutBurnSourceCard, WorkoutBurnInfoDialog } from './WorkoutBurnSourceCard.jsx'
+import WorkoutBurnDailyRows from './WorkoutBurnDailyRows.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 import { ShareCardStudio, useShareCard } from '@shared/ui/share/index.js'
 import { fmtDate, fmtNum, todayISO } from '@shared/lib/i18n/format.js'
@@ -592,62 +593,7 @@ export default function WorkoutBurnDetail() {
             })}
           </div>
         ) : isDailyView && rows.length > 0 ? (
-          <div className="ed-sessions">
-            {rows.map((row, i) => {
-              const inner = (
-                <>
-                  <CardIcon
-                    name="dumbbell"
-                    tone="amber"
-                    size="md"
-                    className="ed-session-icon"
-                    aria-hidden="true"
-                  />
-                  <div className="ed-session-body">
-                    <div className="ed-session-head">
-                      <span className="ed-session-title">
-                        {row.name || t("Workout")}
-                      </span>
-                    </div>
-                    <div className="ed-session-meta">
-                      {[
-                        row.time
-                          ? new Date(row.time).toLocaleTimeString(locale, {
-                              hour: '2-digit',
-                              minute: '2-digit',
-                              hour12: false,
-                            })
-                          : null,
-                        row.minutes ? fmtInt(row.minutes) + t(" min") : null,
-                        row.imported,
-                        row.estimated ? t("Estimate") : null,
-                      ]
-                        .filter(Boolean)
-                        .join(' · ')}
-                    </div>
-                  </div>
-                  <div className="ed-session-kcal">
-                    <strong>
-                      {fmtInt(row.kcal)}
-                      <small>{unit}</small>
-                    </strong>
-                  </div>
-                  {row.report != null && (
-                    <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} size={15} className="text-[var(--label-3)] shrink-0" />
-                  )}
-                </>
-              )
-              return row.report != null ? (
-                <Link key={i} className="ed-session" to={'/workout/detail/' + encodeURIComponent(row.report)}>
-                  {inner}
-                </Link>
-              ) : (
-                <div key={i} className="ed-session">
-                  {inner}
-                </div>
-              )
-            })}
-          </div>
+          <WorkoutBurnDailyRows rows={rows} locale={locale} unit={unit} fmtInt={fmtInt} isFa={isFa} />
         ) : (
           <p>{t("No workouts logged in this timeframe.")}</p>
         )}
@@ -669,110 +615,23 @@ export default function WorkoutBurnDetail() {
         )}
       </section>
 
-      {/* 4. Active Energy Source Card (directly from EnergyDetailsView) */}
-      <section className="ed-panel text-start">
-        <header>
-          <h2>{t("Active energy source")}</h2>
-          <div className="flex items-center gap-2">
-            {local && (
-              <button
-                type="button"
-                onClick={() => setPreview(p => (p === 'live' ? 'sample' : p === 'sample' ? 'empty' : 'live'))}
-              >
-                {mode === 'sample' ? t("Sample") : mode === 'empty' ? t("Empty") : t("Live")}
-              </button>
-            )}
-            {mode === 'live' && (
-              <button type="button" onClick={refresh} disabled={loading}>
-                {t("Refresh")}
-              </button>
-            )}
-          </div>
-        </header>
-        {[
-          [
-            'sensor',
-            ['device', 'synced'].includes(source) ? sourceName : t("Tracker"),
-            day.sensor,
-          ],
-          ['app', t("BioPad logs"), day.workouts],
-          [
-            'steps',
-            t("Step estimate") + (day.steps != null ? ' · ' + fmtInt(day.steps) : ''),
-            day.stepBurn,
-          ],
-        ].map(([key, name, value]) => {
-          const used =
-            !loading && (key === source || (key === 'sensor' && ['device', 'synced'].includes(source)))
-          return (
-            <div key={key} className="ed-source" data-used={used}>
-              <span>{name}</span>
-              {used && <small>{t("Used")}</small>}
-              <b>{loading ? '…' : fmtInt(value)}</b>
-            </div>
-          )
-        })}
-        <p>{sourceNote}</p>
-        <p className="text-[11px]">
-          {tr(
-            `مبنای محاسبه METs: وزن ${num(analytics.profileMeta.weightKg)} کیلوگرم (${analytics.profileMeta.weightBasis === 'user' ? 'پروفایل شما' : 'پیش‌فرض ۷۰ کیلوگرم'}) · ${analytics.profileMeta.formula === 'corrected_met' ? 'MET اصلاح‌شده بر اساس BMR' : 'کامپندیوم ۲۰۲۴ فعالیت‌های بدنی'}.`,
-            `METs basis: ${analytics.profileMeta.weightKg} kg (${analytics.profileMeta.weightBasis === 'user' ? 'your profile' : 'default 70 kg'}) · ${analytics.profileMeta.formula === 'corrected_met' ? 'RMR-corrected MET' : '2024 Adult Compendium'}.`,
-          )}
-        </p>
-        <Link className="ed-link" to="/calories">
-          {t("Open food diary")}
-        </Link>
-      </section>
-
-      <PageInfoDialog
-        isOpen={showInfo}
-        onClose={() => setShowInfo(false)}
-        isFa={isFa}
-        icon="flame"
-        tone="peach"
-        category={t("Energy & Metabolism")}
-        title={t("How METs Burn Is Calculated")}
-        bannerTitle={t("Gross vs. Net Active Calories")}
-        bannerText={tr(
-          'کالری کل تمام انرژی مصرف‌شده در طول جلسه (شامل متابولیسم پایه) را نشان می‌دهد، اما کالری خالص فعال فقط انرژی اضافه‌ای است که به‌خاطر خود تمرین سوزانده‌اید.',
-          'Gross calories include your resting metabolic rate during the session, while net active calories isolate the extra energy spent by training.',
-        )}
-        pillars={isFa ? [
-          {
-            tone: 'amber',
-            icon: 'bolt',
-            tag: 'شدت MET',
-            title: '۱. معادل متابولیک (METs)',
-            desc: 'هر حرکت بر اساس کامپندیوم ۲۰۲۴ فعالیت‌های بدنی و شدت RPE/ست‌ها امتیاز MET می‌گیرد. حرکات مرکب سنگین و هوازی MET بالاتری نسبت به حرکات تک‌مفصلی و استراحت بین ست دارند.',
-            chips: ['کامپندیوم ۲۰۲۴', 'تنظیم با RPE'],
-          },
-          {
-            tone: 'peach',
-            icon: 'gauge',
-            tag: 'تراکم',
-            title: '۲. نسبت کار فعال به استراحت',
-            desc: 'زمان زیر تنش و انجام ست‌ها از زمان استراحت بین ست‌ها تفکیک می‌شود تا تخمین کالری واقعی‌تر و بدون اغراق باشد.',
-            chips: ['تفکیک استراحت', 'تخمین صادقانه'],
-          },
-        ] : [
-          {
-            tone: 'amber',
-            icon: 'bolt',
-            tag: 'METs',
-            title: '1. Metabolic Equivalents (METs)',
-            desc: 'Each exercise is classified using the 2024 Adult Compendium of Physical Activities and adjusted by set RPE. Heavy compounds and cardio score higher than isolation and rest.',
-            chips: ['2024 Compendium', 'RPE-adjusted'],
-          },
-          {
-            tone: 'peach',
-            icon: 'gauge',
-            tag: 'Density',
-            title: '2. Active Work vs. Recovery',
-            desc: 'Active set time is separated from between-set recovery (1.8 MET) so calorie estimates stay realistic instead of overcounting rest.',
-            chips: ['Rest separation', 'Honest estimates'],
-          },
-        ]}
+      <WorkoutBurnSourceCard
+        local={local}
+        setPreview={setPreview}
+        mode={mode}
+        refresh={refresh}
+        loading={loading}
+        source={source}
+        sourceName={sourceName}
+        day={day}
+        fmtInt={fmtInt}
+        sourceNote={sourceNote}
+        analytics={analytics}
+        num={num}
+        tr={tr}
       />
+
+      <WorkoutBurnInfoDialog isOpen={showInfo} onClose={() => setShowInfo(false)} isFa={isFa} tr={tr} />
 
       <ShareCardStudio {...share.studioProps} />
     </div>

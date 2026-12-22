@@ -113,19 +113,10 @@ export default function BodyMeasurementMap({
   const toast = msg => useUI.getState().toast(msg)
 
   const paths = useBodyPaths()
-  const profileGender = S?.profile?.gender || S?.user?.gender || 'female'
-  const [gender, setGender] = useState(profileGender)
+  const rawGender = S?.profile?.gender || S?.user?.gender
+  const gender = rawGender === 'female' ? 'female' : 'male'
   const [viewMode, setViewMode] = useState('front') // 'front' | 'back'
   const [syncBothSides, setSyncBothSides] = useState(true)
-  const [isCollapsed, setIsCollapsed] = useState(false)
-
-  // Keep gender aligned with profile when user updates profile
-  useEffect(() => {
-    const g = S?.profile?.gender || S?.user?.gender
-    if (g && (g === 'female' || g === 'male')) {
-      setGender(g)
-    }
-  }, [S?.profile?.gender, S?.user?.gender])
 
   // Active field key resolution
   const activeKey = selected || 'waist'
@@ -236,83 +227,45 @@ export default function BodyMeasurementMap({
   const isBilateral = Boolean(getBilateralCounterpart(activeKey))
 
   return (
-    <div className={`card purple card-spec measure-body-canvas-card ${className}`.trim()}>
+    <div className={`card blue card-spec measure-body-canvas-card ${className}`.trim()}>
       {/* Character Header Controls */}
       <div className="measure-body-header">
         <div className="measure-body-title-group">
-          <div className="card-icon-squircle purple mini">
+          <div className="card-icon-squircle blue mini">
             <Icon name="sparkles" />
           </div>
-          <div>
-            <h4 className="measure-body-title">
-              {t("Interactive Body Character")}
-            </h4>
-            <span className="measure-body-sub">
-              {t("Tap any body part to record or inspect circumference")}
-            </span>
-          </div>
+          <h4 className="measure-body-title">
+            {t("Interactive Body Character")}
+          </h4>
         </div>
 
-        {/* View & Gender Toggles */}
+        {/* Front / Back View Toggle */}
         <div className="measure-body-toggles">
-          {/* Front / Back Toggle */}
           <div className="measure-toggle-group" role="group" aria-label={t('View')}>
             <button
               type="button"
               className={`measure-toggle-btn ${viewMode === 'front' ? 'active' : ''}`}
+              aria-pressed={viewMode === 'front'}
               onClick={() => setViewMode('front')}
-              title={t("Front view")}
+              title={isFa ? 'نمای روبرو' : t("Front view")}
             >
-              <Icon name="figureRun" style={{ fontSize: 13 }} />
-              <span>{t("Front")}</span>
+              <span>{isFa ? 'روبرو' : t("Front")}</span>
             </button>
             <button
               type="button"
               className={`measure-toggle-btn ${viewMode === 'back' ? 'active' : ''}`}
+              aria-pressed={viewMode === 'back'}
               onClick={() => setViewMode('back')}
-              title={t("Back view")}
+              title={isFa ? 'نمای پشت' : t("Back view")}
             >
-              <Icon name="history" style={{ fontSize: 13 }} />
-              <span>{t("Back")}</span>
+              <span>{isFa ? 'پشت' : t("Back")}</span>
             </button>
           </div>
-
-          {/* Gender Silhouette Toggle */}
-          <div className="measure-toggle-group" role="group" aria-label={t('Gender')}>
-            <button
-              type="button"
-              className={`measure-toggle-btn ${gender === 'male' ? 'active' : ''}`}
-              onClick={() => setGender('male')}
-              title={t("Male")}
-            >
-              <span>{t("M")}</span>
-            </button>
-            <button
-              type="button"
-              className={`measure-toggle-btn ${gender === 'female' ? 'active' : ''}`}
-              onClick={() => setGender('female')}
-              title={t("Female")}
-            >
-              <span>{t("F")}</span>
-            </button>
-          </div>
-
-          {/* Collapse Toggle */}
-          <button
-            type="button"
-            className="measure-collapse-btn"
-            onClick={() => setIsCollapsed(v => !v)}
-            title={isCollapsed ? (t("Show character")) : (t("Collapse"))}
-            aria-label={isCollapsed ? 'Expand character' : 'Collapse character'}
-          >
-            <Icon name={isCollapsed ? 'chevronDown' : 'chevronUp'} style={{ fontSize: 13 }} />
-            <span>{isCollapsed ? (t("Show")) : (t("Hide"))}</span>
-          </button>
         </div>
       </div>
 
       {/* Interactive Silhouette Canvas */}
-      <div className={`measure-canvas-wrapper ${isCollapsed ? 'is-collapsed' : ''}`}>
+      <div className="measure-canvas-wrapper">
         {currentSvgView ? (
           <svg
             className="measure-svg-silhouette"
@@ -436,7 +389,7 @@ export default function BodyMeasurementMap({
       <div className="measure-quick-card">
         <div className="measure-quick-top">
           <div className="measure-quick-label-side">
-            <span className="card-icon-squircle mini purple" style={{ width: 30, height: 30, borderRadius: 9 }}>
+            <span className="card-icon-squircle mini blue" style={{ width: 30, height: 30, borderRadius: 9 }}>
               <Icon name="ruler" />
             </span>
             <div>
@@ -472,14 +425,14 @@ export default function BodyMeasurementMap({
 
         {/* Stepper & Number Controls */}
         <div className="measure-quick-controls">
-          <div className="measure-stepper-row">
+          <div className="measure-stepper-row" dir="ltr">
             <button
               type="button"
               className="measure-step-btn"
               onClick={() => adjustStep(-1)}
               aria-label="-1"
             >
-              {t("-1")}
+              −1
             </button>
             <button
               type="button"
@@ -487,7 +440,7 @@ export default function BodyMeasurementMap({
               onClick={() => adjustStep(-0.5)}
               aria-label="-0.5"
             >
-              {t("-0.5")}
+              −0.5
             </button>
 
             {/* Direct Input Field */}
@@ -513,7 +466,7 @@ export default function BodyMeasurementMap({
               onClick={() => adjustStep(+0.5)}
               aria-label="+0.5"
             >
-              {t("+0.5")}
+              +0.5
             </button>
             <button
               type="button"
@@ -521,15 +474,15 @@ export default function BodyMeasurementMap({
               onClick={() => adjustStep(+1)}
               aria-label="+1"
             >
-              {t("+1")}
+              +1
             </button>
           </div>
 
-          <div className="measure-quick-field-prev">{measurementInputRange(rules, isImperial, isFa, displayUnit)}</div>
+          <div className="measure-quick-field-prev text-center">{measurementInputRange(rules, isImperial, isFa, displayUnit)}</div>
 
           {/* Bilateral Symmetrical Auto-Sync Option & Save Action */}
           <div className="measure-quick-bottom-bar">
-            {isBilateral ? (
+            {isBilateral && (
               <label className="measure-sync-both-label">
                 <input
                   type="checkbox"
@@ -541,14 +494,14 @@ export default function BodyMeasurementMap({
                   {t("Sync L & R")}
                 </span>
               </label>
-            ) : <div className="measure-quick-bottom-spacer" />}
+            )}
 
-            <div className="measure-quick-actions">
+            <div className={`measure-quick-actions ${!isBilateral ? 'w-full' : ''}`}>
               <button
                 type="button"
                 onClick={handleQuickSave}
                 disabled={isSaving || !inputVal.trim()}
-                className="measure-quick-save-btn"
+                className={`measure-quick-save-btn ${!isBilateral ? 'w-full' : ''}`}
               >
                 <Icon name="check" style={{ fontSize: 15 }} />
                 <span>{t("Save")}</span>

@@ -12,12 +12,13 @@ import {
 } from '../lib/membership-model.js'
 import { saveMembership } from '../lib/membership-api.js'
 import Icon from '@shared/ui/Icon.jsx'
+import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
 import { Button, TextField, Switch } from '@shared/ui/controls.jsx'
 
 const TIER_OPTIONS = [
   { id: 'gold', labelFa: 'طلایی', labelEn: 'Gold', icon: 'trophy', color: 'var(--amber)' },
   { id: 'vip', labelFa: 'VIP', labelEn: 'VIP', icon: 'flame', color: 'var(--purple)' },
-  { id: 'silver', labelFa: 'نقره‌ای', labelEn: 'Silver', icon: 'shield', color: 'var(--blue)' },
+  { id: 'silver', labelFa: 'نقره‌ای', labelEn: 'Silver', icon: 'shieldCheck', color: 'var(--blue)' },
   { id: 'standard', labelFa: 'عادی', labelEn: 'Standard', icon: 'tag', color: 'var(--slate)' },
 ]
 
@@ -202,7 +203,7 @@ export default function MembershipRenewSheet({ close, onSaved, mode: initialMode
               fontSize: 18,
             }}
           >
-            <Icon name={mode === 'renew' ? 'arrowPath' : 'pencil'} />
+            <IllustratedIcon name="gymMembership" size={31} />
           </div>
           <div>
             <h3 style={{ margin: 0, fontSize: 17, fontWeight: 700, letterSpacing: '-0.02em' }}>
@@ -316,7 +317,7 @@ export default function MembershipRenewSheet({ close, onSaved, mode: initialMode
                     transition: 'all 0.15s ease',
                   }}
                 >
-                  <Icon name={opt.icon} style={{ color: opt.color, fontSize: 16 }} />
+                  <IllustratedIcon name={opt.icon} size={24} />
                   <span style={{ fontSize: 11, fontWeight: active ? 600 : 500 }}>
                     {isFa ? opt.labelFa : opt.labelEn}
                   </span>

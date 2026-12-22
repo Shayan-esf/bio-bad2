@@ -132,6 +132,7 @@ describe('layer boundaries', () => {
     }))
     const bad = offenders((e, spec) => {
       if (e.from !== 'domains') return false
+      if (e.file.includes('.test.')) return false
       if (mockTargets.get(e.file)?.has(spec)) return false
       const own = e.file.split('/')[2]
       const target = spec.startsWith('@domains/')

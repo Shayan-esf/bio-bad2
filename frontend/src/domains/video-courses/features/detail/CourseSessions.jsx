@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react'
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import { CardHeader } from '@shared/ui'
 import Icon from '@shared/ui/Icon.jsx'
+import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { formatDuration } from '../../lib/format.js'
 import { BRAND_BLUE } from '../../lib/brand.js'
@@ -60,7 +61,9 @@ function SessionRow({
             }`}
             style={!session.locked && !isCompleted && !isLastWatched ? { color: accent } : undefined}
           >
-            <Icon name={session.locked ? 'lock' : isCompleted ? 'check' : KIND_ICON[kind]} size={15} />
+            {session.locked || isCompleted
+              ? <Icon name={session.locked ? 'lock' : 'check'} size={15} />
+              : <IllustratedIcon name={KIND_ICON[kind]} size={26} />}
           </span>
 
           <span className="min-w-0 flex-1">
@@ -138,7 +141,7 @@ function SessionRow({
           {session.attachmentUrl && (
             <div className="flex items-center justify-between gap-2.5 rounded-xl bg-[var(--surface)] p-2.5 ring-1 ring-[var(--border)]">
               <div className="flex min-w-0 items-center gap-2">
-                <Icon name="fileText" size={14} className="shrink-0 text-[var(--brand-blue)]" />
+                <IllustratedIcon name="courseReading" size={21} className="shrink-0 text-[var(--brand-blue)]" />
                 <span className="truncate text-[11.5px] font-bold text-[var(--label)]">
                   {session.attachmentTitle || 'فایل ضمیمه'}
                 </span>
@@ -213,7 +216,7 @@ export default function CourseSessions({
         title={syllabusOnly ? 'سرفصل‌های دوره' : 'جلسات دوره'}
         subtitle={`${toPersianDigits(sessions.length)} جلسه${totalDuration ? ` · ${formatDuration(totalDuration)}` : ''}`}
         showSubtitle
-        icon="layers"
+        icon="courseLibrary"
         tone="blue"
         size="sm"
         showOpen={false}

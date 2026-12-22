@@ -108,6 +108,12 @@ export function ScanViewfinder({
           بارکدها را یکی‌یکی بگیرید؛ پشت‌سرهم ثبت می‌شوند
         </div>
       )}
+
+      {scanMode === 'label' && (
+        <div className="absolute bottom-3 inset-x-3 bg-black/60 backdrop-blur-md rounded-xl p-1.5 text-center text-[10.5px] text-amber-200 font-bold pointer-events-none">
+          از جدول ترکیبات یا چراغ راهنمای پشت بسته‌بندی عکس بگیرید
+        </div>
+      )}
     </div>
   )
 }
@@ -130,14 +136,26 @@ export function ScanModeSwitch({ scanMode, onSelectMode }) {
       <button
         type="button"
         onClick={() => onSelectMode('barcode')}
-        className={`px-3.5 py-1.5 rounded-lg text-xs transition-all cursor-pointer flex items-center gap-1.5 ${
+        className={`px-3 py-1.5 rounded-lg text-xs transition-all cursor-pointer flex items-center gap-1.5 ${
           scanMode === 'barcode'
             ? 'bg-[var(--surface)] text-[var(--label)] shadow-2xs font-black'
             : 'text-[var(--label-2)] font-bold'
         }`}
       >
         <Icon name="barcode" size={13} />
-        <span>بارکد بسته‌بندی</span>
+        <span>بارکد</span>
+      </button>
+      <button
+        type="button"
+        onClick={() => onSelectMode('label')}
+        className={`px-3 py-1.5 rounded-lg text-xs transition-all cursor-pointer flex items-center gap-1.5 ${
+          scanMode === 'label'
+            ? 'bg-[var(--surface)] text-[var(--label)] shadow-2xs font-black'
+            : 'text-[var(--label-2)] font-bold'
+        }`}
+      >
+        <Icon name="shield" size={13} />
+        <span>انتخاب آگاهانه</span>
       </button>
     </div>
   )

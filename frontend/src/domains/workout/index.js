@@ -25,6 +25,7 @@ export {
 } from './components/index.js'
 
 export { oneRepMaxSheet, OneRepMaxSheet } from './sheets/index.js'
+export { startFlow } from './sheets/log-sheets.jsx'
 
 export { FORGOTTEN_GAP_MS, buildCompletedWorkout, sessionEnd } from './lib/finish-workout.js'
 

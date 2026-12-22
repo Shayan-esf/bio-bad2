@@ -65,3 +65,33 @@ test('findRuleForExercise: matches by Persian or English name substring', () => 
   const unknown = findRuleForExercise('999999', 'حرکت ناشناخته عجیب');
   assert.equal(unknown, null);
 });
+
+test('DEFAULT_RULES covers expanded 14-movement catalog with valid patternSignatures', () => {
+  const expected = [
+    'squat', 'bench_press', 'bicep_curl', 'deadlift', 'shoulder_press',
+    'front_raise', 'lateral_raise', 'lunge', 'barbell_row',
+    'pull_up', 'lat_pulldown', 'calf_raise', 'hip_thrust', 'side_bend',
+  ];
+  for (const id of expected) {
+    assert.ok(DEFAULT_RULES[id], `Missing rule: ${id}`);
+    assert.ok(DEFAULT_RULES[id].patternSignature?.primaryJoints?.length, `Missing primaryJoints for ${id}`);
+    assert.ok(DEFAULT_RULES[id].thresholds?.readyAngle != null, `Missing readyAngle for ${id}`);
+    assert.ok(DEFAULT_RULES[id].thresholds?.fullRom != null, `Missing fullRom for ${id}`);
+  }
+});
+
+test('findRuleForExercise matches newly added Persian and English movements', () => {
+  assert.equal(findRuleForExercise(null, 'نشر از جلو دمبل')?.id, 'front_raise');
+  assert.equal(findRuleForExercise(null, 'نشر از جانب دمبل')?.id, 'lateral_raise');
+  assert.equal(findRuleForExercise('0612')?.id, 'lunge');
+  assert.equal(findRuleForExercise(null, 'لانج دمبل')?.id, 'lunge');
+  assert.equal(findRuleForExercise('0027')?.id, 'barbell_row');
+  assert.equal(findRuleForExercise(null, 'زیربغل هالتر خم')?.id, 'barbell_row');
+  assert.equal(findRuleForExercise('0652')?.id, 'pull_up');
+  assert.equal(findRuleForExercise(null, 'بارفیکس')?.id, 'pull_up');
+  assert.equal(findRuleForExercise('0150')?.id, 'lat_pulldown');
+  assert.equal(findRuleForExercise(null, 'زیربغل سیم کش')?.id, 'lat_pulldown');
+  assert.equal(findRuleForExercise(null, 'ساق پا ایستاده')?.id, 'calf_raise');
+  assert.equal(findRuleForExercise('1060')?.id, 'hip_thrust');
+  assert.equal(findRuleForExercise(null, 'هیپ تراست هالتر')?.id, 'hip_thrust');
+});

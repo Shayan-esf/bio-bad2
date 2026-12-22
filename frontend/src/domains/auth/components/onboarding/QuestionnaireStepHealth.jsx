@@ -1,6 +1,11 @@
 import React from 'react'
 import { motion } from 'framer-motion'
-import { HealthConditionsSelector, MedicationsSelector } from '@domains/settings/index.js'
+import {
+  HealthConditionsSelector,
+  MedicationsSelector,
+  FoodAllergiesSelector,
+  DrugAllergiesSelector,
+} from '@domains/settings/index.js'
 
 export default function QuestionnaireStepHealth({
   medicalConditions = [],
@@ -11,6 +16,16 @@ export default function QuestionnaireStepHealth({
   setMedications,
   medicationsOther = '',
   setMedicationsOther,
+  foodAllergies = [],
+  setFoodAllergies,
+  foodAllergiesOther = '',
+  setFoodAllergiesOther,
+  foodAllergySeverity = {},
+  setFoodAllergySeverity,
+  drugAllergies = [],
+  setDrugAllergies,
+  drugAllergiesOther = '',
+  setDrugAllergiesOther,
 }) {
   return (
     <motion.div
@@ -51,6 +66,28 @@ export default function QuestionnaireStepHealth({
           onOtherTextChange={setMedicationsOther}
           title="داروها"
           subtitle="داروهای مصرفی خود را انتخاب کنید."
+        />
+      </div>
+
+      {/* 3. Food Allergies Card */}
+      <div className="p-4 rounded-3xl bg-[var(--surface-card)] border border-black/5 dark:border-white/10 shadow-xs">
+        <FoodAllergiesSelector
+          selected={foodAllergies}
+          onChange={setFoodAllergies}
+          otherText={foodAllergiesOther}
+          onOtherTextChange={setFoodAllergiesOther}
+          severityMap={foodAllergySeverity}
+          onSeverityChange={setFoodAllergySeverity}
+        />
+      </div>
+
+      {/* 4. Drug Allergies Card */}
+      <div className="p-4 rounded-3xl bg-[var(--surface-card)] border border-black/5 dark:border-white/10 shadow-xs">
+        <DrugAllergiesSelector
+          selected={drugAllergies}
+          onChange={setDrugAllergies}
+          otherText={drugAllergiesOther}
+          onOtherTextChange={setDrugAllergiesOther}
         />
       </div>
     </motion.div>

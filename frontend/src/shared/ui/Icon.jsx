@@ -344,6 +344,7 @@ P.tiktok = <><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5" /></>
   P.file = <><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" /><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8" /></>
   P.pdf = <><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" /><path d="M14 2v6h6" /><path d="M7.5 12h2.2a1.3 1.3 0 0 1 0 2.6H7.5V17M7.5 14.6h2.2M12 12v5m0-5h1.8a1.6 1.6 0 0 1 0 3.2H12m0-3.2v5M16.5 12h2.5M16.5 14.5h1.8M16.5 12v5" strokeWidth="1.3" /></>
   P.filePdf = P.pdf
+  P.fileDown = <><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" /><path d="M14 2v6h6M12 11v6M9.5 14.5 12 17l2.5-2.5" /></>
   P.printer = <><path d="M6 9V3.5h12V9M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" /><rect x="6" y="13.5" width="12" height="7.5" rx="1.2" /><circle cx="18" cy="11.5" r=".9" fill="currentColor" stroke="none" /></>
   P['shield-check'] = <><path d="M12 3.6 5 6.2v5.5c0 4 2.9 7.5 7 8.7 4.1-1.2 7-4.7 7-8.7V6.2Z" /><path d="m9 11.8 2.2 2.2 4.2-4.4" /></>
   P.shieldCheck = P['shield-check']

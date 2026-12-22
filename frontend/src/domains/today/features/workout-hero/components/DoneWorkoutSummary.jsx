@@ -2,37 +2,76 @@ import { t } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { fmtNum } from '@shared/lib/i18n/format.js'
 
-function formatCompactDuration(raw, isFa) {
-  if (!raw) return '—'
+function parseDurationParts(raw, isFa) {
+  if (!raw) return [{ val: '—', unit: '' }]
   const str = String(raw).trim()
-  if (!isFa) return str
-  // Shorten verbose Persian duration strings like "1 ساعت و 0 دقیقه" -> "۱ ساعت" or "1 ساعت و 25 دقیقه" -> "۱ س ۲۵ د"
-  const compact = str
-    .replace(/\s*و\s*[0۰]\s*دقیقه/g, '')
-    .replace(/\s*ساعت\s*و\s*(\d+|[۰-۹]+)\s*دقیقه/g, ' س $1 د')
-  return toPersianDigits(compact)
+  if (!isFa) {
+    const m = str.match(/^(\d+)\s*h(?:\s*(\d+)\s*m)?$/i)
+    if (m) {
+      return m[2] && Number(m[2]) > 0
+        ? [{ val: m[1], unit: 'h' }, { val: m[2], unit: 'm' }]
+        : [{ val: m[1], unit: 'h' }]
+    }
+    const minOnly = str.match(/^(\d+)\s*(m|min)$/i)
+    if (minOnly) return [{ val: minOnly[1], unit: minOnly[2] }]
+    return [{ val: str, unit: '' }]
+  }
+
+  const normalized = toPersianDigits(str)
+  const hrMin = normalized.match(/^([۰-۹]+)\s*ساعت(?:\s*و\s*([۰-۹]+)\s*دقیقه)?$/)
+  if (hrMin) {
+    const mins = hrMin[2]
+    if (mins && mins !== '۰') {
+      return [
+        { val: hrMin[1], unit: 'س' },
+        { val: mins, unit: 'د' },
+      ]
+    }
+    return [{ val: hrMin[1], unit: 'ساعت' }]
+  }
+
+  const minMatch = normalized.match(/^([۰-۹]+)\s*(دقیقه|د)$/)
+  if (minMatch) return [{ val: minMatch[1], unit: minMatch[2] }]
+
+  return [{ val: normalized, unit: '' }]
 }
 
-export default function DoneWorkoutSummary({ isFa, doneVol, doneSetsCount, doneDuration, unit }) {
+export default function DoneWorkoutSummary({ isFa, doneKcal = 0, doneSetsCount, doneDuration }) {
+  const hasKcal = Number.isFinite(doneKcal) && doneKcal > 0
+  const kcalValue = hasKcal
+    ? (isFa ? toPersianDigits(fmtNum(Math.round(doneKcal))) : fmtNum(Math.round(doneKcal)))
+    : '—'
+  const setsValue = isFa ? toPersianDigits(doneSetsCount) : String(doneSetsCount)
+  const durParts = parseDurationParts(doneDuration, isFa)
+
   return (
-    <div className="relative z-10 mb-5 grid grid-cols-3 gap-1.5 rounded-xl border border-black/5 bg-[var(--surface-2)]/95 p-2 backdrop-blur-xs dark:border-white/5">
-      <div className="flex min-w-0 flex-col items-center justify-center p-1 text-center">
-        <span className="mb-0.5 text-[10.5px] font-medium text-[var(--label-3)]">{t("Volume")}</span>
-        <span className="whitespace-nowrap text-xs font-black tabular-nums text-[var(--label)] sm:text-[13.5px]">
-          {isFa ? `${toPersianDigits(fmtNum(Math.round(doneVol)))} ${unit || 'kg'}` : `${fmtNum(Math.round(doneVol))} ${unit || 'kg'}`}
+    <div className="workout-hero-done-summary relative z-10 mb-5 grid grid-cols-3 rounded-2xl">
+      <div className="workout-hero-done-cell is-primary">
+        <span className="workout-hero-done-value">
+          <strong className="workout-hero-done-num">{kcalValue}</strong>
+          {hasKcal && <span className="workout-hero-done-unit">{isFa ? 'کالری' : 'kcal'}</span>}
         </span>
+        <span className="workout-hero-done-label">{isFa ? 'کالری تخمینی' : 'Est. calories'}</span>
       </div>
-      <div className="flex min-w-0 flex-col items-center justify-center border-x border-black/5 p-1 text-center dark:border-white/5">
-        <span className="mb-0.5 text-[10.5px] font-medium text-[var(--label-3)]">{t("Sets done")}</span>
-        <span className="whitespace-nowrap text-xs font-black tabular-nums text-[var(--label)] sm:text-[13.5px]">
-          {isFa ? `${toPersianDigits(doneSetsCount)} ست` : `${doneSetsCount} sets`}
+
+      <div className="workout-hero-done-cell workout-hero-done-cell-mid">
+        <span className="workout-hero-done-value">
+          <strong className="workout-hero-done-num">{setsValue}</strong>
+          <span className="workout-hero-done-unit">{isFa ? 'ست' : 'sets'}</span>
         </span>
+        <span className="workout-hero-done-label">{isFa ? 'ست‌ها' : t("Sets")}</span>
       </div>
-      <div className="flex min-w-0 flex-col items-center justify-center p-1 text-center">
-        <span className="mb-0.5 text-[10.5px] font-medium text-[var(--label-3)]">{t("Duration")}</span>
-        <span className="whitespace-nowrap text-xs font-black tabular-nums text-[var(--label)] sm:text-[13.5px]">
-          {formatCompactDuration(doneDuration, isFa)}
+
+      <div className="workout-hero-done-cell">
+        <span className="workout-hero-done-value">
+          {durParts.map((part, idx) => (
+            <span key={idx} className="workout-hero-dur-seg">
+              <strong className="workout-hero-done-num">{part.val}</strong>
+              {part.unit && <span className="workout-hero-done-unit">{part.unit}</span>}
+            </span>
+          ))}
         </span>
+        <span className="workout-hero-done-label">{t("Duration")}</span>
       </div>
     </div>
   )

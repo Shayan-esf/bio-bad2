@@ -90,14 +90,9 @@ export function CaffeineSettingsTab({ settings = DEFAULT_CAFFEINE_SETTINGS, onSa
       <section className="card coffee p-4">
         <div className="mb-3 flex items-center gap-2.5">
           <CardIcon name="moon" tone="coffee" size="sm" />
-          <div>
-            <h3 className="m-0 text-sm font-black text-(--label)">
-              {t("Sleep Schedule & Cutoff Buffer")}
-            </h3>
-            <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">
-              {t("Drives your daily cutoff calculation")}
-            </p>
-          </div>
+          <h3 className="m-0 text-[18px] font-extrabold text-(--label)">
+            {t("Sleep Schedule & Cutoff Buffer")}
+          </h3>
         </div>
 
         <div className="mb-4">
@@ -143,14 +138,9 @@ export function CaffeineSettingsTab({ settings = DEFAULT_CAFFEINE_SETTINGS, onSa
       <section className="card coffee p-4">
         <div className="mb-3 flex items-center gap-2.5">
           <CardIcon name="bolt" tone="coffee" size="sm" />
-          <div>
-            <h3 className="m-0 text-sm font-black text-(--label)">
-              {t("Metabolism & Daily Limits")}
-            </h3>
-            <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">
-              {t("Half-life profile and daily cap")}
-            </p>
-          </div>
+          <h3 className="m-0 text-[18px] font-extrabold text-(--label)">
+            {t("Metabolism & Daily Limits")}
+          </h3>
         </div>
 
         {/* Half-Life Selector */}
@@ -258,12 +248,9 @@ export function CaffeineSettingsTab({ settings = DEFAULT_CAFFEINE_SETTINGS, onSa
       <section className="card p-4">
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <h3 className="m-0 text-sm font-black text-(--label)">
+            <h3 className="m-0 text-[18px] font-extrabold text-(--label)">
               {t("Cutoff Warning Reminder")}
             </h3>
-            <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">
-              {t("Get a heads-up before your caffeine cutoff closes")}
-            </p>
           </div>
           <button
             type="button"

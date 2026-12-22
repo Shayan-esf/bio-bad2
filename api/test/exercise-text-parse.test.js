@@ -257,5 +257,17 @@ test('real-world Persian gym notes: glued digits, ranges, pyramids, supersets, e
   assert.equal(ss.routines[0].ex[0].sets, 4);
   assert.equal(ss.routines[0].ex[0].reps, 12);
   assert.equal(ss.routines[0].ex[1].reps, 10);
+
+  // Timed cardio line without explicit sets defaults to 1 set, not 3
+  const cardio = parseRoutineText('۲۰ دقیقه تردمیل');
+  assert.equal(cardio.routines[0].ex[0].sets, 1);
+  assert.equal(cardio.routines[0].ex[0].sec, 1200);
+  assert.equal(cardio.routines[0].ex[0].mode, 'time');
+
+  // Unmatched lines in multi-day notes carry the owning sessionIndex
+  const multi = parseRoutineText('روز اول: سینه\nپرس سینه هالتر 4*10\nروز دوم: پا\nاسکوات هالتر 4*10\nحرکت ویژه ی من 3*12');
+  assert.equal(multi.routines.length, 2);
+  assert.equal(multi.unmatchedLines.length, 1);
+  assert.equal(multi.unmatchedLines[0].sessionIndex, 1);
 });
 

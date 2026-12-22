@@ -85,6 +85,8 @@ describe('Settings: your own accent colour', () => {
     expect(own().classList.contains('unset')).toBe(true)
     expect(picker()).toBeTruthy()
     expect(picker().getAttribute('aria-label')).toBe('Pick your own color')
+    expect(picker().value).toBe('#0a84ff')
+    expect(host.querySelector('.swatch[aria-label="Green"]').getAttribute('aria-pressed')).toBe('true')
   })
 
   it('picking a colour makes it the accent, and the row says so', () => {
@@ -171,7 +173,7 @@ describe('Settings: your own accent colour', () => {
   it('ignores a value that is not a colour', () => {
     mocks.S.accent = 'custom'; mocks.S.accentCustom = 'red;}'
     mount()
-    expect(host.querySelector('.lrow-v').textContent).toBe('Green')
+    expect(host.querySelector('.lrow-v').textContent).toBe('Blue')
     expect(own().classList.contains('unset')).toBe(true)
   })
 

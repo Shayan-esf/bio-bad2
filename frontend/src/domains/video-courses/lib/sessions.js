@@ -11,7 +11,7 @@ export function sessionKind(session) {
 }
 
 export const KIND_LABEL = { video: 'ویدیو', text: 'متن', mixed: 'ویدیو + متن' }
-export const KIND_ICON = { video: 'play', text: 'fileText', mixed: 'layers' }
+export const KIND_ICON = { video: 'video', text: 'courseReading', mixed: 'layers' }
 
 export function isOpenable(session) {
   if (session?.locked) return false

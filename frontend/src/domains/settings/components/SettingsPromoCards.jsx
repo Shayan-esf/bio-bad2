@@ -1,12 +1,12 @@
+import { DEFAULT_AVATAR_ID } from '@shared/lib/profile/profile-model.js'
+import './account-hero.css'
 import { t } from '@shared/lib/i18n/i18n.js'
 import React from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import CardHeader from '@shared/ui/CardHeader.jsx'
 import UserExclusiveBadge from '@shared/ui/UserExclusiveBadge.jsx'
 import { CharacterAvatar } from '@domains/companion/index.js'
-import CoachWhistle3dSvg from '@shared/ui/CoachWhistle3dSvg.jsx'
-import AddonCube3dSvg from '@shared/ui/AddonCube3dSvg.jsx'
-import ReferralGift3dSvg from '@shared/ui/ReferralGift3dSvg.jsx'
+import SettingsIllustration from './SettingsIllustration.jsx'
 import { SubscriptionGem } from '@domains/subscription/index.js'
 import { activeAddonsCount } from '@domains/addons/lib/addon-store.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -36,41 +36,44 @@ export function SettingsAccountCard({
 
   return (
     <Section>
-      <div className="overflow-hidden rounded-3xl border border-[var(--sep)] bg-[var(--surface)] p-3.5 sm:p-4">
+      <div className="account-hero">
         <button
           type="button"
-          className="sp-acct flex w-full cursor-pointer items-center gap-2.5 rounded-xl text-start focus-visible:outline-2 focus-visible:outline-offset-2"
+          className="sp-acct account-cover flex-wrap w-full cursor-pointer text-start group"
           onClick={() => open('account')}
         >
-          <CharacterAvatar id={profile.avatarId || 'gym_titan'} src={profile.photoUrl} size={48} ring />
-          <span className="min-w-0 flex-1">
+          <CharacterAvatar id={profile.avatarId || DEFAULT_AVATAR_ID} src={profile.photoUrl} size={68} ring={false} className="account-avatar" />
+          <span className="min-w-0 flex-1 pe-[23%]">
             <span className="flex items-center gap-1.5">
-              <span className="lrow-t block min-w-0 text-[var(--label)] [overflow-wrap:anywhere]">{acct.title}</span>
+              <span className="lrow-t account-name min-w-0">{acct.title}</span>
               {displayBadge && <UserExclusiveBadge badge={displayBadge} iconOnly size="sm" interactive={false} className="flex-none" />}
             </span>
-            <span className="lrow-s mt-0.5 flex items-start gap-1.5 text-xs leading-snug text-[var(--label-2)]">
-              <span className={`mt-1.5 size-1.5 shrink-0 rounded-full ${needsSyncReview ? 'bg-amber-500' : user ? 'bg-emerald-500' : 'bg-neutral-400'}`} aria-hidden="true" />
-              <span className={needsSyncReview ? "font-semibold text-amber-800 dark:text-amber-300" : undefined}>{acct.sub}</span>
+            <span className="lrow-s mt-1 flex items-start gap-1.5">
+              <span className={`mt-1.5 size-2 shrink-0 rounded-full ${needsSyncReview ? 'bg-amber-300' : user ? 'bg-emerald-300' : 'bg-slate-300'}`} aria-hidden="true" />
+              <span className="[overflow-wrap:anywhere]">{acct.sub}</span>
             </span>
           </span>
-          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[var(--surface-2)] text-[var(--label-2)]">
-            <span className="sr-only">{t("View profile")}</span>
-            <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} size={14} />
+          <span className="account-action w-full">
+            {t("View profile")}
+            <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} size={16} className="ms-auto" />
           </span>
         </button>
 
         {isQuestionnaireComplete ? (
-          <div className="mt-3 flex items-center gap-2 rounded-xl bg-emerald-500/10 px-3 py-2.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
-            <Icon name="checkCircle" size={15} />
+          <div className="flex items-center gap-2 px-5 pb-4 pt-2 text-xs font-bold text-white">
+            <SettingsIllustration name="questionnaire-complete" size={34} />
             {t("BioPad questionnaire complete")}
+            <span className="ms-auto grid size-7 shrink-0 place-items-center rounded-full bg-emerald-500/15 text-emerald-200">
+              <Icon name="checkCircle" size={18} />
+            </span>
           </div>
         ) : (
-          <div className="mt-3 rounded-xl bg-sky-500/[0.08] p-3">
+          <div className="px-5 pb-5 pt-3">
             <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
-              <h3 className="m-0 text-sm font-bold text-[var(--label)]">
+              <h3 className="m-0 text-sm font-bold text-white">
                 {t("BioPad questionnaire")}
               </h3>
-              <span className="text-xs font-semibold text-sky-800 dark:text-sky-300">
+              <span className="text-xs font-semibold text-cyan-200">
                 {started
                   ? (isFa ? `${format(remainingCount)} سؤال باقی مانده` : `${remainingCount} questions left`)
                   : (isFa ? `${format(total)} سؤال` : `${total} questions`)}
@@ -82,13 +85,13 @@ export function SettingsAccountCard({
                 aria-label={t("Questionnaire progress")}
                 aria-valuenow={percent}
                 aria-valuetext={progressText}
-                className="mt-2 h-1.5 overflow-hidden rounded-full bg-sky-500/15"
+                className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/20"
               >
-                <div className="h-full rounded-full bg-sky-600" style={{ width: `${percent}%` }} />
+                <div className="h-full rounded-full bg-cyan-300" style={{ width: `${percent}%` }} />
               </div>
             )}
             <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-              <p className="m-0 text-xs leading-relaxed text-[var(--label-2)]">
+              <p className="m-0 text-xs leading-relaxed text-blue-100">
                 {started
                   ? progressText
                   : (t("Get suggestions based on your goals"))}
@@ -96,10 +99,10 @@ export function SettingsAccountCard({
               <button
                 type="button"
                 onClick={() => openComprehensiveAnalysisSheet(firstIncompleteStep)}
-                className="ms-auto inline-flex min-h-11 cursor-pointer items-center gap-1 rounded-lg bg-sky-700 px-3 text-xs font-bold text-white hover:bg-sky-800 focus-visible:outline-2 focus-visible:outline-offset-2"
+                className="account-action mt-2 w-full"
               >
                 {started ? (t("Continue questionnaire")) : (t("Start questionnaire"))}
-                <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} size={12} />
+                <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} size={16} className="ms-auto" />
               </button>
             </div>
           </div>
@@ -146,7 +149,7 @@ export function SettingsAddonsCard({ S, open, lang }) {
         tone="blue"
         showOpen={false}
         className="!mb-0"
-        iconNode={<AddonCube3dSvg size={32} />}
+        iconNode={<SettingsIllustration name="addons" />}
       />
 
       <div className={PROMO_FOOTER_CLS}>
@@ -215,7 +218,7 @@ export function SettingsDedicatedCoachCard({ profile, openDedicatedCoachSheet, l
         tone="amber"
         showOpen={false}
         className="!mb-0"
-        iconNode={<CoachWhistle3dSvg size={32} idPrefix="dedicatedCoachCard" />}
+        iconNode={<SettingsIllustration name="coach-service" />}
       />
 
       <div className={PROMO_FOOTER_CLS}>
@@ -297,7 +300,7 @@ export function SettingsTraineesCard({ canSeeCoachCard, ghostCoach, user, profil
         tone={tone}
         showOpen={false}
         className="!mb-0"
-        iconNode={<CoachWhistle3dSvg size={32} />}
+        iconNode={<SettingsIllustration name="trainee-portal" />}
       />
 
       <div className={PROMO_FOOTER_CLS}>
@@ -467,7 +470,7 @@ export function SettingsReferralCard({ open, lang }) {
         tone="peach"
         showOpen={false}
         className="!mb-0"
-        iconNode={<ReferralGift3dSvg size={32} idPrefix="settingsReferralCard" />}
+        iconNode={<SettingsIllustration name="referral" />}
       />
 
       <div className={PROMO_FOOTER_CLS}>

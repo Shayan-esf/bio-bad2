@@ -51,6 +51,7 @@ export default function SocialProfileView() {
 
   const profile = useMemo(() => getMergedProfile(S, user), [S, user])
   const rawProfile = S?.profile || {}
+  const avatar = { photoUrl: profile.photoUrl, avatarId: profile.avatarId }
 
   const displayName =
     rawProfile.fullName ||
@@ -297,8 +298,7 @@ export default function SocialProfileView() {
               }}
             >
               <SocialAvatar
-                photoUrl={rawProfile.photoUrl || profile.photoUrl}
-                avatarId={profile.avatarId}
+                {...avatar}
                 size={132}
               />
             </div>
@@ -327,8 +327,7 @@ export default function SocialProfileView() {
           handle={handle}
           bio={rawProfile.bio}
           badge={badge}
-          photoUrl={rawProfile.photoUrl || profile.photoUrl}
-          avatarId={profile.avatarId}
+          {...avatar}
           bannerUrl={rawProfile.bannerUrl}
           scrollY={scrollY}
           pullProgress={pullProgress}
@@ -453,7 +452,7 @@ export default function SocialProfileView() {
 
       {showEditSheet && (
         <EditSocialProfileSheet
-          profile={{ ...profile, ...rawProfile }}
+          profile={{ ...profile, ...rawProfile, ...avatar }}
           displayName={displayName}
           handle={handle}
           onSave={handleSaveProfile}
@@ -479,8 +478,7 @@ export default function SocialProfileView() {
           displayName={displayName}
           handle={handle}
           badge={badge}
-          photoUrl={rawProfile.photoUrl || profile.photoUrl}
-          avatarId={profile.avatarId}
+          {...avatar}
           recap={stats.recap}
           onShare={handleShareRecap}
           onClose={() => setShowRecap(false)}

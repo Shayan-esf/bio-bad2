@@ -13,11 +13,11 @@ import { fetchHealthDetailRecords } from '../platform/health-detail-data.js'
 
 const METRICS = {
   menstruation: {
-    type: 'menstruation', title: ['دوره‌های ثبت‌شده', 'Recorded periods'], icon: 'flower', log: '/womens',
+    type: 'menstruation', title: ['دوره‌های ثبت‌شده', 'Recorded periods'], icon: 'menstrualCycle', log: '/womens',
     fields: [], historyDays: 30,
   },
   'blood-pressure': {
-    type: 'blood_pressure', title: ['فشار خون', 'Blood pressure'], icon: 'activity',
+    type: 'blood_pressure', title: ['فشار خون', 'Blood pressure'], icon: 'gauge',
     tone: 'indigo', heroImage: 'hero-blood-pressure.webp',
     fields: [
       ['systolic', 'سیستولیک', 'Systolic', 'mmHg'],

@@ -1,124 +1,40 @@
 import { randomUUID } from 'node:crypto';
-import { readFile } from 'node:fs/promises';
 import { log } from '../../kernel/log.js';
 import { ALL_DAYS, reminderDays, reminderList, validDays, validTime, validZone } from './reminders.js';
 import { medicationIntakeStore } from './intake-store.js';
-import { medicationBrands } from './brand-aliases.js';
 import { checkRoutineInteractions, createInteractionIndex } from './ddinter.js';
 import { extractNutrientTimingTips } from './nutrient-timing.js';
-
-const SEARCH_LIMIT = 12;
-const MAX_REMINDERS = 24;
-const DOSE_UNITS = new Set(['tablet', 'capsule', 'sachet', 'scoop', 'ml', 'drop', 'puff', 'injection', 'topical', 'unit']);
-const NON_COUNTABLE_DOSE_UNITS = new Set(['topical']);
-
-function parseDose(dose) {
-  if (dose === undefined) return { ok: true, value: undefined };
-  if (dose === null) return { ok: true, value: null };
-  if (typeof dose !== 'object' || Array.isArray(dose)) return { ok: false };
-  if (typeof dose.unit !== 'string' || !DOSE_UNITS.has(dose.unit)) return { ok: false };
-  if (NON_COUNTABLE_DOSE_UNITS.has(dose.unit)) return { ok: true, value: { unit: dose.unit } };
-  if (typeof dose.amount !== 'number' || !Number.isFinite(dose.amount) || dose.amount <= 0 || dose.amount > 10000) {
-    return { ok: false };
-  }
-  return { ok: true, value: { unit: dose.unit, amount: Math.round(dose.amount * 100) / 100 } };
-}
-
-function parseInventory(inventory) {
-  if (inventory === undefined) return { ok: true, value: undefined };
-  if (inventory === null) return { ok: true, value: null };
-  if (typeof inventory !== 'object' || Array.isArray(inventory)) return { ok: false };
-  const total = Number(inventory.total);
-  if (!Number.isFinite(total) || total <= 0 || total > 10000) return { ok: false };
-  const rawRemaining = inventory.remaining === undefined || inventory.remaining === null ? total : Number(inventory.remaining);
-  if (!Number.isFinite(rawRemaining) || rawRemaining < 0 || rawRemaining > 10000) return { ok: false };
-  const cleanTotal = Math.round(total * 100) / 100;
-  const cleanRemaining = Math.min(cleanTotal, Math.round(rawRemaining * 100) / 100);
-  return { ok: true, value: { total: cleanTotal, remaining: cleanRemaining } };
-}
-
-function parseNutrients(nutrients) {
-  if (nutrients === undefined) return { ok: true, value: undefined };
-  if (nutrients === null) return { ok: true, value: null };
-  if (typeof nutrients !== 'object' || Array.isArray(nutrients)) return { ok: false };
-  const proteinPerUnit = nutrients.proteinPerUnit === undefined ? 0 : Number(nutrients.proteinPerUnit);
-  const creatinePerUnit = nutrients.creatinePerUnit === undefined ? 0 : Number(nutrients.creatinePerUnit);
-  if (!Number.isFinite(proteinPerUnit) || proteinPerUnit < 0 || proteinPerUnit > 500) return { ok: false };
-  if (!Number.isFinite(creatinePerUnit) || creatinePerUnit < 0 || creatinePerUnit > 500) return { ok: false };
-  const p = Math.round(proteinPerUnit * 10) / 10;
-  const c = Math.round(creatinePerUnit * 10) / 10;
-  if (p <= 0 && c <= 0) return { ok: true, value: null };
-  return {
-    ok: true,
-    value: {
-      ...(p > 0 ? { proteinPerUnit: p } : {}),
-      ...(c > 0 ? { creatinePerUnit: c } : {}),
-    },
-  };
-}
-const normalize = value => value.normalize('NFKC').toLowerCase()
-  .replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').replace(/\p{M}/gu, '')
-  .replace(/[\p{P}\p{Z}\s\u200c\u200dـ]+/gu, '');
-
-let catalog;
-function medicationCatalog() {
-  catalog ||= readFile(new URL('./catalog.json', import.meta.url), 'utf8')
-    .then(text => JSON.parse(text).map(names => ({
-      names,
-      keys: [normalize(names.en), normalize(names.fa)],
-      brands: (medicationBrands.get(names.en) || []).map(brand => ({
-        brand,
-        keys: [normalize(brand.en), normalize(brand.fa)],
-      })),
-    })))
-    .catch(error => {
-      catalog = null;
-      throw error;
-    });
-  return catalog;
-}
-
-export async function searchMedications(raw) {
-  if (raw.length > 80) return [];
-  const query = normalize(raw);
-  if (query.length < 2) return [];
-  const exact = [], prefix = [], partial = [];
-  for (const { names, keys, brands } of await medicationCatalog()) {
-    const matchedBrand = brands.find(entry => entry.keys.includes(query)) ||
-      brands.find(entry => entry.keys.some(key => key.startsWith(query))) ||
-      brands.find(entry => entry.keys.some(key => key.includes(query)));
-    const matchedKeys = matchedBrand ? [...keys, ...matchedBrand.keys] : keys;
-    const bucket = matchedKeys.includes(query) ? exact
-      : matchedKeys.some(key => key.startsWith(query)) ? prefix
-      : matchedKeys.some(key => key.includes(query)) ? partial : null;
-    if (bucket && bucket.length < SEARCH_LIMIT) {
-      bucket.push(matchedBrand ? { ...names, brand: matchedBrand.brand } : names);
-    }
-  }
-  return [...exact, ...prefix, ...partial].slice(0, SEARCH_LIMIT);
-}
+import { checkDrugAllergyConflict } from './allergy-check.js';
+import { buildOfflineMedicationPack } from './offline-pack.js';
+import { MAX_REMINDERS, normalize, parseCourse, parseDose, parseInventory, parseNutrients, parseTimes } from './validators.js';
+import { medicationCatalog, searchMedications, medicationInteractionNames, validDate } from './catalog.js';
+export { searchMedications };
 
 const queryParams = req => new URL(req.url, 'http://localhost').searchParams;
-let interactionNames;
-async function medicationInteractionNames() {
-  if (!interactionNames) {
-    const rows = await medicationCatalog();
-    interactionNames = new Map(rows.flatMap(({ names, keys, brands }) =>
-      [...keys, ...brands.flatMap(brand => brand.keys)].map(key => [key, names.en])));
-  }
-  return label => (interactionNames.get(normalize(label)) || label)
-    .split('+').map(part => part.trim())
-    .filter(Boolean).map(part => interactionNames.get(normalize(part)) || part);
-}
-const validDate = date => {
-  if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;
-  const timestamp = Date.parse(date);
-  return Number.isFinite(timestamp) && new Date(timestamp).toISOString().slice(0, 10) === date;
-};
 
 export function medicationRoutes({ json, readBody, sessionOf, localAdmin, isAdmin, saveDb, db, DATA }) {
   const intakeStore = medicationIntakeStore(DATA);
   const loadInteractions = createInteractionIndex(DATA);
+  let offlinePackPromise = null;
+  async function getOfflinePack() {
+    if (offlinePackPromise) return offlinePackPromise;
+    offlinePackPromise = (async () => {
+      const index = await loadInteractions();
+      if (!index) return null;
+      const catalogRows = await medicationCatalog().catch(() => []);
+      return buildOfflineMedicationPack({
+        index,
+        catalogRows,
+        brandMap: medicationBrands,
+        normalizeKey: normalize,
+      });
+    })().catch(error => {
+      offlinePackPromise = null;
+      log.error('Could not build offline medication pack', error.message);
+      return null;
+    });
+    return offlinePackPromise;
+  }
   async function interactionContext() {
     try {
       const index = await loadInteractions();
@@ -171,10 +87,12 @@ export function medicationRoutes({ json, readBody, sessionOf, localAdmin, isAdmi
   const list = user => reminderList(user).map(row => ({
     id: row.id, name: row.name, time: row.time, tz: row.tz, push: row.push, active: row.active,
     days: reminderDays(row),
+    ...(Array.isArray(row.times) && row.times.length ? { times: row.times } : {}),
     ...(row.kind === 'supplement' ? { kind: 'supplement' } : {}),
     ...(row.dose ? { dose: row.dose } : {}),
     ...(row.inventory ? { inventory: row.inventory } : {}),
     ...(row.nutrients ? { nutrients: row.nutrients } : {}),
+    ...(row.course ? { course: row.course } : {}),
   }));
 
   return {
@@ -184,6 +102,65 @@ export function medicationRoutes({ json, readBody, sessionOf, localAdmin, isAdmi
         log.error('Could not read medication catalog', error.message);
         return json(res, 503, { error: 'medication_catalog_unavailable' });
       }
+    },
+
+    'GET /api/medications/offline-pack/meta': async (req, res) => {
+      const pack = await getOfflinePack();
+      if (!pack) {
+        return json(res, 200, { ok: true, available: false, complete: false });
+      }
+      return json(res, 200, { ok: true, ...pack.meta }, {
+        'Cache-Control': 'public, max-age=3600',
+      });
+    },
+
+    'GET /api/medications/offline-pack': async (req, res) => {
+      const pack = await getOfflinePack();
+      if (!pack) {
+        return json(res, 503, { ok: false, error: 'medication_pack_unavailable' });
+      }
+      if (req.headers['if-none-match'] === pack.etag) {
+        res.writeHead(304, {
+          ETag: pack.etag,
+          'Cache-Control': 'public, max-age=604800',
+        });
+        res.end();
+        return;
+      }
+      const acceptsGzip = /\bgzip\b/i.test(String(req.headers['accept-encoding'] || ''));
+      const body = acceptsGzip ? pack.gzipBuffer : pack.jsonBuffer;
+      res.writeHead(200, {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Content-Length': String(body.length),
+        ...(acceptsGzip ? { 'Content-Encoding': 'gzip' } : {}),
+        ETag: pack.etag,
+        'Cache-Control': 'public, max-age=604800',
+        Vary: 'Accept-Encoding',
+      });
+      res.end(body);
+    },
+
+    'POST /api/medications/check-allergy': async (req, res) => {
+      const body = await readBody(req, 4096);
+      const drugAllergies = Array.isArray(body?.drugAllergies) ? body.drugAllergies : [];
+      const drugAllergiesOther = typeof body?.drugAllergiesOther === 'string' ? body.drugAllergiesOther : '';
+      const names = Array.isArray(body?.names)
+        ? body.names
+        : (typeof body?.name === 'string' ? [body.name] : []);
+      if (!names.length) {
+        return json(res, 400, { ok: false, error: 'medication_name_required' });
+      }
+      const results = names.slice(0, 20).map(drugName => ({
+        name: String(drugName || '').trim(),
+        ...checkDrugAllergyConflict(drugName, drugAllergies, drugAllergiesOther),
+      }));
+      const allConflicts = results.flatMap(r => r.conflicts.map(c => ({ ...c, name: r.name })));
+      return json(res, 200, {
+        ok: true,
+        safe: allConflicts.length === 0,
+        conflicts: allConflicts,
+        results,
+      });
     },
 
     'GET /api/medications/reminders': authenticated(async (req, res, user, wasLocal) => {
@@ -260,15 +237,24 @@ export function medicationRoutes({ json, readBody, sessionOf, localAdmin, isAdmi
     }),
 
     'PUT /api/medications/reminders': authenticated(async (req, res, sessionUser, wasLocal) => {
-      const { id, name, time, tz, push, active, fa, days, kind, dose, inventory, nutrients } = await readBody(req, 4096);
+      const {
+        id, name, time, times, tz, push, active, fa, days, kind, dose, inventory, nutrients, course,
+        drugAllergies, drugAllergiesOther, ignoreAllergyWarning,
+      } = await readBody(req, 4096);
       const parsedDose = parseDose(dose);
       const parsedInventory = parseInventory(inventory);
       const parsedNutrients = parseNutrients(nutrients);
+      const parsedCourse = parseCourse(course);
+      const parsedTimes = parseTimes(times);
+      const resolvedTimes = parsedTimes.ok
+        ? (parsedTimes.value !== undefined ? parsedTimes.value : (time ? [time] : []))
+        : [];
+      const primaryTime = resolvedTimes[0] ?? (time || null);
       if (typeof name !== 'string' || name.trim().length < 2 || name.length > 120 || !/[\p{L}\p{N}]/u.test(name) ||
-          (time !== null && !validTime(time)) || (time === null && push) ||
+          (primaryTime !== null && !validTime(primaryTime)) || (primaryTime === null && push) ||
           (days !== undefined && !validDays(days)) ||
           (kind !== undefined && kind !== 'medication' && kind !== 'supplement') ||
-          !parsedDose.ok || !parsedInventory.ok || !parsedNutrients.ok ||
+          !parsedDose.ok || !parsedInventory.ok || !parsedNutrients.ok || !parsedCourse.ok || !parsedTimes.ok ||
           !validZone(tz) || typeof push !== 'boolean' || typeof active !== 'boolean' || typeof fa !== 'boolean') {
         return json(res, 400, { error: 'invalid_medication_reminder' });
       }
@@ -283,13 +269,29 @@ export function medicationRoutes({ json, readBody, sessionOf, localAdmin, isAdmi
       // a new reminder daily, exactly as before weekdays existed.
       const scheduleDays = days === undefined ? (previous ? reminderDays(previous) : ALL_DAYS) : [...days].sort((a, b) => a - b);
       const label = name.trim();
-      const duplicate = reminders.find(row => row.id !== id && row.time === time && row.tz === tz &&
+      const duplicate = reminders.find(row => row.id !== id && row.time === primaryTime && row.tz === tz &&
         normalize(row.name) === normalize(label) &&
-        reminderDays(row).join(',') === scheduleDays.join(','));
+        reminderDays(row).join(',') === scheduleDays.join(',') &&
+        (Array.isArray(row.times) ? row.times.join(',') : (row.time || '')) === resolvedTimes.join(','));
       if (duplicate) return json(res, 409, { error: 'medication_reminder_duplicate' });
       if (!previous && reminders.length >= MAX_REMINDERS) return json(res, 409, { error: 'medication_reminder_limit' });
       let interactionCoverage;
       if (!previous || normalize(previous.name) !== normalize(label)) {
+        if (!ignoreAllergyWarning) {
+          const allergyList = Array.isArray(drugAllergies)
+            ? drugAllergies
+            : (Array.isArray(user.profile?.drugAllergies) ? user.profile.drugAllergies : []);
+          const allergyOther = typeof drugAllergiesOther === 'string'
+            ? drugAllergiesOther
+            : (typeof user.profile?.drugAllergiesOther === 'string' ? user.profile.drugAllergiesOther : '');
+          const allergyCheck = checkDrugAllergyConflict(label, allergyList, allergyOther);
+          if (!allergyCheck.safe) {
+            return json(res, 409, {
+              error: 'medication_allergy_detected',
+              allergyConflicts: allergyCheck.conflicts,
+            });
+          }
+        }
         if (!context) return json(res, 503, { error: 'medication_interaction_unavailable' });
         const { index, resolveNames } = context;
         const check = checkRoutineInteractions(index, resolveNames, label,
@@ -299,17 +301,21 @@ export function medicationRoutes({ json, readBody, sessionOf, localAdmin, isAdmi
         }
         interactionCoverage = check.coverage;
       }
-      const sameSchedule = previous?.time === time && previous.tz === tz &&
-        reminderDays(previous).join(',') === scheduleDays.join(',');
+      const sameSchedule = previous?.time === primaryTime && previous.tz === tz &&
+        reminderDays(previous).join(',') === scheduleDays.join(',') &&
+        (Array.isArray(previous?.times) ? previous.times.join(',') : (previous?.time || '')) === resolvedTimes.join(',');
       const resolvedDose = parsedDose.value === undefined ? previous?.dose : parsedDose.value;
       const resolvedInventory = parsedInventory.value === undefined ? previous?.inventory : parsedInventory.value;
       const resolvedNutrients = parsedNutrients.value === undefined ? previous?.nutrients : parsedNutrients.value;
+      const resolvedCourse = parsedCourse.value === undefined ? previous?.course : parsedCourse.value;
       const updated = {
-        id: previous?.id || randomUUID(), name: label, time, tz, push, active, fa, days: scheduleDays,
+        id: previous?.id || randomUUID(), name: label, time: primaryTime, tz, push, active, fa, days: scheduleDays,
+        ...(resolvedTimes.length ? { times: resolvedTimes } : {}),
         ...((kind ?? previous?.kind) === 'supplement' ? { kind: 'supplement' } : {}),
         ...(resolvedDose ? { dose: resolvedDose } : {}),
         ...(resolvedInventory ? { inventory: resolvedInventory } : {}),
         ...(resolvedNutrients ? { nutrients: resolvedNutrients } : {}),
+        ...(resolvedCourse ? { course: resolvedCourse } : {}),
         armedAt: sameSchedule && previous.active && previous.push ? previous.armedAt : Date.now(),
         lastSent: sameSchedule ? previous.lastSent : undefined,
       };
@@ -327,3 +333,4 @@ export function medicationRoutes({ json, readBody, sessionOf, localAdmin, isAdmi
     }),
   };
 }
+

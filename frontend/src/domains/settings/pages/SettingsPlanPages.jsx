@@ -1,6 +1,7 @@
 import React from 'react'
 import Icon from '@shared/ui/Icon.jsx'
-import { Section, Row, SelectRow, Switch, Segmented } from '@shared/ui/controls.jsx'
+import { Section, Switch, Segmented } from '@shared/ui/controls.jsx'
+import { SettingsOptionRow, SettingsOptionSelectRow } from '../components/SettingsIllustration.jsx'
 import { t, LANGS, INSTR_LANGS, baseLang } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { weekStartOf, MONDAY, SUNDAY, SATURDAY } from '@shared/lib/i18n/format.js'
@@ -92,16 +93,16 @@ export function SettingsPlanPage({
 
   return <>
     <Section>
-      <Row icon="repeat" iconTint="var(--orange)" title={t('How you train')}>
+      <SettingsOptionRow illustration="weekly-rotation" title={t('How you train')}>
         {externalQ
           ? <span className="small dim">{t('Rotation')} · {t('Externally managed')}</span>
           : <Segmented className="seg-inline"
               options={[{ value: 'week', label: t('Fixed Week') }, { value: 'rotation', label: t('Rotation') }]}
               value={mode} onChange={setScheduleMode} />}
-      </Row>
-      {mode === 'rotation' && !liveQ && <Row icon="calendar" iconTint="var(--orange)" title={t('Build your loop in Plan')}
+      </SettingsOptionRow>
+      {mode === 'rotation' && !liveQ && <SettingsOptionRow illustration="weekly-rotation" title={t('Build your loop in Plan')}
         accessory="chevron" onClick={() => nav('/plan')} />}
-      <Row icon="calendar" iconTint="var(--orange)" title={t('Week starts on')}>
+      <SettingsOptionRow illustration="plan" title={t('Week starts on')}>
         <Segmented className="seg-inline"
           options={baseLang(lang) === 'fa' ? [
             { value: SATURDAY, label: t('Saturday') },
@@ -113,10 +114,10 @@ export function SettingsPlanPage({
           ]}
           value={S?.weekStart === SUNDAY ? SUNDAY : S?.weekStart === SATURDAY ? SATURDAY : baseLang(lang) === 'fa' && S?.weekStart !== MONDAY ? SATURDAY : weekStartOf(S)}
           onChange={v => update(s => { s.weekStart = v })} />
-      </Row>
+      </SettingsOptionRow>
     </Section>
     <Section>
-      <Row icon="clipboard" iconTint="var(--green)" title={t('Load starter plan')} accessory="chevron" onClick={starterPlanSheet} />
+      <SettingsOptionRow illustration="training-days" title={t('Load starter plan')} accessory="chevron" onClick={starterPlanSheet} />
     </Section>
     <Section
       title={t("Manage & delete exercises")}
@@ -124,19 +125,17 @@ export function SettingsPlanPage({
     >
       {routines.length > 0 ? (
         <>
-          <Row
-            icon="check"
-            iconTint="var(--indigo)"
+          <SettingsOptionRow
+            illustration="questionnaire-complete"
             title={t("Select & delete specific exercises")}
             subtitle={t("Open multi-select sheet to delete specific exercises")}
             accessory="chevron"
             onClick={openExerciseSelectorSheet}
           />
           {routines.map(r => (
-            <Row
+            <SettingsOptionRow
               key={r.id}
-              icon="dumbbell"
-              iconTint="var(--blue)"
+              illustration="workout"
               title={r.name || (t("Unnamed routine"))}
               subtitle={isFa ? `${toPersianDigits(r.exercises?.length || 0)} تمرین ثبت شده` : t('{0} exercises', r.exercises?.length || 0)}
               accessory={
@@ -156,16 +155,14 @@ export function SettingsPlanPage({
               onClick={() => nav(`/plan/routine/${r.id}`)}
             />
           ))}
-          <Row
-            icon="calendar"
-            iconTint="var(--orange)"
+          <SettingsOptionRow
+            illustration="weekly-rotation"
             title={t("Clear weekly schedule")}
             subtitle={t("Remove routines from week days")}
             onClick={clearScheduleOnly}
           />
-          <Row
-            icon="trash"
-            iconTint="var(--red)"
+          <SettingsOptionRow
+            illustration="reset-data"
             title={t("Delete all routines and exercises")}
             subtitle={isFa ? `حذف کامل ${toPersianDigits(routines.length)} روتین و تمام تمارین` : t('Delete all {0} routines and exercises', routines.length)}
             danger
@@ -173,9 +170,8 @@ export function SettingsPlanPage({
           />
         </>
       ) : (
-        <Row
-          icon="dumbbell"
-          iconTint="var(--grey)"
+        <SettingsOptionRow
+          illustration="workout"
           title={t("No routines in plan")}
           subtitle={t("Your plan is currently empty.")}
         />
@@ -199,8 +195,8 @@ export function SettingsUnitsPage({ S, update, setUnit, lang, ctx }) {
 
   return <>
     <Section>
-      <SelectRow
-        icon="globe" iconTint="var(--blue)" title={t('Language')}
+      <SettingsOptionSelectRow
+        illustration="language-globe" title={t('Language')}
         value={lang} onChange={v => update(s => { s.lang = v; s.langAuto = false })}
         options={Object.entries(LANGS).map(([k, name]) => ({
           value: k, label: name,
@@ -208,36 +204,36 @@ export function SettingsUnitsPage({ S, update, setUnit, lang, ctx }) {
         }))}
       />
       {ctx.nameLang && <>
-        <Row icon="globe" iconTint="var(--purple)" title={t('English exercise names')}
+        <SettingsOptionRow illustration="exercise-language" title={t('English exercise names')}
           subtitle={t('Show the English name in parentheses next to the translated one.')}>
           <Switch checked={S.enParens?.[baseLang(lang)] ?? (baseLang(lang) === 'fa' ? false : true)}
             disabled={S.enOnly?.[baseLang(lang)] === true}
             onChange={v => update(s => { s.enParens = { ...(s.enParens || {}), [baseLang(lang)]: v } })} />
-        </Row>
-        <Row icon="globe" iconTint="var(--purple)" title={t('English names only')}
+        </SettingsOptionRow>
+        <SettingsOptionRow illustration="exercise-language" title={t('English names only')}
           subtitle={t('Replace the translated names with the original English ones.')}>
           <Switch checked={S.enOnly?.[baseLang(lang)] === true}
             onChange={v => update(s => { s.enOnly = { ...(s.enOnly || {}), [baseLang(lang)]: v } })} />
-        </Row>
+        </SettingsOptionRow>
       </>}
     </Section>
     <Section footer={t('Switching the unit offers to convert every stored weight.')}>
-      <Row icon="scale" iconTint="var(--teal)" title={t('Weight unit')}>
+      <SettingsOptionRow illustration="scale" title={t('Weight unit')}>
         <Segmented className="seg-inline"
           options={[{ value: 'kg', label: 'kg' }, { value: 'lb', label: 'lb' }]}
           value={S.unit} onChange={v => switchUnit(v)} />
-      </Row>
-      <Row icon="ruler" iconTint="var(--teal)" title={t('Weight decimals')} subtitle={t('How precisely weights are shown.')}>
+      </SettingsOptionRow>
+      <SettingsOptionRow illustration="units" title={t('Weight decimals')} subtitle={t('How precisely weights are shown.')}>
         <Segmented className="seg-inline"
           options={[{ value: 1, label: t('0.5') }, { value: 2, label: t('0.25') }]}
           value={S.wdec === 2 ? 2 : 1} onChange={v => update(s => { s.wdec = v })} />
-      </Row>
-      <Row icon="figureRun" iconTint="var(--teal)" title={t('Speed unit')}>
+      </SettingsOptionRow>
+      <SettingsOptionRow illustration="speedometer" title={t('Speed unit')}>
         <Segmented className="seg-inline"
           options={[{ value: 'kmh', label: 'km/h' }, { value: 'mph', label: 'mph' }]}
           value={speedUnitOf(S)} onChange={v => update(s => { s.speedUnit = v })} />
-      </Row>
-      <SelectRow icon="chart" iconTint="var(--teal)" title={t('1RM formula')}
+      </SettingsOptionRow>
+      <SettingsOptionSelectRow illustration="macros" title={t('1RM formula')}
         value={formulaOf(S)} onChange={v => update(s => { s.oneRmFormula = v })}
         options={[
           { value: 'epley', label: 'Epley', subtitle: t('The common one. A bit generous at higher reps.') },

@@ -21,9 +21,6 @@ export function ProgressionCard({
             <div className={`tt ${exerciseNameClass(ex)}`} style={{ fontWeight: 700, fontSize: 14 }}>
               {ex ? exerciseNameFor(ex) : row.id}
             </div>
-            <div className="dim small" style={{ fontSize: 11.5 }}>
-              {isFa ? (row.last ? 'مقایسه با جلسه پیشین' : 'بدون سابقه قبلی در تاریخچه') : (row.last ? 'Compared to last session' : 'First logged session')}
-            </div>
           </div>
         </div>
         <span className={`wd-delta-badge ${tone}`}>

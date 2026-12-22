@@ -47,7 +47,7 @@ export default function NutritionAnalyticsCareCard({ S, isFa, today = todayISO()
         subtitle={summary.daysLogged > 0
           ? (isFa ? `بر پایه ${fmt(summary.daysLogged)} روز اخیر` : `${summary.daysLogged} recent days`)
           : (t("Energy & weight trend"))}
-        icon="chart"
+        icon="nutritionAnalytics"
         tone="amber"
         openLabel={t("Analytics")}
         openButtonProps={{ as: Link, to: '/nutrition-analytics' }}

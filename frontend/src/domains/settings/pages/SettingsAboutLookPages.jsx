@@ -14,7 +14,7 @@ import ChangelogModal from '@shared/ui/ChangelogModal.jsx'
 import { healthStatus, loadHealth, enableHealth, disableHealth, openHealthConnect, onHealthChange } from '@domains/health/platform/health-sync.js'
 import { HealthConnectModalSheet } from '@domains/health/index.js'
 import { ACCENTS, ACCENT_NAMES, fmtPlate } from '@shared/lib/i18n/format.js'
-import { CUSTOM, accentKey, adjustedIn, applyAccent, cleanHex, inkOn, isGrey } from '@app/lib/accent.js'
+import { CUSTOM, DEFAULT_ACCENT, accentKey, adjustedIn, applyAccent, cleanHex, inkOn, isGrey } from '@app/lib/accent.js'
 import { setRestAccent } from '@domains/workout/lib/rest-alert.js'
 import { ALL_EQUIPMENT, newProfile } from '@domains/exercises/lib/equipment.js'
 import { dumbbellsOf } from '@domains/exercises/lib/dumbbells.js'
@@ -23,6 +23,8 @@ import { figureOf } from '@domains/exercises/lib/exercises.js'
 import { HOME_SECTION_AUDIENCE_OPTIONS, getHomeSectionAudience } from '@domains/subscription/lib/home-visibility.js'
 import ThemeManagerSection from '../components/ThemeManagerSection.jsx'
 import PresenterModeCard from '../components/PresenterModeCard.jsx'
+import SettingsIllustration, { SettingsOptionRow, SettingsOptionSelectRow } from '../components/SettingsIllustration.jsx'
+import '../components/about-page.css'
 
 export const DownloadProgress = forwardRef(function DownloadProgress(_, ref) {
   const [pct, setPct] = useState(0)
@@ -49,7 +51,7 @@ export const DownloadProgress = forwardRef(function DownloadProgress(_, ref) {
 
 export function accentLabel(S) {
   const k = accentKey(S)
-  return k === CUSTOM ? t('Your own color') : t(ACCENT_NAMES[k] || 'Green')
+  return k === CUSTOM ? t('Your own color') : t(ACCENT_NAMES[k] || ACCENT_NAMES[DEFAULT_ACCENT])
 }
 
 const OWN_COLOR_SETTLE_MS = 400
@@ -57,6 +59,7 @@ const OWN_COLOR_SETTLE_MS = 400
 export function AccentSwatches({ S, update }) {
   const key = accentKey(S)
   const own = cleanHex(S.accentCustom)
+  const pickerColor = own || ACCENTS[DEFAULT_ACCENT]
   const onCustom = key === CUSTOM
   const pickPreset = k => { update(s => { s.accent = k }); setRestAccent(k) }
   const pickOwn = hex => {
@@ -96,8 +99,8 @@ export function AccentSwatches({ S, update }) {
   }, [hasInput])
   useEffect(() => commit, [])
   useEffect(() => {
-    if (!pending.current && inputRef.current) inputRef.current.value = own || '#30d158'
-  }, [own])
+    if (!pending.current && inputRef.current) inputRef.current.value = pickerColor
+  }, [pickerColor])
 
   const ownLabel = t('Your own color')
   const grey = own && isGrey(own)
@@ -108,14 +111,14 @@ export function AccentSwatches({ S, update }) {
   return <>
     <div className="swatches" style={{ flexBasis: '100%', paddingInlineStart: 41 }}>
       {Object.entries(ACCENTS).map(([k, c]) => (
-        <button key={k} className={'swatch' + (key === k ? ' on' : '')}
-          style={{ background: c }} onClick={() => pickPreset(k)} aria-label={t(ACCENT_NAMES[k] || k)} />
+        <button key={k} type="button" className={'swatch' + (key === k ? ' on' : '')}
+          style={{ background: c }} onClick={() => pickPreset(k)} aria-label={t(ACCENT_NAMES[k] || k)} aria-pressed={key === k} />
       ))}
       {!hasInput
         ? <button className="swatch swatch-own" style={{ background: own }} onClick={() => pickOwn(own)} aria-label={ownLabel} />
         : <span className={'swatch swatch-own' + (own ? ' on' : ' unset')} style={own ? { background: own, color: inkOn(own) } : undefined}>
           {own ? <Icon name="pencil" /> : <Icon name="plus" />}
-          <input ref={inputRef} type="color" className="swatch-input" defaultValue={own || '#30d158'}
+          <input ref={inputRef} type="color" className="swatch-input" defaultValue={pickerColor}
             onChange={e => preview(e.target.value)}
             aria-label={own ? t('Change your own color') : t('Pick your own color')} />
         </span>}
@@ -143,9 +146,9 @@ export function EquipmentCard({ S, update }) {
     ? bells.map(fmtPlate).join(' · ')
     : t('Any weight. Tap to list the ones you own.')
   return <Section title={t('Equipment')} footer={t('Filters the exercise library and picker, and flags routine exercises that need something you don’t have in the active profile.')}>
-    <Row icon="plate" iconTint="var(--orange)" title={t('Plates')} subtitle={plateSummary} accessory="chevron" onClick={() => plateInventorySheet()} />
-    <Row icon="dumbbell" iconTint="var(--teal)" title={t('Dumbbells')} subtitle={dumbbellSummary} accessory="chevron" onClick={() => dumbbellInventorySheet()} />
-    <Row icon="kettlebell" iconTint="var(--acc)" title={t('Filter by equipment')}>
+    <SettingsOptionRow illustration="weight-plate" title={t('Plates')} subtitle={plateSummary} accessory="chevron" onClick={() => plateInventorySheet()} />
+    <SettingsOptionRow illustration="adjustable-dumbbell" title={t('Dumbbells')} subtitle={dumbbellSummary} accessory="chevron" onClick={() => dumbbellInventorySheet()} />
+    <SettingsOptionRow illustration="equipment" title={t('Filter by equipment')}>
       <Switch checked={!!S.equipFilterOn} onChange={v => update(s => {
         s.equipFilterOn = v
         if (v && (!s.equipProfiles || s.equipProfiles.length === 0)) {
@@ -155,12 +158,12 @@ export function EquipmentCard({ S, update }) {
           s.activeEquipId = def.id
         }
       })} />
-    </Row>
-    {profiles.length > 0 && <SelectRow icon="house" iconTint="var(--blue)" title={t('Active profile')}
+    </SettingsOptionRow>
+    {profiles.length > 0 && <SettingsOptionSelectRow illustration="profile-complete" title={t('Active profile')}
       value={S.activeEquipId || (profiles[0] && profiles[0].id) || ''} onChange={v => update(s => { s.activeEquipId = v })}
       options={profiles.map(p => ({ value: p.id, label: p.name }))} />}
     {profiles.length === 0 && (
-      <Row icon="house" iconTint="var(--teal)" title={t('General equipment')}
+      <SettingsOptionRow illustration="home" title={t('General equipment')}
         subtitle={t('Tap to configure your general equipment')} accessory="chevron"
         onClick={() => {
           const def = newProfile(t('General equipment'))
@@ -175,13 +178,13 @@ export function EquipmentCard({ S, update }) {
       />
     )}
     {profiles.map(p => (
-      <Row key={p.id} icon="house" iconTint="var(--teal)" title={p.name}
+      <SettingsOptionRow key={p.id} illustration="equipment-box" title={p.name}
         subtitle={t('{0} equipment types', p.equipment.length)} accessory="chevron"
         onClick={() => equipmentProfileSheet(p)}>
         <button className="iconbtn" aria-label={t('Delete')} onClick={ev => { ev.stopPropagation(); remove(p) }}><Icon name="trash" /></button>
-      </Row>
+      </SettingsOptionRow>
     ))}
-    <Row icon="plus" iconTint="var(--acc)" title={t('Add equipment profile')} accessory="chevron" onClick={() => equipmentProfileSheet(null)} />
+    <SettingsOptionRow illustration="addons" title={t('Add equipment profile')} accessory="chevron" onClick={() => equipmentProfileSheet(null)} />
   </Section>
 }
 
@@ -200,7 +203,7 @@ export function HealthConnectCard({ S, toast, update }) {
 
   if (st.status !== 'available') return (
     <Section title={t('Health Connect')}>
-      <Row icon="heart" iconTint="var(--red)" title={t('Health Connect')}
+      <SettingsOptionRow illustration="heart" title={t('Health Connect')}
         subtitle={st.status === 'update'
           ? t('Update Health Connect to share workouts and weigh-ins with other apps.')
           : t('Install Health Connect to share workouts and weigh-ins with other apps.')}
@@ -238,16 +241,16 @@ export function HealthConnectCard({ S, toast, update }) {
     <>
       <Section title={t('Health Connect')}
         footer={h.on ? t('Workouts and weigh-ins sync with Health Connect. Manage permissions and live biometrics below.') : null}>
-        <Row icon="heart" iconTint="var(--red)" title={t('Write to Health Connect')}
+        <SettingsOptionRow illustration="heart" title={t('Write to Health Connect')}
           subtitle={t('Finished workouts and weigh-ins, from this phone only.')}>
           <Switch checked={!!h.on} disabled={busy} onChange={v => (v ? turnOn() : askOff())} />
-        </Row>
-        {h.on && <Row icon="bolt" iconTint="var(--accent)" title={t('Biometrics & live sync')}
+        </SettingsOptionRow>
+        {h.on && <SettingsOptionRow illustration="cloud-sync" title={t('Biometrics & live sync')}
           subtitle={t('Sleep, resting heart rate, HRV and manual sync')}
           accessory="chevron" onClick={() => setShowDetail(true)} />}
         {h.on && h.error === 'permission' && <Row icon="warning" iconTint="var(--orange)"
           title={t('Permission withdrawn. Tap to allow again')} accessory="chevron" onClick={turnOn} />}
-        {h.on && <Row icon="list" iconTint="var(--blue)" title={t('Open Health Connect')}
+        {h.on && <SettingsOptionRow illustration="devices" title={t('Open Health Connect')}
           accessory="chevron" onClick={() => openHealthConnect().catch(() => {})} />}
       </Section>
       {showDetail && (
@@ -272,7 +275,7 @@ export function SettingsLookPage({ S, update, user }) {
   })
 
   return (
-    <div className="space-y-4">
+    <div className="settings-look space-y-4">
       {/* Admin-only Presenter Mode Controller (moved here from Settings root) */}
       {showPresenterSection && (
         <PresenterModeCard lang={lang} />
@@ -288,12 +291,12 @@ export function SettingsLookPage({ S, update, user }) {
       {/* Accent Color & Visual Figures */}
       <Section title={lang === 'fa' ? 'رنگ تاکیدی و گرافیک' : t('Accent color')}>
         <div className="lrow" style={{ flexWrap: 'wrap', rowGap: 12, paddingBottom: 14 }}>
-          <span className="lrow-i" style={{ '--tint': 'var(--purple)' }}><Icon name="palette" /></span>
+          <span className="lrow-i"><SettingsIllustration name="look" size={34} /></span>
           <span className="lrow-m"><span className="lrow-t">{t('Accent color')}</span></span>
           <span className="lrow-v">{accentLabel(S)}</span>
           <AccentSwatches S={S} update={update} />
         </div>
-        <Row icon="figureStrength" iconTint="var(--teal)" title={t('Body diagram')}>
+        <Row iconNode={<SettingsIllustration name="body-diagram" size={34} />} title={t('Body diagram')}>
           <Segmented
             className="seg-inline"
             options={[{ value: 'male', label: t('Male') }, { value: 'female', label: t('Female') }]}
@@ -301,7 +304,7 @@ export function SettingsLookPage({ S, update, user }) {
             onChange={v => update(s => { s.body = v })}
           />
         </Row>
-        <Row icon="figureStrength" iconTint="var(--teal)" title={t('Exercise drawings')}
+        <Row iconNode={<SettingsIllustration name="exercise-art" size={34} />} title={t('Exercise drawings')}
           subtitle={t('Where an exercise is drawn on both figures. Your workouts stay exactly as they are.')}>
           <Segmented
             className="seg-inline"
@@ -314,21 +317,20 @@ export function SettingsLookPage({ S, update, user }) {
 
       {/* Home Screen Cards */}
       <Section title={t('On Home')}>
-        <Row icon="qr" iconTint="var(--blue)" title={t('Gym check-in')}
+        <Row iconNode={<SettingsIllustration name="gym-check-in" size={34} />} title={t('Gym check-in')}
           subtitle={t('Show a card on Home with your membership QR codes.')}>
           <Switch checked={S.checkIn !== false} onChange={v => update(s => { s.checkIn = v })} />
         </Row>
-        <Row icon="scale" iconTint="var(--green)" title={t('Body weight')}
+        <Row iconNode={<SettingsIllustration name="scale" size={34} />} title={t('Body weight')}
           subtitle={t('Show the body weight card on Home.')}>
           <Switch checked={S.showWeightCard !== false} onChange={v => update(s => { s.showWeightCard = v })} />
         </Row>
-        {!DEMO && <Row icon="cloud" iconTint="var(--blue)" title={t('Show connection status')}
+        {!DEMO && <Row iconNode={<SettingsIllustration name="cloud-sync" size={34} />} title={t('Show connection status')}
           subtitle={t('Off: the bar at the top is hidden. A dot on Home still warns when syncing is stuck.')}>
           <Switch checked={S.connStatus !== false} onChange={v => update(s => { s.connStatus = v; if (v) s.connLocal = true })} />
         </Row>}
         <SelectRow
-          icon="trophy"
-          iconTint="var(--blue)"
+          iconNode={<SettingsIllustration name="challenges" size={34} />}
           title={lang === 'fa' ? 'نمایش چالش‌های ۳۰ روزه' : '30-day challenges visibility'}
           subtitle={lang === 'fa' ? 'انتخاب مشتریان مجاز برای مشاهده در صفحه امروز' : 'Choose which audience sees this on Home'}
           value={getHomeSectionAudience(S, 'thirtyDayChallenges')}
@@ -341,8 +343,7 @@ export function SettingsLookPage({ S, update, user }) {
           }))}
         />
         <SelectRow
-          icon="video"
-          iconTint="var(--blue)"
+          iconNode={<SettingsIllustration name="courses" size={34} />}
           title={lang === 'fa' ? 'نمایش دوره‌های ویدیویی' : 'Video courses visibility'}
           subtitle={lang === 'fa' ? 'انتخاب مشتریان مجاز برای مشاهده در صفحه امروز' : 'Choose which audience sees this on Home'}
           value={getHomeSectionAudience(S, 'videoCourses')}
@@ -374,193 +375,116 @@ export function SettingsAboutPage({
   const openLink = url => { try { window.open(url, '_blank', 'noopener') } catch { /* popup blocked */ } }
 
   return <>
-    <div
-      className="mb-5 p-5 sm:p-6 rounded-3xl relative overflow-hidden transition-all text-center"
-      style={{
-        background: 'linear-gradient(180deg, rgba(var(--acc-rgb, 99, 102, 241), 0.10) 0%, rgba(var(--acc-rgb, 99, 102, 241), 0.03) 45%, var(--surface) 100%)',
-        border: '1px solid rgba(var(--acc-rgb, 99, 102, 241), 0.18)',
-        boxShadow: '0 12px 30px -18px rgba(var(--acc-rgb, 99, 102, 241), 0.45)',
-      }}
-    >
-      <div
-        className="absolute -top-12 -right-12 w-36 h-36 rounded-full pointer-events-none opacity-20 blur-2xl"
-        style={{ background: 'var(--acc)' }}
-      />
+    <div className="about-hero">
+      <div className="about-hero-mark">
+        <SettingsIllustration name="mascot" size={66} />
+        <span className="about-hero-badge">
+          <img src="/biopod_mark.svg" alt={t("BioPad mark")} width={22} height={22} />
+        </span>
+      </div>
 
-      <div className="relative z-10 flex flex-col items-center">
-        <div
-          className="w-[76px] h-[76px] rounded-[22px] flex items-center justify-center mb-3.5"
-          style={{
-            background: '#fff',
-            border: '1px solid rgba(21, 93, 252, 0.14)',
-            boxShadow: '0 12px 26px -14px rgba(21, 93, 252, 0.55)',
-          }}
-        >
-          <img src="/biopod_mark.svg" alt={t("BioPad mark")} width={48} height={48} />
+      <h2>{t("BioPad")}</h2>
+      <p>
+        {isFa
+          ? 'سامانه هوشمند تمرین، پایش بیومتریک و فیزیولوژی ورزشی'
+          : 'Smart Athletic Performance & Biometric Monitoring System'}
+      </p>
+
+      <div className="about-hero-stats">
+        <div className="about-hero-stat">
+          <strong dir="ltr">{isFa ? toPersianDigits(__APP_VERSION__) : `v${__APP_VERSION__}`}</strong>
+          <span>{isFa ? 'نسخه' : 'Version'}</span>
         </div>
-
-        <h2 className="text-xl sm:text-2xl font-black tracking-tight text-[var(--label-1)] mb-1">
-          {t("BioPad")}
-        </h2>
-
-        <p className="text-[12.5px] text-[var(--label-2)] max-w-xs font-medium leading-relaxed mb-3.5">
-          {isFa
-            ? 'سامانه هوشمند تمرین، پایش بیومتریک و فیزیولوژی ورزشی'
-            : 'Smart Athletic Performance & Biometric Monitoring System'}
-        </p>
-
-        <div className="flex flex-wrap items-center justify-center gap-2">
-          <span
-            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold"
-            style={{
-              background: 'rgba(var(--acc-rgb, 99, 102, 241), 0.12)',
-              color: 'var(--acc)',
-              border: '1px solid rgba(var(--acc-rgb, 99, 102, 241), 0.25)',
-            }}
-          >
-            <span>{isFa ? `نسخه ${toPersianDigits(__APP_VERSION__)}` : `v${__APP_VERSION__}`}</span>
-          </span>
-
-          <span
-            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold"
-            style={{
-              background: 'rgba(16, 185, 129, 0.12)',
-              color: 'rgb(5, 150, 105)',
-              border: '1px solid rgba(16, 185, 129, 0.25)',
-            }}
-          >
-            <span className="w-1.5 h-1.5 rounded-full" style={{ background: 'rgb(16, 185, 129)' }} />
-            <span>{t("Active & Stable")}</span>
-          </span>
+        <div className="about-hero-stat">
+          <strong><span className="about-hero-dot" />{isFa ? 'پایدار' : 'Stable'}</strong>
+          <span>{isFa ? 'وضعیت' : 'Status'}</span>
+        </div>
+        <div className="about-hero-stat">
+          <strong dir="ltr">AGPL v3</strong>
+          <span>{isFa ? 'مجوز' : 'License'}</span>
         </div>
       </div>
     </div>
 
-    <div className="grid grid-cols-2 gap-2.5 mb-5">
+    <div className="about-features">
       {[
-        {
-          icon: 'sparkles',
-          tint: 'var(--acc)',
-          title: t("AI Coaching"),
-          desc: t("Adaptive guidance & feedback"),
-        },
-        {
-          icon: 'chartLine',
-          tint: 'var(--blue)',
-          title: t("Biometrics"),
-          desc: t("Volume & muscle progression"),
-        },
-        {
-          icon: 'flame',
-          tint: 'var(--orange)',
-          title: t("Nutrition"),
-          desc: t("Live macros & metabolic balance"),
-        },
-        {
-          icon: 'shield',
-          tint: 'var(--green)',
-          title: t("Privacy First"),
-          desc: t("Local-first encrypted data"),
-        },
-      ].map((item, idx) => (
-        <div
-          key={idx}
-          className="p-3.5 rounded-2xl flex flex-col justify-between transition-all border"
-          style={{
-            background: 'var(--surface)',
-            borderColor: 'var(--border)',
-          }}
-        >
-          <div
-            className="w-8 h-8 rounded-xl flex items-center justify-center mb-2"
-            style={{
-              background: `color-mix(in srgb, ${item.tint} 14%, transparent)`,
-              color: item.tint,
-            }}
-          >
-            <Icon name={item.icon} style={{ fontSize: 17 }} />
-          </div>
-          <div>
-            <div className="text-[12.5px] font-bold text-[var(--label-1)] mb-0.5">{item.title}</div>
-            <div className="text-[10.5px] text-[var(--label-3)] leading-snug font-medium">{item.desc}</div>
-          </div>
+        { art: 'coach', tint: '#6366f1', title: t("AI Coaching"), desc: t("Adaptive guidance & feedback") },
+        { art: 'heart', tint: '#f43f5e', title: t("Biometrics"), desc: t("Volume & muscle progression") },
+        { art: 'macros', tint: '#f97316', title: t("Nutrition"), desc: t("Live macros & metabolic balance") },
+        { art: 'shield', tint: '#10b981', title: t("Privacy First"), desc: t("Local-first encrypted data") },
+      ].map(item => (
+        <div key={item.art} className="about-feature" style={{ '--tile': item.tint }}>
+          <img src={`${import.meta.env.BASE_URL}img/settings-3d/${item.art}.webp`} alt="" width={44} height={44} decoding="async" />
+          <b>{item.title}</b>
+          <small>{item.desc}</small>
         </div>
       ))}
     </div>
-
-    <Section
-      title={t("Contact & support")}
-      footer={isFa
-        ? 'معرفی کامل بیوپاد، آموزش‌ها و پشتیبانی از این راه‌ها در دسترس است.'
-        : 'Product updates, guides and support are available through these channels.'}>
-      <Row icon="globe" iconTint="var(--blue)"
-        title={t("Website")}
-        subtitle="biopad.vercel.app"
-        accessory="chevron"
-        onClick={() => openLink('https://biopad.vercel.app/fa')} />
-      <Row icon="instagram" iconTint="var(--pink)"
-        title={t("Instagram")}
-        subtitle={<span dir="ltr">@biopadto</span>}
-        accessory="chevron"
-        onClick={() => openLink('https://instagram.com/biopadto')} />
-      <Row icon="telegram" iconTint="var(--teal)"
-        title={t("Telegram support")}
-        subtitle={<span dir="ltr">@biopadsuport_bot</span>}
-        accessory="chevron"
-        onClick={() => openLink('https://t.me/biopadsuport_bot')} />
-    </Section>
 
     <Section
       title={t("Updates")}
       footer={isFa
         ? 'به‌روزرسانی‌های بیوپاد به صورت خودکار یا از این بخش قابل بررسی و دریافت است.'
         : (MOBILE ? (android ? t('Releases are checked on gitlab.com. The download is verified against its checksum before the installer opens.') : null) : t('The web app updates together with your server. The Android app installs its own updates from here.'))}>
-      <Row icon="info" iconTint="var(--grey)" title={t('Version')} value={(isFa ? '' : 'v') + (isFa ? toPersianDigits(__APP_VERSION__) : __APP_VERSION__)} />
+      <Row iconNode={<SettingsIllustration name="about" size={34} />} title={t('Version')} value={(isFa ? '' : 'v') + (isFa ? toPersianDigits(__APP_VERSION__) : __APP_VERSION__)} />
       <Row
-        icon="sparkles"
-        iconTint="var(--acc)"
+        iconNode={<SettingsIllustration name="history" size={34} />}
         title={t("What's New in this Version")}
         subtitle={t("See latest updates and upcoming roadmap")}
         accessory="chevron"
         onClick={() => setShowChangelogModal(true)}
       />
       {MOBILE
-        ? android && <Row icon="download" iconTint="var(--green)"
+        ? android && <Row iconNode={<SettingsIllustration name="updates" size={34} />}
             title={updateInfo?.hasUpdate ? (isFa ? `به‌روزرسانی به بیوپاد v${toPersianDigits(updateInfo.latestVersion)}` : t('Update to openGym v{0}', updateInfo.latestVersion)) : t('Check for updates')}
             subtitle={checking ? t('Checking…') : (isFa ? `نسخه فعلی شما v${toPersianDigits(__APP_VERSION__)}` : t('You have v{0}', __APP_VERSION__))}
             accessory="chevron"
             onClick={() => (updateInfo?.hasUpdate ? onUpdateRowClick() : checkNow())} />
-        : (!isFa && <Row icon="download" iconTint="var(--green)" title={t('Get the Android app')}
+        : (!isFa && <Row iconNode={<SettingsIllustration name="app-transfer" size={34} />} title={t('Get the Android app')}
             subtitle={t('Download the APK from opengym.ch')} accessory="chevron"
             onClick={() => window.open('https://opengym.ch/#download', '_blank', 'noopener')} />)}
     </Section>
 
     {!MOBILE && !standalone() && <Section title={t('Tip')}>
-      <Row icon="share" iconTint="var(--blue)"
+      <Row iconNode={<SettingsIllustration name="devices" size={34} />}
         title={IS_ANDROID ? t('In Chrome: ⋮ menu → Add to Home screen') : t('In Safari: Share → Add to Home Screen')}
-        subtitle={(t("to install openGym as a full-screen app.")) + ' ' + (user ? (t("Your data syncs with your profile. Sign in anywhere and it’s there.")) : (t("Guest data stays on this device, so export a backup now and then!")))} />
+        subtitle={t("to install openGym as a full-screen app.")} />
     </Section>}
 
-    <div
-      className="mt-6 mb-4 p-4 rounded-2xl text-center border"
-      style={{
-        background: 'var(--surface-2, rgba(0,0,0,0.02))',
-        borderColor: 'var(--border)',
-      }}
-    >
-      <div className="text-[11.5px] text-[var(--label-2)] leading-relaxed font-medium mb-2">
+    <h3 className="about-contact-title">{t("Contact & support")}</h3>
+    <div className="about-contact">
+      {[
+        { icon: 'globe', tint: '#2563eb', title: t("Website"), sub: 'biopad.vercel.app', url: 'https://biopad.vercel.app/fa' },
+        { icon: 'instagram', tint: '#db2777', title: t("Instagram"), sub: '@biopadto', url: 'https://instagram.com/biopadto' },
+        { icon: 'telegram', tint: '#0891b2', title: t("Telegram support"), sub: '@biopadsuport_bot', url: 'https://t.me/biopadsuport_bot' },
+      ].map(c => (
+        <button key={c.icon} type="button" className="about-contact-chip" style={{ '--tile': c.tint }} onClick={() => openLink(c.url)}>
+          <span className="about-contact-glyph"><Icon name={c.icon} style={{ fontSize: 20 }} /></span>
+          <b>{c.title}</b>
+          <small dir="ltr">{c.sub}</small>
+        </button>
+      ))}
+    </div>
+    <p className="about-contact-footer">
+      {isFa
+        ? 'معرفی کامل بیوپاد، آموزش‌ها و پشتیبانی از این راه‌ها در دسترس است.'
+        : 'Product updates, guides and support are available through these channels.'}
+    </p>
+
+    <div className="about-disclaimer">
+      <SettingsIllustration name="first-aid" size={40} />
+      <p>
         {isFa
           ? 'بیوپاد ابزار پایش سلامت و عملکرد ورزشی است و جایگزین توصیه‌ی مستقیم پزشک نیست.'
           : 'BioPad is an athletic performance & wellness monitoring tool and does not replace medical advice.'}
-      </div>
-      <div className="text-[11px] text-[var(--label-3)] leading-relaxed">
-        <span className="font-bold text-[var(--label-2)]">{t("BioPad")}</span> v{__APP_VERSION__}
-        <br />
-        {t("free & open source (AGPL v3)")}
-        <div className="mt-1 opacity-70">
-          Exercise media © Aliaksandr Makatserchyk, Gym visual.
-        </div>
-      </div>
+      </p>
+    </div>
+
+    <div className="about-footer">
+      <b>{t("BioPad")}</b> v{__APP_VERSION__}
+      <br />
+      {t("free & open source (AGPL v3)")}
+      <div style={{ opacity: 0.7 }}>Exercise media © Aliaksandr Makatserchyk, Gym visual.</div>
     </div>
 
     {showChangelogModal && (

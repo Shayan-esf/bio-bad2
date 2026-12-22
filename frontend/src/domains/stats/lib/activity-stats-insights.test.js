@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   getActivityStatInsight,
+  getConsistencyCardInsight,
   MASCOT_STATES,
   ACTIVITY_STAT_KEYS,
 } from './activity-stats-insights.js'
@@ -88,5 +89,130 @@ describe('activity-stats-insights', () => {
       expect(res.summary).toBeTruthy()
       expect(res.chips).toHaveLength(2)
     }
+  })
+})
+
+describe('getConsistencyCardInsight', () => {
+  const DAY = 86400000
+  const NOW = new Date('2026-12-22T12:00:00Z').getTime()
+  const textOf = (res) => res.parts.map((p) => p.text).join('')
+
+  it('returns empty insight when there are no workouts', () => {
+    const res = getConsistencyCardInsight({ workouts: [], isFa: true })
+    expect(res.id).toBe('empty')
+    expect(textOf(res)).toContain('اولین تمرین')
+    expect(res.parts.some((p) => p.bold)).toBe(true)
+  })
+
+  it('detects extended inactivity gap (>= 14 days)', () => {
+    const res = getConsistencyCardInsight({
+      workouts: [{ start: NOW - 18 * DAY }],
+      streakData: { daysSinceLastWorkout: 18, doneThisWeek: 0 },
+      weeklyTarget: 4,
+      nowMs: NOW,
+      isFa: true,
+    })
+    expect(res.id).toBe('long_gap')
+    expect(textOf(res)).toContain('۱۸ روز')
+  })
+
+  it('warns when an active streak is at risk after >= 5 days without training', () => {
+    const res = getConsistencyCardInsight({
+      workouts: [{ start: NOW - 6 * DAY }],
+      streakData: { daysSinceLastWorkout: 6, streakWeeks: 4, doneThisWeek: 2 },
+      weeklyTarget: 3,
+      nowMs: NOW,
+      isFa: true,
+    })
+    expect(res.id).toBe('streak_at_risk')
+    expect(textOf(res)).toContain('۶ روز')
+    expect(textOf(res)).toContain('۴ هفته‌ای')
+    expect(textOf(res)).toContain('فقط ۱ جلسه')
+  })
+
+  it('celebrates strong streak with high adherence', () => {
+    const res = getConsistencyCardInsight({
+      workouts: [{ start: NOW - DAY }],
+      adherence: { score: 88, done: 14, target: 16, weeklyAvg: 3.5 },
+      streakData: { daysSinceLastWorkout: 1, streakWeeks: 5, doneThisWeek: 2 },
+      weeklyTarget: 4,
+      nowMs: NOW,
+      isFa: true,
+    })
+    expect(res.id).toBe('strong_streak')
+    expect(res.tone).toBe('emerald')
+    expect(textOf(res)).toContain('۵ هفته پیوستگی')
+    expect(textOf(res)).toContain('۸۸٪')
+  })
+
+  it('shows weekly target complete when doneThisWeek >= weeklyTarget', () => {
+    const res = getConsistencyCardInsight({
+      workouts: [{ start: NOW - DAY }],
+      adherence: { score: 63, done: 10, target: 16, weeklyAvg: 2.5 },
+      streakData: { daysSinceLastWorkout: 1, streakWeeks: 1, doneThisWeek: 4, isThisWeekDone: true },
+      weeklyTarget: 4,
+      nowMs: NOW,
+      isFa: true,
+    })
+    expect(res.id).toBe('week_complete')
+    expect(textOf(res)).toContain('۴ از ۴ جلسه')
+  })
+
+  it('highlights when only 1 session remains for the week', () => {
+    const res = getConsistencyCardInsight({
+      workouts: [{ start: NOW - DAY }],
+      adherence: { score: 56, done: 9, target: 16, weeklyAvg: 2.3 },
+      streakData: { daysSinceLastWorkout: 1, streakWeeks: 1, doneThisWeek: 3 },
+      weeklyTarget: 4,
+      nowMs: NOW,
+      isFa: true,
+    })
+    expect(res.id).toBe('one_left_this_week')
+    expect(textOf(res)).toContain('۱ جلسه دیگر')
+    expect(textOf(res)).toContain('۳ از ۴')
+  })
+
+  it('detects upward 14-day momentum', () => {
+    const workouts = [
+      { start: NOW - 1 * DAY },
+      { start: NOW - 3 * DAY },
+      { start: NOW - 6 * DAY },
+      { start: NOW - 9 * DAY },
+      { start: NOW - 20 * DAY },
+    ]
+    const res = getConsistencyCardInsight({
+      workouts,
+      adherence: { score: 31, done: 5, target: 16, weeklyAvg: 1.3 },
+      streakData: { daysSinceLastWorkout: 1, streakWeeks: 0, doneThisWeek: 1 },
+      weeklyTarget: 4,
+      nowMs: NOW,
+      isFa: true,
+    })
+    expect(res.id).toBe('momentum_up')
+    expect(res.tone).toBe('emerald')
+    expect(textOf(res)).toContain('۴ تمرین در ۲ هفته اخیر')
+    expect(textOf(res)).toContain('+۳')
+  })
+
+  it('reports low 28-day adherence with exact session counts and weekly avg', () => {
+    const workouts = [
+      { start: NOW - 2 * DAY },
+      { start: NOW - 8 * DAY },
+      { start: NOW - 16 * DAY },
+      { start: NOW - 22 * DAY },
+      { start: NOW - 25 * DAY },
+    ]
+    const res = getConsistencyCardInsight({
+      workouts,
+      adherence: { score: 31, done: 5, target: 16, weeklyAvg: 1.3 },
+      streakData: { daysSinceLastWorkout: 2, streakWeeks: 0, doneThisWeek: 1 },
+      weeklyTarget: 4,
+      nowMs: NOW,
+      isFa: true,
+    })
+    expect(res.id).toBe('low_adherence')
+    expect(textOf(res)).toContain('۵ از ۱۶ جلسه')
+    expect(textOf(res)).toContain('۳۱٪')
+    expect(textOf(res)).toContain('۱.۳')
   })
 })

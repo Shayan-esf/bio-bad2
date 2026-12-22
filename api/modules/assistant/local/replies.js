@@ -10,6 +10,7 @@ import { trainingIntents } from './training-intents.js';
 import { recoveryIntents } from './recovery-intents.js';
 import { bodyIntents } from './body-intents.js';
 import { nutritionIntents } from './nutrition-intents.js';
+import { searchSportsScienceKB } from '../rag/sports-science-kb.js';
 
 /**
  * Intelligent Local Sports & Biometric Reasoning Engine
@@ -46,6 +47,29 @@ export function generateLocalAssistantResponse(message, context = {}) {
         'تحلیل ریکاوری و خواب'
       ],
       action: null
+    };
+  }
+
+  // 6. Instant zero-token evidence-based answer from the Sports Science KB
+  const kbMatches = searchSportsScienceKB(message, { limit: 2 });
+  if (kbMatches.length > 0 && kbMatches[0].score >= 3) {
+    const primary = kbMatches[0];
+    const replyLines = kbMatches.map(e => (
+      `• **${e.titleFa}** *(شواهد: ${e.evidenceLevel === 'strong' ? 'قوی' : 'متوسط'})*\n` +
+      `${e.summaryFa}\n` +
+      `_منبع: ${e.citation}_`
+    ));
+    return {
+      reply: replyLines.join('\n\n'),
+      source: 'sports-science-kb',
+      citations: kbMatches.map(e => ({ id: e.id, titleFa: e.titleFa, citation: e.citation, evidenceLevel: e.evidenceLevel })),
+      metrics: [{ label: 'سطح شواهد', value: primary.evidenceLevel === 'strong' ? 'قوی' : 'متوسط' }],
+      suggestions: [
+        'حجم هفتگی مناسب هایپرتروفی',
+        'دوز و زمان مصرف کراتین',
+        'زمان مصرف کافئین قبل از تمرین',
+      ],
+      action: { label: 'مشاهده مقالات علمی', route: '/articles' },
     };
   }
 

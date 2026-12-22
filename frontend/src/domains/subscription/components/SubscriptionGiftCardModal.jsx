@@ -1,6 +1,7 @@
 import { t } from '@shared/lib/i18n/i18n.js'
 import { useEffect, useState } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
+import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
 
 // Gift card redemption. The form owns only the draft code and the busy flag; the
 // redemption itself (API call, invoice, store update) stays in the view.
@@ -48,7 +49,7 @@ export default function SubscriptionGiftCardModal({ open, isFa, onClose, onApply
         <div className="mb-4 flex items-start justify-between gap-3">
           <div className="flex min-w-0 items-center gap-2.5">
             <span className="grid h-10 w-10 flex-none place-items-center rounded-xl bg-violet-500/10 text-violet-600 dark:text-violet-400">
-              <Icon name="gift" className="text-[19px]" />
+              <IllustratedIcon name="subscriptionGift" size={29} />
             </span>
             <div className="min-w-0">
               <h3 id="gift-card-title" className="text-[15px] font-extrabold text-[var(--label)]">

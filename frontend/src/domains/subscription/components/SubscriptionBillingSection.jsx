@@ -1,5 +1,6 @@
 import { t } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
+import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
 import { Section, Switch } from '@shared/ui/controls.jsx'
 
 // Two payment routes, side by side, then the reminder switch: the section reads as one
@@ -37,7 +38,7 @@ export default function SubscriptionBillingSection({
         <button type="button" onClick={onOpenReceipt} className={TILE}>
           <span className="flex w-full items-center justify-between">
             <span className={`${BADGE} bg-sky-500/10 text-sky-600 dark:text-sky-400`}>
-              <Icon name="camera" className="text-[17px]" />
+              <IllustratedIcon name="billingReceipt" size={25} />
             </span>
             <Icon name={chevron} className="text-[12px] text-[var(--label-3)]" />
           </span>
@@ -61,7 +62,7 @@ export default function SubscriptionBillingSection({
         <button type="button" onClick={onOpenGiftCard} className={TILE}>
           <span className="flex w-full items-center justify-between">
             <span className={`${BADGE} bg-violet-500/10 text-violet-600 dark:text-violet-400`}>
-              <Icon name="gift" className="text-[17px]" />
+              <IllustratedIcon name="subscriptionGift" size={25} />
             </span>
             <Icon name={chevron} className="text-[12px] text-[var(--label-3)]" />
           </span>
@@ -76,7 +77,7 @@ export default function SubscriptionBillingSection({
 
       <div className="flex items-center gap-3 border-t border-[var(--sep)] px-4 py-3">
         <span className={`${BADGE} bg-[var(--surface-2)] text-[var(--label-2)]`}>
-          <Icon name="bell" className="text-[16px]" />
+          <IllustratedIcon name="bell" size={23} />
         </span>
 
         <span className="min-w-0 flex-1">

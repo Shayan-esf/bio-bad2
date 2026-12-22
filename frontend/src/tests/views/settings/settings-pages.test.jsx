@@ -98,12 +98,12 @@ describe('the root', () => {
     expect(rowTitled('About & updates').querySelector('.lrow-v').textContent).toMatch(/^v\d|^vtest/)
   })
 
-  it('renders title and Home back button in a unified single row header', () => {
+  it('renders title and Home back button in a unified PageHeader', () => {
     mount()
-    const hdr = host.querySelector('.sp-root-header')
+    const hdr = host.querySelector('.page-header-shell')
     expect(hdr).toBeTruthy()
-    expect(hdr.querySelector('.sp-root-title').textContent).toBe('Settings')
-    expect(hdr.querySelector('.sp-back').textContent).toBe('Home')
+    expect(hdr.querySelector('.page-header-title').textContent).toBe('Settings')
+    expect(hdr.querySelector('.page-header-back-btn').getAttribute('aria-label')).toBe('Home')
   })
 
   it('marks the page rows so a long preview wraps instead of losing its second half', () => {
@@ -319,12 +319,11 @@ describe('the pages', () => {
 
   it('a sub-page names where back goes; Fine-tuning goes back to Workout', () => {
     mount('alerts')
-    expect(host.querySelector('.sp-back').textContent).toBe('Settings')
-    expect(host.querySelector('.sp-back').hasAttribute('aria-label')).toBe(false)   // its name is the word it shows
-    expect(host.querySelector('.sp-title').textContent).toBe('Timer alerts')
+    expect(host.querySelector('.page-header-back-btn').getAttribute('aria-label')).toBe('Settings')
+    expect(host.querySelector('.page-header-title').textContent).toBe('Timer alerts')
     mount('advanced')
-    expect(host.querySelector('.sp-back').textContent).toBe('Workout')
-    act(() => host.querySelector('.sp-back').click())
+    expect(host.querySelector('.page-header-back-btn').getAttribute('aria-label')).toBe('Workout')
+    act(() => host.querySelector('.page-header-back-btn').click())
     expect(mocks.navs.at(-1)).toEqual(['/settings/workout', { replace: true }])
   })
 

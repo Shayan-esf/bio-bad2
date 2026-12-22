@@ -108,8 +108,8 @@ export default function HeroActions({
         onClick={handlePrimaryClick}
         className={`flex h-12 min-w-0 flex-1 cursor-pointer items-center justify-center gap-2 rounded-full border-0 px-5 text-sm font-black transition-all duration-200 active:scale-[0.98] ${
           isPrimarySolid
-            ? 'bg-[var(--primary-action)] text-[var(--on-primary)] shadow-sm hover:opacity-90'
-            : 'bg-[var(--surface-2)] text-[var(--label)] shadow-2xs hover:bg-[var(--surface-3)]'
+            ? 'workout-hero-primary-btn bg-[var(--primary-action)] text-[var(--on-primary)] hover:opacity-90'
+            : 'workout-hero-secondary-btn'
         }`}
       >
         <Icon name={primaryIcon} style={{ fontSize: 16 }} />
@@ -122,7 +122,7 @@ export default function HeroActions({
           onClick={handleSecondaryClick}
           aria-label={secondaryLabel}
           title={secondaryLabel}
-          className="grid h-12 w-12 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-black/[0.06] text-[var(--label)] transition-all duration-150 hover:bg-black/[0.1] active:scale-95 dark:bg-white/[0.07] dark:hover:bg-white/[0.12]"
+          className="workout-hero-secondary-btn grid h-12 w-12 shrink-0 cursor-pointer place-items-center rounded-full"
         >
           <Icon name={secondaryIcon} style={{ fontSize: 17 }} />
         </button>

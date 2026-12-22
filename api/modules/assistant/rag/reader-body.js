@@ -151,6 +151,15 @@ export function summarizeCircadianAndSleep(profile, clientContext, state) {
   };
 
   const sleepExtras = [];
+  const userAge = Number(clientContext?.userProfile?.age || profile?.age);
+  const userSex = String(clientContext?.userProfile?.gender || profile?.sex || profile?.gender || '').toLowerCase();
+  if (Number.isFinite(userAge) && userAge > 0) {
+    const isFemale = ['female', 'f', 'woman', 'زن'].includes(userSex);
+    const sleepRange = userAge < 18 ? '۸ تا ۱۰' : userAge >= 65 ? '۷ تا ۸' : '۷ تا ۹';
+    const hrvMedian = userAge < 26 ? (isFemale ? 65 : 64) : userAge < 40 ? (isFemale ? 55 : 54) : userAge < 55 ? (isFemale ? 44 : 43) : (isFemale ? 35 : 34);
+    const rhrGood = isFemale ? 67 : 65;
+    sleepExtras.push(`هنجار هم‌سن (${userAge} سال، ${isFemale ? 'بانوان' : 'آقایان'}): خواب توصیه‌شده ${sleepRange} ساعت | میانه HRV حدود ${hrvMedian}ms | RHR خوب ≤ ${rhrGood} bpm (قضاوت ریکاوری نسبت به این بازه انجام شود)`);
+  }
   if (clientContext?.sleepQuality) sleepExtras.push(`کیفیت خواب دیشب: ${clientContext.sleepQuality}`);
   if (clientContext?.sleepAvg7dHours != null) sleepExtras.push(`میانگین خواب ۷ روز اخیر: ${clientContext.sleepAvg7dHours} ساعت`);
   if (clientContext?.deepSleepMinutes != null || clientContext?.remSleepMinutes != null) {

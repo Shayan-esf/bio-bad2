@@ -110,12 +110,9 @@ export default function CalorieSettingsTab({
       {/* Cross-Module Auto-Sync Preferences */}
       {onToggleSyncPref && (
         <section className="card flex flex-col gap-2.5 p-4 sm:p-5" aria-label="همگام‌سازی با سایر بخش‌ها">
-          <header className="flex items-start gap-2.5">
+          <header className="flex items-center gap-2.5">
             <CardIcon name="sparkles" tone="emerald" size="sm" />
-            <div className="min-w-0">
-              <h3 className="m-0 text-sm font-black text-(--label)">همگام‌سازی خودکار با سایر بخش‌ها</h3>
-              <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">انتخاب کنید کدام بخش‌ها در کالری، ماکرو و هشدارها لحاظ شوند</p>
-            </div>
+            <h3 className="m-0 text-[18px] font-extrabold text-(--label)">همگام‌سازی خودکار با سایر بخش‌ها</h3>
           </header>
 
           <div className="space-y-2">
@@ -240,12 +237,9 @@ export default function CalorieSettingsTab({
 
       {goalMode === 'manual' ? (
         <section className="card flex flex-col gap-3 p-4 sm:p-5" aria-label="تنظیم دستی کالری و ماکرو">
-          <header className="flex items-start gap-2.5">
+          <header className="flex items-center gap-2.5">
             <CardIcon name="sliders" tone="emerald" size="sm" />
-            <div className="min-w-0">
-              <h3 className="m-0 text-sm font-black text-(--label)">تنظیم دستی کالری و ماکرو</h3>
-              <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">اعداد دقیق برنامه غذایی یا تجویز پزشک/مربی را وارد کنید</p>
-            </div>
+            <h3 className="m-0 text-[18px] font-extrabold text-(--label)">تنظیم دستی کالری و ماکرو</h3>
           </header>
 
           <label className="block">
@@ -287,12 +281,9 @@ export default function CalorieSettingsTab({
         <>
           {/* 1. Body Profile */}
           <section className="card flex flex-col gap-3 p-4 sm:p-5">
-            <header className="flex items-start gap-2.5">
+            <header className="flex items-center gap-2.5">
               <CardIcon name="sliders" tone="emerald" size="sm" />
-              <div className="min-w-0">
-                <h3 className="m-0 text-sm font-black text-(--label)">مشخصات بدنی</h3>
-                <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">مبنای محاسبه متابولیسم پایه (BMR)</p>
-              </div>
+              <h3 className="m-0 text-[18px] font-extrabold text-(--label)">مشخصات بدنی</h3>
             </header>
 
             <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-(--surface-2) p-1">
@@ -343,12 +334,9 @@ export default function CalorieSettingsTab({
 
           {/* 2. Activity Level */}
           <section className="card flex flex-col gap-3 p-4 sm:p-5">
-            <header className="flex items-start gap-2.5">
+            <header className="flex items-center gap-2.5">
               <CardIcon name="bolt" tone="emerald" size="sm" />
-              <div className="min-w-0">
-                <h3 className="m-0 text-sm font-black text-(--label)">سطح فعالیت هفتگی</h3>
-                <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">ضریب مصرف انرژی روزانه (TDEE)</p>
-              </div>
+              <h3 className="m-0 text-[18px] font-extrabold text-(--label)">سطح فعالیت هفتگی</h3>
             </header>
 
             <div className="space-y-1.5">
@@ -380,12 +368,9 @@ export default function CalorieSettingsTab({
 
           {/* 3. Weight Goal */}
           <section className="card flex flex-col gap-3 p-4 sm:p-5">
-            <header className="flex items-start gap-2.5">
+            <header className="flex items-center gap-2.5">
               <CardIcon name="target" tone="emerald" size="sm" />
-              <div className="min-w-0">
-                <h3 className="m-0 text-sm font-black text-(--label)">هدف وزنی</h3>
-                <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">میزان کسری یا مازاد کالری روزانه</p>
-              </div>
+              <h3 className="m-0 text-[18px] font-extrabold text-(--label)">هدف وزنی</h3>
             </header>
 
             <div className="grid grid-cols-2 gap-2">
@@ -417,12 +402,9 @@ export default function CalorieSettingsTab({
 
           {/* 4. Macro Split */}
           <section className="card flex flex-col gap-3 p-4 sm:p-5">
-            <header className="flex items-start gap-2.5">
+            <header className="flex items-center gap-2.5">
               <CardIcon name="apple" tone="emerald" size="sm" />
-              <div className="min-w-0">
-                <h3 className="m-0 text-sm font-black text-(--label)">ترکیب درشت‌مغذی‌ها</h3>
-                <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">توزیع درصدی پروتئین، کربوهیدرات و چربی</p>
-              </div>
+              <h3 className="m-0 text-[18px] font-extrabold text-(--label)">ترکیب درشت‌مغذی‌ها</h3>
             </header>
 
             <div className="space-y-1.5">
@@ -457,12 +439,9 @@ export default function CalorieSettingsTab({
       {/* 5. Training vs Rest Day Calorie Cycling */}
       <section className="card flex flex-col gap-3 p-4 sm:p-5" aria-label="چرخه کالری روز تمرین">
         <div className="flex items-center justify-between gap-3">
-          <div className="flex min-w-0 items-start gap-2.5">
+          <div className="flex min-w-0 items-center gap-2.5">
             <CardIcon name="dumbbell" tone="emerald" size="sm" />
-            <div className="min-w-0">
-              <h3 className="m-0 text-sm font-black text-(--label)">چرخه کالری روز تمرین</h3>
-              <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">افزایش خودکار کالری در روزهایی که تمرین ثبت می‌کنید</p>
-            </div>
+            <h3 className="m-0 text-[18px] font-extrabold text-(--label)">چرخه کالری روز تمرین</h3>
           </div>
           <button
             type="button"
@@ -504,12 +483,9 @@ export default function CalorieSettingsTab({
 
       {/* 6. Fiber Goal & Meal Reminder */}
       <section className="card flex flex-col gap-3 p-4 sm:p-5" aria-label="فیبر و یادآور وعده‌ها">
-        <header className="flex items-start gap-2.5">
+        <header className="flex items-center gap-2.5">
           <CardIcon name="bell" tone="emerald" size="sm" />
-          <div className="min-w-0">
-            <h3 className="m-0 text-sm font-black text-(--label)">هدف فیبر و یادآور ثبت وعده</h3>
-            <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">همگام با بخش همیار تغذیه و GLP-1</p>
-          </div>
+          <h3 className="m-0 text-[18px] font-extrabold text-(--label)">هدف فیبر و یادآور ثبت وعده</h3>
         </header>
 
         <label className="flex items-center justify-between gap-3 rounded-xl bg-(--surface-2) px-3 py-2 text-xs font-bold">

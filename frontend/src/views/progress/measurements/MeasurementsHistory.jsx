@@ -11,7 +11,7 @@ export default function MeasurementsHistory({ available, recent, S, isFa, remove
   return (
     <>
     {!available.length && <div className="card card-spec-empty">
-      <div className="card-spec-empty-icon purple"><Icon name="ruler" /></div>
+      <div className="card-spec-empty-icon blue"><Icon name="ruler" /></div>
       <div className="card-spec-empty-title">{t('No measurements yet')}</div>
       <div className="card-spec-empty-sub">{t('Choose the measurements you want to track, then log your first check-in.')}</div>
       <Button icon="plus" onClick={manageMeasurementsSheet}>{t('Choose measurements')}</Button>
@@ -24,7 +24,7 @@ export default function MeasurementsHistory({ available, recent, S, isFa, remove
     {recent.length ? <div className="list">{recent.map(entry => {
       const count = MEASUREMENT_KEYS.filter(k => entry[k] != null).length + (entry.other || []).filter(o => o.value != null).length
       const previewFields = enabledMeasurementFields(S).map(f => ({ field: f, value: shownValue(entry, f, S.unit) })).filter(x => x.value != null).slice(0, 4)
-      return <div className="card purple measure-history" key={entry.d}>
+      return <div className="card blue measure-history" key={entry.d}>
         <div className="row between">
           <div>
             <b>{fmtDate(entry.d, true)}</b>
@@ -47,7 +47,7 @@ export default function MeasurementsHistory({ available, recent, S, isFa, remove
       </div>
     })}</div> : (
       <div className="card card-spec-empty" style={{ margin: '10px 0' }}>
-        <div className="card-spec-empty-icon purple"><Icon name="ruler" /></div>
+        <div className="card-spec-empty-icon blue"><Icon name="ruler" /></div>
         <div className="card-spec-empty-title">{t('No measurements yet')}</div>
         <div className="card-spec-empty-sub">{t('Fill only what you measured today. Empty fields stay empty.')}</div>
         <Button icon="plus" onClick={() => measurementLogSheet()}>{t('Log measurements')}</Button>

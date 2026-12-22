@@ -1,3 +1,6 @@
+import { keepUnknown, keepHeld } from './store/sync-stamps-keep.js';
+import { orderMoved, inOrderOf, stripBookkeepingContent as content } from './store/sync-stamps-order.js';
+export { orderMoved };
 // The server's half of the sync stamps. Hand-copied (not imported) from
 // frontend/src/lib/sync/sync-merge.js, like queue.js: the same rules on both sides, kept as a small
 // standalone module so it can be unit-tested without booting the server, and checked against the
@@ -333,30 +336,6 @@ function stampUnstamped(cur, next, sent, now, own = null) {
 }
 
 const ORDER_KEY = 'routineOrder';
-/** Whether two lists hold the routines both have in a different order (sync-merge.js orderMoved). */
-export function orderMoved(a, b) {
-  const ida = list(a).map(r => r?.id).filter(id => id != null), idb = list(b).map(r => r?.id).filter(id => id != null);
-  const inA = new Set(ida), inB = new Set(idb);
-  return JSON.stringify(ida.filter(id => inB.has(id))) !== JSON.stringify(idb.filter(id => inA.has(id)));
-}
-// `xs` with the routines `order` also has in its order, each other one after its nearest earlier
-// neighbour in `xs` (sync-merge.js unionByNeighbours).
-function inOrderOf(order, xs) {
-  const by = new Map(list(xs).filter(x => x?.id != null).map(x => [x.id, x]));
-  const out = list(order).filter(x => x?.id != null && by.has(x.id)).map(x => by.get(x.id));
-  const at = new Set(out.map(x => x.id));
-  let prev = null;
-  for (const x of list(xs)) {
-    if (x?.id == null) { out.push(x); continue; }
-    if (!at.has(x.id)) {
-      const i = prev == null ? -1 : out.findIndex(y => y?.id === prev);
-      out.splice(i + 1, 0, x);
-      at.add(x.id);
-    }
-    prev = x.id;
-  }
-  return out;
-}
 
 // Step 0, for a writer that does not stamp: what it left out because it does not know it comes
 // back from the stored copy. An app from before a field existed rebuilds what it edits from the
@@ -370,108 +349,12 @@ function inOrderOf(order, xs) {
 // is a removal and goes through; any other missing key is one it never knew and is put back.
 // A key put back that it had in fact cleared is one tap to clear again; a dropped one was lost.
 // API planners send back what they read, so for them this changes nothing.
-const V139_DROPS = {
-  state: new Set(['showRir']),
-  routines: new Set(['excludeFromProgression']),
-  'routines.ex': new Set(['id', 'sg', 'sets', 'min', 'speed', 'mode', 'sec', 'weight', 'level', 'bodyweight', 'prog',
-    'inc', 'deloadFactor', 'note', 'warmupSets', 'restSec', 'reps', 'side', 'repsMin', 'repsMax', 'intensifier']),
-  customEx: new Set(['media', 'url']),
-  equipProfiles: new Set(),
-  gymCards: new Set(),
-  workouts: new Set(['media', 'note', 'name', 'bw', 'prs', 'vol', 'routineIds']),
-  'workouts.entries': new Set(['sg', 'note', 'notePin', 'noProg', 'topW']),
-  'workouts.entries.sets': new Set(['w', 'r', 'sec', 'min', 'level', 'km', 'dist', 'speed', 'rir', 'rpe', 'planSec', 'note',
-    'done', 'weightOrigin', 'at', 'sides', 'type', 'drops', 'clusters', 'warmup']),
-};
-// The lists inside an entry that are walked too, and how their items are matched.
-const NESTED = { routines: ['ex'], workouts: ['entries'], 'workouts.entries': ['sets'] };
-// Server bookkeeping and the records merged on their own: never put back from the stored copy.
-const NOT_KEPT = new Set(['_rev', '_wid', '_wids', '_unstamped', '_prior', 'active', 'resetAt', 'resetIds', 'deleted', 'edited']);
-
-// `x` with every key of `old` it lacks and the writer cannot have dropped on purpose. Mutates `x`.
-function keepKeys(old, x, place) {
-  if (!isMap(old) || !isMap(x)) return;
-  const drops = V139_DROPS[place] || new Set();
-  for (const k of Object.keys(old)) {
-    if (k in x || drops.has(k) || ENTRY_META.has(k) || (place === 'state' && NOT_KEPT.has(k))) continue;
-    x[k] = clone(old[k]);
-  }
-  for (const f of NESTED[place] || []) {
-    const a = old[f], b = x[f];
-    if (!Array.isArray(a) || !Array.isArray(b)) continue;
-    for (const [o, n] of pairItems(a, b)) keepKeys(o, n, `${place}.${f}`);
-  }
-}
-// Which item of `a` each item of `b` is: by `id` when every id is there and once per list; with
-// ids that repeat (the same exercise twice in a routine), along the longest run of ids both lists
-// share in order, so an exercise added, taken out or moved leaves the others paired; without ids
-// (the sets of an exercise), by position only when the lists are as long as each other. Anything
-// else (a set taken out of the middle) is not guessed at.
-function pairItems(a, b) {
-  const ids = xs => xs.map(x => (isMap(x) ? x.id : undefined));
-  const ia = ids(a), ib = ids(b);
-  const unique = xs => xs.every(k => k != null) && new Set(xs).size === xs.length;
-  if (unique(ia) && unique(ib)) {
-    const by = new Map(a.map(x => [x.id, x]));
-    return b.filter(x => by.has(x.id)).map(x => [by.get(x.id), x]);
-  }
-  if (ia.every(k => k != null) && ib.every(k => k != null) && a.length * b.length <= 40000) {
-    const L = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0));
-    for (let i = a.length - 1; i >= 0; i--) {
-      for (let j = b.length - 1; j >= 0; j--) L[i][j] = same(ia[i], ib[j]) ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
-    }
-    const out = [];
-    for (let i = 0, j = 0; i < a.length && j < b.length;) {
-      if (same(ia[i], ib[j])) { out.push([a[i], b[j]]); i++; j++; } else if (L[i + 1][j] >= L[i][j + 1]) i++; else j++;
-    }
-    return out;
-  }
-  if (a.length !== b.length || ia.some((k, i) => k !== ib[i])) return [];
-  return b.map((x, i) => [a[i], x]);
-}
-/** Step 0 (above): put back into `next` what a writer that does not stamp left out of `cur`. */
-export function keepUnknown(cur, next) {
-  if (!isMap(cur) || !isMap(next)) return next;
-  keepKeys(cur, next, 'state');
-  for (const f of ENTRY_LISTS) {
-    if (!Array.isArray(cur[f]) || !Array.isArray(next[f])) continue;
-    const before = new Map(cur[f].filter(x => isMap(x) && x.id != null).map(x => [x.id, x]));
-    for (const x of next[f]) if (isMap(x) && x.id != null && before.has(x.id)) keepKeys(before.get(x.id), x, f);
-  }
-  return next;
-}
-
-// Step 3: an entry held while a removal on record says it was deleted after its last edit is
-// kept, and marked as added back.
-function keepHeld(next, now) {
-  const del = next.deleted;
-  if (!isMap(del)) return;
-  for (const [f, key] of Object.entries(DEL_LISTS)) {
-    const m = del[f];
-    if (!isMap(m)) continue;
-    const time = DEL_TIME[f] || (() => 0);
-    for (const x of list(next[f])) {
-      if (x == null) continue;
-      const k = String(key(x));
-      const at = Number(m[k]) || 0;
-      if (at > 0 && at >= time(x)) m[k] = -Math.max(now, at + 1);
-    }
-  }
-}
-
-/**
- * PUT /api/data's stamping (see the top of this file). With `report`, `report.changed` says whether
- * the document stored differs from what a writer that does not stamp sent, beyond stamps: a field
- * it did not know or a newer value was put back (server.js then makes sure it reads the result).
- * `cur` is the stored document (or null),
+/*
  * `next` the one being written (mutated in place), `opts.overRead` true when the writer sent the
  * revision it read and it is the current one, `opts.stamped` true for a writer that stamps its own
  * changes (the app), `opts.now` the server's clock.
  */
-// What a document says, without its stamps and the server's bookkeeping: whether the server put
-// back anything of what a writer sent (stampPut's `report`).
-const BOOKKEEPING = new Set(['_ts', '_f', '_u', '_rev', '_wid', '_wids', '_unstamped', '_prior', 'edited', 'deleted', 'undone']);
-const content = S => JSON.stringify(S, (k, v) => (BOOKKEEPING.has(k) ? undefined : v));
+// What a document says, without its stamps and the server's bookkeeping (sync-stamps-order.js).
 
 export function stampPut(cur, next, { overRead = false, stamped = false, now = Date.now(), report = null } = {}) {
   if (!next || typeof next !== 'object') return next;
@@ -511,3 +394,4 @@ export function stampPut(cur, next, { overRead = false, stamped = false, now = D
   if (cur && !reset) notePrior(cur, next);
   return next;
 }
+

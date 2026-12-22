@@ -12,7 +12,7 @@ import {
   SPECIALTY_OPTIONS,
   SPECIALTY_SPORTS,
 } from '@shared/lib/profile/profile-model.js'
-import { AVATAR_CHARACTERS } from '@domains/companion/index.js'
+import { getAvatarCharacter } from '@domains/companion/index.js'
 import { buildTailoredTrialPlan, applyTrialPlanToStore } from '@domains/workout/lib/trial-plan.js'
 import { applyWorkoutLocationEquipment } from '@domains/exercises/lib/equipment.js'
 import {
@@ -62,7 +62,7 @@ export default function OnboardingQuestionnaireView({ onComplete, onSkip, isShee
   const [sportsSearch, setSportsSearch] = useState('')
 
   // Step 3: Character Avatar Identity
-  const [avatarId, setAvatarId] = useState(currentProfile.avatarId || 'gym_titan')
+  const [avatarId, setAvatarId] = useState(() => getAvatarCharacter(currentProfile.avatarId).id)
   const [showAvatarPickerModal, setShowAvatarPickerModal] = useState(false)
 
   // Step 3: Personal Information
@@ -88,11 +88,16 @@ export default function OnboardingQuestionnaireView({ onComplete, onSkip, isShee
   const [availableEquipment, setAvailableEquipment] = useState(null)
   const [autoAssignRoutines, setAutoAssignRoutines] = useState(true)
 
-  // Step 4: Health conditions & medications
+  // Step 4: Health conditions, medications & allergies
   const [medicalConditions, setMedicalConditions] = useState(() => currentProfile.medicalConditions || [])
   const [medicalConditionsOther, setMedicalConditionsOther] = useState(() => currentProfile.medicalConditionsOther || '')
   const [medications, setMedications] = useState(() => currentProfile.medications || [])
   const [medicationsOther, setMedicationsOther] = useState(() => currentProfile.medicationsOther || '')
+  const [foodAllergies, setFoodAllergies] = useState(() => currentProfile.foodAllergies || [])
+  const [foodAllergiesOther, setFoodAllergiesOther] = useState(() => currentProfile.foodAllergiesOther || '')
+  const [foodAllergySeverity, setFoodAllergySeverity] = useState(() => currentProfile.foodAllergySeverity || {})
+  const [drugAllergies, setDrugAllergies] = useState(() => currentProfile.drugAllergies || [])
+  const [drugAllergiesOther, setDrugAllergiesOther] = useState(() => currentProfile.drugAllergiesOther || '')
 
   // Computed Biometrics
   const numHeight = toNumber(heightCm)
@@ -115,7 +120,7 @@ export default function OnboardingQuestionnaireView({ onComplete, onSkip, isShee
   }), [firstName, lastName, city, country, specialties, specialtyOther, experienceYears, birthDate, heightCm, weightKg])
 
   // Current Character Details
-  const selectedCharacter = useMemo(() => AVATAR_CHARACTERS.find(c => c.id === avatarId) || AVATAR_CHARACTERS[1], [avatarId])
+  const selectedCharacter = getAvatarCharacter(avatarId)
 
   // Filter sports list by search query
   const filteredSports = useMemo(() => {
@@ -182,6 +187,11 @@ export default function OnboardingQuestionnaireView({ onComplete, onSkip, isShee
       medicalConditionsOther,
       medications,
       medicationsOther,
+      foodAllergies,
+      foodAllergiesOther,
+      foodAllergySeverity,
+      drugAllergies,
+      drugAllergiesOther,
     })
 
     update(s => {
@@ -350,6 +360,16 @@ export default function OnboardingQuestionnaireView({ onComplete, onSkip, isShee
               setMedications={setMedications}
               medicationsOther={medicationsOther}
               setMedicationsOther={setMedicationsOther}
+              foodAllergies={foodAllergies}
+              setFoodAllergies={setFoodAllergies}
+              foodAllergiesOther={foodAllergiesOther}
+              setFoodAllergiesOther={setFoodAllergiesOther}
+              foodAllergySeverity={foodAllergySeverity}
+              setFoodAllergySeverity={setFoodAllergySeverity}
+              drugAllergies={drugAllergies}
+              setDrugAllergies={setDrugAllergies}
+              drugAllergiesOther={drugAllergiesOther}
+              setDrugAllergiesOther={setDrugAllergiesOther}
             />
           )}
         </AnimatePresence>

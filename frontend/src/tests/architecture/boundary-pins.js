@@ -17,8 +17,12 @@ export const SHARED_DOMAIN_PINS = [
   'src/shared/ui/UserExclusiveBadge.jsx :: @domains/badges/lib/exclusiveBadges.js',
   'src/shared/ui/charts/BodyMap.jsx :: @domains/exercises/lib/body-paths.js',
   'src/shared/ui/charts/BodyMap.jsx :: @domains/exercises/lib/muscles.js',
+  'src/shared/ui/share/share-card-canvas.js :: @domains/exercises/lib/body-paths.js',
+  'src/shared/ui/share/share-card-canvas.js :: @domains/exercises/lib/muscles.js',
+  'src/shared/ui/share/share-card-charts.js :: @domains/exercises/lib/muscles.js',
   'src/shared/ui/charts/Heatmap.jsx :: @domains/workout/lib/day-notes.js',
   'src/shared/ui/charts/Heatmap.jsx :: @domains/workout/lib/history/history.js',
+  'src/shared/api/api.mobile.test.js :: @domains/exercises/lib/exercises.js',
   'src/shared/api/cf-access.test.js :: @domains/sync/lib/remote.js',
   'src/shared/lib/i18n/i18n-core.test.js :: @domains/exercises/lib/exercises-data.js',
   'src/shared/lib/i18n/locale-coverage.test.js :: @domains/exercises/lib/exercises.js',
@@ -32,7 +36,9 @@ export const SHARED_DOMAIN_PINS = [
 
 // A domain may render these views. None since the gym add/edit form moved into src/domains/gym:
 // the connected-gyms screen owns its sheet now, so no domain reaches into views/.
-export const DOMAIN_VIEW_PINS = []
+export const DOMAIN_VIEW_PINS = [
+  'src/domains/stats/features/calorie-burn/WorkoutBurnStatsCard.test.jsx :: @views/progress/WorkoutBurnDetail.jsx',
+]
 
 // views/ may import these app modules outside @app/lib glue (the scroll-restore handshake).
 export const VIEW_APP_PINS = [

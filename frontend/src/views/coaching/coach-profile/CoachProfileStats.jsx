@@ -15,10 +15,20 @@ export function CoachProfileStats({ isFa, activeTrainees, onlineTrainees = 0, ca
   const hasMoreServices = services.length > INITIAL_SERVICES_LIMIT
   const visibleServices = servicesExpanded || !hasMoreServices ? services : services.slice(0, INITIAL_SERVICES_LIMIT)
   const hasRemote = Number(onlineTrainees) > 0
+  const hasCapacity = Number(capacity) > 0
+  const statsGridCols = stats.length <= 1
+    ? 'grid-cols-1'
+    : stats.length === 2
+    ? 'grid-cols-2'
+    : stats.length === 3
+    ? 'grid-cols-2 sm:grid-cols-3'
+    : 'grid-cols-2 sm:grid-cols-4'
 
   return <>
         {/* Remote & Virtual Trainees Spotlight & Capacity */}
+        {(hasRemote || hasCapacity || stats.length > 0) && (
         <div className="rounded-2xl sm:rounded-3xl bg-[var(--surface)] border border-[var(--sep)] shadow-xs overflow-hidden">
+          {(hasRemote || hasCapacity) && (
           <div className="p-3 sm:p-5">
             <div className="flex items-start justify-between gap-2.5">
               <div className="min-w-0">
@@ -58,35 +68,42 @@ export function CoachProfileStats({ isFa, activeTrainees, onlineTrainees = 0, ca
               </p>
             )}
 
-            {/* Dedicated Remote Intake progress bar */}
-            <div className="mt-3 pt-2.5 border-t border-[var(--sep)]/70">
-              <div className="flex items-center justify-between text-[10.5px] font-bold text-[var(--label-3)]">
-                <span>{t("1-on-1 Remote Intake")}</span>
-                <span className="text-[var(--label)] tabular-nums">
-                  {toPersianDigits(activeTrainees)} / {toPersianDigits(capacity)} {t("seats")}
-                  <span className="ms-1.5 text-amber-600 dark:text-amber-400">
-                    ({capacityFull ? (t("Full")) : (isFa ? `${toPersianDigits(freeSeats)} جای خالی` : `${freeSeats} open`)})
+            {/* Dedicated Remote Intake progress bar — shown only when capacity is actually defined */}
+            {hasCapacity && (
+              <div className="mt-3 pt-2.5 border-t border-[var(--sep)]/70">
+                <div className="flex items-center justify-between text-[10.5px] font-bold text-[var(--label-3)]">
+                  <span>{t("1-on-1 Remote Intake")}</span>
+                  <span className="text-[var(--label)] tabular-nums">
+                    {toPersianDigits(activeTrainees)} / {toPersianDigits(capacity)} {t("seats")}
+                    <span className={`ms-1.5 ${capacityFull ? 'text-rose-600 dark:text-rose-400' : 'text-amber-600 dark:text-amber-400'}`}>
+                      ({capacityFull ? (t("Full")) : (isFa ? `${toPersianDigits(freeSeats)} جای خالی` : `${freeSeats} open`)})
+                    </span>
                   </span>
-                </span>
-              </div>
-              <div
-                className="mt-1.5 h-1.5 sm:h-2 rounded-full bg-[var(--surface-3)] overflow-hidden"
-                role="progressbar"
-                aria-valuemin={0}
-                aria-valuemax={capacity}
-                aria-valuenow={Math.min(activeTrainees, capacity)}
-                aria-label={t("Online Capacity used")}
-              >
+                </div>
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-amber-400 via-orange-500 to-amber-500 transition-all duration-500"
-                  style={{ width: `${usedPct}%` }}
-                />
+                  className="mt-1.5 h-1.5 sm:h-2 rounded-full bg-[var(--surface-3)] overflow-hidden"
+                  role="progressbar"
+                  aria-valuemin={0}
+                  aria-valuemax={capacity}
+                  aria-valuenow={Math.min(activeTrainees, capacity)}
+                  aria-label={t("Online Capacity used")}
+                >
+                  <div
+                    className={`h-full rounded-full transition-all duration-500 ${
+                      capacityFull
+                        ? 'bg-gradient-to-r from-rose-500 to-amber-500'
+                        : 'bg-gradient-to-r from-amber-400 via-orange-500 to-amber-500'
+                    }`}
+                    style={{ width: `${usedPct}%` }}
+                  />
+                </div>
               </div>
-            </div>
+            )}
           </div>
+          )}
 
           {stats.length > 0 && (
-          <div className="grid grid-cols-2 sm:grid-cols-4 border-t border-[var(--sep)] bg-[var(--surface-2)]/40">
+          <div className={`grid ${statsGridCols} ${(hasRemote || hasCapacity) ? 'border-t border-[var(--sep)]' : ''} bg-[var(--surface-2)]/40`}>
             {stats.map((stat, index) => (
               <div
                 key={stat.label}
@@ -95,10 +112,10 @@ export function CoachProfileStats({ isFa, activeTrainees, onlineTrainees = 0, ca
                 <span className="w-7 h-7 rounded-lg bg-amber-500/12 text-amber-600 dark:text-amber-300 flex items-center justify-center shrink-0">
                   <Icon name={stat.icon} size={14} />
                 </span>
-                <div className="text-[11px] sm:text-[12px] font-black text-[var(--label)] leading-none truncate max-w-full">
+                <div className="text-[11px] sm:text-[12px] font-black text-[var(--label)] leading-none tabular-nums">
                   {stat.value}
                 </div>
-                <div className="text-[8.5px] sm:text-[9.5px] text-[var(--label-3)] font-bold leading-tight">
+                <div className="text-[9px] sm:text-[9.5px] text-[var(--label-3)] font-bold leading-tight">
                   {stat.label}
                 </div>
               </div>
@@ -106,6 +123,7 @@ export function CoachProfileStats({ isFa, activeTrainees, onlineTrainees = 0, ca
           </div>
           )}
         </div>
+        )}
 
         {/* Bento gallery — the coach's own portrait leads the grid */}
         {gallery.length > 0 && (
@@ -120,35 +138,37 @@ export function CoachProfileStats({ isFa, activeTrainees, onlineTrainees = 0, ca
 
         {/* About — the coach's own introduction & structured cards */}
         {(coach.bio || coach.aboutStructured) && (
-          <Section
-            icon="note"
-            title={t("About the coach")}
-            hint={coach.joinDate ? (isFa ? `عضویت در بیوپاد از ${toPersianDigits(coach.joinDate)}` : `With BioPad since ${coach.joinDate}`) : undefined}
-          >
-            {coach.bio && (
-              <p className="text-[12.5px] sm:text-sm text-[var(--label)] leading-7 font-medium m-0">
-                {coach.bio}
-              </p>
-            )}
-            <div className="mt-3 flex flex-wrap items-center gap-1.5">
-              <span className="inline-flex items-center gap-1.5 text-[10.5px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-full">
-                <Icon name="shieldCheck" size={11} />
-                {t("Federation-certified and BioPad verified")}
-              </span>
-              {category && (
-                <span className="inline-flex items-center gap-1.5 text-[10.5px] font-bold text-amber-700 dark:text-amber-300 bg-amber-500/10 px-2.5 py-1 rounded-full">
-                  <Icon name="dumbbell" size={11} />
-                  {category}
-                </span>
+          <div id="coach-about" className="scroll-mt-16">
+            <Section
+              icon="note"
+              title={t("About the coach")}
+              hint={coach.joinDate ? (isFa ? `عضویت در بیوپاد از ${toPersianDigits(coach.joinDate)}` : `With BioPad since ${coach.joinDate}`) : undefined}
+            >
+              {coach.bio && (
+                <p className="text-[12.5px] sm:text-sm text-[var(--label)] leading-7 font-medium m-0">
+                  {coach.bio}
+                </p>
               )}
-            </div>
+              <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                <span className="inline-flex items-center gap-1.5 text-[10.5px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-full">
+                  <Icon name="shieldCheck" size={11} />
+                  {t("BioPad verified")}
+                </span>
+                {category && (
+                  <span className="inline-flex items-center gap-1.5 text-[10.5px] font-bold text-amber-700 dark:text-amber-300 bg-amber-500/10 px-2.5 py-1 rounded-full">
+                    <Icon name="dumbbell" size={11} />
+                    {category}
+                  </span>
+                )}
+              </div>
 
-            {/* Structured Profile Cards (Experience, Methodology, Target Audience, Commitments) */}
-            <CoachAboutStructuredShowcase
-              aboutStructured={coach.aboutStructured}
-              isFa={isFa}
-            />
-          </Section>
+              {/* Structured Profile Cards (Experience, Methodology, Target Audience, Commitments) */}
+              <CoachAboutStructuredShowcase
+                aboutStructured={coach.aboutStructured}
+                isFa={isFa}
+              />
+            </Section>
+          </div>
         )}
 
         {/* Honors, Medals & Championships Showcase */}
@@ -176,7 +196,7 @@ export function CoachProfileStats({ isFa, activeTrainees, onlineTrainees = 0, ca
                     <span className="w-7 h-7 rounded-lg bg-amber-500/12 text-amber-600 dark:text-amber-300 flex items-center justify-center shrink-0">
                       <Icon name="dumbbell" size={13} />
                     </span>
-                    <span className="text-[11.5px] font-bold text-[var(--label)] truncate">{service}</span>
+                    <span className="text-[11.5px] font-bold text-[var(--label)] leading-snug">{service}</span>
                     <Icon name="check" size={12} className="text-emerald-500 shrink-0 ms-auto" />
                   </div>
                 ))}

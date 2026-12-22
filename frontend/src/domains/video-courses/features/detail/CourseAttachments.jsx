@@ -1,14 +1,15 @@
 import { publicMediaUrl } from '@shared/api/public-media-url.js'
 import { CardHeader } from '@shared/ui'
 import Icon from '@shared/ui/Icon.jsx'
+import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { BRAND_BLUE } from '../../lib/brand.js'
 
 const TYPE_ICONS = {
-  pdf: 'fileText',
-  doc: 'fileText',
+  pdf: 'courseReading',
+  doc: 'courseReading',
   zip: 'folder',
-  audio: 'volume',
+  audio: 'courseAudio',
   link: 'link',
 }
 
@@ -29,7 +30,7 @@ export default function CourseAttachments({ attachments = [], accent = BRAND_BLU
         title="فایل‌های دوره"
         subtitle={`${toPersianDigits(attachments.length)} فایل`}
         showSubtitle
-        icon="fileText"
+        icon="courseReading"
         tone="blue"
         size="sm"
         showOpen={false}
@@ -37,7 +38,7 @@ export default function CourseAttachments({ attachments = [], accent = BRAND_BLU
 
       <ul className="m-0 list-none divide-y divide-[var(--border)] p-0">
         {attachments.map(att => {
-          const icon = TYPE_ICONS[att.type] || 'fileText'
+          const icon = TYPE_ICONS[att.type] || 'courseReading'
           const typeLabel = TYPE_LABELS[att.type] || 'فایل'
           const locked = !!att.locked
 
@@ -55,7 +56,7 @@ export default function CourseAttachments({ attachments = [], accent = BRAND_BLU
                   }`}
                   style={locked ? undefined : { color: accent }}
                 >
-                  <Icon name={locked ? 'lock' : icon} size={16} />
+                  {locked ? <Icon name="lock" size={16} /> : <IllustratedIcon name={icon} size={26} />}
                 </span>
 
                 <div className="min-w-0 flex-1">

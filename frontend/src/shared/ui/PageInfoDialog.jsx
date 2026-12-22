@@ -2,6 +2,7 @@ import { t } from '@shared/lib/i18n/i18n.js'
 import { useEffect, useId } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import Icon from '@shared/ui/Icon.jsx'
+import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
 import CardIcon from '@shared/ui/CardIcon.jsx'
 
 const TONE_SOFT = {
@@ -161,7 +162,7 @@ export default function PageInfoDialog({
                             className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${pTone}`}
                           >
                             {p.icon ? (
-                              <Icon name={p.icon} size={15} />
+                              <IllustratedIcon name={p.icon} size={22} />
                             ) : (
                               <span className="text-xs font-black tabular-nums">{idx + 1}</span>
                             )}

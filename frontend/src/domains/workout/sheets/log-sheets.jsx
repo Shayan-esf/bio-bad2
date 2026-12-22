@@ -1,4 +1,5 @@
 import PersianDateField from '@shared/ui/pickers/PersianDateField.jsx'
+import { timeSheet } from '@shared/ui/pickers/TimePicker24Wheel.jsx'
 // Moved verbatim out of src/app/sheets.jsx (P4). Calendar, workout rows and the flows that start, repeat or backfill a session.
 import { useState } from 'react'
 import { useStore } from '@store/core/useStore.js'
@@ -14,6 +15,7 @@ import { workoutMediaOf } from '@domains/media/lib/media-refs.js'
 import Icon from '@shared/ui/Icon.jsx'
 import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
 import RoutineIllustration, { ROUTINE_ILLUSTRATIONS } from '@shared/ui/RoutineIllustration.jsx'
+import WorkoutChoiceSheet from '@shared/ui/WorkoutChoiceSheet.jsx'
 import { Button, SelectRow, Row, Stepper } from '@shared/ui/controls.jsx'
 import { glyphOf } from '@app/lib/glyphs.js'
 import { repeatSessionEntries } from '@domains/workout/lib/session-repeat.js'
@@ -29,6 +31,7 @@ import { bwSheet } from '@domains/weight/sheets/index.js'
 import { dayNoteSheet, dayOverrideSheet } from '@domains/workout/sheets/index.js'
 import { workoutDetailSheet } from '@domains/workout/sheets/index.js'
 import { doFinishWorkout } from './finish-sheets.jsx'
+import './past-workout-sheet.css'
 
 const S = () => useStore.getState().S
 const update = (...a) => useStore.getState().update(...a)
@@ -121,8 +124,8 @@ export function WorkoutRow({ w, onClick }) {
       </div>
       {/* Metric pills */}
       <div className="ss wrow-metrics">
-        {dur && <span className="wrow-pill"><Icon name="stopwatch" style={{ fontSize: 11 }} />{dur}</span>}
-        <span className="wrow-pill"><Icon name="check" style={{ fontSize: 11 }} />{tn('{0} set', '{0} sets', setN)}</span>
+        {dur && <span className="wrow-pill"><IllustratedIcon name="workoutDuration" size={16} />{dur}</span>}
+        <span className="wrow-pill"><IllustratedIcon name="workoutSets" size={16} />{tn('{0} set', '{0} sets', setN)}</span>
         {burn?.grossKcal > 0 && (
           <span
             className="wrow-pill"
@@ -137,7 +140,7 @@ export function WorkoutRow({ w, onClick }) {
             <span dir="ltr">{isFa ? toPersianDigits(fmtNum(burn.grossKcal)) : fmtNum(burn.grossKcal)} kcal</span>
           </span>
         )}
-        <span className="wrow-pill accent"><Icon name="dumbbell" style={{ fontSize: 11 }} />{fmtVol(w.vol, st.unit)}</span>
+        <span className="wrow-pill accent"><IllustratedIcon name="workoutVolume" size={16} />{fmtVol(w.vol, st.unit)}</span>
         {w.prs && w.prs.length > 0 && (
           <span className="wrow-pill pr-pill" title={`${w.prs.length} PR`}>
             🏆 {w.prs.length} PR
@@ -225,7 +228,6 @@ export const PLANNED_DAY = '__planned-day'
 
 export function LogPastWorkout({ initial, close }) {
   const st = useStore(s => s.S)
-  const isFa = baseLang(getLang()) === 'fa'
   const yesterday = new Date(); yesterday.setDate(yesterday.getDate() - 1)
   const planned = [].concat(initial?.routineIds || []).map(id => st.routines.find(r => r.id === id)).filter(Boolean)
   const [date, setDate] = useState(initial?.iso || isoOf(yesterday))
@@ -239,6 +241,15 @@ export function LogPastWorkout({ initial, close }) {
     ...st.routines.map(r => ({ value: r.id, label: r.name })),
   ]
   const hasRoutine = Boolean(routineId)
+  const durations = (st.workouts || []).map(workout => Math.round((workout.end - workout.start) / 60000))
+    .filter(minutes => Number.isFinite(minutes) && minutes > 0 && minutes <= MAX_DURATION_MIN)
+  const averageDuration = durations.length ? Math.round(durations.reduce((sum, minutes) => sum + minutes, 0) / durations.length) : null
+  const durationChoices = averageDuration
+    ? [...new Set([Math.max(1, averageDuration - 15), averageDuration, Math.min(MAX_DURATION_MIN, averageDuration + 15), 120])]
+    : [30, 45, 60, 120]
+  const durationError = !(dur >= 1)
+    ? t('Enter how long it took (at least 1 minute).')
+    : dur > MAX_DURATION_MIN ? t('That’s more than a day. Keep it to 24 hours or less.') : null
 
   const go = (replaceId, mode = 'direct') => {
     close()
@@ -251,8 +262,7 @@ export function LogPastWorkout({ initial, close }) {
   }
   const submit = (mode = 'direct') => {
     if (!date || date > today) { toast(t('Pick a day up to today')); return }
-    if (!(dur >= 1)) { toast(t('Enter how long it took (at least 1 minute).')); return }
-    if (dur > MAX_DURATION_MIN) { toast(t('That’s more than a day. Keep it to 24 hours or less.')); return }
+    if (durationError) { toast(durationError); return }
     if (endsInFuture(date, time, dur)) { toast(t('That’s still in the future. Try an earlier start.')); return }
     const existing = workoutsOn(st, date)
     if (!existing.length) { go(null, mode); return }
@@ -260,42 +270,51 @@ export function LogPastWorkout({ initial, close }) {
       onReplace={id => { c(); go(id, mode) }} onAdd={() => { c(); go(null, mode) }} />, { kind: 'center' })
   }
 
-  return <>
-    <h3>{t('Log a past workout')}</h3>
-    <div className="muted small" style={{ marginBottom: 12 }}>{t('Logged on the usual workout screen, without timers.')}</div>
-    <Row icon="calendar" title={t('Date')}>
-      <PersianDateField className="timef" value={date} max={today} onChange={e => setDate(e.target.value)} /></Row>
-    <Row icon="clock" title={t('Start time')}>
-      <input type="time" className="timef" value={time} onChange={e => setTime(e.target.value)} /></Row>
-    <Stepper label={t('Duration')} unit={t('min')} value={dur} step={5} min={0} decimal={false} invalid={!(dur >= 1) || dur > MAX_DURATION_MIN} onChange={v => setDur(Math.round(v))} />
-    {!(dur >= 1) && <div className="small" style={{ color: 'var(--red)', marginTop: 6 }}>{t('Enter how long it took (at least 1 minute).')}</div>}
-    {dur > MAX_DURATION_MIN && <div className="small" style={{ color: 'var(--red)', marginTop: 6 }}>{t('That’s more than a day. Keep it to 24 hours or less.')}</div>}
-    <div style={{ height: 8 }} />
-    <SelectRow icon="dumbbell" title={t('Routine')} value={routineId} options={options} onChange={setRoutineId} />
-    <div style={{ height: 18 }} />
-    {hasRoutine ? (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-        <Button
-          variant="primary"
-          icon="check"
-          style={{ width: '100%', justifyContent: 'center', fontWeight: 700 }}
-          onClick={() => submit('direct')}
-        >
-          {t("Log as completed (all sets done)")}
-        </Button>
-        <Button
-          variant="secondary"
-          icon="edit"
-          style={{ width: '100%', justifyContent: 'center' }}
-          onClick={() => submit('edit')}
-        >
-          {t("Continue")}
-        </Button>
+  return (
+    <WorkoutChoiceSheet
+      title={t('Log a past workout')}
+      subtitle={t('Logged on the usual workout screen, without timers.')}
+      icon="history"
+      tone="blue"
+      close={close}
+    >
+      <div className="past-workout">
+        <div className="past-workout__timing">
+          <Row iconNode={<IllustratedIcon name="calendar" size={28} />} title={t('Date')}>
+            <PersianDateField className="timef past-workout__date" aria-label={t('Date')} value={date} max={today} onChange={e => setDate(e.target.value)} />
+          </Row>
+          <Row iconNode={<IllustratedIcon name="clock" size={28} />} iconTint="var(--purple)" title={t('Start time')}>
+            <button type="button" className="timef past-workout__time" dir="ltr" aria-label={t('Start time')}
+              aria-haspopup="dialog" onClick={() => timeSheet({ title: t('Start time'), value: time, isFa: baseLang() === 'fa', onDone: setTime })}>
+              {baseLang() === 'fa' ? toPersianDigits(time) : time}
+            </button>
+          </Row>
+        </div>
+        <Row className="past-workout__duration" iconNode={<IllustratedIcon name="workoutDuration" size={29} />} iconTint="var(--orange)" title={t('Duration')}>
+          <Stepper unit={t('min')} value={dur} step={5} min={0} decimal={false} invalid={Boolean(durationError)} onChange={v => setDur(Math.round(v))} />
+          {durationError && <p className="past-workout__error">{durationError}</p>}
+          <div className="past-workout__presets" aria-label={baseLang() === 'fa' ? 'مدت‌های پیشنهادی' : 'Suggested durations'}>
+            {durationChoices.map(minutes => (
+              <button key={minutes} type="button" aria-pressed={dur === minutes} onClick={() => setDur(minutes)}>
+                {baseLang() === 'fa' ? toPersianDigits(minutes) : minutes} {t('min')}
+              </button>
+            ))}
+          </div>
+        </Row>
+        <SelectRow iconNode={<IllustratedIcon name="workoutLibrary" size={29} />} iconTint="var(--green)" title={t('Routine')} value={routineId} options={options} onChange={setRoutineId} />
+        <div className="past-workout__actions">
+          {hasRoutine && (
+            <Button variant="primary" icon="check" onClick={() => submit('direct')}>
+              {t('Log as completed (all sets done)')}
+            </Button>
+          )}
+          <Button variant={hasRoutine ? 'secondary' : 'primary'} icon={hasRoutine ? 'edit' : undefined} onClick={() => submit('edit')}>
+            {t('Continue')}
+          </Button>
+        </div>
       </div>
-    ) : (
-      <Button variant="primary" onClick={() => submit('edit')}>{t('Continue')}</Button>
-    )}
-  </>
+    </WorkoutChoiceSheet>
+  )
 }
 
 export function SameDayChoice({ iso, existing, onReplace, onAdd, close }) {
@@ -319,7 +338,7 @@ export function SameDayChoice({ iso, existing, onReplace, onAdd, close }) {
 export function logPastWorkoutSheet(initial) {
   if (S().active) { toast(t('Finish the current workout first.')); return }
   const from = typeof initial?.iso === 'string' ? initial : null
-  ui().openSheet(close => <LogPastWorkout initial={from} close={close} />)
+  ui().openSheet(close => <LogPastWorkout initial={from} close={close} />, { cls: 'workout-choice-sheet past-workout-sheet' })
 }
 
 export function beginBackfill({ iso, time, durationMin, routineIds, replaceId }) {

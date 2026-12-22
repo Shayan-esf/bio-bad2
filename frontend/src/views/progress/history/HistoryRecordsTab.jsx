@@ -3,6 +3,7 @@ import { t } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import AchievementBadgesCard from '@domains/badges/components/AchievementBadgesCard.jsx'
 import StrengthTargetCard from '@domains/stats/features/performance/StrengthTargetCard.jsx'
+import { StrengthStandardsCard } from '@domains/stats/index.js'
 import RecordsOverviewCard from './RecordsOverviewCard.jsx'
 import ProgressionChartCard from './ProgressionChartCard.jsx'
 import HistoryFilters from './HistoryFilters.jsx'
@@ -74,6 +75,7 @@ export default function HistoryRecordsTab({
             <StrengthBalanceSummaryCard isFa={isFa} num={num} weight={weight} displayUnit={displayUnit} />
             <PersonalRecordsCard records={exerciseRecords} isFa={isFa} num={num} weight={weight} displayUnit={displayUnit} />
           </div>
+          <StrengthStandardsCard />
           <StrengthTargetCard />
 
           {/* Achievement Badges Card for PRs & Records */}

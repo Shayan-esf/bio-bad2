@@ -2,6 +2,7 @@
 export { ActivityHeatmapCard } from './features/activity/index.js'
 export { WeeklyPlanVolumeCard } from './features/weekly-planning/index.js'
 export { FATIGUE_LEVELS, MuscleBalanceCard, STRENGTH_LEVELS, weeksSinceTraining } from './features/muscle-balance/index.js'
+export { default as MuscleRadarDetails } from './features/muscle-balance/MuscleRadarDetails.jsx'
 export { StructuralBalanceCard } from './features/structural-balance/index.js'
 export { ProgressPhotosCard } from './features/progress-photos/index.js'
 export { BodyMeasurementsCard } from './features/body-measurements/index.js'
@@ -14,6 +15,7 @@ export { GymMembershipStatsCard } from './features/gym-membership/index.js'
 // cross-domain surface
 export { default as BodyMeasurementMap } from './components/BodyMeasurementMap.jsx'
 export { default as NutritionStatsCard } from './features/nutrition/NutritionStatsCard.jsx'
+export { default as StrengthStandardsCard } from './features/performance/StrengthStandardsCard.jsx'
 
 // Dialogs & Modals
 export {
@@ -59,6 +61,18 @@ export {
   update as updateMeasurements,
   toast as toastMeasurements,
 } from './lib/measurements-store.js'
+
+export {
+  STRENGTH_TIERS,
+  calculateDots,
+  calculateWilks,
+  ageAdjustmentFactor,
+  classifyStrengthTier,
+  estimateLiftPercentile,
+  summarizePowerliftingTotal,
+  computeDotsTrend,
+  buildStrengthStandardsShareCard,
+} from './lib/strength-standards.js'
 
 export {
   buildActivityShareCard,

@@ -7,7 +7,7 @@ import { useUI } from '@store/ui/useUI.js'
 import { effectiveLang } from '@shared/lib/i18n/default-lang.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import Icon from '@shared/ui/Icon.jsx'
-import SubPageHeader from '@shared/ui/SubPageHeader.jsx'
+import PageHeader from '@shared/ui/PageHeader.jsx'
 import CoachBrowsePanel from '@domains/coaching/components/CoachBrowsePanel.jsx'
 import {
   CoachApplicationModal,
@@ -96,7 +96,13 @@ export default function CoachesListView() {
 
   return (
     <div className="narrow px-3 py-3 sm:px-0">
-      <SubPageHeader title={t("Dedicated coaches")} backLabel={t("Settings")} onBack={back} />
+      <PageHeader
+        title={t("Dedicated coaches")}
+        icon="personCircle"
+        iconColor="indigo"
+        onBack={back}
+        backAriaLabel={t("Settings")}
+      />
 
       {/* Trainer + BioPad slides (auto-rotating, swipe-able, pauses on hover) */}
       {promoConfig.enabled && promo && (
@@ -113,7 +119,9 @@ export default function CoachesListView() {
             promoTouchX.current = null
             setPromoPaused(false)
           }}
-          aria-live="polite"
+          aria-roledescription="carousel"
+          aria-label={isFa ? 'معرفی مزایای مربی اختصاصی' : 'Coach highlights'}
+          aria-live={promoPaused ? 'polite' : 'off'}
         >
           <div key={promo.id} className={`bg-gradient-to-br ${promoGrad.bg} p-4 sm:p-5 pb-9 sm:pb-11 relative overflow-hidden animate-in fade-in slide-in-from-bottom-1 duration-300`}>
             {/* dotted texture */}
@@ -145,20 +153,21 @@ export default function CoachesListView() {
           </div>
 
           {/* dots only (tap to switch, swipe handled by container) */}
-          <div className="absolute bottom-2 left-3 flex items-center justify-start py-2 z-10 pointer-events-none">
-            <div className="flex items-center gap-2 pointer-events-auto">
+          <div className="absolute bottom-2 start-3 flex items-center justify-start py-1.5 z-10 pointer-events-none">
+            <div className="flex items-center gap-1.5 pointer-events-auto">
               {promoSlides.map((p, i) => (
                 <button
                   key={p.id || i}
                   type="button"
                   aria-label={isFa ? `اسلاید ${toPersianDigits(i + 1)}` : `Slide ${i + 1}`}
+                  aria-current={i === promoIdx ? 'true' : undefined}
                   onClick={() => setPromoIdx(i)}
-                  className={`rounded-full transition-all cursor-pointer p-1.5 ${
-                    i === promoIdx ? 'bg-white/25' : 'bg-white/15'
+                  className={`rounded-full transition-all cursor-pointer p-1 ${
+                    i === promoIdx ? 'bg-white/25' : 'bg-white/10 hover:bg-white/20'
                   }`}
                 >
                   <span className={`block rounded-full transition-all ${
-                    i === promoIdx ? 'bg-white w-5 h-1.5' : 'bg-white/60 w-2.5 h-2.5'
+                    i === promoIdx ? 'bg-white w-5 h-1.5' : 'bg-white/60 w-2 h-2'
                   }`} />
                 </button>
               ))}

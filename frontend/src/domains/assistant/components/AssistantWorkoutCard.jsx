@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useStore } from '@store/core/useStore.js'
-import { startFlow } from '@domains/workout/sheets/log-sheets.jsx'
+import { startFlow } from '@domains/workout/index.js'
 import { buildCombinedEntries } from '@domains/workout/lib/session-merge.js'
 import { exerciseNameFor } from '@shared/lib/i18n/i18n.js'
 import { EXIDX } from '@domains/exercises/lib/exercises.js'

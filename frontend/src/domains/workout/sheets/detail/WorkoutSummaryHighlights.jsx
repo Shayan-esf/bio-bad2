@@ -1,4 +1,5 @@
 import Icon from '@shared/ui/Icon.jsx'
+import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
 import { t } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 
@@ -9,7 +10,7 @@ export function WorkoutSummaryHighlights({ setActiveTab, isFa, progStats, topMus
         <div className="row between" style={{ alignItems: 'center' }}>
           <div className="row" style={{ gap: 8, alignItems: 'center' }}>
             <span className="card-icon-squircle mini blue">
-              <Icon name="chartLine" />
+              <IllustratedIcon name="workoutProgression" size={26} />
             </span>
             <span style={{ fontWeight: 700, fontSize: 13.5 }}>
               {t("Progression")}
@@ -37,7 +38,7 @@ export function WorkoutSummaryHighlights({ setActiveTab, isFa, progStats, topMus
           )}
           {progStats.prs > 0 && (
             <span className="wd-delta-badge gold" style={{ fontSize: 10.5, padding: '2px 8px' }}>
-              <Icon name="trophy" style={{ fontSize: 10 }} />
+              <IllustratedIcon name="trophy" size={15} />
               {isFa ? `${toPersianDigits(progStats.prs)} رکورد` : `${progStats.prs} PRs`}
             </span>
           )}
@@ -48,7 +49,7 @@ export function WorkoutSummaryHighlights({ setActiveTab, isFa, progStats, topMus
         <div className="row between" style={{ alignItems: 'center' }}>
           <div className="row" style={{ gap: 8, alignItems: 'center' }}>
             <span className="card-icon-squircle mini mint">
-              <Icon name="activity" />
+              <IllustratedIcon name="muscleMap" size={26} />
             </span>
             <span style={{ fontWeight: 700, fontSize: 13.5 }}>
               {t("Muscle Load")}

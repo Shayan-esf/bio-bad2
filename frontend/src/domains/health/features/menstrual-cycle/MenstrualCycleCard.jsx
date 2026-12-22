@@ -9,7 +9,6 @@ import {
   calculateCyclePhase,
   cycleCardFor,
   loadWomensLocalState,
-  womensAsset,
   WOMENS_CYCLE_SYNC_EVENT,
 } from '../../lib/womens/womens-model.js'
 
@@ -86,7 +85,7 @@ export default function MenstrualCycleCard({
       <HealthCardHeader
         title={t("Women's Health")}
         tone="pink"
-        iconNode={<img src={womensAsset('women-lotus.svg')} alt="" width="25" height="25" />}
+        icon="menstrualCycle"
         openLabel={t("View cycle details")}
         onOpen={onClick}
       />

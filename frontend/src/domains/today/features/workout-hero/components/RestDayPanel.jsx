@@ -1,5 +1,5 @@
 import { t } from '@shared/lib/i18n/i18n.js'
-import Icon from '@shared/ui/Icon.jsx'
+import { WeekArt } from './WeekArt.jsx'
 import { getRestReasonMeta, openRestReasonSheet } from './RestReasonSheet.jsx'
 
 export default function RestDayPanel({ isFa, iso, isSelectedToday = true, reasonTag = null }) {
@@ -7,10 +7,10 @@ export default function RestDayPanel({ isFa, iso, isSelectedToday = true, reason
 
   if (reason) {
     return (
-      <div className="mb-4 flex items-center justify-between gap-3 rounded-2xl border border-amber-500/20 bg-amber-500/[0.07] px-3.5 py-2.5 dark:border-amber-400/20 dark:bg-amber-400/[0.08]">
+      <div className="mb-4 flex items-center justify-between gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] px-3.5 py-2.5">
         <div className="flex min-w-0 items-center gap-2.5">
-          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-amber-500/18 text-amber-700 dark:text-amber-300">
-            <Icon name={reason.icon} style={{ fontSize: 15 }} />
+          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[var(--surface)] text-[var(--label)]">
+            <WeekArt kind={reason.id} />
           </span>
           <div className="min-w-0">
             <p className="m-0 truncate text-xs font-extrabold text-[var(--label)]">
@@ -26,7 +26,7 @@ export default function RestDayPanel({ isFa, iso, isSelectedToday = true, reason
         <button
           type="button"
           onClick={() => iso && openRestReasonSheet(iso)}
-          className="shrink-0 cursor-pointer rounded-full border-0 bg-amber-500/15 px-2.5 py-1 text-[11px] font-bold text-amber-800 transition-colors hover:bg-amber-500/25 dark:text-amber-200"
+          className="shrink-0 cursor-pointer rounded-full border-0 bg-[var(--surface)] px-3 py-2 text-[11px] font-bold text-[var(--label)]"
         >
           {t("Change")}
         </button>

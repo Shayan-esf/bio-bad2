@@ -1,4 +1,4 @@
-import { publicMediaUrl } from '../../../shared/api/public-media-url.js'
+import { publicMediaUrl } from '@shared/api/public-media-url.js'
 import { EXDB, EXALIAS } from './exercises-data.js'
 import MUSCLE_MAP from '@data/exercises/exercise-muscle-map.json' with { type: 'json' }
 import GYMMANE_ALIASES from '@data/exercises/gymmane-aliases.json' with { type: 'json' }

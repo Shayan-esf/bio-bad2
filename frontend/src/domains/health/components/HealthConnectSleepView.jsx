@@ -36,7 +36,7 @@ import {
   loadHealthConfig,
 } from '../platform/health-provider.js'
 import { HEALTH_SAMPLE_SLEEP_DETAIL } from '../lib/health-dev-samples.js'
-import SleepLogModalSheet from '@domains/today/features/sleep/SleepLogModalSheet.jsx'
+import { SleepLogModalSheet } from '@domains/today/index.js'
 import HealthConnectModalSheet from './HealthConnectModalSheet.jsx'
 import SleepShareDialog from './SleepShareDialog.jsx'
 import SleepInfoDialog from './SleepInfoDialog.jsx'

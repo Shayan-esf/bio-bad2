@@ -1,5 +1,6 @@
 import React from 'react'
 import Icon from '@shared/ui/Icon.jsx'
+import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
 import { toPersianDigits, formatJalaliNumeric } from '@shared/lib/i18n/persian-date.js'
 import { fmtToman } from '../lib/format.js'
 import { orderStatusMeta, paymentMeta } from '../lib/order-status.js'
@@ -27,7 +28,7 @@ export default function InvoiceSheet({ order, onClose }) {
         <div className="flex items-center justify-between border-b border-[var(--border)] px-5 py-3.5 no-print">
           <div className="flex items-center gap-2">
             <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
-              <Icon name="document" size={16} />
+              <IllustratedIcon name="billingReceipt" size={24} />
             </span>
             <div className="text-[13.5px] font-black text-[var(--label)]">فاکتور رسمی سفارش</div>
           </div>

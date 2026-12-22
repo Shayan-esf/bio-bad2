@@ -18,155 +18,56 @@ import {
   resolveExerciseFromCatalogue
 } from './assistant-engine.js';
 import { extractAllExercisesFromText } from './assistant-exercise-matcher.js';
+import { readRouterSseStream, executeRouterProbe } from './assistant-router-stream.js';
 import { exerciseNameFor } from '@shared/lib/i18n/i18n.js';
 import {
-  AI_PROVIDERS,
   DEFAULT_API_KEYS,
   SYSTEM_PROMPT,
   getApiKeys,
   isDevOrAdmin
 } from './ai-models-manager.js';
+import {
+  ROUTER_MODEL_ID,
+  ROUTER_PROVIDER,
+  DEFAULT_ROUTER_BASE_URL,
+  DEFAULT_TIMEOUT_MS,
+  FAILURE_THRESHOLD,
+  COOLDOWN_MS,
+  lockModelId,
+  buildChatCompletionsUrl,
+  buildFallbackUrl,
+  classifyIntent,
+  profileForIntent,
+  planRoute,
+  createRouteHealth,
+  isProxyBenched,
+  recordSuccess,
+  recordFailure,
+} from './assistant-router-policy.js';
+export {
+  ROUTER_MODEL_ID,
+  ROUTER_PROVIDER,
+  DEFAULT_ROUTER_BASE_URL,
+  DEFAULT_TIMEOUT_MS,
+  FAILURE_THRESHOLD,
+  COOLDOWN_MS,
+  lockModelId,
+  buildChatCompletionsUrl,
+  buildFallbackUrl,
+  classifyIntent,
+  profileForIntent,
+  planRoute,
+  createRouteHealth,
+  isProxyBenched,
+  recordSuccess,
+  recordFailure,
+};
 
 const STORAGE_ROUTER_BASE = 'biopod_router_base_url_v1';
 const STORAGE_ROUTER_KEY = 'biopod_router_api_key_v1';
 
-/** The one and only model this router is allowed to reach. */
-export const ROUTER_MODEL_ID = 'gemini-3.8-flash-low';
-export const ROUTER_PROVIDER = 'gemini';
-
-export const DEFAULT_ROUTER_BASE_URL =
-  AI_PROVIDERS?.gemini?.baseUrl || 'http://127.0.0.1:30128/v1';
-
-/** Consecutive failures before the proxy is benched for a cooldown window. */
-export const FAILURE_THRESHOLD = 2;
-export const COOLDOWN_MS = 30000;
-
-const DEFAULT_TIMEOUT_MS = 20000;
-
 /** Live circuit-breaker state for this router instance. */
 const routerHealth = createRouteHealth();
-
-/* ------------------------------------------------------------------ *
- * Pure helpers (kept export-free of side effects so they stay testable)
- * ------------------------------------------------------------------ */
-
-/**
- * Coerce any requested model id onto the single locked Gemini 3.8 Flash Low model.
- * Accepts legacy aliases so older callers do not break.
- */
-export function lockModelId(requested = null) {
-  if (!requested) return ROUTER_MODEL_ID;
-  const id = String(requested).trim().toLowerCase();
-  if (id === ROUTER_MODEL_ID || id === 'auto' || id === 'gemini') return ROUTER_MODEL_ID;
-  if (id.startsWith('gemini') || id.startsWith('gemma')) return ROUTER_MODEL_ID;
-  return ROUTER_MODEL_ID;
-}
-
-/**
- * Normalise a base url into a full `/v1/chat/completions` endpoint.
- * Accepts urls with or without the `/v1` suffix and with trailing slashes.
- */
-export function buildChatCompletionsUrl(baseUrl) {
-  const clean = String(baseUrl || DEFAULT_ROUTER_BASE_URL).trim().replace(/\/+$/, '');
-  if (!clean) return `${DEFAULT_ROUTER_BASE_URL.replace(/\/+$/, '')}/chat/completions`;
-  return clean.endsWith('/v1') ? `${clean}/chat/completions` : `${clean}/v1/chat/completions`;
-}
-
-/**
- * IPv4/IPv6 fallback host for a loopback base url.
- * The local proxy often binds `localhost` (::1) while the configured url is 127.0.0.1.
- */
-export function buildFallbackUrl(url) {
-  if (url.includes('127.0.0.1')) return url.replace('127.0.0.1', 'localhost');
-  if (url.includes('localhost')) return url.replace('localhost', '127.0.0.1');
-  return null;
-}
-
-/**
- * Classify the request so the router can tune latency vs depth.
- * Everything still lands on the same model; only the knobs change.
- */
-export function classifyIntent(message = '') {
-  const q = String(message).toLowerCase();
-  const rules = [
-    { id: 'emergency', patterns: ['درد', 'آسیب', 'مجبور', 'حاد', 'خون', 'بی حسی', 'بی‌حسی', 'سرگیجه', 'غش'], latency: 'fast' },
-    { id: 'realtime', patterns: ['الان', 'همین الان', 'همین‌الان', 'این ست', 'دیکلی', 'اسلات', 'جایگزین', 'اشغال دستگاه', 'تعویض'], latency: 'fast' },
-    { id: 'recovery', patterns: ['خواب', 'ریکاوری', 'خستگی', 'دیسلود', 'کوفتگی', 'استراحت'], latency: 'balanced' },
-    { id: 'programming', patterns: ['برنامه', 'اسپلیت', 'تقسیم', 'حجم', 'پیشرفت', 'اورهالود', 'ست', 'تکرار', 'وزنه'], latency: 'balanced' },
-    { id: 'nutrition', patterns: ['کالری', 'پروتئین', 'کراتین', 'تغذیه', 'رژیم', 'وی', 'کازئین', 'مکمل'], latency: 'balanced' }
-  ];
-  for (const rule of rules) {
-    if (rule.patterns.some(p => q.includes(p))) return { id: rule.id, latency: rule.latency };
-  }
-  return { id: 'general', latency: 'balanced' };
-}
-
-const LATENCY_PROFILE = {
-  fast: { temperature: 0.5, maxTokens: 700, timeoutMs: 12000 },
-  balanced: { temperature: 0.7, maxTokens: 1100, timeoutMs: DEFAULT_TIMEOUT_MS }
-};
-
-export function profileForIntent(intent = 'balanced') {
-  return LATENCY_PROFILE[intent] || LATENCY_PROFILE.balanced;
-}
-
-/**
- * Decide the tier ladder for one request. Pure: same inputs always yield
- * the same plan, which keeps routing auditable.
- *
- * tiers:
- *   'server' -> POST /api/assistant/chat   (RAG + guardrails on the backend)
- *   'proxy'  -> POST <local proxy>/v1/chat/completions (direct, no backend)
- *   'offline'-> deterministic client engine (never fails)
- */
-export function planRoute({ offlineOnly = false, proxyDown = false } = {}) {
-  if (offlineOnly) return ['offline'];
-  if (proxyDown) return ['server', 'offline'];
-  return ['server', 'proxy', 'offline'];
-}
-
-/**
- * Small circuit breaker so a stopped proxy is skipped for COOLDOWN_MS
- * instead of being retried on every message.
- */
-export function createRouteHealth() {
-  return {
-    consecutiveFailures: 0,
-    benchedUntil: 0,
-    totalRequests: 0,
-    totalFailures: 0,
-    lastRoute: null,
-    lastLatencyMs: null,
-    lastError: null
-  };
-}
-
-export function isProxyBenched(health = createRouteHealth(), now = Date.now()) {
-  return Boolean(health && health.benchedUntil > now);
-}
-
-export function recordSuccess(health, route, latencyMs = null) {
-  health.consecutiveFailures = 0;
-  health.benchedUntil = 0;
-  health.totalRequests += 1;
-  health.lastRoute = route;
-  health.lastLatencyMs = latencyMs;
-  health.lastError = null;
-  return health;
-}
-
-export function recordFailure(health, route, error = null) {
-  health.consecutiveFailures += 1;
-  health.totalRequests += 1;
-  health.totalFailures += 1;
-  health.lastRoute = route;
-  health.lastError = error;
-  if (health.consecutiveFailures >= FAILURE_THRESHOLD) {
-    health.benchedUntil = Date.now() + COOLDOWN_MS;
-    health.consecutiveFailures = 0;
-  }
-  return health;
-}
 
 /* ------------------------------------------------------------------ *
  * Configuration
@@ -664,31 +565,7 @@ export async function streamAssistantRoute({
     });
     if (!res.ok || !res.body) throw new Error(`Stream HTTP ${res.status}`);
 
-    const reader = res.body.getReader();
-    const decoder = new TextDecoder('utf-8');
-    let buffer = '';
-    let done = null;
-
-    while (true) {
-      const { done: finished, value } = await reader.read();
-      if (finished) break;
-      buffer += decoder.decode(value, { stream: true });
-      const frames = buffer.split('\n\n');
-      buffer = frames.pop() || '';
-      for (const frame of frames) {
-        const line = frame.trim();
-        if (!line.startsWith('data:')) continue;
-        const payload = line.slice(5).trim();
-        if (payload === '[DONE]') continue;
-        try {
-          const packet = JSON.parse(payload);
-          if (packet.type === 'chunk' && packet.text) onChunk?.(packet.text);
-          else if (packet.type === 'done') done = packet;
-        } catch {
-          /* ignore malformed frame */
-        }
-      }
-    }
+    const done = await readRouterSseStream(res.body, onChunk);
 
     if (done) {
       const exercises = (done.exercises || [])
@@ -727,48 +604,16 @@ export async function streamAssistantRoute({
  * @returns {Promise<{ok, baseUrl, modelId, latencyMs, error?}>}
  */
 export async function probeRouter({ timeoutMs = 6000 } = {}) {
-  const config = getRouterConfig();
-  const url = buildChatCompletionsUrl(config.baseUrl);
-  const started = Date.now();
-  try {
-    const res = await fetchWithTimeout(url, {
-      method: 'POST',
-      headers: {
-        'content-type': 'application/json',
-        ...(config.apiKey ? { authorization: `Bearer ${config.apiKey}` } : {})
-      },
-      body: JSON.stringify({
-        model: ROUTER_MODEL_ID,
-        messages: [{ role: 'user', content: 'ping' }],
-        temperature: 0,
-        max_tokens: 5
-      })
-    }, timeoutMs);
-
-    if (!res.ok) {
-      const err = new Error(`HTTP ${res.status}`);
-      recordFailure(routerHealth, 'probe', err.message);
-      return {
-        ok: false,
-        baseUrl: config.baseUrl,
-        modelId: ROUTER_MODEL_ID,
-        latencyMs: Date.now() - started,
-        error: err.message
-      };
-    }
-    await res.json();
-    recordSuccess(routerHealth, 'probe', Date.now() - started);
-    return { ok: true, baseUrl: config.baseUrl, modelId: ROUTER_MODEL_ID, latencyMs: Date.now() - started };
-  } catch (err) {
-    recordFailure(routerHealth, 'probe', err.message);
-    return {
-      ok: false,
-      baseUrl: config.baseUrl,
-      modelId: ROUTER_MODEL_ID,
-      latencyMs: Date.now() - started,
-      error: err.message
-    };
-  }
+  return executeRouterProbe({
+    config: getRouterConfig(),
+    buildChatCompletionsUrl,
+    fetchWithTimeout,
+    routerModelId: ROUTER_MODEL_ID,
+    routerHealth,
+    recordSuccess,
+    recordFailure,
+    timeoutMs,
+  });
 }
 
 /**

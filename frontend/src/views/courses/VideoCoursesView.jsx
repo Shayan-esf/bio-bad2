@@ -14,7 +14,7 @@ export default function VideoCoursesView() {
       <PageHeader
         title="دوره‌های ویدیویی"
         subtitle="آموزش‌های ویدیویی مربی‌ها"
-        icon="video"
+        icon="courseLibrary"
         iconColor="blue"
         backTo="/home"
         onInfo={() => setShowInfo(true)}
@@ -33,7 +33,7 @@ export default function VideoCoursesView() {
         onClose={() => setShowInfo(false)}
         title={t("About video courses")}
         subtitle={t("Explore course details and choose what fits your goals.")}
-        icon="video"
+        icon="courseLibrary"
         tone="blue"
         isFa={isFa}
         sections={isFa ? [

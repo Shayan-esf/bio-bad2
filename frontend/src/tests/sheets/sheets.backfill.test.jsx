@@ -1,7 +1,5 @@
 // @vitest-environment happy-dom
 import React, { act } from 'react'
-import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createRoot } from 'react-dom/client'
 import { useStore } from '../../store/core/useStore.js'
@@ -24,7 +22,6 @@ function mountTopSheet() {
   return host
 }
 const button = (host, text) => [...host.querySelectorAll('button')].find(b => b.textContent.trim() === text)
-const cssSource = readFileSync(resolve(process.cwd(), 'src/app/styles/index.css'), 'utf8')
 
 describe('log a past workout', () => {
   beforeEach(() => {
@@ -52,7 +49,8 @@ describe('log a past workout', () => {
     logPastWorkoutSheet()
     const host = mountTopSheet()
     expect(host.querySelector('h3').textContent).toBe('Log a past workout')
-    act(() => { type(host.querySelector('input[type=date]'), todayISO()) })
+    act(() => { host.querySelector('button[aria-label="Date"]').click() })
+    act(() => { button(document.querySelector('[role=dialog][aria-label="Date"]'), 'Today').click() })
     act(() => { button(host, 'Continue').click() })
     const prompt = mountTopSheet()
     expect(prompt.textContent).toContain('There is already a workout on that day.')
@@ -62,43 +60,30 @@ describe('log a past workout', () => {
 
   it('a workout with photos or videos says Replace moves them to the new one', () => {
     const ref = n => ({ kind: 'image', hash: String(n).repeat(64), mime: 'image/webp', size: 10, width: 8, height: 6, at: 1 })
-    logPastWorkoutSheet()
+    logPastWorkoutSheet({ iso: todayISO() })
     let host = mountTopSheet()
-    act(() => { type(host.querySelector('input[type=date]'), todayISO()) })
     act(() => { button(host, 'Continue').click() })
     expect(mountTopSheet().textContent).not.toContain('new workout.')
     useStore.setState(s => ({ S: { ...s.S, workouts: [{ ...s.S.workouts[0], media: [ref(1), ref(2)] }] } }))
-    logPastWorkoutSheet()
+    logPastWorkoutSheet({ iso: todayISO() })
     host = mountTopSheet()
-    act(() => { type(host.querySelector('input[type=date]'), todayISO()) })
     act(() => { button(host, 'Continue').click() })
     expect(mountTopSheet().textContent).toContain('Its 2 photos or videos move to the new workout.')
   })
 
-  // The Date and Start-time rows are the only .lrow rows in the app that pair a title with a
-  // fixed-width field and nothing that can give way. A pixel floor under the title column therefore
-  // comes straight out of the field: 104px pushed the date input 23px off a 320px screen, calendar
-  // picker and all, so there was no way to open the picker on a small phone. The floor has to be the
-  // row's own longest word (min-width:auto), which these short titles barely ask for.
-  it('gives the date and time fields a title column that can shrink', () => {
+  it('renders labeled date and time controls and distinct artwork for each field', () => {
     logPastWorkoutSheet()
     const host = mountTopSheet()
-    const fields = [...host.querySelectorAll('.lrow input.timef')]
-    expect(fields.map(i => i.type)).toEqual(['date', 'time'])
-    for (const field of fields) expect(field.closest('.lrow').querySelectorAll('.lrow-v')).toHaveLength(0)
-    const rule = cssSource.match(/^\.lrow-m\{([^}]*)\}/m)
-    expect(rule?.[1]).toContain('min-width:auto')
-    expect(rule[1]).not.toMatch(/min-width:\s*[\d.]/)
-    // and where even the longest word leaves no room for the field (Polish "Godzina rozpoczęcia"
-    // at 320px), the field drops onto its own line rather than over the edge of the card.
-    expect(cssSource).toContain('.lrow:has(.timef){flex-wrap:wrap}')
-    expect(cssSource).toContain('.lrow>.timef{margin-inline-start:auto}')
+    expect(host.querySelector('button[aria-label="Date"][aria-haspopup=dialog]')).toBeTruthy()
+    expect(host.querySelector('button[aria-label="Start time"][aria-haspopup=dialog]')).toBeTruthy()
+    const images = [...host.querySelectorAll('.past-workout .lrow img')].map(img => img.getAttribute('src'))
+    expect(images).toHaveLength(4)
+    expect(new Set(images).size).toBe(images.length)
   })
 
   it('starts a backfilled session straight away on a free day', () => {
-    logPastWorkoutSheet()
+    logPastWorkoutSheet({ iso: '2020-01-02' })
     const host = mountTopSheet()
-    act(() => { type(host.querySelector('input[type=date]'), '2020-01-02') })
     act(() => { button(host, 'Continue').click() })
     const A = useStore.getState().S.active
     expect(A.d).toBe('2020-01-02')
@@ -108,9 +93,8 @@ describe('log a past workout', () => {
 
   // The same keystroke clamp as the saved workout's duration: a 60 emptied to type 45 read 145.
   it('lets the duration be emptied and retyped, and never starts a session of no length', () => {
-    logPastWorkoutSheet()
+    logPastWorkoutSheet({ iso: '2020-01-02' })
     const host = mountTopSheet()
-    act(() => { type(host.querySelector('input[type=date]'), '2020-01-02') })
     const field = host.querySelector('input.num')
     act(() => { type(field, '') })
     expect(field.value).toBe('')
@@ -122,9 +106,8 @@ describe('log a past workout', () => {
   // An emptied duration is neither the default hour nor a silent minute (QA 1.3.9): nothing
   // starts until a length is typed, and the sheet says so.
   it('an emptied duration starts nothing and asks for a length', () => {
-    logPastWorkoutSheet()
+    logPastWorkoutSheet({ iso: '2020-01-02' })
     const host = mountTopSheet()
-    act(() => { type(host.querySelector('input[type=date]'), '2020-01-02') })
     act(() => { type(host.querySelector('input.num'), '') })
     expect(host.textContent).toContain('Enter how long it took (at least 1 minute).')
     act(() => { button(host, 'Continue').click() })
@@ -138,14 +121,18 @@ describe('log a past workout', () => {
     useUI.setState({ toast: vi.fn() })
     vi.setSystemTime(new Date(2026, 7, 26, 1, 42))
     {
-      logPastWorkoutSheet()
-      const host = mountTopSheet()
-      act(() => { type(host.querySelector('input[type=date]'), '2026-08-26') })
-      act(() => { type(host.querySelector('input[type=time]'), '23:30') })
+      logPastWorkoutSheet({ iso: '2026-08-26' })
+      let host = mountTopSheet()
+      act(() => { host.querySelector('button[aria-label="Start time"]').click() })
+      const clock = mountTopSheet()
+      act(() => { type(clock.querySelector('input[aria-label="Hour"]'), '23') })
+      act(() => { type(clock.querySelector('input[aria-label="Minute"]'), '30') })
+      act(() => { button(clock, 'Done').click() })
       act(() => { button(host, 'Continue').click() })
       expect(useStore.getState().S.active).toBeFalsy()
       expect(useUI.getState().toast).toHaveBeenLastCalledWith('That’s still in the future. Try an earlier start.')
-      act(() => { type(host.querySelector('input[type=date]'), '2026-08-20') })
+      logPastWorkoutSheet({ iso: '2026-08-20' })
+      host = mountTopSheet()
       act(() => { type(host.querySelector('input.num'), '99999') })
       expect(host.textContent).toContain('That’s more than a day. Keep it to 24 hours or less.')
       act(() => { button(host, 'Continue').click() })
@@ -165,14 +152,13 @@ describe('log a past workout', () => {
         workouts: [],
       },
     }))
-    logPastWorkoutSheet({ routineIds: ['r1'] })
+    logPastWorkoutSheet({ iso: '2026-08-20', routineIds: ['r1'] })
     const host = mountTopSheet()
     const directBtn = button(host, 'Log as completed (all sets done)')
     expect(directBtn).toBeTruthy()
     const editBtn = button(host, 'Continue')
     expect(editBtn).toBeTruthy()
 
-    act(() => { type(host.querySelector('input[type=date]'), '2026-08-20') })
     act(() => { directBtn.click() })
 
     // Workout completed directly and filed in history

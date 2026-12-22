@@ -1,6 +1,7 @@
 import { publicMediaUrl } from '@shared/api/public-media-url.js'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
+import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
 import VideoEmbed from '../../components/VideoEmbed.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { formatDuration } from '../../lib/format.js'
@@ -328,7 +329,7 @@ export default function SessionPlayer({
                 >
                   <div className="flex min-w-0 flex-1 items-center gap-3 text-start">
                     <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-[14px] ${dark ? 'bg-blue-500/20 text-blue-300' : 'bg-blue-500/12 text-blue-600'}`}>
-                      <Icon name="fileText" size={18} />
+                      <IllustratedIcon name="courseReading" size={27} />
                     </span>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5">
@@ -369,7 +370,7 @@ export default function SessionPlayer({
 
               {!hasVideo && !hasText && !session.description && (
                 <div className={`grid place-items-center gap-2 py-20 text-center ${dark ? 'text-white/55' : 'text-[var(--label-3)]'}`}>
-                  <Icon name="video" size={28} />
+                  <IllustratedIcon name="video" size={45} />
                   <span className="text-[12px] font-bold">محتوایی برای این جلسه ثبت نشده است.</span>
                 </div>
               )}
@@ -443,7 +444,7 @@ export default function SessionPlayer({
                         ) : done ? (
                           <Icon name="check" size={15} />
                         ) : (
-                          <Icon name={KIND_ICON[itemKind]} size={14} />
+                          <IllustratedIcon name={KIND_ICON[itemKind]} size={22} />
                         )}
                       </span>
                       <div className="min-w-0 flex-1">

@@ -4,7 +4,8 @@ import { useNavigate } from 'react-router-dom'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import PageInfoDialog from '@shared/ui/PageInfoDialog.jsx'
 import Icon from '@shared/ui/Icon.jsx'
-import { CYCLE_PHASES, womensAsset } from '../lib/womens/womens-model.js'
+import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
+import { CYCLE_PHASES } from '../lib/womens/womens-model.js'
 import '@shared/ui/page-header.css'
 import {
   CycleBlossomBackground,
@@ -138,13 +139,7 @@ export default function WomensHealthDetailView() {
               data-tone="pink"
               aria-hidden="true"
             >
-              <img
-                src={womensAsset('women-lotus.svg')}
-                alt=""
-                width="25"
-                height="25"
-                style={{ width: 25, height: 25, objectFit: 'contain' }}
-              />
+              <IllustratedIcon name="menstrualCycle" size={27} />
             </span>
 
             <div className="min-w-0 flex-1 text-start">
@@ -371,7 +366,7 @@ export default function WomensHealthDetailView() {
           isOpen={showInfoDialog}
           onClose={() => setShowInfoDialog(false)}
           isFa={isFa}
-          icon="flower"
+          icon="menstrualCycle"
           tone="pink"
           category={t("Cycle Physiology")}
           title={t("Menstrual Cycle, Training & Nutrition Guide")}

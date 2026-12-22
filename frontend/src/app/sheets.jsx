@@ -42,7 +42,7 @@ function MenuSheet({ title, titleClass = '', subtitle, items, sections, close })
           className={'item menu-item' + (it.danger ? ' danger' : '') + (it.disabled ? ' disabled' : '') + (it.accent ? ' accent' : '')}
           aria-disabled={it.disabled || undefined}
           {...tappable(it.disabled ? null : () => { close(); it.onClick && it.onClick() })}>
-          {it.icon && <span className="lrow-i"><Icon name={it.icon} /></span>}
+          {(it.iconNode || it.icon) && <span className="lrow-i">{it.iconNode || <Icon name={it.icon} />}</span>}
           <div className="grow"><div className="tt">{it.label}</div>{it.sub && <div className="ss">{it.sub}</div>}</div>
           {it.on != null && <span className={'menu-on' + (it.on ? ' is-on' : '')}><Icon name="check" /></span>}
           {it.chevron && <Icon name="chevronRight" className="menu-chev" />}

@@ -1,7 +1,6 @@
 import { t } from '@shared/lib/i18n/i18n.js'
 import { fmtNum } from '@shared/lib/i18n/format.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { measurementFieldIcon } from '@domains/stats/lib/measurements-model.js'
 import Icon from '@shared/ui/Icon.jsx'
 import LineChart from '@shared/ui/charts/LineChart.jsx'
 import { Button, Segmented } from '@shared/ui/controls.jsx'
@@ -56,27 +55,28 @@ export default function MeasurementsAnalytics({
         </button>
       </div>
 
-      {/* Anatomical Zone Filter Pills */}
+      {/* Anatomical Zone Filter Tabs (Primary Level) */}
       {availableZones.length > 1 && (
-        <div className="measure-zone-tabs">
+        <div className="measure-zone-tabs" role="tablist" aria-label={t("Body zones")}>
           {availableZones.map(z => {
             const isActive = activeZone === z.id
             return (
               <button
                 key={z.id}
                 type="button"
+                role="tab"
+                aria-selected={isActive}
                 className={`measure-zone-pill ${isActive ? 'active' : ''}`}
                 onClick={() => handleZoneChange(z.id)}
               >
-                <Icon name={z.icon} style={{ fontSize: 13 }} />
-                <span>{z.label}</span>
+                {z.label}
               </button>
             )
           })}
         </div>
       )}
 
-      {/* Single-Row Horizontal Scroll Strip for Active Zone Chips (Decluttered) */}
+      {/* Field Selector Chips for Active Zone (Secondary Level) */}
       {filteredFields.length > 0 && (
         <div className="measure-chips-scroll">
           {filteredFields.map(f => {
@@ -85,11 +85,11 @@ export default function MeasurementsAnalytics({
               <button
                 key={f.key}
                 type="button"
+                aria-pressed={isActive}
                 onClick={() => setSelected(f.key)}
                 className={`measure-chip-item ${isActive ? 'active' : ''}`}
               >
-                <Icon name={measurementFieldIcon(f)} style={{ fontSize: 13.5 }} />
-                <span>{t(f.label)}</span>
+                {t(f.label)}
               </button>
             )
           })}
@@ -118,8 +118,8 @@ export default function MeasurementsAnalytics({
                       marginInlineStart: 4,
                       padding: '2px 8px',
                       borderRadius: 99,
-                      background: delta < 0 ? 'rgba(249,115,22,0.12)' : 'rgba(139,92,246,0.12)',
-                      color: delta < 0 ? '#f97316' : '#8b5cf6',
+                      background: delta < 0 ? 'rgba(249,115,22,0.12)' : 'rgba(59,130,246,0.12)',
+                      color: delta < 0 ? '#f97316' : '#3b82f6',
                     }}
                   >
                     {delta > 0 ? '+' : ''}{isFa ? toPersianDigits(fmtNum(delta)) : fmtNum(delta)} {unit}

@@ -6,6 +6,8 @@ import DossierCard from '@domains/coaching/components/ui/DossierCard.jsx'
 import DossierChipRail from '@domains/coaching/components/ui/DossierChipRail.jsx'
 import StatusPill from '@domains/coaching/components/ui/StatusPill.jsx'
 import { GOAL_TYPES, WEEKLY_PACE_OPTIONS } from '../../../goals/lib/goals-model.js'
+import { TraineeLifestyleTab, TraineeMilestonesTab } from './TraineeRoadmapTabs.jsx'
+import TraineeTrainingGoalTab from './TraineeTrainingGoalTab.jsx'
 
 const EASE = [0.22, 1, 0.36, 1]
 const numField =
@@ -534,246 +536,56 @@ export default function TraineeMilestoneRoadmapSection({
 
         {/* TAB 3: WORKOUT & PERFORMANCE 1RM */}
         {activeDimension === 'training' && (
-          <motion.div
-            key="training"
-            initial={reduce ? false : { opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: reduce ? 0 : 0.24, ease: EASE }}
-            className="flex min-w-0 flex-col gap-3"
-          >
-            <div className="grid grid-cols-2 gap-2 min-[560px]:grid-cols-4">
-              <div className={tile}>
-                <label htmlFor="goal-workout-days" className="text-[10.5px] font-extrabold text-[var(--label-3)]">جلسات تمرین در هفته</label>
-                <select
-                  id="goal-workout-days"
-                  value={workoutDaysPerWeek}
-                  onChange={e => setWorkoutDaysPerWeek(Number(e.target.value))}
-                  className={pickerField}
-                >
-                  <option value="2">۲ جلسه در هفته</option>
-                  <option value="3">۳ جلسه در هفته</option>
-                  <option value="4">۴ جلسه در هفته (استاندارد)</option>
-                  <option value="5">۵ جلسه در هفته (پیشرفته)</option>
-                  <option value="6">۶ جلسه در هفته (حرفه‌ای)</option>
-                </select>
-              </div>
-
-              <div className={tile}>
-                <label htmlFor="goal-training-phase" className="text-[10.5px] font-extrabold text-[var(--label-3)]">فاز فیزیولوژیک تمرینی</label>
-                <select
-                  id="goal-training-phase"
-                  value={trainingPhase}
-                  onChange={e => setTrainingPhase(e.target.value)}
-                  className={pickerField}
-                >
-                  {TRAINING_PHASES.map(ph => (
-                    <option key={ph.id} value={ph.id}>{ph.label}</option>
-                  ))}
-                </select>
-              </div>
-
-              <div className={tile}>
-                <label htmlFor="goal-rpe" className="text-[10.5px] font-extrabold text-[var(--label-3)]">میانگین شدت هدف (RPE)</label>
-                <span className="flex items-baseline gap-1">
-                  <input
-                    id="goal-rpe"
-                    type="number"
-                    step="0.5"
-                    value={targetRpe}
-                    onChange={e => setTargetRpe(Number(e.target.value))}
-                    className={`${numField} px-1.5 text-center`}
-                  />
-                  <span className="shrink-0 text-[10px] font-bold text-[var(--label-3)]">RPE</span>
-                </span>
-              </div>
-
-              <div className={tile}>
-                <label htmlFor="goal-priority-muscle" className="text-[10.5px] font-extrabold text-[var(--label-3)]">عضله با اولویت تمرکز</label>
-                <select
-                  id="goal-priority-muscle"
-                  value={priorityMuscle}
-                  onChange={e => setPriorityMuscle(e.target.value)}
-                  className={pickerField}
-                >
-                  {MUSCLE_GROUPS.map(m => (
-                    <option key={m} value={m}>{m}</option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            <div className="flex min-w-0 flex-col gap-2 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] p-2.5">
-              <span className="flex items-start gap-1.5 text-[11.5px] font-black leading-5 text-[var(--label)]">
-                <Icon name="dumbbell" size={14} className="mt-0.5 shrink-0 text-[var(--amber)]" />
-                اهداف رکوردی توان بیشینه (Target 1RM Bench / Squat / Deadlift):
-              </span>
-              <div className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-3">
-                <div className="flex min-w-0 flex-col gap-1">
-                  <label htmlFor="goal-1rm-bench" className="text-[10px] font-bold text-[var(--label-3)]">پرس سینه هالتر (1RM):</label>
-                  <span className="flex items-baseline gap-1">
-                    <input
-                      id="goal-1rm-bench"
-                      type="number"
-                      value={benchPressTarget}
-                      onChange={e => setBenchPressTarget(Number(e.target.value))}
-                      className={numField}
-                    />
-                    <span className="shrink-0 text-[10.5px] font-bold text-[var(--label-3)]">kg</span>
-                  </span>
-                </div>
-                <div className="flex min-w-0 flex-col gap-1">
-                  <label htmlFor="goal-1rm-squat" className="text-[10px] font-bold text-[var(--label-3)]">اسکوات پا هالتر (1RM):</label>
-                  <span className="flex items-baseline gap-1">
-                    <input
-                      id="goal-1rm-squat"
-                      type="number"
-                      value={squatTarget}
-                      onChange={e => setSquatTarget(Number(e.target.value))}
-                      className={numField}
-                    />
-                    <span className="shrink-0 text-[10.5px] font-bold text-[var(--label-3)]">kg</span>
-                  </span>
-                </div>
-                <div className="flex min-w-0 flex-col gap-1">
-                  <label htmlFor="goal-1rm-deadlift" className="text-[10px] font-bold text-[var(--label-3)]">ددلیفت کلاسیک (1RM):</label>
-                  <span className="flex items-baseline gap-1">
-                    <input
-                      id="goal-1rm-deadlift"
-                      type="number"
-                      value={deadliftTarget}
-                      onChange={e => setDeadliftTarget(Number(e.target.value))}
-                      className={numField}
-                    />
-                    <span className="shrink-0 text-[10.5px] font-bold text-[var(--label-3)]">kg</span>
-                  </span>
-                </div>
-              </div>
-            </div>
-          </motion.div>
+          <TraineeTrainingGoalTab
+            reduce={reduce}
+            EASE={EASE}
+            tile={tile}
+            pickerField={pickerField}
+            numField={numField}
+            TRAINING_PHASES={TRAINING_PHASES}
+            MUSCLE_GROUPS={MUSCLE_GROUPS}
+            workoutDaysPerWeek={workoutDaysPerWeek}
+            setWorkoutDaysPerWeek={setWorkoutDaysPerWeek}
+            trainingPhase={trainingPhase}
+            setTrainingPhase={setTrainingPhase}
+            targetRpe={targetRpe}
+            setTargetRpe={setTargetRpe}
+            priorityMuscle={priorityMuscle}
+            setPriorityMuscle={setPriorityMuscle}
+            benchPressTarget={benchPressTarget}
+            setBenchPressTarget={setBenchPressTarget}
+            squatTarget={squatTarget}
+            setSquatTarget={setSquatTarget}
+            deadliftTarget={deadliftTarget}
+            setDeadliftTarget={setDeadliftTarget}
+          />
         )}
 
-        {/* TAB 4: LIFESTYLE, SLEEP & RECOVERY */}
         {activeDimension === 'lifestyle' && (
-          <motion.div
-            key="lifestyle"
-            initial={reduce ? false : { opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: reduce ? 0 : 0.24, ease: EASE }}
-            className="grid grid-cols-1 gap-2.5 min-[520px]:grid-cols-3"
-          >
-            <div className={tile}>
-              <label htmlFor="goal-sleep" className="text-[11px] font-extrabold text-[var(--label-3)]">حداقل ساعت خواب شبانه</label>
-              <span className="flex items-baseline gap-1.5">
-                <input
-                  id="goal-sleep"
-                  type="number"
-                  step="0.5"
-                  value={dailySleepHours}
-                  onChange={e => setDailySleepHours(Number(e.target.value))}
-                  className={numField}
-                />
-                <span className="shrink-0 text-[11px] font-bold text-[var(--label-3)]">ساعت</span>
-              </span>
-              <span className={hintText}>توصیه ورزشی: بین ۷.۵ تا ۹ ساعت خواب پیوسته</span>
-            </div>
-
-            <div className={tile}>
-              <label htmlFor="goal-steps" className="text-[11px] font-extrabold text-[var(--label-3)]">هدف گام‌های روزانه (تحرک NEAT)</label>
-              <span className="flex items-baseline gap-1.5">
-                <input
-                  id="goal-steps"
-                  type="number"
-                  step="500"
-                  value={dailySteps}
-                  onChange={e => setDailySteps(Number(e.target.value))}
-                  className={numField}
-                />
-                <span className="shrink-0 text-[11px] font-bold text-[var(--label-3)]">گام</span>
-              </span>
-              <span className={hintText}>میانگین استاندارد چربی‌سوزی: ۱۰,۰۰۰ گام</span>
-            </div>
-
-            <div className={tile}>
-              <label htmlFor="goal-cardio" className="text-[11px] font-extrabold text-[var(--label-3)]">دقایق هوازی هفتگی (Cardio)</label>
-              <span className="flex items-baseline gap-1.5">
-                <input
-                  id="goal-cardio"
-                  type="number"
-                  step="10"
-                  value={weeklyCardioMinutes}
-                  onChange={e => setWeeklyCardioMinutes(Number(e.target.value))}
-                  className={numField}
-                />
-                <span className="shrink-0 text-[11px] font-bold text-[var(--label-3)]">دقیقه</span>
-              </span>
-              <span className={hintText}>شامل تمرینات هوازی LISS شیب‌دار یا اینتروال</span>
-            </div>
-          </motion.div>
+          <TraineeLifestyleTab
+            reduce={reduce}
+            EASE={EASE}
+            tile={tile}
+            numField={numField}
+            hintText={hintText}
+            dailySleepHours={dailySleepHours}
+            setDailySleepHours={setDailySleepHours}
+            dailySteps={dailySteps}
+            setDailySteps={setDailySteps}
+            weeklyCardioMinutes={weeklyCardioMinutes}
+            setWeeklyCardioMinutes={setWeeklyCardioMinutes}
+          />
         )}
 
-        {/* TAB 5: PHASES & MILESTONES */}
         {activeDimension === 'milestones' && (
-          <motion.div
-            key="milestones"
-            initial={reduce ? false : { opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: reduce ? 0 : 0.24, ease: EASE }}
-            className="flex min-w-0 flex-col gap-3"
-          >
-            <div className="flex min-w-0 flex-col gap-2">
-              <span className="text-[11.5px] font-extrabold text-[var(--label)]">
-                فازهای پیشنهادی دوره (طرح زمانی، پیشرفت ثبت‌شده نیست):
-              </span>
-              {stages.length === 0 ? (
-                <p className="m-0 rounded-xl border border-dashed border-[var(--sep)] bg-[var(--surface)] p-3 text-[11px] font-semibold leading-5 text-[var(--label-3)]">
-                  برای تقسیم دوره بر فازها، ابتدا وزن کنونی و وزن هدف را وارد یا در پرونده ثبت کنید.
-                </p>
-              ) : (
-                <div className="grid grid-cols-1 gap-2 md:grid-cols-3">
-                  {stages.map(st => (
-                    <div
-                      key={st.id}
-                      className="flex min-w-0 flex-col gap-1 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] p-2.5"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className={`rounded-md px-2 py-0.5 text-[10px] font-black ${st.color}`}>{st.badge}</span>
-                        <span className="shrink-0 text-[10px] font-bold tabular-nums text-[var(--label-3)]">{st.weeks}</span>
-                      </div>
-                      <span className="text-[12px] font-black leading-5 text-[var(--label)]">{st.title}</span>
-                      <span className="text-[10.5px] font-semibold leading-5 text-[var(--label-3)]">{st.desc}</span>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            <div className="flex min-w-0 flex-col gap-2 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] p-2.5">
-              <div className="flex items-center justify-between gap-2">
-                <span className="min-w-0 text-[11.5px] font-black text-[var(--label)]">مایل‌استون‌های بررسی عملکرد شاگرد:</span>
-                <span className="shrink-0 whitespace-nowrap text-[11px] font-bold tabular-nums text-[var(--amber)]">
-                  پیشرفت: {toPersianDigits(progressPct)}٪
-                </span>
-              </div>
-              <div className="flex flex-col gap-1.5">
-                {milestonesChecklist.map(m => (
-                  <label
-                    key={m.id}
-                    className="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-lg border border-[var(--sep)] bg-[var(--surface)] px-2.5 py-2 text-[11.5px] transition-colors"
-                  >
-                    <input
-                      type="checkbox"
-                      checked={m.done}
-                      onChange={() => toggleMilestone(m.id)}
-                      className="h-4 w-4 shrink-0 accent-[var(--amber)]"
-                    />
-                    <span className={`min-w-0 ${m.done ? 'text-[var(--label-3)] line-through' : 'font-bold text-[var(--label)]'}`}>
-                      {m.label}
-                    </span>
-                  </label>
-                ))}
-              </div>
-            </div>
-          </motion.div>
+          <TraineeMilestonesTab
+            reduce={reduce}
+            EASE={EASE}
+            stages={stages}
+            milestonesChecklist={milestonesChecklist}
+            progressPct={progressPct}
+            toggleMilestone={toggleMilestone}
+          />
         )}
 
         <div className="flex min-w-0 flex-col gap-1.5 border-t border-[var(--sep)] pt-3">

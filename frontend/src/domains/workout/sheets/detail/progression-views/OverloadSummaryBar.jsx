@@ -1,5 +1,6 @@
 import { t } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
+import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 
 /* Overload Summary Banner */
@@ -9,7 +10,7 @@ export function OverloadSummaryBar({ isFa, rows, overloadStats }) {
       <div className="row between" style={{ alignItems: 'center' }}>
         <div className="row" style={{ gap: 8, alignItems: 'center' }}>
           <span className="card-icon-squircle mini blue">
-            <Icon name="chartLine" />
+            <IllustratedIcon name="workoutProgression" size={29} />
           </span>
           <span style={{ fontWeight: 700, fontSize: 14 }}>
             {t("Progressive Overload Analysis")}
@@ -35,7 +36,7 @@ export function OverloadSummaryBar({ isFa, rows, overloadStats }) {
         )}
         {overloadStats.prs > 0 && (
           <span className="wd-overload-chip gold">
-            <Icon name="trophy" />
+            <IllustratedIcon name="trophy" size={16} />
             <span>{isFa ? `${toPersianDigits(overloadStats.prs)} رکورد جدید` : `${overloadStats.prs} PRs`}</span>
           </span>
         )}

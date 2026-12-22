@@ -1,5 +1,6 @@
 import { t } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
+import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import FastingControlCard from '@domains/today/features/fasting/FastingControlCard.jsx'
 import { DietAssessmentCta, DietUTurnCard } from '@domains/nutrition/index.js'
@@ -99,7 +100,7 @@ export default function DietToolsSection({
         <div className="flex items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
             <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-500/12 text-emerald-600 ring-1 ring-emerald-500/20 dark:text-emerald-400">
-              <Icon name="shieldCheck" size={20} />
+              <IllustratedIcon name="shieldCheck" size={32} />
             </span>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-1.5">

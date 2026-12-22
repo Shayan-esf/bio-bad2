@@ -44,6 +44,11 @@ const FS_ALLOWLIST = new Map([
   ['modules/coach/jobs.js', { readOnly: true, why: 'the queue reads state files and sweeps its own records at boot; the sandbox writes moved to sandbox.js' }],
   ['modules/coach/sandbox.js', { readOnly: false, why: 'the Coach sandbox — mkdtemp/chmod/chown/rm in the OS temp dir, one directory per spawned job' }],
   ['modules/calories/routes.js', { readOnly: false, why: 'reads the packaged food files and appends to the crowdsourced barcode one beside them; the append goes through durable.js, so only the folder creation is still its own' }],
+  ['modules/medication/ddinter.js', { readOnly: true, why: 'streams the packaged read-only DDInter CSV interaction dataset — rule 1' }],
+  ['modules/push/fcm.js', { readOnly: true, why: 'reads the operator-configured FCM service-account JSON file once at startup — rule 1' }],
+  ['modules/recipes/index.js', { readOnly: true, why: 'reads the packaged read-only recipe catalog and steps CSV/JSON — rule 1' }],
+  ['modules/strava/routes.js', { readOnly: false, why: 'per-user AES-256-GCM encrypted OAuth token store (mode 0o600 via atomicWrite) — candidate to move behind store/document.js' }],
+  ['modules/workouts/mets-engine.js', { readOnly: true, why: 'reads the packaged read-only MET compendium file — rule 1' }],
 ])
 
 /* Comment lines are not calls: jobs.js explains a leak in prose and names fs.rmSync while doing it. */
@@ -94,6 +99,17 @@ test('route modules never import server.js — the entry point wires modules, no
 const SHARED_ASSETS = new Map([
   ['modules/exercises/library.js', 'the exercise catalogue — generated from the frontend dataset, read-only, and the Coach, the assistant and the exercises routes all speak the same exercise ids'],
   ['modules/video-courses/lib.js', 'the course record shape and its redaction — the member catalog, the coach studio and the admin console must agree on it, or one of them leaks a paid video URL'],
+  ['modules/coach/account-profile.js', 'shared coach account profile projection used by account and admin/subscriptions — candidate for routeDeps injection'],
+  ['modules/push/policy.js', 'shared push notification policy constants used by content and admin/content'],
+  ['modules/sales/ledger.js', 'shared sales ledger reader used by admin sales-sources'],
+  ['modules/strava/routes.js', 'removeStravaConnection helper called during admin user purge — candidate for routeDeps injection'],
+  ['modules/medication/intake-store.js', 'medication intake purge helper called during admin user purge — candidate for routeDeps injection'],
+  ['modules/recipes/index.js', 'recipe search/lookup used by assistant local nutrition intents'],
+  ['modules/recipes/engine.js', 'recipe calculation engine shared with calories csv-parse'],
+  ['modules/workouts/mets-engine.js', 'MET lookup engine used by assistant RAG user-data-reader'],
+  ['modules/calories/csv-parse.js', 'shared food CSV parser used by recipes module'],
+  ['modules/calories/food-index.js', 'shared food index used by recipes and workouts mets-engine'],
+  ['modules/membership/store.js', 'membership store reader used by push engine — candidate for routeDeps injection'],
 ])
 
 test('a feature never imports a sibling feature — the entry point is the only place they meet', { skip: WHEN_MODULES_EXIST }, () => {

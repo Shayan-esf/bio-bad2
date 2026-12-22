@@ -5,52 +5,37 @@ import { DAYS } from '@shared/lib/i18n/format.js'
 import { dayNoteOf, withDayNote } from '@domains/workout/lib/day-notes.js'
 import { dayOverrideSheet } from '@app/sheets.jsx'
 import Icon from '@shared/ui/Icon.jsx'
-import { HeaderIconBadge } from '@shared/ui/PageHeader.jsx'
+import { WeekArt } from './WeekArt.jsx'
+import WorkoutChoiceSheet from '@shared/ui/WorkoutChoiceSheet.jsx'
 
 export const REST_REASONS = [
   {
     id: 'sick',
-    tone: 'rose',
-    icon: 'thermometer',
     fa: 'بیماری',
     en: 'Illness',
     faHint: 'دوره نقاهت و استراحت',
     enHint: 'Recovery & rest',
-    activeRow: 'bg-rose-500/[0.08] dark:bg-rose-400/[0.12]',
-    checkBg: 'bg-rose-500 text-white',
   },
   {
     id: 'travel',
-    tone: 'blue',
-    icon: 'plane',
     fa: 'سفر',
     en: 'Travel',
     faHint: 'دوری از باشگاه',
     enHint: 'Away from gym',
-    activeRow: 'bg-sky-500/[0.08] dark:bg-sky-400/[0.12]',
-    checkBg: 'bg-sky-500 text-white',
   },
   {
     id: 'injured',
-    tone: 'amber',
-    icon: 'bandage',
     fa: 'آسیب‌دیدگی',
     en: 'Injury',
     faHint: 'مراقبت از بدن',
     enHint: 'Protecting joints',
-    activeRow: 'bg-amber-500/[0.08] dark:bg-amber-400/[0.12]',
-    checkBg: 'bg-amber-500 text-white',
   },
   {
     id: 'rest',
-    tone: 'indigo',
-    icon: 'bed',
     fa: 'استراحت',
     en: 'Rest',
     faHint: 'ریکاوری عضلات',
     enHint: 'Scheduled recovery',
-    activeRow: 'bg-indigo-500/[0.08] dark:bg-indigo-400/[0.12]',
-    checkBg: 'bg-indigo-500 text-white',
   },
 ]
 
@@ -103,17 +88,14 @@ export function RestReasonSheet({ iso, close }) {
   }
 
   return (
-    <div className="px-0.5 pb-1">
-      {/* Compact single-row header */}
-      <div className="mb-3 flex items-center gap-3 text-start">
-        <HeaderIconBadge name={activeReason ? activeReason.icon : 'shieldCheck'} tone={activeReason?.tone || 'blue'} size="md" />
-        <h3 className="m-0 min-w-0 truncate text-base font-black tracking-tight text-[var(--label)]">
-          {formatSheetDate(iso, isFa)}
-        </h3>
-      </div>
-
-      {/* Single-row list of rest reasons */}
-      <div className="overflow-hidden rounded-2xl border border-black/[0.07] bg-[var(--surface-2)]/75 divide-y divide-black/[0.06] dark:border-white/[0.08] dark:bg-white/[0.045] dark:divide-white/[0.07]">
+    <WorkoutChoiceSheet
+      title={isFa ? 'دلیل استراحت' : 'Rest reason'}
+      subtitle={formatSheetDate(iso, isFa)}
+      icon={<WeekArt kind={activeReason?.id || 'bed'} size={42} />}
+      tone="neutral"
+      close={close}
+    >
+      <div className="workout-choice__reasons">
         {REST_REASONS.map(reason => {
           const isSelected = activeTag === reason.id
           return (
@@ -122,56 +104,30 @@ export function RestReasonSheet({ iso, close }) {
               type="button"
               onClick={() => choose(reason.id)}
               aria-pressed={isSelected}
-              className={`flex w-full cursor-pointer items-center justify-between gap-3 border-0 px-3.5 py-2.5 text-start transition-colors active:scale-[0.995] ${
-                isSelected
-                  ? reason.activeRow
-                  : 'bg-transparent hover:bg-black/[0.03] dark:hover:bg-white/[0.04]'
-              }`}
+              className="workout-choice__reason"
             >
-              <span className="flex min-w-0 items-center gap-3">
-                <HeaderIconBadge name={reason.icon} tone={reason.tone} size="sm" />
-
-                <span className="flex min-w-0 items-baseline gap-2">
-                  <span className="truncate text-[13.5px] font-extrabold text-[var(--label)]">
-                    {isFa ? reason.fa : reason.en}
-                  </span>
-                  <span className="truncate text-[11px] font-medium text-[var(--label-3)]">
-                    {isFa ? reason.faHint : reason.enHint}
-                  </span>
-                </span>
+              <span className="workout-choice__reason-top">
+                <WeekArt kind={reason.id} size={54} />
+                {isSelected && <span className="workout-choice__check"><Icon name="check" size={13} /></span>}
               </span>
-
-              {isSelected ? (
-                <span className={`grid h-5 w-5 shrink-0 place-items-center rounded-full shadow-2xs ${reason.checkBg}`}>
-                  <Icon name="check" style={{ fontSize: 11 }} />
-                </span>
-              ) : (
-                <span className="h-4 w-4 shrink-0 rounded-full border border-black/15 dark:border-white/15" />
-              )}
+              <strong>{isFa ? reason.fa : reason.en}</strong>
+              <span className="workout-choice__reason-hint">{isFa ? reason.faHint : reason.enHint}</span>
             </button>
           )
         })}
       </div>
 
-      {/* Replace Day with Another Day's Workout */}
       <button
         type="button"
         onClick={handleReplaceWithWorkout}
-        className="mt-2.5 flex w-full cursor-pointer items-center justify-between gap-3 rounded-2xl border border-blue-500/20 bg-blue-500/[0.06] px-3.5 py-2.5 text-start transition-all duration-150 hover:bg-blue-500/[0.11] active:scale-[0.99] dark:border-blue-400/20 dark:bg-blue-400/[0.08] dark:hover:bg-blue-400/[0.13]"
+        className="workout-choice__swap"
       >
-        <span className="flex min-w-0 items-center gap-3">
-          <HeaderIconBadge name="swap" tone="blue" size="sm" />
-          <span className="min-w-0">
-            <span className="block truncate text-[13px] font-extrabold text-[var(--label)]">
-              {t("Swap with another workout")}
-            </span>
-          </span>
-        </span>
-
+        <WeekArt kind="workout" size={34} />
+        <span className="grow">{t("Swap with another workout")}</span>
         <Icon
           name={isFa ? 'chevronLeft' : 'chevronRight'}
           style={{ fontSize: 14 }}
-          className="shrink-0 text-[var(--label-3)]"
+          className="shrink-0"
         />
       </button>
 
@@ -179,15 +135,15 @@ export function RestReasonSheet({ iso, close }) {
         <button
           type="button"
           onClick={() => choose(activeTag)}
-          className="mt-2 w-full cursor-pointer rounded-full border-0 bg-transparent py-1.5 text-xs font-bold text-[var(--label-3)] transition-colors hover:bg-[var(--surface-2)] hover:text-[var(--label)]"
+          className="workout-choice__clear"
         >
           {t("Clear rest reason")}
         </button>
       )}
-    </div>
+    </WorkoutChoiceSheet>
   )
 }
 
 export function openRestReasonSheet(iso) {
-  useUI.getState().openSheet(close => <RestReasonSheet iso={iso} close={close} />)
+  useUI.getState().openSheet(close => <RestReasonSheet iso={iso} close={close} />, { cls: 'workout-choice-sheet rest-choice' })
 }

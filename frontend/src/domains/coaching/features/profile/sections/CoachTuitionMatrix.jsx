@@ -54,8 +54,16 @@ export function CoachTuitionMatrix({
       tone="emerald"
     >
       {/* Segmented Control / Tab Switcher */}
-      <div className="p-1 rounded-xl sm:rounded-2xl bg-[var(--surface-2)] border border-[var(--sep)] flex items-stretch gap-1">
+      <div
+        role="tablist"
+        aria-label={t("Services, Packages & Classes")}
+        className="p-1 rounded-xl sm:rounded-2xl bg-[var(--surface-2)] border border-[var(--sep)] flex items-stretch gap-1"
+      >
         <button
+          id="coach-tab-online"
+          role="tab"
+          aria-selected={activeTab === 'online'}
+          aria-controls="coach-panel-online"
           type="button"
           onClick={() => setActiveTab('online')}
           className={`flex-1 py-2 sm:py-2.5 px-2 rounded-lg sm:rounded-xl text-xs sm:text-[13px] font-black flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
@@ -69,6 +77,10 @@ export function CoachTuitionMatrix({
         </button>
 
         <button
+          id="coach-tab-in-person"
+          role="tab"
+          aria-selected={activeTab === 'in_person'}
+          aria-controls="coach-panel-in-person"
           type="button"
           onClick={() => setActiveTab('in_person')}
           className={`flex-1 py-2 sm:py-2.5 px-2 rounded-lg sm:rounded-xl text-xs sm:text-[13px] font-black flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
@@ -79,39 +91,30 @@ export function CoachTuitionMatrix({
         >
           <Icon name="dumbbell" size={14} className={activeTab === 'in_person' ? 'text-amber-500' : ''} />
           <span>{t("In-Person Gym Classes")}</span>
-        
         </button>
       </div>
 
       {/* Tab 1: Remote & Virtual Coaching */}
       {activeTab === 'online' && (
-        <div className="mt-3.5 space-y-3.5">
-          {/* Spotlight on Remote & Virtual Features */}
-          <div className="rounded-xl sm:rounded-2xl p-3 sm:p-4 bg-[var(--surface-2)]/60 border border-[var(--sep)]">
-            <div className="flex items-center justify-between gap-2 mb-2.5">
-              <div className="flex items-center gap-1.5 text-xs font-black text-[var(--label)]">
-                <Icon name="sparkles" size={14} className="text-amber-500" />
-                <span>{t("Remote & Virtual Highlights")}</span>
+        <div
+          id="coach-panel-online"
+          role="tabpanel"
+          aria-labelledby="coach-tab-online"
+          className="mt-3 space-y-3"
+        >
+          {/* Compact highlights strip so packages stay visible earlier */}
+          <div className="grid grid-cols-2 gap-1.5 sm:gap-2">
+            {REMOTE_HIGHLIGHTS.map((item, idx) => (
+              <div
+                key={idx}
+                className="px-2.5 py-2 rounded-xl bg-[var(--surface-2)]/70 border border-[var(--sep)]/70 flex items-center gap-2 min-w-0"
+              >
+                <span className="w-6 h-6 rounded-lg bg-amber-500/12 text-amber-600 dark:text-amber-300 flex items-center justify-center shrink-0">
+                  <Icon name={item.icon} size={12} />
+                </span>
+                <span className="text-[11px] font-bold text-[var(--label)] leading-tight truncate">{item.title}</span>
               </div>
-           
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-2.5">
-              {REMOTE_HIGHLIGHTS.map((item, idx) => (
-                <div
-                  key={idx}
-                  className="p-2.5 sm:p-3 rounded-xl sm:rounded-2xl bg-[var(--surface)] border border-[var(--sep)]/70 flex items-start gap-2.5"
-                >
-                  <span className="w-7 h-7 rounded-lg bg-amber-500/12 text-amber-600 dark:text-amber-300 flex items-center justify-center shrink-0 mt-0.5">
-                    <Icon name={item.icon} size={13} />
-                  </span>
-                  <div className="min-w-0">
-                    <div className="text-[12px] font-bold text-[var(--label)] leading-snug">{item.title}</div>
-                    <div className="text-[10.5px] text-[var(--label-3)] leading-relaxed mt-0.5 font-medium">{item.desc}</div>
-                  </div>
-                </div>
-              ))}
-            </div>
+            ))}
           </div>
 
           {/* Remote Packages Stack — Clean single column cards for .narrow view with balanced breathing room */}
@@ -227,7 +230,12 @@ export function CoachTuitionMatrix({
 
       {/* Tab 2: In-Person Gym Classes & Sessions */}
       {activeTab === 'in_person' && (
-        <div className="mt-3.5 space-y-3.5">
+        <div
+          id="coach-panel-in-person"
+          role="tabpanel"
+          aria-labelledby="coach-tab-in-person"
+          className="mt-3.5 space-y-3.5"
+        >
           <div className="p-3 sm:p-3.5 rounded-2xl bg-[var(--surface-2)]/60 border border-[var(--sep)] flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
             <div className="flex items-center gap-2.5 min-w-0">
               <span className="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">

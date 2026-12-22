@@ -1,5 +1,5 @@
 import { t } from '@shared/lib/i18n/i18n.js'
-import Icon from '@shared/ui/Icon.jsx'
+import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
 
 // History holds history only: no upload button, no code button. Both live in the billing
 // section above, and repeating them here made the empty state look like a second menu.
@@ -7,7 +7,7 @@ export default function SubscriptionInvoicesEmptyState({ isFa = true }) {
   return (
     <div className="flex flex-col items-center px-6 py-8 text-center">
       <span className="mb-3 grid h-11 w-11 place-items-center rounded-2xl bg-[var(--surface-2)] text-[var(--label-3)]">
-        <Icon name="note" className="text-[19px]" />
+        <IllustratedIcon name="billingReceipt" size={29} />
       </span>
 
       <p className="text-[13px] font-bold text-[var(--label)]">

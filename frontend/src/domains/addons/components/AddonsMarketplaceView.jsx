@@ -5,6 +5,7 @@ import { useUI } from '@store/ui/useUI.js'
 import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import Icon from '@shared/ui/Icon.jsx'
+import PageHeader from '@shared/ui/PageHeader.jsx'
 import {
   BIOPOD_ADDONS,
   ADDON_GROUPS,
@@ -22,6 +23,7 @@ import {
 import { effectiveSubscription } from '@domains/subscription/index.js'
 import AddonSubscriptionModal from './AddonSubscriptionModal.jsx'
 import AddonMarketCard from './AddonMarketCard.jsx'
+import AddonArtwork from './AddonArtwork.jsx'
 import { isLocalhost } from '@app/lib/dev-auth.js'
 
 const SORTS = [
@@ -49,12 +51,20 @@ const STATUS_FILTERS = [
   { id: 'available', fa: 'آماده فعال‌سازی', en: 'Not activated' },
 ]
 
+const GROUP_ARTWORK = {
+  health: 'health_vitals_heart',
+  nutrition: 'calorie_counter',
+  sleep: 'sleep_recovery',
+  body: 'body_measurements',
+  aiLifestyle: 'ai_coach',
+}
+
 function AccessChip({ addon, isFa }) {
   const meta = ADDON_ACCESS[addon.access] || ADDON_ACCESS.free
   return (
     <span
-      className="inline-flex shrink-0 items-center whitespace-nowrap rounded-lg px-2 py-0.5 text-[10.5px] font-bold"
-      style={{ background: meta.bg, color: meta.color }}
+      className="addon-featured-access inline-flex shrink-0 items-center whitespace-nowrap rounded-lg px-2 py-0.5 text-[10.5px] font-bold"
+      style={{ color: meta.color }}
     >
       {isFa ? meta.label : meta.labelEn}
     </span>
@@ -63,32 +73,20 @@ function AccessChip({ addon, isFa }) {
 
 function FeaturedAddonCard({ addon, isFa, onOpen }) {
   const primary = addon.colors?.[0] || '#0284C7'
-  const secondary = addon.colors?.[1] || primary
 
   return (
     <button
       type="button"
       onClick={onOpen}
-      className="card !m-0 !border-0 !p-4 group relative w-[248px] shrink-0 snap-start text-start transition-opacity active:opacity-95 cursor-pointer flex flex-col justify-between"
-      style={{
-        '--card-glow-1': `color-mix(in srgb, ${primary} 22%, transparent)`,
-        '--card-glow-2': `color-mix(in srgb, ${primary} 6%, transparent)`,
-        '--card-glow-1-dark': `color-mix(in srgb, ${primary} 18%, transparent)`,
-        '--card-glow-2-dark': `color-mix(in srgb, ${primary} 5%, transparent)`,
-      }}
+      className="addon-featured-card"
+      style={{ '--addon-color': primary }}
     >
-      <div className="w-full">
-        <div className="flex items-center justify-between gap-2.5">
-          <div
-            className="grid size-11 shrink-0 place-items-center rounded-2xl text-white shadow-xs"
-            style={{ background: `linear-gradient(135deg, ${primary}, ${secondary})` }}
-          >
-            <Icon name={addon.icon || 'sparkles'} size={20} />
-          </div>
-          <AccessChip addon={addon} isFa={isFa} />
-        </div>
-
-        <h3 className="m-0 mt-3.5 line-clamp-1 text-[14px] font-extrabold text-[var(--label)]">
+      <div className="addon-featured-art">
+        <AccessChip addon={addon} isFa={isFa} />
+        <AddonArtwork id={addon.id} icon={addon.icon} size={100} loading="eager" />
+      </div>
+      <div className="addon-featured-copy">
+        <h3 className="m-0 text-[14px] font-extrabold leading-snug text-[var(--label)]">
           {isFa ? addon.name : addon.englishName}
         </h3>
         <p className="m-0 mt-1 line-clamp-2 min-h-[36px] text-[11.5px] leading-relaxed text-[var(--label-2)]">
@@ -96,7 +94,7 @@ function FeaturedAddonCard({ addon, isFa, onOpen }) {
         </p>
       </div>
 
-      <span className="mt-3.5 inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-xl bg-sky-500/12 text-xs font-bold text-sky-700 dark:text-sky-300 transition-colors group-hover:bg-sky-500/18">
+      <span className="addon-featured-link">
         {t("View")}
         <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} size={11} />
       </span>
@@ -104,21 +102,15 @@ function FeaturedAddonCard({ addon, isFa, onOpen }) {
   )
 }
 
-function SectionHeader({ icon, color = '#0284C7', title, subtitle, trailing }) {
+function SectionHeader({ icon, artwork, color = '#0284C7', title, subtitle, trailing }) {
   return (
     <div className="mb-3 flex items-center justify-between gap-3 px-0.5">
       <div className="flex min-w-0 items-center gap-2.5">
-        <span
-          className="grid size-8 shrink-0 place-items-center rounded-xl"
-          style={{
-            background: `${color}16`,
-            color,
-          }}
-        >
-          <Icon name={icon} size={15} />
+        <span className="shrink-0" style={{ '--addon-color': color }}>
+          <AddonArtwork id={artwork} icon={icon} size={34} />
         </span>
         <div className="min-w-0">
-          <h2 className="m-0 truncate text-[15px] font-extrabold leading-tight text-[var(--label)]">
+          <h2 className="m-0 text-[15px] font-extrabold leading-tight text-[var(--label)]">
             {title}
           </h2>
           {subtitle && (
@@ -284,59 +276,54 @@ export default function AddonsMarketplaceView() {
 
   return (
     <div className="narrow pb-24">
-      <header className="mb-5 mt-2 flex items-center justify-between gap-3">
-        <h1 className="m-0 text-[21px] font-black leading-tight tracking-tight text-[var(--label)]">
-          {t("BioPad Add-ons")}
-        </h1>
+      <PageHeader
+        title={t("BioPad Add-ons")}
+        icon="grid"
+        iconColor="blue"
+        onBack={() => nav(-1)}
+        backAriaLabel={t("Back")}
+      />
 
-        <button
-          type="button"
-          onClick={() => nav(-1)}
-          aria-label={t("Back")}
-          className="iconbtn sp-back active:scale-95"
-        >
-          <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} />
-          <span className="sr-only">{t("Back")}</span>
-        </button>
-      </header>
-
-      <section data-tone="blue" className="card !border-0 !p-4 !mb-5">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-baseline gap-2">
-            <span className="text-[22px] font-black leading-none text-[var(--label)] tabular-nums">
-              {toPersianDigits(activeCount)}
-            </span>
-            <span className="text-xs font-semibold text-[var(--label-2)]">
-              {isFa
-                ? `از ${toPersianDigits(totalCount)} ماژول فعال`
-                : `of ${toPersianDigits(totalCount)} modules active`}
+      <section className="addon-market-summary">
+        <AddonArtwork id="market-overview" icon="grid" size={118} loading="eager" className="addon-summary-art" />
+        <div className="addon-summary-copy">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-baseline gap-2">
+              <span className="text-[26px] font-black leading-none tabular-nums">
+                {toPersianDigits(activeCount)}
+              </span>
+              <span className="text-xs font-semibold text-sky-100">
+                {isFa
+                  ? `از ${toPersianDigits(totalCount)} ماژول فعال`
+                  : `of ${toPersianDigits(totalCount)} modules active`}
+              </span>
+            </div>
+            <span className="whitespace-nowrap rounded-lg bg-white/14 px-2.5 py-1 text-xs font-bold tabular-nums">
+              {toPersianDigits(progress)}٪
             </span>
           </div>
-          <span className="whitespace-nowrap rounded-lg bg-sky-500/12 px-2.5 py-1 text-[11px] font-bold text-sky-700 dark:text-sky-300 tabular-nums">
-            {toPersianDigits(progress)}٪
-          </span>
-        </div>
-
-        <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-[var(--surface-2)]">
-          <div
-            className="h-full rounded-full bg-[#0284C7] transition-all duration-500"
-            style={{ width: `${progress}%` }}
-          />
-        </div>
-
-        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] font-medium text-[var(--label-3)]">
-          <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-            <span className="size-1.5 rounded-full bg-emerald-500" />
-            {isFa
-              ? `${toPersianDigits(freeCount)} رایگان`
-              : `${toPersianDigits(freeCount)} free`}
-          </span>
-          <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-            <span className="size-1.5 rounded-full bg-amber-500" />
-            {isFa
-              ? `${toPersianDigits(availableCount)} آماده فعال‌سازی`
-              : `${toPersianDigits(availableCount)} ready to activate`}
-          </span>
+          <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/15" role="progressbar"
+            aria-label={isFa ? 'درصد افزودنی‌های فعال' : 'Percentage of active add-ons'}
+            aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}>
+            <div
+              className="h-full rounded-full bg-gradient-to-r from-sky-400 to-teal-200 transition-all duration-500"
+              style={{ width: `${progress}%` }}
+            />
+          </div>
+          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] font-medium text-sky-100">
+            <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+              <span className="size-1.5 rounded-full bg-emerald-500" />
+              {isFa
+                ? `${toPersianDigits(freeCount)} رایگان`
+                : `${toPersianDigits(freeCount)} free`}
+            </span>
+            <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+              <span className="size-1.5 rounded-full bg-amber-500" />
+              {isFa
+                ? `${toPersianDigits(availableCount)} آماده فعال‌سازی`
+                : `${toPersianDigits(availableCount)} ready to activate`}
+            </span>
+          </div>
         </div>
       </section>
 
@@ -468,7 +455,7 @@ export default function AddonsMarketplaceView() {
               </button>
             </div>
           ) : (
-            <div className="flex flex-col gap-3.5">
+            <div className="addon-market-grid">
               {sortedList.map(addon => (
                 <AddonMarketCard
                   key={addon.id}
@@ -489,6 +476,7 @@ export default function AddonsMarketplaceView() {
             <section className="mb-7">
               <SectionHeader
                 icon="sparkles"
+                artwork="market-start"
                 color="#0284C7"
                 title={t("Start here")}
               />
@@ -510,6 +498,7 @@ export default function AddonsMarketplaceView() {
             <section className="mb-7">
               <SectionHeader
                 icon="check"
+                artwork="market-active"
                 color="#10B981"
                 title={
                   isFa
@@ -522,7 +511,7 @@ export default function AddonsMarketplaceView() {
                     onClick={() => setStatusFilter('active')}
                     className="shrink-0 whitespace-nowrap rounded-full bg-sky-500/10 px-3 py-1 text-[11px] font-bold text-sky-700 dark:text-sky-300 transition-colors hover:bg-sky-500/16 cursor-pointer"
                   >
-                    {t("Manage")}
+                    {isFa ? 'مدیریت' : t("Manage")}
                   </button>
                 }
               />
@@ -533,18 +522,11 @@ export default function AddonsMarketplaceView() {
                     key={addon.id}
                     type="button"
                     onClick={() => handleSelectAddon(addon)}
-                    className="group inline-flex shrink-0 items-center gap-2.5 rounded-2xl bg-[var(--surface)] px-3 py-2.5 text-start shadow-xs transition-opacity active:opacity-85 cursor-pointer"
+                    className="addon-active-card"
+                    style={{ '--addon-color': addon.colors?.[0] || '#0284C7' }}
                   >
-                    <span
-                      className="grid size-8 shrink-0 place-items-center rounded-xl"
-                      style={{
-                        background: `${addon.colors?.[0] || '#0284C7'}18`,
-                        color: addon.colors?.[0] || '#0284C7',
-                      }}
-                    >
-                      <Icon name={addon.icon || 'sparkles'} size={15} />
-                    </span>
-                    <span className="max-w-[144px] truncate text-xs font-bold text-[var(--label)]">
+                    <AddonArtwork id={addon.id} icon={addon.icon} size={38} />
+                    <span className="max-w-[144px] line-clamp-2 text-xs font-bold text-[var(--label)]">
                       {isFa ? addon.name : addon.englishName}
                     </span>
                   </button>
@@ -558,6 +540,7 @@ export default function AddonsMarketplaceView() {
               <section key={shelf.id}>
                 <SectionHeader
                   icon={shelf.group.icon || 'folder'}
+                  artwork={GROUP_ARTWORK[shelf.id]}
                   color={shelf.group.color || '#0284C7'}
                   title={isFa ? shelf.group.label : shelf.group.labelEn}
                   subtitle={isFa ? shelf.group.blurb : undefined}
@@ -568,7 +551,7 @@ export default function AddonsMarketplaceView() {
                   }
                 />
 
-                <div className="flex flex-col gap-3.5">
+                <div className="addon-market-grid">
                   {shelf.items.map(addon => (
                     <AddonMarketCard
                       key={addon.id}

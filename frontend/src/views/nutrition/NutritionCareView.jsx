@@ -7,6 +7,7 @@ import { CardIcon, Icon, PageHeader } from '@shared/ui'
 import PageInfoDialog from '@shared/ui/PageInfoDialog.jsx'
 import { isAddonActive } from '@domains/addons/index.js'
 import { MenstrualCycleCard, calculateCyclePhase } from '@domains/health/index.js'
+import { DailyScienceTipCard } from '@domains/articles/index.js'
 import { fastingEnabled } from '@domains/nutrition/lib/fasting/fasting.js'
 import {
   CaffeineTodayCard,
@@ -178,6 +179,13 @@ export default function NutritionCareView() {
         </section>
       )}
 
+      <DailyScienceTipCard
+        entryId={isAddonActive(S, 'caffeine_window') ? 'caffeine_timing' : isAddonActive(S, 'water_hydration') ? 'hydration_electrolytes' : 'creatine_monohydrate'}
+        label="پروتکل علمی مرتبط با تغذیه و مکمل‌های شما"
+        compact
+        className="mt-4 mb-2"
+      />
+
       <InactiveAddonsAccordion addonIds={inactiveAddonIds} isFa={isFa} />
 
       <PageInfoDialog
@@ -204,7 +212,7 @@ export default function NutritionCareView() {
               : 'Log water and caffeine intake, and view your fasting plan.',
           },
           {
-            icon: 'grid',
+            icon: 'nutritionAddons',
             tone: 'slate',
             title: t("Add-ons"),
             desc: isFa

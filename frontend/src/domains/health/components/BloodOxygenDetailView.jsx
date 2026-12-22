@@ -208,7 +208,7 @@ export default function BloodOxygenDetailView() {
       <PageHeader
         title={t("Blood Oxygen")}
         subtitle={t("SpO2 saturation")}
-        icon="wind"
+        icon="oxygen"
         iconColor="cyan"
         heroImage="hero-oxygen.webp"
         onBack={() => nav('/health')}
@@ -257,7 +257,7 @@ export default function BloodOxygenDetailView() {
             onSelectIso={setCurrentIso}
             S={S}
             tone="cyan"
-            icon="drop"
+            icon="oxygen"
             title={t("Oxygen Calendar")}
           />
           {loading && (
@@ -285,7 +285,7 @@ export default function BloodOxygenDetailView() {
           /> : (
             <section className="rounded-3xl border border-slate-200/80 dark:border-white/10 bg-white dark:bg-slate-900 shadow-xs p-4 sm:p-5">
               <HeartCardHeader
-                icon="drop"
+                icon="oxygen"
                 tone="cyan"
                 title={t("Blood oxygen readings")}
               />

@@ -50,6 +50,14 @@ export default function VisionViewfinder({
   const waiting = isCameraActive && !overlayOnly && Boolean(rule) && !poseData.poseVisible && !showGuide && !busy && !error;
   const bodyFacing = isCameraActive && poseData.poseVisible ? detectBodyFacing(poseData.landmarks) : 'unknown';
   const muscleFacingHint = isCameraActive && !showGuide && !waiting ? getHiddenMuscleHint(primary, bodyFacing) : null;
+  const preferredOrientation = rule?.preferredOrientation || null;
+  const orientationMismatchHint = isCameraActive && !showGuide && !waiting && !overlayOnly && bodyFacing !== 'unknown'
+    ? (preferredOrientation === 'side' && bodyFacing === 'front'
+      ? t('Turn sideways for better tracking')
+      : preferredOrientation === 'front' && (bodyFacing === 'side_left' || bodyFacing === 'side_right')
+        ? t('Face the camera for better tracking')
+        : null)
+    : null;
   const waitingChips = framing.chips;
 
   return (
@@ -107,6 +115,15 @@ export default function VisionViewfinder({
                 </span>
               ))}
             </div>
+          </div>
+        )}
+        {orientationMismatchHint && (
+          <div
+            data-testid="vision-orientation-hint"
+            role="status"
+            className="pointer-events-none absolute inset-x-4 top-3 z-20 mx-auto w-fit rounded-full border border-amber-400/40 bg-slate-950/75 px-3 py-1 text-[11px] font-bold text-amber-200 shadow-lg backdrop-blur-md"
+          >
+            {orientationMismatchHint}
           </div>
         )}
         {rule && !overlayOnly && !showGuide && ready && poseData.poseVisible && (

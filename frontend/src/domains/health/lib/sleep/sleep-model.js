@@ -1,5 +1,7 @@
 import { todayISO, isoOf, fmtNum } from '@shared/lib/i18n/format.js'
+import { getSleepRecoveryNorms } from '../recovery/sleep-recovery-norms.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { buildSleepReadinessResult, createSleepLoggedState, createSleepDeletedState } from './sleep-mutations.js'
 import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { workoutVolume, setsDone, workSetsDone } from '../../../workout/lib/history/history.js'
 
@@ -164,11 +166,18 @@ export function sleepOf(S, isoDate = todayISO()) {
  */
 export function calculateSleepNeed(S, isoDate = todayISO()) {
   const customTarget = S?.goals?.recovery?.targetSleepMinutes ? Number(S.goals.recovery.targetSleepMinutes) : null
-  const baseNeed = customTarget || BASE_SLEEP_NEED_MINUTES
+  const profileAge = Number(S?.profile?.age)
+  const ageNorm = Number.isFinite(profileAge) && profileAge > 0 ? getSleepRecoveryNorms({ age: profileAge }) : null
+  const ageBaseNeed = ageNorm ? Math.round(ageNorm.sleepDuration.optimalMid * 60) : null
+  const baseNeed = customTarget || ageBaseNeed || BASE_SLEEP_NEED_MINUTES
   let need = baseNeed
   const reasons = [
     {
-      labelFa: customTarget ? 'هدف خواب تعیین‌شده در اهداف بیوپاد' : 'نیاز پایه فیزیولوژیک ورزشکار',
+      labelFa: customTarget
+        ? 'هدف خواب تعیین‌شده در اهداف بیوپاد'
+        : ageNorm
+          ? `نیاز پایه خواب هم‌سن‌ها (${ageNorm.ageGroup.labelFa})`
+          : 'نیاز پایه فیزیولوژیک ورزشکار',
       extraMins: baseNeed,
     }
   ]
@@ -566,98 +575,21 @@ export function calculateReadinessWithSleep(S, today = todayISO()) {
     baseTrainingScore = 88
   }
 
-  // If sleep is recorded, sleep has 50% dominant influence!
-  if (hasSleep) {
-    const sleepEval = calculateSleepScore(sleepEntry, needInfo.needMinutes)
-    const sleepScore = sleepEval.score
-
-    // Blended recovery: 50% sleep, 40% muscular, 10% base
-    const blendedScore = Math.round((sleepScore * 0.50) + (baseTrainingScore * 0.40) + 10)
-
-    if (sleepScore >= 88 && blendedScore >= 88) {
-      return {
-        score: blendedScore,
-        label: 'آمادگی بالا و ریکاوری عصبی کامل',
-        pill: 'آماده هایپرتروفی',
-        desc: `خواب کافی دیشب (${formatDurationFa(sleepEntry.totalMinutes)}) سیستم عصبی را بازسازی کرده و آمادگی کامل دارید.`,
-        tone: '#10B981',
-        pillBg: 'var(--status-good-bg)',
-        pillFg: 'var(--status-good-text)',
-        hasSleep: true,
-        sleepScore,
-      }
-    }
-
-    if (sleepScore < 65 || blendedScore < 72) {
-      const deficitMins = Math.max(0, needInfo.needMinutes - sleepEntry.totalMinutes)
-      return {
-        score: Math.min(68, blendedScore),
-        label: 'خستگی عصبی / نیاز به ریکاوری',
-        pill: 'مدیریت خستگی و بار',
-        desc: `کسری ${formatDurationFa(deficitMins)} خواب دیشب ریکاوری CNS را کاهش داده؛ وزنه‌های امروز را سبک‌تر انتخاب کنید.`,
-        tone: '#EF4444',
-        pillBg: 'var(--status-high-bg)',
-        pillFg: 'var(--status-high-text)',
-        hasSleep: true,
-        sleepScore,
-      }
-    }
-
-    return {
-      score: blendedScore,
-      label: 'آمادگی متعادل برای تمرین',
-      pill: 'آمادگی متوسط',
-      desc: `خواب دیشب با نمره ${toPersianDigits(sleepScore)}٪ ثبت شده است. تمرکز بر گرم کردن صحیح عضلات توصیه می‌شود.`,
-      tone: '#F59E0B',
-      pillBg: 'var(--status-medium-bg)',
-      pillFg: 'var(--status-medium-text)',
-      hasSleep: true,
-      sleepScore,
-    }
-  }
-
-  // Sleep not recorded yet: return default with callout to log sleep
-  return {
-    score: baseTrainingScore,
-    label: baseTrainingScore >= 90 ? 'آمادگی بالا برای تمرین' : 'مدیریت خستگی و ریکاوری',
-    pill: 'نیاز به ثبت خواب',
-    desc: 'خواب دیشب را در کارت خواب ثبت کنید تا شاخص دقیق آمادگی عصبی کالیبره شود.',
-    tone: baseTrainingScore >= 90 ? '#10B981' : '#F59E0B',
-    pillBg: 'var(--status-neutral-bg)',
-    pillFg: 'var(--status-neutral-text)',
-    hasSleep: false,
-    sleepScore: null,
-  }
+  return buildSleepReadinessResult({
+    hasSleep,
+    sleepEntry,
+    needInfo,
+    baseTrainingScore,
+    calculateSleepScore,
+    formatDurationFa,
+  })
 }
 
 /**
  * Immutable update helper to log or edit sleep record for a given ISO date.
  */
 export function withSleepLogged(S, isoDate, entry) {
-  const current = S?.sleep || {}
-  const main = entry.mainMinutes || calcSleepDurationMinutes(entry.bedTime, entry.wakeTime)
-  const nap = entry.napMinutes || 0
-  const total = entry.totalMinutes || (main + nap)
-
-  const updatedEntry = {
-    bedTime: entry.bedTime || '23:30',
-    wakeTime: entry.wakeTime || '07:30',
-    mainMinutes: main,
-    napMinutes: nap,
-    totalMinutes: total,
-    quality: entry.quality || 'good',
-    factors: Array.isArray(entry.factors) ? entry.factors : [],
-    notes: entry.notes || '',
-    _ts: Date.now(),
-  }
-
-  return {
-    ...S,
-    sleep: {
-      ...current,
-      [isoDate]: updatedEntry,
-    },
-  }
+  return createSleepLoggedState(S, isoDate, entry, calcSleepDurationMinutes)
 }
 
 /**
@@ -679,10 +611,5 @@ export function withNapAdded(S, isoDate, napMins) {
  * Immutable helper to clear sleep record for an ISO date.
  */
 export function withSleepDeleted(S, isoDate) {
-  const current = { ...(S?.sleep || {}) }
-  delete current[isoDate]
-  return {
-    ...S,
-    sleep: current,
-  }
+  return createSleepDeletedState(S, isoDate)
 }

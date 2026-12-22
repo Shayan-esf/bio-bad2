@@ -1,14 +1,10 @@
 import { useState, useMemo, useEffect } from 'react'
-import { useStore } from '@store/core/useStore.js'
-import { ensureTrainerState } from '@domains/coaching/lib/trainer/trainer.js'
-import {
-  addBankItem,
-  makeBankItem,
-  patchBankItem,
-  selectByKind,
-} from '@domains/coaching/lib/coach-bank/coach-bank.js'
 import { DEFAULT_DIET_PLAN, WEEK_DAYS_FA, normalizeWeeklyDays } from '../../../../nutrition/lib/diet/diet-service.js'
 import useCoachFoodSearch from './useCoachFoodSearch.js'
+import useCoachPrescriptionBank from './useCoachPrescriptionBank.js'
+import usePrescriptionSupplements from './usePrescriptionSupplements.js'
+import { usePrescriptionMacrosAndDay } from './usePrescriptionMacrosAndDay.js'
+import { applySportsPresetState, withReplacedMealItem, buildFoodUnitsForPicker, buildMealEntryFromPicker } from '../lib/prescription-preset-helpers.js'
 import { MACRO_SPLIT_PRESETS, MEAL_CATEGORIES, STANDARD_UNITS } from '../constants/prescription-constants.js'
 import {
   buildDietExportText,
@@ -64,16 +60,7 @@ export default function usePrescriptionPlan({ selectedTrainee, onSendPlan, onUpd
     String(selectedTrainee?.nutrition?.waterTargetLiters || selectedTrainee?.dietPlan?.waterTargetLiters || '')
   )
 
-  // Supplements list
-  const [supplements, setSupplements] = useState(
-    selectedTrainee?.nutrition?.supplements || selectedTrainee?.dietPlan?.supplements || []
-  )
-
-  // Add Supplement State
-  const [isAddingSupplement, setIsAddingSupplement] = useState(false)
-  const [newSupName, setNewSupName] = useState('')
-  const [newSupDosage, setNewSupDosage] = useState('')
-  const [newSupTiming, setNewSupTiming] = useState('')
+  // Supplements state lives in usePrescriptionSupplements below.
 
   // Calorie-First Assistant Preset Selector
   const [selectedMacroPreset, setSelectedMacroPreset] = useState('hypertrophy')
@@ -109,61 +96,41 @@ export default function usePrescriptionPlan({ selectedTrainee, onSendPlan, onUpd
     )
   })
 
-  // The coach's own food library lives in the synced bank, so it follows him to any device.
-  const coachBank = useStore(s => s.S?.trainer?.bank)
-  const coachCustomFoods = useMemo(
-    () => selectByKind(coachBank, 'food').map(record => record.payload),
-    [coachBank]
-  )
-
-  const persistCustomFood = foodItem => {
-    const name = foodItem.nameFa || foodItem.name
-    useStore.getState().update(draft => {
-      ensureTrainerState(draft)
-      const twin = draft.trainer.bank.find(
-        record => record.kind === 'food' && (record.payload?.nameFa || record.payload?.name) === name
-      )
-      draft.trainer.bank = twin
-        ? patchBankItem(draft.trainer.bank, twin.id, { title: name, payload: foodItem })
-        : addBankItem(
-            draft.trainer.bank,
-            makeBankItem({
-              kind: 'food',
-              title: name,
-              subtitle: foodItem.categoryFa || '',
-              source: 'custom',
-              payload: foodItem,
-            })
-          )
-    })
-  }
-
-  const coachCustomRecipes = useMemo(
-    () => selectByKind(coachBank, 'recipe'),
-    [coachBank]
-  )
-
-  const persistCustomRecipe = (recipe, saveToBank = true) => {
-    if (!saveToBank) return
-    useStore.getState().update(draft => {
-      ensureTrainerState(draft)
-      const twin = draft.trainer.bank.find(
-        record => record.kind === 'recipe' && (record.payload?.title || record.title) === recipe.title
-      )
-      draft.trainer.bank = twin
-        ? patchBankItem(draft.trainer.bank, twin.id, { title: recipe.title, payload: recipe })
-        : addBankItem(
-            draft.trainer.bank,
-            makeBankItem({
-              kind: 'recipe',
-              title: recipe.title,
-              subtitle: `${recipe.kcal || 0} kcal | ${recipe.protein || 0}g پروتئین`,
-              source: 'custom',
-              payload: recipe,
-            })
-          )
-    })
-  }
+  const {
+    coachCustomFoods,
+    coachCustomRecipes,
+    persistCustomFood,
+    persistCustomRecipe,
+    dietBankRecords,
+    supplementBankRecords,
+    handleSavePlanToDietBank,
+    handleApplyDietBankRecord,
+    handleSaveStackToBank,
+  } = useCoachPrescriptionBank({
+    selectedTrainee,
+    planTitle,
+    setPlanTitle,
+    generalNotes,
+    setGeneralNotes,
+    caloriesInput,
+    setCaloriesInput,
+    proteinInput,
+    setProteinInput,
+    carbsInput,
+    setCarbsInput,
+    fatsInput,
+    setFatsInput,
+    waterInput,
+    setWaterInput,
+    dietaryRestrictions,
+    setDietaryRestrictions,
+    weeklyDays,
+    setWeeklyDays,
+    activeDayIdx,
+    supplements,
+    notifyParent: (...args) => notifyParent(...args),
+    toast,
+  })
 
   // Modals for Recipe Creator and Recipe Picker
   const [isCustomRecipeModalOpen, setIsCustomRecipeModalOpen] = useState(false)
@@ -343,106 +310,39 @@ export default function usePrescriptionPlan({ selectedTrainee, onSendPlan, onUpd
     onUpdateNutrition?.(payload, fullPlan)
   }
 
-  // Calorie-First Assistant Macro Distribution
-  const handleAutoDistributeMacros = () => {
-    const totalKcal = Number(caloriesInput)
-    if (!totalKcal) return
-    const preset = MACRO_SPLIT_PRESETS.find(p => p.id === selectedMacroPreset) || MACRO_SPLIT_PRESETS[0]
-
-    const pKcal = totalKcal * (preset.pPct / 100)
-    const cKcal = totalKcal * (preset.cPct / 100)
-    const fKcal = totalKcal * (preset.fPct / 100)
-
-    const pGrams = Math.round(pKcal / 4)
-    const cGrams = Math.round(cKcal / 4)
-    const fGrams = Math.round(fKcal / 9)
-
-    setProteinInput(String(pGrams))
-    setCarbsInput(String(cGrams))
-    setFatsInput(String(fGrams))
-
-    notifyParent(caloriesInput, pGrams, cGrams, fGrams, waterInput, supplements, weeklyDays)
-  }
-
-  // Direct macro edits
-  const handleCaloriesChange = val => {
-    setCaloriesInput(val)
-    notifyParent(val, proteinInput, carbsInput, fatsInput, waterInput, supplements, weeklyDays)
-  }
-  const handleProteinChange = val => {
-    setProteinInput(val)
-    notifyParent(caloriesInput, val, carbsInput, fatsInput, waterInput, supplements, weeklyDays)
-  }
-  const handleCarbsChange = val => {
-    setCarbsInput(val)
-    notifyParent(caloriesInput, proteinInput, val, fatsInput, waterInput, supplements, weeklyDays)
-  }
-  const handleFatsChange = val => {
-    setFatsInput(val)
-    notifyParent(caloriesInput, proteinInput, carbsInput, val, waterInput, supplements, weeklyDays)
-  }
-  const handleWaterChange = val => {
-    setWaterInput(val)
-    notifyParent(caloriesInput, proteinInput, carbsInput, fatsInput, val, supplements, weeklyDays)
-  }
-
   // Current Active Day Object
   const currentDay = weeklyDays[activeDayIdx] || EMPTY_DAY(activeDayIdx, Number(caloriesInput) || null)
 
-  const commitDay = day => {
-    const nextDays = { ...weeklyDays, [activeDayIdx]: day }
-    setWeeklyDays(nextDays)
-    notifyParent(caloriesInput, proteinInput, carbsInput, fatsInput, waterInput, supplements, nextDays)
-  }
-
-  // Toggle Rest Day for active day
-  const handleToggleRestDay = () => {
-    commitDay({ ...currentDay, isRestDay: !currentDay.isRestDay })
-  }
-
-  // Update Day Coach Notes
-  const handleDayNotesChange = notesText => {
-    commitDay({ ...currentDay, coachNotes: notesText })
-  }
-
-  // Update Meal-level Notes
-  const handleMealNotesChange = (mealKey, noteText) => {
-    const dayMealNotes = { ...(currentDay.mealNotes || {}) }
-    dayMealNotes[mealKey] = noteText
-    commitDay({ ...currentDay, mealNotes: dayMealNotes })
-  }
-
-  // Quick Append Meal Note Chip
-  const handleAppendMealNote = (mealKey, chipText) => {
-    const current = currentDay.mealNotes?.[mealKey] || ''
-    const next = current ? `${current} | ${chipText}` : chipText
-    handleMealNotesChange(mealKey, next)
-  }
-
-  // Quick Scale Item Portion
-  const handleScaleItemPortion = (mealKey, itemIdx, factor) => {
-    const mealList = [...(currentDay.meals?.[mealKey] || [])]
-    const item = mealList[itemIdx]
-    if (!item) return
-
-    mealList[itemIdx] = scaleMealItem(item, factor)
-    commitDay(withMealItems(currentDay, mealKey, mealList))
-  }
-
-  // Clear All Meals for Active Day
-  const handleClearDay = () => {
-    commitDay({
-      ...currentDay,
-      meals: { breakfast: [], lunch: [], dinner: [], snack: [] },
-      targetKcal: 0,
-    })
-  }
-
-  // Append a single item to the currently targeted meal
-  const addMealItem = item => {
-    const mealList = [...(currentDay.meals?.[targetMealKey] || []), item]
-    commitDay(withMealItems(currentDay, targetMealKey, mealList))
-  }
+  const {
+    handleAutoDistributeMacros,
+    handleCaloriesChange,
+    handleProteinChange,
+    handleCarbsChange,
+    handleFatsChange,
+    handleWaterChange,
+    commitDay,
+    handleToggleRestDay,
+    handleDayNotesChange,
+    handleMealNotesChange,
+    handleAppendMealNote,
+    handleScaleItemPortion,
+    handleClearDay,
+    addMealItem,
+  } = usePrescriptionMacrosAndDay({
+    caloriesInput, setCaloriesInput,
+    proteinInput, setProteinInput,
+    carbsInput, setCarbsInput,
+    fatsInput, setFatsInput,
+    waterInput, setWaterInput,
+    selectedMacroPreset,
+    supplements,
+    weeklyDays,
+    setWeeklyDays,
+    activeDayIdx,
+    currentDay,
+    targetMealKey,
+    notifyParent,
+  })
 
   // Open Food Picker for a Meal
   const handleOpenFoodPicker = mealKey => {
@@ -456,16 +356,10 @@ export default function usePrescriptionPlan({ selectedTrainee, onSendPlan, onUpd
   }
 
   // Dynamic units for selected food
-  const availableUnitsForFood = useMemo(() => {
-    if (selectedFoodItem?.units && Array.isArray(selectedFoodItem.units) && selectedFoodItem.units.length > 0) {
-      return selectedFoodItem.units.map(u => ({
-        id: u.id || u.labelFa,
-        name: u.labelFa,
-        gramFactor: u.gramEquivalent || Math.round((u.multiplier || 1) * 100),
-      }))
-    }
-    return STANDARD_UNITS
-  }, [selectedFoodItem])
+  const availableUnitsForFood = useMemo(
+    () => buildFoodUnitsForPicker(selectedFoodItem, STANDARD_UNITS),
+    [selectedFoodItem]
+  )
 
   // Calculate effective grams and macros for selected food in picker
   const pickerItemDetails = useMemo(() => {
@@ -476,20 +370,7 @@ export default function usePrescriptionPlan({ selectedTrainee, onSendPlan, onUpd
   // Add selected food from FOOD_DATABASE to active meal
   const handleAddFoodToMeal = () => {
     if (!selectedFoodItem || !pickerItemDetails) return
-
-    addMealItem({
-      id: `food_${selectedFoodItem.id}_${Date.now()}`,
-      foodId: selectedFoodItem.id,
-      name: selectedFoodItem.nameFa,
-      amount: pickerItemDetails.amountLabel,
-      grams: pickerItemDetails.totalGrams,
-      kcal: pickerItemDetails.kcal,
-      protein: pickerItemDetails.p,
-      carbs: pickerItemDetails.c,
-      fat: pickerItemDetails.f,
-      icon: selectedFoodItem.icon || '🍲',
-      note: foodPreparationNote.trim(),
-    })
+    addMealItem(buildMealEntryFromPicker(selectedFoodItem, pickerItemDetails, foodPreparationNote))
     setIsFoodPickerOpen(false)
   }
 
@@ -530,123 +411,24 @@ export default function usePrescriptionPlan({ selectedTrainee, onSendPlan, onUpd
   }
 
   // Sports Preset Handler
-  const handleApplySportsPreset = presetPlan => {
-    if (!presetPlan) return
-    setPlanTitle(presetPlan.title)
-    setGeneralNotes(presetPlan.notes || '')
-    setWeeklyDays(presetPlan.weeklyDays)
-    const sampleDay = presetPlan.weeklyDays[0] || {}
-    if (sampleDay.targetKcal) setCaloriesInput(String(sampleDay.targetKcal))
-    if (sampleDay.proteinGrams) setProteinInput(String(sampleDay.proteinGrams))
-    if (sampleDay.carbsGrams) setCarbsInput(String(sampleDay.carbsGrams))
-    if (sampleDay.fatGrams) setFatsInput(String(sampleDay.fatGrams))
-    notifyParent(
-      sampleDay.targetKcal || caloriesInput,
-      sampleDay.proteinGrams || proteinInput,
-      sampleDay.carbsGrams || carbsInput,
-      sampleDay.fatGrams || fatsInput,
+  const handleApplySportsPreset = presetPlan =>
+    applySportsPresetState({
+      presetPlan,
+      setPlanTitle,
+      setGeneralNotes,
+      setWeeklyDays,
+      setCaloriesInput,
+      setProteinInput,
+      setCarbsInput,
+      setFatsInput,
+      caloriesInput,
+      proteinInput,
+      carbsInput,
+      fatsInput,
       waterInput,
       supplements,
-      presetPlan.weeklyDays
-    )
-  }
-
-  // The coach's own diet and supplement templates live in the same synced bank
-  const dietBankRecords = useMemo(() => selectByKind(coachBank, 'diet'), [coachBank])
-  const supplementBankRecords = useMemo(() => selectByKind(coachBank, 'supplement'), [coachBank])
-
-  const writeCoachBank = mutator => {
-    useStore.getState().update(draft => {
-      ensureTrainerState(draft)
-      draft.trainer.bank = mutator(draft.trainer.bank)
+      notifyParent,
     })
-  }
-
-  // Only the active day travels with a saved template: the whole document is pushed on every
-  // write, and seven full days would multiply that payload for no benefit.
-  const handleSavePlanToDietBank = () => {
-    const title = planTitle.trim() || `رژیم غذایی ${selectedTrainee?.name || 'شاگرد'}`
-    const sampleDay = weeklyDays[activeDayIdx] || weeklyDays[0] || null
-    writeCoachBank(bank =>
-      addBankItem(
-        bank,
-        makeBankItem({
-          kind: 'diet',
-          title,
-          subtitle: selectedTrainee ? `نسخهٔ ${selectedTrainee.name}` : 'الگوی رژیم مربی',
-          source: selectedTrainee ? 'trainee_plan' : 'custom',
-          payload: {
-            title,
-            notes: generalNotes.trim(),
-            targetCalories: Number(caloriesInput) || 0,
-            proteinGrams: Number(proteinInput) || 0,
-            carbsGrams: Number(carbsInput) || 0,
-            fatsGrams: Number(fatsInput) || 0,
-            waterTargetLiters: Number(waterInput) || 0,
-            dietaryRestrictions,
-            weeklyDays: sampleDay ? { 0: sampleDay } : null,
-          },
-        })
-      )
-    )
-    toast(`الگوی «${title}» در بانک رژیم شما ذخیره شد.`)
-  }
-
-  // A saved template carries plan-level targets plus one sample day, so loading it fills the
-  // targets and the day the coach is looking at, and leaves the rest of the week alone.
-  const handleApplyDietBankRecord = record => {
-    const payload = record?.payload
-    if (!payload) return
-    setPlanTitle(payload.title || record.title)
-    setGeneralNotes(payload.notes || '')
-    if (payload.targetCalories) setCaloriesInput(String(payload.targetCalories))
-    if (payload.proteinGrams) setProteinInput(String(payload.proteinGrams))
-    if (payload.carbsGrams) setCarbsInput(String(payload.carbsGrams))
-    if (payload.fatsGrams) setFatsInput(String(payload.fatsGrams))
-    if (payload.waterTargetLiters) setWaterInput(String(payload.waterTargetLiters))
-    if (Array.isArray(payload.dietaryRestrictions)) setDietaryRestrictions(payload.dietaryRestrictions)
-
-    const sampleDay = payload.weeklyDays?.[0]
-    const nextDays = sampleDay
-      ? {
-          ...weeklyDays,
-          [activeDayIdx]: {
-            ...sampleDay,
-            dayName: WEEK_DAYS_FA[activeDayIdx]?.name || sampleDay.dayName,
-          },
-        }
-      : weeklyDays
-    if (sampleDay) setWeeklyDays(nextDays)
-
-    notifyParent(
-      payload.targetCalories || caloriesInput,
-      payload.proteinGrams || proteinInput,
-      payload.carbsGrams || carbsInput,
-      payload.fatsGrams || fatsInput,
-      payload.waterTargetLiters || waterInput,
-      supplements,
-      nextDays
-    )
-    toast(`الگوی «${record.title}» از بانک رژیم شما بارگذاری شد.`)
-  }
-
-  const handleSaveStackToBank = () => {
-    const list = supplements.map(sup => ({ ...sup }))
-    const title = `استک مکمل ${selectedTrainee?.name || 'مربی'}`
-    writeCoachBank(bank =>
-      addBankItem(
-        bank,
-        makeBankItem({
-          kind: 'supplement',
-          title,
-          subtitle: `پروتکل ${list.length} مکملی`,
-          source: selectedTrainee ? 'trainee_plan' : 'custom',
-          payload: { supplements: list, stackKey: null },
-        })
-      )
-    )
-    toast(`«${title}» در بانک مکمل شما ذخیره شد.`)
-  }
 
   // Open Substitutes Modal for a specific item
   const handleOpenSubstitutes = (item, mealKey, idx) => {
@@ -657,14 +439,8 @@ export default function usePrescriptionPlan({ selectedTrainee, onSendPlan, onUpd
   }
 
   const replaceSubstituteItem = updater => {
-    const mealItems = [...(currentDay.meals?.[substituteTargetMealKey] || [])]
-    const target = mealItems[substituteTargetItemIdx]
-    if (!target) return
-    mealItems[substituteTargetItemIdx] = updater(target)
-    commitDay({
-      ...currentDay,
-      meals: { ...currentDay.meals, [substituteTargetMealKey]: mealItems },
-    })
+    const nextDay = withReplacedMealItem(currentDay, substituteTargetMealKey, substituteTargetItemIdx, updater)
+    if (nextDay) commitDay(nextDay)
   }
 
   // Apply Macro Substitute
@@ -696,54 +472,30 @@ export default function usePrescriptionPlan({ selectedTrainee, onSendPlan, onUpd
     })
   }
 
-  // Export Trainee Diet Schedule as WhatsApp Formatted Text
-  const [isCopiedWhatsApp, setIsCopiedWhatsApp] = useState(false)
-  const handleExportWhatsApp = () => {
-    const text = buildDietExportText({
-      planTitle,
-      traineeName: selectedTrainee?.name,
-      caloriesInput,
-      proteinInput,
-      carbsInput,
-      fatsInput,
-      waterInput,
-      dietaryRestrictions,
-      generalNotes,
-      weeklyDays,
-      supplements,
-      mealCategories: MEAL_CATEGORIES,
-    })
-
-    navigator?.clipboard?.writeText?.(text).then(() => {
-      setIsCopiedWhatsApp(true)
-      setTimeout(() => setIsCopiedWhatsApp(false), 2500)
-    }).catch(() => {})
-  }
-
-  // Supplements handlers
-  const handleAddSupplement = () => {
-    if (!newSupName.trim()) return
-    const updatedSups = [
-      ...supplements,
-      {
-        name: newSupName.trim(),
-        dosage: newSupDosage.trim() || '۱ وعده',
-        timing: newSupTiming.trim() || 'روزانه',
-      },
-    ]
-    setSupplements(updatedSups)
-    setNewSupName('')
-    setNewSupDosage('')
-    setNewSupTiming('')
-    setIsAddingSupplement(false)
-    notifyParent(caloriesInput, proteinInput, carbsInput, fatsInput, waterInput, updatedSups, weeklyDays)
-  }
-
-  const handleRemoveSupplement = idx => {
-    const updatedSups = supplements.filter((_, i) => i !== idx)
-    setSupplements(updatedSups)
-    notifyParent(caloriesInput, proteinInput, carbsInput, fatsInput, waterInput, updatedSups, weeklyDays)
-  }
+  const {
+    supplements, setSupplements,
+    isAddingSupplement, setIsAddingSupplement,
+    newSupName, setNewSupName,
+    newSupDosage, setNewSupDosage,
+    newSupTiming, setNewSupTiming,
+    isCopiedWhatsApp,
+    handleExportWhatsApp,
+    handleAddSupplement,
+    handleRemoveSupplement,
+  } = usePrescriptionSupplements({
+    initialSupplements: selectedTrainee?.nutrition?.supplements || selectedTrainee?.dietPlan?.supplements || [],
+    planTitle,
+    traineeName: selectedTrainee?.name,
+    caloriesInput,
+    proteinInput,
+    carbsInput,
+    fatsInput,
+    waterInput,
+    dietaryRestrictions,
+    generalNotes,
+    weeklyDays,
+    notifyParent,
+  })
 
   // Final Action: Send and synchronize with athlete
   const handleSendAndSyncWithTrainee = () => {

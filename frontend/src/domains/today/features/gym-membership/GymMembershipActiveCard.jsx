@@ -51,7 +51,7 @@ export default function GymMembershipActiveCard({
         {/* Top Header Row */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
-            <CardIcon name="trophy" tone="purple" size="md" />
+            <CardIcon name="gymMembership" tone="purple" size="md" />
             <div style={{ minWidth: 0 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                 <h3

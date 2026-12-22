@@ -60,15 +60,6 @@ export default function Measurements() {
       setShowInfoDialog={setShowInfoDialog}
     />
 
-    <MeasurementsModeBar
-      isFa={isFa}
-      viewMode={viewMode}
-      setViewMode={setViewMode}
-      setShowInfoDialog={setShowInfoDialog}
-      S={S}
-      handleUnitChange={handleUnitChange}
-    />
-
     <MeasurementsUnlockGate isFa={isFa} S={S} />
 
     {/* Goal Circumference & Target BFP Card */}
@@ -80,6 +71,13 @@ export default function Measurements() {
       selectedKey={key}
       isFa={isFa}
       handleMetricSelect={handleMetricSelect}
+    />
+
+    <MeasurementsModeBar
+      viewMode={viewMode}
+      setViewMode={setViewMode}
+      unit={S.unit}
+      handleUnitChange={handleUnitChange}
     />
 
     <div id="measurement-view" role="tabpanel" aria-labelledby={`measure-tab-${viewMode}`}>

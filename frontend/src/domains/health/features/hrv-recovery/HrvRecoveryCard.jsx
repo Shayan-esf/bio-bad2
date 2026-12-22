@@ -63,7 +63,7 @@ export default function HrvRecoveryCard({
             ? t("Autonomic balance · Overnight")
             : t("No data yet")
         }
-        icon="heart"
+        icon="heartRateVariability"
         iconColor="#0EA5E9"
         whiteIconTile
         openLabel={t("View HRV details")}

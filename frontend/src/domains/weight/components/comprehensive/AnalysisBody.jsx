@@ -3,10 +3,11 @@ import { useLayoutEffect, useRef } from 'react'
 import { getLang, RTL_LANGS, t, useLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import Cute3dMascotSvg from '@shared/ui/Cute3dMascotSvg.jsx'
-import { DEFERRED_STEPS } from './step-presets.js'
+import { ADDONS_STEP_INDEX, DEFERRED_STEPS } from './step-presets.js'
 import { renderStep0, renderStep1, renderStep2, renderStep3, renderStep4, renderStep5 } from './steps-a.jsx'
 import { renderStep6, renderStep8, renderStep9, renderStep10, renderStep11 } from './steps-b.jsx'
 import { renderStep12, renderStep13, renderStep14, renderStep15, renderStep16 } from './steps-c.jsx'
+import { renderStep17 } from './OnboardingAddonsStep.jsx'
 
 // The scrollable question area: the hint for a deferrable step, the mascot reaction that replaces
 // the question after a list choice, and the seventeen steps themselves.
@@ -146,6 +147,9 @@ export function AnalysisBody({ step, stepScope, activeReaction, dismissReactionN
 
         {/* STEP 17 / 17: مکمل‌ها و ذخیره پرونده جامع */}
         {!activeReaction && step === 16 && renderStep16(stepScope)}
+
+        {/* STEP 18: انتخاب افزودنی‌های کاربردی (غیر از صفحه سلامت) */}
+        {!activeReaction && step === ADDONS_STEP_INDEX && renderStep17(stepScope)}
       </AnimatePresence>
     </main>
   )

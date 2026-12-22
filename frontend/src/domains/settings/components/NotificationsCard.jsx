@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { DEF } from '@store/core/useStore.js'
-import { Section, Row, SelectRow, Switch, Button } from '@shared/ui/controls.jsx'
+import { Section, Switch, Button } from '@shared/ui/controls.jsx'
+import SettingsIllustration, { SettingsOptionRow, SettingsOptionSelectRow } from './SettingsIllustration.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 import { t, getLang, baseLang } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -11,23 +12,8 @@ import { solarReminderOf } from '@domains/solar/lib/solar-model.js'
 import { NUDGE_COPY, NUDGE_TONES, toneOf } from '@app/lib/nudge.js'
 import { isAndroidPush } from '@app/lib/android-push.js'
 import AndroidPushSettings from './AndroidPushSettings.jsx'
-
-export const CUSTOM_REMINDER_CATEGORIES = [
-  { id: 'supplement', titleFa: 'مکمل و دارو', titleEn: 'Supplements', icon: 'pill', tint: '#8b5cf6' },
-  { id: 'water', titleFa: 'نوشیدن آب', titleEn: 'Hydration', icon: 'drop', tint: '#0284c7' },
-  { id: 'meal', titleFa: 'تغذیه و میان‌وعده', titleEn: 'Meal', icon: 'apple', tint: 'var(--blue)' },
-  { id: 'workout', titleFa: 'تمرین و کشش', titleEn: 'Workout', icon: 'bolt', tint: '#f59e0b' },
-  { id: 'sleep', titleFa: 'خواب و استراحت', titleEn: 'Sleep & Rest', icon: 'moon', tint: '#6366f1' },
-  { id: 'custom', titleFa: 'سایر یادآورها', titleEn: 'Custom', icon: 'bell', tint: '#ec4899' },
-]
-
-export const REMINDER_PRESETS = [
-  { titleFa: 'مصرف کراتین / مکمل', titleEn: 'Creatine / Supplement', category: 'supplement', time: '12:00' },
-  { titleFa: 'نوشیدن ۲ لیوان آب', titleEn: 'Drink 2 glasses of water', category: 'water', time: '10:00' },
-  { titleFa: 'میان‌وعده قبل تمرین', titleEn: 'Pre-workout snack', category: 'meal', time: '16:00' },
-  { titleFa: 'کشش و موبیلیتی', titleEn: 'Stretching & Mobility', category: 'workout', time: '08:30' },
-  { titleFa: 'خواب و خاموشی', titleEn: 'Bedtime & Wind-down', category: 'sleep', time: '23:00' },
-]
+import { CustomReminderModal, CUSTOM_REMINDER_CATEGORIES, REMINDER_PRESETS } from './CustomReminderModal.jsx'
+export { CustomReminderModal, CUSTOM_REMINDER_CATEGORIES, REMINDER_PRESETS }
 
 export default function NotificationsCard({ S, update, toast }) {
   if (MOBILE) return <MobileReminderCard S={S} update={update} toast={toast} />
@@ -55,46 +41,45 @@ export function MobileReminderCard({ S, update, toast }) {
         title={t("Workout reminders")}
         footer={S.reminder?.on ? t('Reminds you at this time on days that have a routine planned.') + nudgeNote(S) : null}
       >
-        <Row icon="calendar" iconTint="var(--orange)" title={t('Workout day reminder')}>
+        <SettingsOptionRow illustration="training-days" title={t('Workout day reminder')}>
           <Switch
             checked={!!S.reminder?.on}
             onChange={toggle}
           />
-        </Row>
+        </SettingsOptionRow>
         {S.reminder?.on && (
-          <Row icon="clock" iconTint="var(--purple)" title={t('Reminder time')}>
+          <SettingsOptionRow illustration="clock" title={t('Reminder time')}>
             <input
               type="time"
               className="timef"
               value={S.reminder?.time || DEF.reminder.time}
               onChange={e => setReminder({ time: e.target.value })}
             />
-          </Row>
+          </SettingsOptionRow>
         )}
         {S.reminder?.on && (
-          <Row icon="sun" iconTint="var(--amber)" title={t('Morning recovery check-in')}>
+          <SettingsOptionRow illustration="sun" title={t('Morning recovery check-in')}>
             <Switch
               checked={S.reminder?.morningCheckIn !== false}
               onChange={() => setReminder({ morningCheckIn: S.reminder?.morningCheckIn === false ? true : false })}
             />
-          </Row>
+          </SettingsOptionRow>
         )}
         {S.reminder?.on && S.reminder?.morningCheckIn !== false && (
-          <Row icon="clock" iconTint="var(--blue)" title={t('Check-in time')}>
+          <SettingsOptionRow illustration="clock" title={t('Check-in time')}>
             <input
               type="time"
               className="timef"
               value={S.reminder?.morningTime || DEF.reminder.morningTime || '07:30'}
               onChange={e => setReminder({ morningTime: e.target.value })}
             />
-          </Row>
+          </SettingsOptionRow>
         )}
         {S.reminder?.on && (
           <NudgeRows S={S} setReminder={setReminder} />
         )}
-        <Row
-          icon="sparkles"
-          iconTint="#155dfc"
+        <SettingsOptionRow
+          illustration="coach"
           title={t("Smart workout reminder")}
           subtitle={t("Adapts reminder time to your usual training hour")}
         >
@@ -102,13 +87,12 @@ export function MobileReminderCard({ S, update, toast }) {
             checked={!!S.smartReminder}
             onChange={v => update(s => { s.smartReminder = v })}
           />
-        </Row>
+        </SettingsOptionRow>
       </Section>
 
       <Section title={t("Progress photo reminder")}>
-        <Row
-          icon="image"
-          iconTint="#ec4899"
+        <SettingsOptionRow
+          illustration="camera"
           title={t("Periodic progress photo")}
           subtitle={t("Regular body check-in reminder every 14 days")}
         >
@@ -116,16 +100,16 @@ export function MobileReminderCard({ S, update, toast }) {
             checked={!!S.progressReminder?.on}
             onChange={v => update(s => { s.progressReminder = { ...(s.progressReminder || { days: 14, time: '09:00' }), on: v } })}
           />
-        </Row>
+        </SettingsOptionRow>
         {S.progressReminder?.on && (
-          <Row icon="clock" iconTint="#7131f5" title={t("Reminder time")}>
+          <SettingsOptionRow illustration="clock" title={t("Reminder time")}>
             <input
               type="time"
               className="timef"
               value={S.progressReminder?.time || '09:00'}
               onChange={e => update(s => { s.progressReminder = { ...(s.progressReminder || { on: true, days: 14 }), time: e.target.value } })}
             />
-          </Row>
+          </SettingsOptionRow>
         )}
       </Section>
 
@@ -135,7 +119,7 @@ export function MobileReminderCard({ S, update, toast }) {
           ['/glp1', t("GLP-1 treatment companion"), S.glp1?.protocol?.reminderEnabled],
           ['/solar', t("Solar session"), solarReminderOf(S).on],
         ].map(([route, title, enabled]) => (
-          <Row key={route} icon="clock" iconTint="var(--blue)" title={title}
+          <SettingsOptionRow key={route} illustration="clock" title={title}
             value={enabled ? t('On') : t('Off')}
             accessory="chevron" onClick={() => { window.location.hash = route }} />
         ))}
@@ -152,13 +136,12 @@ function NudgeRows({ S, setReminder }) {
   const fa = baseLang(getLang()) === 'fa'
   return (
     <>
-      <Row icon="moon" iconTint="var(--blue)" title={t("Missed workout reminder")}>
+      <SettingsOptionRow illustration="theme-moon" title={t("Missed workout reminder")}>
         <Switch checked={!!r.nudge} onChange={value => setReminder({ nudge: value })} />
-      </Row>
+      </SettingsOptionRow>
       {r.nudge && (
-        <SelectRow
-          icon="sparkles"
-          iconTint="var(--blue)"
+        <SettingsOptionSelectRow
+          illustration="updates"
           title={t('Nudge personality')}
           value={toneOf(r)}
           onChange={value => setReminder({ tone: value })}
@@ -232,7 +215,7 @@ export function PushCard({ S, update, toast }) {
       {!supported && (
         <div className="card p-3.5 mb-4 border border-amber-500/20 bg-amber-500/5 rounded-2xl flex items-start gap-2.5 shadow-xs">
           <div className="text-amber-500 mt-0.5 flex-none">
-            <Icon name="bell" size={18} />
+            <SettingsIllustration name="reminders" size={28} />
           </div>
           <div className="text-[12px] text-[var(--label-2)] leading-relaxed">
             <span className="font-bold text-[var(--label)] block mb-0.5">
@@ -250,9 +233,9 @@ export function PushCard({ S, update, toast }) {
           title={t('Notifications')}
           footer={on && S.reminder?.on ? t('Reminds you at this time on days that have a routine planned.') + nudgeNote(S) : null}
         >
-          <Row icon="bell" iconTint="var(--red)" title={t('Push notifications')} subtitle={t('Rest-timer alerts, even if openGym is closed.')}>
+          <SettingsOptionRow illustration="reminders" title={t('Push notifications')} subtitle={t('Rest-timer alerts, even if openGym is closed.')}>
             <Switch checked={on} disabled={busy} onChange={toggle} />
-          </Row>
+          </SettingsOptionRow>
         </Section>
       )}
 
@@ -260,46 +243,45 @@ export function PushCard({ S, update, toast }) {
         title={t("Daily & Workout Reminders")}
         footer={S.reminder?.on ? t('Reminds you at this time on days that have a routine planned.') + nudgeNote(S) : null}
       >
-        <Row icon="calendar" iconTint="var(--orange)" title={t('Workout day reminder')}>
+        <SettingsOptionRow illustration="training-days" title={t('Workout day reminder')}>
           <Switch
             checked={!!S.reminder?.on}
             onChange={() => setReminder({ on: !S.reminder?.on })}
           />
-        </Row>
+        </SettingsOptionRow>
         {S.reminder?.on && (
-          <Row icon="clock" iconTint="var(--purple)" title={t('Reminder time')}>
+          <SettingsOptionRow illustration="clock" title={t('Reminder time')}>
             <input
               type="time"
               className="timef"
               value={S.reminder?.time || DEF.reminder.time}
               onChange={e => setReminder({ time: e.target.value })}
             />
-          </Row>
+          </SettingsOptionRow>
         )}
         {S.reminder?.on && (
-          <Row icon="sun" iconTint="var(--amber)" title={t('Morning recovery check-in')}>
+          <SettingsOptionRow illustration="sun" title={t('Morning recovery check-in')}>
             <Switch
               checked={S.reminder?.morningCheckIn !== false}
               onChange={() => setReminder({ morningCheckIn: S.reminder?.morningCheckIn === false ? true : false })}
             />
-          </Row>
+          </SettingsOptionRow>
         )}
         {S.reminder?.on && S.reminder?.morningCheckIn !== false && (
-          <Row icon="clock" iconTint="var(--blue)" title={t('Check-in time')}>
+          <SettingsOptionRow illustration="clock" title={t('Check-in time')}>
             <input
               type="time"
               className="timef"
               value={S.reminder?.morningTime || DEF.reminder.morningTime || '07:30'}
               onChange={e => setReminder({ morningTime: e.target.value })}
             />
-          </Row>
+          </SettingsOptionRow>
         )}
         {S.reminder?.on && (
           <NudgeRows S={S} setReminder={setReminder} />
         )}
-        <Row
-          icon="sparkles"
-          iconTint="#155dfc"
+        <SettingsOptionRow
+          illustration="coach"
           title={t("Smart workout reminder")}
           subtitle={t("Adapts reminder time to your usual training hour")}
         >
@@ -307,13 +289,12 @@ export function PushCard({ S, update, toast }) {
             checked={!!S.smartReminder}
             onChange={v => update(s => { s.smartReminder = v })}
           />
-        </Row>
+        </SettingsOptionRow>
       </Section>
 
       <Section title={t("Progress photo reminder")}>
-        <Row
-          icon="image"
-          iconTint="#ec4899"
+        <SettingsOptionRow
+          illustration="camera"
           title={t("Periodic progress photo")}
           subtitle={t("Regular body check-in reminder every 14 days")}
         >
@@ -321,16 +302,16 @@ export function PushCard({ S, update, toast }) {
             checked={!!S.progressReminder?.on}
             onChange={v => update(s => { s.progressReminder = { ...(s.progressReminder || { days: 14, time: '09:00' }), on: v } })}
           />
-        </Row>
+        </SettingsOptionRow>
         {S.progressReminder?.on && (
-          <Row icon="clock" iconTint="#7131f5" title={t("Reminder time")}>
+          <SettingsOptionRow illustration="clock" title={t("Reminder time")}>
             <input
               type="time"
               className="timef"
               value={S.progressReminder?.time || '09:00'}
               onChange={e => update(s => { s.progressReminder = { ...(s.progressReminder || { on: true, days: 14 }), time: e.target.value } })}
             />
-          </Row>
+          </SettingsOptionRow>
         )}
       </Section>
 
@@ -368,9 +349,8 @@ export function WaterReminderSection({ S, setReminder }) {
           : null
       }
     >
-      <Row
-        icon="drop"
-        iconTint="#0284C7"
+      <SettingsOptionRow
+        illustration="water"
         title={t("Daily Water Reminder")}
         subtitle={t("Stay hydrated with smart periodic reminders")}
       >
@@ -381,13 +361,12 @@ export function WaterReminderSection({ S, setReminder }) {
             setReminder({ waterReminder: value })
           }}
         />
-      </Row>
+      </SettingsOptionRow>
 
       {isWaterOn && (
         <>
-          <SelectRow
-            icon="timer"
-            iconTint="var(--teal)"
+          <SettingsOptionSelectRow
+            illustration="rest-timer"
             title={t("Reminder interval")}
             value={String(intervalHours)}
             onChange={v => setReminder({ waterIntervalHours: Number(v) })}
@@ -400,9 +379,8 @@ export function WaterReminderSection({ S, setReminder }) {
             ]}
           />
 
-          <Row
-            icon="clock"
-            iconTint="var(--purple)"
+          <SettingsOptionRow
+            illustration="clock"
             title={t("Active hours")}
             subtitle={isFa ? `${toPersianDigits(startTime)} تا ${toPersianDigits(endTime)}` : `${startTime} to ${endTime}`}
           >
@@ -421,7 +399,7 @@ export function WaterReminderSection({ S, setReminder }) {
                 onChange={e => setReminder({ waterEndTime: e.target.value })}
               />
             </div>
-          </Row>
+          </SettingsOptionRow>
         </>
       )}
     </Section>
@@ -516,7 +494,7 @@ export function CustomRemindersSection({ S, update, toast }) {
       {reminders.length === 0 ? (
         <div className="card p-6 border border-dashed border-[var(--sep)] rounded-2xl bg-[var(--surface-1)] text-center my-3 shadow-xs">
           <div className="w-14 h-14 rounded-2xl bg-[var(--acc)]/10 text-[var(--acc)] flex items-center justify-center mx-auto mb-3 shadow-xs">
-            <Icon name="bell" size={26} />
+            <SettingsIllustration name="reminders" size={36} />
           </div>
           <h4 className="font-bold text-[15px] text-[var(--label)] mb-1">
             {t("No Reminder Events Added")}
@@ -549,7 +527,7 @@ export function CustomRemindersSection({ S, update, toast }) {
                     className="w-10 h-10 rounded-xl flex items-center justify-center flex-none"
                     style={{ background: `color-mix(in srgb, ${cat.tint} 15%, transparent)`, color: cat.tint }}
                   >
-                    <Icon name={cat.icon} size={18} />
+                    <SettingsIllustration name={cat.illustration} size={32} />
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 flex-wrap">
@@ -605,238 +583,6 @@ export function CustomRemindersSection({ S, update, toast }) {
           isFa={isFa}
         />
       )}
-    </div>
-  )
-}
-
-export function CustomReminderModal({ isOpen, initialData, onClose, onSave, isFa }) {
-  const [title, setTitle] = useState(initialData?.title || '')
-  const [category, setCategory] = useState(initialData?.category || 'supplement')
-  const [time, setTime] = useState(initialData?.time || '10:00')
-  const [days, setDays] = useState(initialData?.days || [0, 1, 2, 3, 4, 5, 6])
-  const [note, setNote] = useState(initialData?.note || '')
-
-  useEffect(() => {
-    if (initialData) {
-      setTitle(initialData.title || '')
-      setCategory(initialData.category || 'supplement')
-      setTime(initialData.time || '10:00')
-      setDays(initialData.days || [0, 1, 2, 3, 4, 5, 6])
-      setNote(initialData.note || '')
-    } else {
-      setTitle('')
-      setCategory('supplement')
-      setTime('10:00')
-      setDays([0, 1, 2, 3, 4, 5, 6])
-      setNote('')
-    }
-  }, [initialData, isOpen])
-
-  if (!isOpen) return null
-
-  const dayButtons = [
-    { id: 6, labelFa: 'شنبه', labelEn: 'Sat' },
-    { id: 0, labelFa: 'یکشنبه', labelEn: 'Sun' },
-    { id: 1, labelFa: 'دوشنبه', labelEn: 'Mon' },
-    { id: 2, labelFa: 'سه‌شنبه', labelEn: 'Tue' },
-    { id: 3, labelFa: 'چهارشنبه', labelEn: 'Wed' },
-    { id: 4, labelFa: 'پنجشنبه', labelEn: 'Thu' },
-    { id: 5, labelFa: 'جمعه', labelEn: 'Fri' },
-  ]
-
-  const toggleDay = dayId => {
-    if (days.includes(dayId)) {
-      if (days.length > 1) {
-        setDays(days.filter(d => d !== dayId))
-      }
-    } else {
-      setDays([...days, dayId])
-    }
-  }
-
-  const handleApplyPreset = preset => {
-    setTitle(isFa ? preset.titleFa : preset.titleEn)
-    setCategory(preset.category)
-    setTime(preset.time)
-  }
-
-  const handleSubmit = e => {
-    e.preventDefault()
-    if (!title.trim()) return
-    onSave({
-      id: initialData?.id || 'cr_' + Date.now(),
-      title: title.trim(),
-      category,
-      time,
-      days,
-      note: note.trim(),
-      on: initialData?.on !== undefined ? initialData.on : true,
-      updatedAt: Date.now(),
-    })
-  }
-
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-      <div className="bg-[var(--surface)] border border-[var(--sep)] rounded-3xl w-full max-w-md max-h-[90vh] overflow-y-auto p-5 shadow-2xl">
-        <div className="flex items-center justify-between pb-3 border-b border-[var(--sep)] mb-4">
-          <div className="flex items-center gap-2">
-            <span className="w-8 h-8 rounded-xl bg-[var(--acc)]/10 text-[var(--acc)] flex items-center justify-center">
-              <Icon name="bell" size={16} />
-            </span>
-            <h3 className="font-extrabold text-[15px] text-[var(--label)]">
-              {initialData
-                ? (t("Edit Reminder Event"))
-                : (t("New Reminder Event"))}
-            </h3>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--label-3)] hover:text-[var(--label)] transition-colors cursor-pointer"
-          >
-            <Icon name="xmark" size={16} />
-          </button>
-        </div>
-
-        {/* Quick Presets */}
-        {!initialData && (
-          <div className="mb-4">
-            <label className="text-[11.5px] font-bold text-[var(--label-2)] block mb-1.5">
-              {t("Quick Presets:")}
-            </label>
-            <div className="flex gap-1.5 overflow-x-auto pb-1.5 no-scrollbar">
-              {REMINDER_PRESETS.map((p, idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  onClick={() => handleApplyPreset(p)}
-                  className="px-2.5 py-1 rounded-lg bg-[var(--surface-2)] text-[11px] font-semibold text-[var(--label)] whitespace-nowrap active:scale-95 transition-transform hover:bg-[var(--surface-3)] cursor-pointer"
-                >
-                  {isFa ? p.titleFa : p.titleEn}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="text-[12px] font-bold text-[var(--label-2)] block mb-1">
-              {t("Reminder Title *")}
-            </label>
-            <input
-              type="text"
-              required
-              value={title}
-              onChange={e => setTitle(e.target.value)}
-              placeholder={t("e.g. Creatine, drink water...")}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] text-[13px] text-[var(--label)] focus:outline-hidden focus:border-[var(--acc)]"
-            />
-          </div>
-
-          <div>
-            <label className="text-[12px] font-bold text-[var(--label-2)] block mb-1.5">
-              {t("Category:")}
-            </label>
-            <div className="grid grid-cols-3 gap-2">
-              {CUSTOM_REMINDER_CATEGORIES.map(cat => {
-                const isSelected = category === cat.id
-                return (
-                  <button
-                    key={cat.id}
-                    type="button"
-                    onClick={() => setCategory(cat.id)}
-                    className={`p-2 rounded-xl border flex flex-col items-center justify-center gap-1 text-[11px] font-bold transition-all cursor-pointer ${
-                      isSelected
-                        ? 'border-[var(--acc)] bg-[var(--acc)]/10 text-[var(--acc)]'
-                        : 'border-[var(--sep)] bg-[var(--surface-2)] text-[var(--label-2)] hover:text-[var(--label)]'
-                    }`}
-                  >
-                    <Icon name={cat.icon} size={16} />
-                    <span className="truncate max-w-full">{isFa ? cat.titleFa : cat.titleEn}</span>
-                  </button>
-                )
-              })}
-            </div>
-          </div>
-
-          <div>
-            <label className="text-[12px] font-bold text-[var(--label-2)] block mb-1">
-              {t("Reminder Time:")}
-            </label>
-            <input
-              type="time"
-              required
-              value={time}
-              onChange={e => setTime(e.target.value)}
-              className="timef w-full px-3.5 py-2.5 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] text-[14px] text-[var(--label)] font-bold dir-ltr"
-            />
-          </div>
-
-          <div>
-            <div className="flex items-center justify-between mb-1.5">
-              <label className="text-[12px] font-bold text-[var(--label-2)]">
-                {t("Repeat Days:")}
-              </label>
-              <button
-                type="button"
-                onClick={() => setDays([0, 1, 2, 3, 4, 5, 6])}
-                className="text-[11px] font-bold text-[var(--acc)] hover:underline cursor-pointer"
-              >
-                {t("Every day")}
-              </button>
-            </div>
-            <div className="grid grid-cols-7 gap-1">
-              {dayButtons.map(d => {
-                const active = days.includes(d.id)
-                return (
-                  <button
-                    key={d.id}
-                    type="button"
-                    onClick={() => toggleDay(d.id)}
-                    className={`py-2 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
-                      active
-                        ? 'bg-[var(--acc)] text-white shadow-xs'
-                        : 'bg-[var(--surface-2)] text-[var(--label-3)] hover:text-[var(--label)]'
-                    }`}
-                  >
-                    {isFa ? d.labelFa : d.labelEn}
-                  </button>
-                )
-              })}
-            </div>
-          </div>
-
-          <div>
-            <label className="text-[12px] font-bold text-[var(--label-2)] block mb-1">
-              {t("Notes (optional):")}
-            </label>
-            <input
-              type="text"
-              value={note}
-              onChange={e => setNote(e.target.value)}
-              placeholder={t("e.g. With a glass of water")}
-              className="w-full px-3.5 py-2 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] text-[12.5px] text-[var(--label)] focus:outline-hidden focus:border-[var(--acc)]"
-            />
-          </div>
-
-          <div className="flex items-center justify-end gap-2 pt-2 border-t border-[var(--sep)]">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-2 rounded-xl text-[12.5px] font-bold text-[var(--label-2)] hover:text-[var(--label)] cursor-pointer"
-            >
-              {t("Cancel")}
-            </button>
-            <button
-              type="submit"
-              className="btn btn-primary px-5 py-2 rounded-xl text-[13px] font-bold shadow-xs active:scale-95 transition-transform cursor-pointer"
-            >
-              {t("Save Reminder")}
-            </button>
-          </div>
-        </form>
-      </div>
     </div>
   )
 }

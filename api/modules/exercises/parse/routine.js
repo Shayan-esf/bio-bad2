@@ -58,7 +58,7 @@ const prescribed = p => p.sets != null || p.reps != null || p.repsMax != null ||
 function fill(p, defaults) {
   const timed = p.mode === 'time';
   return {
-    sets: p.sets ?? defaults.sets ?? DEFAULTS.sets,
+    sets: p.sets ?? (timed ? 1 : (defaults.sets ?? DEFAULTS.sets)),
     reps: timed ? null : (p.reps ?? defaults.reps ?? DEFAULTS.reps),
     repsMax: timed ? null : p.repsMax,
     weight: p.weight ?? null,
@@ -124,6 +124,7 @@ export function parseRoutineText(text, { customs = [], equipment = [], defaults 
 
   lines.forEach((raw, index) => {
     const head = headingOf(raw);
+    let cachedMatch = null;
     if (head) {
       // A bare numbered line like "1. پرس سینه هالتر" (no "روز/جلسه" and no prescription) could be
       // an exercise rather than a day heading. Only open a new session if it is NOT a known lift.
@@ -132,7 +133,10 @@ export function parseRoutineText(text, { customs = [], equipment = [], defaults 
         const probeWords = matchWords(raw);
         if (probeWords.length) {
           const probe = matchLine({ words: probeWords, signal: normalizeFa(raw) }, rows, kit);
-          if (probe.row && (probe.tier === 'A' || probe.confidence === 'high')) treatAsHeading = false;
+          if (probe.row && (probe.tier === 'A' || probe.confidence === 'high')) {
+            treatAsHeading = false;
+            cachedMatch = { words: probeWords, found: probe };
+          }
         }
       }
       if (treatAsHeading) { current = open(head); return; }
@@ -164,6 +168,7 @@ export function parseRoutineText(text, { customs = [], equipment = [], defaults 
           unmatched.push({
             line: cut(part, NOTE_MAX),
             index,
+            _group: current,
             reason: found.tier === 'C' ? 'body-part-only' : 'not-found',
             prescription: { ...fill(mergedP, defaults), mode: mergedP.mode },
             alternatives: found.alternatives.map(a => ({ id: cut(a.id, ID_MAX), nameFa: cut(a.nameFa, NAME_MAX), score: a.score })),
@@ -208,16 +213,16 @@ export function parseRoutineText(text, { customs = [], equipment = [], defaults 
       return;
     }
 
-    const words = matchWords(raw);
+    const words = cachedMatch ? cachedMatch.words : matchWords(raw);
     // A line with no words at all is a rule drawn under a heading or a stray sign, not a mistake.
     if (!words.length) {
       if (splitWords(normalizeFa(raw)).length) {
-        unmatched.push({ line: cut(raw, NOTE_MAX), index, reason: 'no-name', alternatives: [] });
+        unmatched.push({ line: cut(raw, NOTE_MAX), index, _group: current, reason: 'no-name', alternatives: [] });
         stats.none++;
       }
       return;
     }
-    const found = matchLine({ words, signal: normalizeFa(raw) }, rows, kit);
+    const found = cachedMatch ? cachedMatch.found : matchLine({ words, signal: normalizeFa(raw) }, rows, kit);
     const p = prescription(raw);
     if (!found.row) {
       /* Two short words that name a muscle and no lift are a heading written without the word "روز":
@@ -233,6 +238,7 @@ export function parseRoutineText(text, { customs = [], equipment = [], defaults 
       unmatched.push({
         line: cut(raw, NOTE_MAX),
         index,
+        _group: current,
         reason: found.tier === 'C' ? 'body-part-only' : 'not-found',
         /* What the line prescribed, even though its name was not in the bank. A person who chooses
            the lift by hand should not have to retype «۴ ست ۱۲ با ۵۰ کیلو»: the numbers were read
@@ -276,6 +282,10 @@ export function parseRoutineText(text, { customs = [], equipment = [], defaults 
   });
 
   const kept = groups.filter(g => g.ex.length);
+  const keptIndex = new Map(kept.map((g, i) => [g, i]));
+  const unmatchedLines = unmatched.map(({ _group, ...rest }) => (
+    keptIndex.has(_group) ? { ...rest, sessionIndex: keptIndex.get(_group) } : rest
+  ));
   if (!kept.length) warnings.push('هیچ حرکتی از متن تشخیص داده نشد.');
   return {
     routines: kept.map((g, i) => ({
@@ -285,7 +295,7 @@ export function parseRoutineText(text, { customs = [], equipment = [], defaults 
       weekday: g.weekday,
       ex: g.ex,
     })),
-    unmatchedLines: unmatched,
+    unmatchedLines,
     stats: { ...stats, routines: kept.length, matched: kept.reduce((n, g) => n + g.ex.length, 0) },
     warnings,
   };

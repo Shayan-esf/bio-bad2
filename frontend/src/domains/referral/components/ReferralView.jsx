@@ -4,7 +4,7 @@ import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
 import { api } from '@shared/api/api.js'
 import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
-import SubPageHeader from '@shared/ui/SubPageHeader.jsx'
+import PageHeader from '@shared/ui/PageHeader.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 
 import ReferralShareCard from './ReferralShareCard.jsx'
@@ -109,9 +109,12 @@ export default function ReferralView() {
 
   return (
     <div className="referral-page-view narrow pb-16">
-      <SubPageHeader
+      <PageHeader
         title={t("Referrals & Rewards")}
+        icon="trophy"
+        iconColor="amber"
         onBack={() => nav(-1)}
+        backAriaLabel={t('Settings')}
       />
 
       {loading ? (

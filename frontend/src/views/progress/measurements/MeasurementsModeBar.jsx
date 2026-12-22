@@ -1,23 +1,20 @@
 import { t } from '@shared/lib/i18n/i18n.js'
-import Icon from '@shared/ui/Icon.jsx'
 
 export default function MeasurementsModeBar({
-  isFa,
   viewMode,
   setViewMode,
-  setShowInfoDialog,
-  S,
+  unit,
   handleUnitChange,
 }) {
   const tabs = [
-    { mode: 'visual', icon: 'figureRun', label: t("Body Map") },
-    { mode: 'fields', icon: 'grid', label: t("All Fields") },
+    { mode: 'visual', label: t("Body Map") },
+    { mode: 'fields', label: t("All Fields") },
   ]
 
   return (
     <div className="measure-mode-bar">
       <div className="measure-mode-tabs" role="tablist" aria-label={t("Measurement view")}>
-        {tabs.map(({ mode, icon, label }, index) => (
+        {tabs.map(({ mode, label }, index) => (
           <button
             key={mode}
             id={`measure-tab-${mode}`}
@@ -36,28 +33,21 @@ export default function MeasurementsModeBar({
             }}
             className="measure-mode-tab"
           >
-            <Icon name={icon} size={19} />
             <span>{label}</span>
           </button>
         ))}
       </div>
-      <div className="measure-mode-options">
-        <div className="measure-unit-group">
-          <span>{t("Units")}</span>
-          <div className="measure-unit-toggle" role="group" aria-label={t("Measurement units")}>
-            <button type="button" className="measure-unit-btn" aria-pressed={S.unit !== 'lb'} onClick={() => handleUnitChange('kg')}>
-              {t("Metric")}
-            </button>
-            <button type="button" className="measure-unit-btn" aria-pressed={S.unit === 'lb'} onClick={() => handleUnitChange('lb')}>
-              {t("Imperial")}
-            </button>
-          </div>
-        </div>
-        <button type="button" className="measure-mode-guide" onClick={() => setShowInfoDialog(true)}>
-          <Icon name="info" size={16} />
-          <span>{t("Guide")}</span>
-        </button>
-      </div>
+
+      <select
+        className="measure-unit-select"
+        dir="ltr"
+        aria-label={t("Measurement units")}
+        value={unit === 'lb' ? 'lb' : 'kg'}
+        onChange={event => handleUnitChange(event.target.value)}
+      >
+        <option value="kg">cm / kg</option>
+        <option value="lb">in / lb</option>
+      </select>
     </div>
   )
 }

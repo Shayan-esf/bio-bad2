@@ -2,13 +2,14 @@ import { t } from '@shared/lib/i18n/i18n.js'
 import React from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { DEFAULT_BANNER_URL, SocialAvatar, VerifiedBadge } from './ProfileShared.jsx'
+import './profile-header.css'
 
 /**
  * Full-bleed collapsing sticky profile header matching GymMane's _ProfileHeader:
  * - 100% edge-to-edge tappable banner with bottom fade into canvas
  * - Floating circular Back + Share + Settings controls
  * - Morphing grabber chevron (pull down or tap for Monthly Recap)
- * - Overlapping 86px avatar + "ویرایش پروفایل" & "خلاصه ماه" pills + Name + Verified Badge + @handle + Bio
+ * - Overlapping 86px avatar, profile identity and responsive actions
  * - Compact frosted glass top bar appearing smoothly on scroll
  */
 export default function ProfileHeader({
@@ -168,60 +169,58 @@ export default function ProfileHeader({
             </button>
           </div>
 
-          {/* Overlapping Avatar + Action Pills */}
           <div
-            className="relative px-5 -mt-12 flex items-end justify-between gap-3"
+            className="social-profile-header-details relative px-5 -mt-12"
             style={{ opacity: pullProgress > 0.02 ? 0 : headerFade }}
           >
             <button
               type="button"
               onClick={onEditProfile}
               aria-label={t("Edit profile photo")}
-              className="cursor-pointer active:scale-95 transition-transform"
+              className="social-profile-header-avatar cursor-pointer active:scale-95 transition-transform"
             >
               <SocialAvatar photoUrl={photoUrl} avatarId={avatarId} size={86} />
             </button>
 
-            <div className="flex items-center gap-2 pb-1">
-              <button
-                type="button"
-                onClick={onOpenRecap}
-                className="h-[30px] px-3 rounded-full bg-[var(--surface-card)] hover:bg-[var(--surface-3)] border border-black/[0.07] dark:border-white/[0.1] active:scale-95 flex items-center gap-1.5 text-[11.5px] font-extrabold text-[var(--label-2)] transition-all cursor-pointer shadow-2xs"
+            <div className="social-profile-header-identity">
+              <div className="flex items-center gap-1.5 min-w-0">
+                <h1 className="text-[24px] font-black text-[var(--label)] tracking-tight leading-tight truncate">
+                  {displayName}
+                </h1>
+                <VerifiedBadge badge={badge} size={19} />
+              </div>
+              <div
+                dir="ltr"
+                className="mt-0.5 text-[13.5px] font-semibold text-[var(--label-2)] truncate"
+                style={{ textAlign: isFa ? 'right' : 'left' }}
               >
-                <Icon name="sparkles" style={{ fontSize: 12 }} />
-                <span>{t("Recap")}</span>
-              </button>
+                @{handle}
+              </div>
+              {bio && String(bio).trim() && (
+                <p className="mt-2 text-[13px] font-medium text-[var(--label-2)] leading-relaxed max-w-[520px]">
+                  {bio}
+                </p>
+              )}
+            </div>
+
+            <div className="social-profile-header-actions">
               <button
                 type="button"
                 onClick={onEditProfile}
-                className="h-[30px] px-3 rounded-full bg-black/[0.06] dark:bg-white/[0.09] hover:bg-black/[0.1] dark:hover:bg-white/[0.15] border border-black/[0.08] dark:border-white/[0.12] active:scale-95 flex items-center gap-1.5 text-[11.5px] font-extrabold text-[var(--label-2)] transition-all cursor-pointer"
+                className="social-profile-header-action social-profile-header-action--edit"
               >
-                <Icon name="pencil" style={{ fontSize: 11.5 }} />
-                <span>{t("Edit profile")}</span>
+                <Icon name="pencil" size={16} />
+                <span>{isFa ? 'ویرایش پروفایل' : t("Edit profile")}</span>
+              </button>
+              <button
+                type="button"
+                onClick={onOpenRecap}
+                className="social-profile-header-action"
+              >
+                <Icon name="sparkles" size={16} />
+                <span>{t("Recap")}</span>
               </button>
             </div>
-          </div>
-
-          {/* Full Name + Verified Badge + @handle + Bio */}
-          <div className="px-5 mt-3.5" style={{ opacity: headerFade }}>
-            <div className="flex items-center gap-1.5 min-w-0">
-              <h1 className="text-[24px] font-black text-[var(--label)] tracking-tight leading-tight truncate">
-                {displayName}
-              </h1>
-              <VerifiedBadge badge={badge} size={19} />
-            </div>
-            <div
-              dir="ltr"
-              className="mt-0.5 text-[13.5px] font-semibold text-[var(--label-2)] truncate"
-              style={{ textAlign: isFa ? 'right' : 'left' }}
-            >
-              @{handle}
-            </div>
-            {bio && String(bio).trim() && (
-              <p className="mt-2 text-[13px] font-medium text-[var(--label-2)] leading-relaxed max-w-[520px]">
-                {bio}
-              </p>
-            )}
           </div>
         </div>
       </div>

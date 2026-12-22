@@ -40,7 +40,7 @@ export default function OxygenEducationalCard() {
     <HealthEducationalCard
       title={t("Blood Oxygen & Respiration Science")}
       subtitle={t("Clinical guide to arterial SpO2 & sleep apnea")}
-      icon="drop"
+      icon="oxygen"
       tone="cyan"
       video={video}
       items={items}

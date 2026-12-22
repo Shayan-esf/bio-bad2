@@ -2,6 +2,7 @@ import { t } from '@shared/lib/i18n/i18n.js'
 import HistorySessionInsights from './HistorySessionInsights.jsx'
 import { WorkoutRow, DayNoteRow, importFromHevy, logPastWorkoutSheet } from '@app/sheets.jsx'
 import Icon from '@shared/ui/Icon.jsx'
+import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
 import './history-sessions.css'
 
 export default function HistorySessionsTab({ activeTab, isFa, rows, nav }) {
@@ -47,7 +48,7 @@ export default function HistorySessionsTab({ activeTab, isFa, rows, nav }) {
         </div>
       ) : (
         <div className="empty">
-          <div className="ico"><Icon name="calendar" /></div>
+          <div className="ico"><IllustratedIcon name="workoutSession" size={31} /></div>
           {t('No workouts logged yet')}
         </div>
       )}

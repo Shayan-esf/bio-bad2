@@ -5,134 +5,11 @@ import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { parseVideoSource } from '../lib/video-source.js'
 import { formatDuration, formatPrice } from '../lib/format.js'
 import VideoEmbed from './VideoEmbed.jsx'
-
-const EMPTY = {
-  title: '',
-  subtitle: '',
-  description: '',
-  badge: '',
-  category: '',
-  categoryLabel: '',
-  level: '',
-  coverImage: '',
-  introVideoUrl: '',
-  price: '',
-  accentColor: '#155dfc',
-}
-
-const CATEGORY_PRESETS = [
-  { id: 'strength', label: 'قدرتی' },
-  { id: 'fat_loss', label: 'چربی‌سوزی' },
-  { id: 'cardio', label: 'هوازی' },
-  { id: 'mobility', label: 'انعطاف و اصلاحی' },
-  { id: 'core', label: 'میان‌تنه' },
-  { id: 'nutrition', label: 'تغذیه ورزشی' },
-]
-
-const LEVEL_PRESETS = ['مبتدی', 'متوسط', 'پیشرفته', 'همه سطوح']
-const PRICE_PRESETS = [0, 99000, 199000, 390000]
-const ACCENT_SWATCHES = ['#155dfc', '#15803d', '#7131f5', '#f97316', '#ec4899', '#0ea5e9']
-
-let localKey = 0
-const nextKey = () => `s_${++localKey}`
-
-const splitList = value => String(value || '').split(/[,،]/).map(item => item.trim()).filter(Boolean)
-
-function fromInitial(initial) {
-  if (!initial) return { fields: { ...EMPTY }, tags: '', highlights: '', faqs: [], sessions: [], attachments: [] }
-  const fields = {}
-  for (const key of Object.keys(EMPTY)) {
-    fields[key] = initial[key] === undefined || initial[key] === null ? EMPTY[key] : String(initial[key])
-  }
-  if (fields.price === '0') fields.price = ''
-  return {
-    fields,
-    tags: (initial.tags || []).join('، '),
-    highlights: (initial.highlights || []).join('، '),
-    faqs: (initial.faqs || []).map(faq => ({ q: faq.q || '', a: faq.a || '' })),
-    sessions: (initial.sessions || []).map(session => ({
-      _key: nextKey(),
-      title: session.title || '',
-      chapter: session.chapter || '',
-      description: session.description || '',
-      videoUrl: session.videoUrl || '',
-      textContent: session.textContent || '',
-      attachmentUrl: session.attachmentUrl || '',
-      attachmentTitle: session.attachmentTitle || '',
-      attachmentType: session.attachmentType || 'pdf',
-      minutes: Math.round((Number(session.durationSec) || 0) / 60) || '',
-      isPreview: !!session.isPreview,
-    })),
-    attachments: (initial.attachments || []).map(att => ({
-      _key: nextKey(),
-      title: att.title || '',
-      url: att.url || '',
-      description: att.description || '',
-      type: att.type || 'pdf',
-      isPreview: !!att.isPreview,
-    })),
-  }
-}
-
-function SectionHeader({ icon, iconBg, iconColor, title, subtitle, badge }) {
-  return (
-    <div className="flex items-center justify-between gap-2.5">
-      <div className="flex items-center gap-3">
-        <span
-          className="grid h-10 w-10 shrink-0 place-items-center rounded-[14px]"
-          style={{ backgroundColor: iconBg, color: iconColor }}
-        >
-          <Icon name={icon} size={18} />
-        </span>
-        <div>
-          <h3 className="m-0 text-[15px] font-black text-[var(--label)]">{title}</h3>
-          {subtitle && <p className="m-0 mt-0.5 text-[11px] font-medium text-[var(--label-3)]">{subtitle}</p>}
-        </div>
-      </div>
-      {badge && (
-        <span className="shrink-0 rounded-full bg-[var(--surface-3)] px-2.5 py-1 text-[10.5px] font-black text-[var(--label-2)]">
-          {badge}
-        </span>
-      )}
-    </div>
-  )
-}
-
-function Field({ label, hint, children }) {
-  return (
-    <label className="block">
-      <span className="mb-1.5 flex items-center justify-between gap-2 text-[11.5px] font-extrabold text-[var(--label-2)]">
-        <span>{label}</span>
-        {hint && <span className="text-[10px] font-bold text-[var(--label-3)]">{hint}</span>}
-      </span>
-      {children}
-    </label>
-  )
-}
-
-const inputClass =
-  'h-11 w-full rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] px-3.5 text-[12.5px] font-bold text-[var(--label)] outline-hidden transition-colors placeholder:text-[var(--label-3)] focus:border-[var(--brand-blue)] focus:bg-[var(--surface)]'
-const areaClass =
-  'w-full rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] px-3.5 py-3 text-[12.5px] font-bold leading-relaxed text-[var(--label)] outline-hidden transition-colors placeholder:text-[var(--label-3)] focus:border-[var(--brand-blue)] focus:bg-[var(--surface)]'
-
-function SourceHint({ url }) {
-  if (!String(url || '').trim()) return null
-  const source = parseVideoSource(url)
-  const label = {
-    native: 'فایل مستقیم — داخل برنامه پخش می‌شود',
-    youtube: 'یوتیوب — داخل برنامه پخش می‌شود',
-    vimeo: 'ویمئو — داخل برنامه پخش می‌شود',
-    aparat: 'آپارات — داخل برنامه پخش می‌شود',
-    external: 'لینک خارجی — فقط باز شدن در مرورگر',
-  }[source.kind]
-  const good = source.kind !== 'external'
-  return (
-    <span className={`mt-1.5 flex items-center gap-1.5 text-[10.5px] font-bold ${good ? 'text-[#15803d] dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}`}>
-      <Icon name={good ? 'checkCircle' : 'warning'} size={12} />
-      <span>{label}</span>
-    </span>
-  )
-}
+import { EMPTY, CATEGORY_PRESETS, LEVEL_PRESETS, PRICE_PRESETS, ACCENT_SWATCHES, fromInitial, nextKey, splitList, inputClass, areaClass } from './video-course-form-helpers.js'
+import { SectionHeader, Field, SourceHint } from './VideoCourseFormWidgets.jsx'
+import VideoCourseAttachmentsSection from './VideoCourseAttachmentsSection.jsx'
+import { VideoCourseFaqSection, VideoCourseReadinessChecklist } from './VideoCourseFaqAndReadiness.jsx'
+import VideoCourseSessionAttachmentFields from './VideoCourseSessionAttachmentFields.jsx'
 
 export default function VideoCourseForm({
   mode = 'admin',
@@ -721,40 +598,10 @@ export default function VideoCourseForm({
                       />
                     </Field>
 
-                    <div className="space-y-2 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3">
-                      <div className="flex items-center gap-1.5 text-[11px] font-black text-[var(--label)]">
-                        <Icon name="fileText" size={13} className="text-[var(--brand-blue)]" />
-                        <span>فایل تکمیلی اختصاصی این جلسه (اختیاری)</span>
-                      </div>
-                      <div className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_136px]">
-                        <input
-                          value={session.attachmentTitle || ''}
-                          onChange={event => updateSession(session._key, { attachmentTitle: event.target.value })}
-                          className={inputClass}
-                          maxLength={160}
-                          placeholder="عنوان فایل این جلسه (مثال: برگه تمرین جلسه.pdf)"
-                        />
-                        <select
-                          value={session.attachmentType || 'pdf'}
-                          onChange={event => updateSession(session._key, { attachmentType: event.target.value })}
-                          className={inputClass}
-                        >
-                          <option value="pdf">PDF (جزوه)</option>
-                          <option value="doc">Word / سند</option>
-                          <option value="zip">ZIP (فشرده)</option>
-                          <option value="audio">فایل صوتی</option>
-                          <option value="link">لینک خارجی</option>
-                        </select>
-                      </div>
-                      <input
-                        value={session.attachmentUrl || ''}
-                        onChange={event => updateSession(session._key, { attachmentUrl: event.target.value })}
-                        className={inputClass}
-                        maxLength={500}
-                        placeholder="لینک دانلود فایل این جلسه (https://...)"
-                        dir="ltr"
-                      />
-                    </div>
+                    <VideoCourseSessionAttachmentFields
+                      session={session}
+                      onUpdate={patch => updateSession(session._key, patch)}
+                    />
                   </div>
                 )}
               </div>
@@ -772,196 +619,18 @@ export default function VideoCourseForm({
         </button>
       </section>
 
-      {/* Section 4: Course Attachments & Documents */}
-      <section id="vcf-attachments" className="space-y-3.5 rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-xs">
-        <SectionHeader
-          icon="fileText"
-          iconBg="#e0f2fe"
-          iconColor="#155dfc"
-          title="فایل‌ها و مستندات ضمیمه"
-          subtitle="جزوه PDF، اسلایدها، فایل تمرینی یا لینک‌های دانلودی دوره"
-          badge={`${toPersianDigits(attachments.length)} فایل`}
-        />
-
-        {attachments.length === 0 ? (
-          <p className="m-0 rounded-2xl bg-[var(--surface-2)] p-3.5 text-center text-[11.5px] font-bold text-[var(--label-3)]">
-            هنوز فایلی برای دانلود اضافه نشده است (اختیاری).
-          </p>
-        ) : (
-          <div className="space-y-3">
-            {attachments.map((att, index) => (
-              <div key={att._key} className="space-y-2.5 rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] p-3">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <span className="grid h-6 w-6 place-items-center rounded-lg bg-[var(--surface-3)] text-[10.5px] font-black text-[var(--label-2)]">
-                      {toPersianDigits(index + 1)}
-                    </span>
-                    <span className="text-[12px] font-extrabold text-[var(--label)]">
-                      {att.title || 'فایل بدون عنوان'}
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => removeAttachment(att._key)}
-                    className="grid h-8 w-8 place-items-center rounded-xl text-[var(--label-3)] hover:text-rose-500"
-                    title="حذف فایل"
-                  >
-                    <Icon name="xmark" size={14} />
-                  </button>
-                </div>
-
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_136px_auto]">
-                  <input
-                    value={att.title}
-                    onChange={event => updateAttachment(att._key, { title: event.target.value })}
-                    className={inputClass}
-                    maxLength={160}
-                    placeholder="عنوان فایل یا جزوه دوره (مثال: جزوه اصول تمرین.pdf)"
-                  />
-                  <select
-                    value={att.type}
-                    onChange={event => updateAttachment(att._key, { type: event.target.value })}
-                    className={inputClass}
-                  >
-                    <option value="pdf">PDF (کتابچه/جزوه)</option>
-                    <option value="doc">Word / سند</option>
-                    <option value="zip">ZIP (فایل فشرده)</option>
-                    <option value="audio">فایل صوتی / پادکست</option>
-                    <option value="link">لینک خارجی / داکیومنت</option>
-                  </select>
-                  <label className="inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-[11px] font-bold text-[var(--label-2)]">
-                    <input
-                      type="checkbox"
-                      checked={att.isPreview}
-                      onChange={event => updateAttachment(att._key, { isPreview: event.target.checked })}
-                      className="accent-[var(--brand-blue)]"
-                    />
-                    <span>دانلود رایگان (پیش‌نمایش)</span>
-                  </label>
-                </div>
-
-                <input
-                  value={att.url}
-                  onChange={event => updateAttachment(att._key, { url: event.target.value })}
-                  className={inputClass}
-                  maxLength={500}
-                  placeholder="لینک مستقیم دانلود فایل دوره (https://...)"
-                  dir="ltr"
-                />
-
-                <input
-                  value={att.description}
-                  onChange={event => updateAttachment(att._key, { description: event.target.value })}
-                  className={inputClass}
-                  maxLength={300}
-                  placeholder="توضیح کوتاه درباره این فایل (اختیاری)"
-                />
-              </div>
-            ))}
-          </div>
-        )}
-
-        <button
-          type="button"
-          onClick={addAttachment}
-          className="flex min-h-[46px] w-full items-center justify-center gap-1.5 rounded-2xl border border-dashed border-[var(--border)] bg-[var(--surface-2)] text-[12px] font-black text-[var(--label)] transition-colors hover:border-[var(--brand-blue)] active:scale-[0.99]"
-        >
-          <Icon name="plus" size={14} />
-          <span>افزودن فایل ضمیمه / داکیومنت</span>
-        </button>
-      </section>
+      <VideoCourseAttachmentsSection
+        attachments={attachments}
+        addAttachment={addAttachment}
+        updateAttachment={updateAttachment}
+        removeAttachment={removeAttachment}
+      />
 
       {/* Section 5: FAQs */}
-      <section id="vcf-faq" className="space-y-3.5 rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-xs">
-        <div className="flex items-center justify-between gap-2">
-          <SectionHeader
-            icon="chat"
-            iconBg="#ffedd5"
-            iconColor="#f97316"
-            title="سوالات متداول"
-            subtitle="پاسخ به تردیدهای رایج پیش از ثبت‌نام"
-          />
-          <button
-            type="button"
-            onClick={() => setFaqs(list => [...list, { q: '', a: '' }])}
-            className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-xl bg-[var(--surface-3)] px-3 text-[11px] font-black text-[var(--label)]"
-          >
-            <Icon name="plus" size={13} />
-            <span>افزودن</span>
-          </button>
-        </div>
-
-        {faqs.length === 0 && <p className="m-0 text-[11.5px] font-bold text-[var(--label-3)]">سوالی ثبت نشده است.</p>}
-
-        {faqs.map((faq, index) => (
-          <div key={index} className="space-y-2 rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] p-3">
-            <div className="flex items-center gap-2">
-              <input
-                value={faq.q}
-                onChange={event => setFaqs(list => list.map((item, i) => (i === index ? { ...item, q: event.target.value } : item)))}
-                className={inputClass}
-                maxLength={200}
-                placeholder="سوال"
-              />
-              <button
-                type="button"
-                onClick={() => setFaqs(list => list.filter((_, i) => i !== index))}
-                className="grid h-9 w-9 shrink-0 place-items-center rounded-xl text-rose-500 hover:bg-rose-500/10"
-                aria-label="حذف سوال"
-              >
-                <Icon name="xmark" size={14} />
-              </button>
-            </div>
-            <textarea
-              value={faq.a}
-              onChange={event => setFaqs(list => list.map((item, i) => (i === index ? { ...item, a: event.target.value } : item)))}
-              rows={2}
-              className={areaClass}
-              maxLength={1000}
-              placeholder="پاسخ"
-            />
-          </div>
-        ))}
-      </section>
+      <VideoCourseFaqSection faqs={faqs} setFaqs={setFaqs} />
 
       {/* Quality / Readiness Checklist for Coach */}
-      <section className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-xs">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <Icon name="sparkles" size={16} className="text-[var(--brand-blue)]" />
-            <span className="text-[13px] font-black text-[var(--label)]">آمادگی انتشار دوره</span>
-          </div>
-          <span
-            className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10.5px] font-black"
-            style={
-              readiness.percent >= 80
-                ? { backgroundColor: '#eaf9f1', color: '#15803d' }
-                : { backgroundColor: '#fef3c7', color: '#b45309' }
-            }
-          >
-            <span
-              aria-hidden="true"
-              className="h-1.5 w-1.5 rounded-full"
-              style={{ backgroundColor: readiness.percent >= 80 ? '#22c55e' : '#f59e0b' }}
-            />
-            <span>{toPersianDigits(readiness.done)} از {toPersianDigits(readiness.total)}</span>
-          </span>
-        </div>
-
-        <ul className="m-0 mt-3 grid list-none gap-1.5 p-0 sm:grid-cols-2">
-          {readiness.checks.map(item => (
-            <li
-              key={item.id}
-              className={`flex items-center gap-2 rounded-xl px-2.5 py-2 text-[11px] font-bold ${
-                item.ok ? 'bg-[#eaf9f1]/60 text-[#15803d] dark:bg-emerald-500/10 dark:text-emerald-300' : 'bg-[var(--surface-2)] text-[var(--label-3)]'
-              }`}
-            >
-              <Icon name={item.ok ? 'checkCircle' : 'info'} size={13} className="shrink-0" />
-              <span>{item.label}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <VideoCourseReadinessChecklist readiness={readiness} />
 
       {error && (
         <p className="m-0 flex items-center gap-2 rounded-2xl bg-rose-500/10 px-4 py-3 text-[12px] font-bold text-rose-600 dark:text-rose-400">
@@ -1000,3 +669,4 @@ export default function VideoCourseForm({
     </form>
   )
 }
+

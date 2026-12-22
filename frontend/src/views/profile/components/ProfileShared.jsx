@@ -5,7 +5,6 @@ import { badgeColorOf, ProfileBox, ProfilePortal } from '@domains/profile/index.
 export { ProfileBox, ProfilePortal }
 
 export const DEFAULT_BANNER_URL = '/social-profile/banner_default.jpg'
-export const DEFAULT_AVATAR_URL = '/social-profile/profile_default.jpg'
 
 /** Seal-check verified badge matching GymMane's PhosphorIconsFill.sealCheck */
 export function VerifiedBadge({ badge = 'blue', size = 18, className = '' }) {
@@ -35,11 +34,8 @@ export function VerifiedBadge({ badge = 'blue', size = 18, className = '' }) {
   )
 }
 
-/** Circular profile avatar: custom photo > character avatar > default portrait */
+/** Use the same photo and character rendering as Account. */
 export function SocialAvatar({ photoUrl, avatarId, size = 86, className = '', bordered = true }) {
-  const hasPhoto = Boolean(photoUrl && String(photoUrl).trim())
-  const hasCustomCharacter = !hasPhoto && Boolean(avatarId && avatarId !== 'gym_titan')
-
   return (
     <div
       style={{ width: size, height: size }}
@@ -47,24 +43,7 @@ export function SocialAvatar({ photoUrl, avatarId, size = 86, className = '', bo
         bordered ? 'ring-[3.5px] ring-[var(--bg)] shadow-md' : ''
       } ${className}`}
     >
-      {hasPhoto ? (
-        <img
-          src={photoUrl}
-          alt=""
-          className="w-full h-full object-cover block"
-          onError={e => {
-            e.currentTarget.src = DEFAULT_AVATAR_URL
-          }}
-        />
-      ) : hasCustomCharacter ? (
-        <CharacterAvatar id={avatarId} size={size} ring={false} />
-      ) : (
-        <img
-          src={DEFAULT_AVATAR_URL}
-          alt=""
-          className="w-full h-full object-cover block"
-        />
-      )}
+      <CharacterAvatar id={avatarId} src={typeof photoUrl === 'string' ? photoUrl.trim() : ''} size={size} ring={false} />
     </div>
   )
 }

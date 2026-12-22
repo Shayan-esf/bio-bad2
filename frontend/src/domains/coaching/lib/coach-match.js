@@ -120,6 +120,19 @@ export function suggestCoach(coaches, profile, { isFa = true } = {}) {
     return { coach, score, reasons }
   })
 
+  const featuredCoach = pool.find(c => c.featured === true)
+  if (featuredCoach) {
+    return {
+      coach: featuredCoach,
+      personalized: false,
+      featured: true,
+      matchPct: null,
+      reasons: isFa
+        ? ['پیشنهاد ویژه تیم بیوپاد']
+        : ['Featured pick by the BioPad team'],
+    }
+  }
+
   scored.sort((a, b) =>
     b.score - a.score ||
     freeSeats(b.coach) - freeSeats(a.coach) ||
@@ -137,6 +150,7 @@ export function suggestCoach(coaches, profile, { isFa = true } = {}) {
   return {
     coach: best.coach,
     personalized,
+    featured: false,
     matchPct: personalized ? Math.min(98, Math.round(58 + best.score * 2.4)) : null,
     reasons: best.reasons.slice(0, 3),
   }

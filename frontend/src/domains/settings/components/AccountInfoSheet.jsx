@@ -67,7 +67,7 @@ export default function AccountInfoSheet({ S, update, toast, close, isFa = true 
         close={pickerClose}
         isFa={isFa}
       />
-    ))
+    ), { kind: 'viewer' })
   }
 
   // Final Save & Close

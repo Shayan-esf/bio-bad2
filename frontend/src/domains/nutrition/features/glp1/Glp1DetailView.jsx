@@ -270,7 +270,7 @@ export default function Glp1DetailView() {
       <PageHeader
         title="همراه درمان GLP-1"
         subtitle="زمان‌بندی تزریق، تغذیه و روند دوره"
-        icon="cross"
+        icon="glp1Care"
         iconColor="blue"
         iconSize="lg"
         heroImage="hero-glp1.webp"
@@ -417,7 +417,7 @@ export default function Glp1DetailView() {
         isOpen={showInfoDialog}
         onClose={() => setShowInfoDialog(false)}
         isFa
-        icon="cross"
+        icon="glp1Care"
         tone="blue"
         category="زمان‌بندی تزریق، تغذیه و پایش دوره"
         title="راهنمای همراه درمان GLP-1"

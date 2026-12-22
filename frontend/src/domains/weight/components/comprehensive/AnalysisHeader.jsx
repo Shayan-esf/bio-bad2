@@ -54,18 +54,18 @@ export function AnalysisHeader({
   }, [activeSet, activeStepsList, currentStepPos, step])
 
   return (
-    <header className="analysis-header mb-2 shrink-0 space-y-2 border-b border-[var(--border)] pb-3">
-      {/* Top Control Bar */}
-      <div className="flex items-center justify-between gap-2">
-        {/* Chevron Nav on Right (Start in RTL): Right arrow (>) = Previous, Left arrow (<) = Next */}
-        <div className="flex items-center gap-1.5">
+    <header className="analysis-header mb-2 shrink-0 space-y-2.5 border-b border-[var(--border)] pb-3">
+      {/* Top Control Bar: 3-column grid keeps mode switcher perfectly centered in all states (RTL, mobile, mandatory) */}
+      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+        {/* Step Nav on Start (Right in RTL): Right arrow (>) = Previous, Left arrow (<) = Next */}
+        <div className="flex items-center gap-1.5 justify-self-start">
           <button
             type="button"
             disabled={isFirstStep}
             onClick={handlePrev}
             aria-label="مرحله قبل"
             title="مرحله قبل"
-            className="analysis-nav-button flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface-2)] text-[var(--label-2)] transition-colors hover:text-[var(--label)] active:scale-95 disabled:pointer-events-none disabled:opacity-30"
+            className="analysis-nav-button flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface-2)] text-[var(--label-2)] transition-colors hover:border-[var(--border-strong,var(--border))] hover:text-[var(--label)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#155dfc]/50 active:scale-95 disabled:pointer-events-none disabled:opacity-30"
           >
             <Icon name="chevronRight" size={16} />
           </button>
@@ -75,22 +75,23 @@ export function AnalysisHeader({
             onClick={handleNext}
             aria-label="مرحله بعد"
             title="مرحله بعد"
-            className="analysis-next-shortcut flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface-2)] text-[var(--label-2)] transition-colors hover:text-[var(--label)] active:scale-95 disabled:pointer-events-none disabled:opacity-30"
+            className="analysis-next-shortcut flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface-2)] text-[var(--label-2)] transition-colors hover:border-[var(--border-strong,var(--border))] hover:text-[var(--label)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#155dfc]/50 active:scale-95 disabled:pointer-events-none disabled:opacity-30"
           >
             <Icon name="chevronLeft" size={16} />
           </button>
         </div>
 
-        {/* Mode Switcher Segmented Control: سریع (۷) vs جامع (۱۷) */}
+        {/* Mode Switcher Segmented Control: سریع (۷) vs جامع (۱۶) */}
         <div
           role="tablist"
           aria-label="حالت تکمیل پروفایل"
-          className="inline-flex items-center rounded-xl border border-[var(--border)] bg-[var(--surface-2)] p-1"
+          className="inline-flex shrink-0 items-center justify-self-center rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] p-1"
         >
           <button
             type="button"
             role="tab"
             aria-selected={isQuickMode}
+            aria-label={`حالت سریع، ${toPersianDigits(QUICK_STEP_INDICES.length)} مرحله`}
             onClick={() => {
               vibrate(10)
               setProfilingMode('quick')
@@ -99,15 +100,21 @@ export function AnalysisHeader({
                 setStep(closest)
               }
             }}
-            className={`inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-3 text-xs tabular-nums transition-colors ${
+            className={`inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl px-3 text-xs tabular-nums transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#155dfc]/50 ${
               isQuickMode
-                ? 'bg-[var(--surface)] font-semibold text-[var(--label)] shadow-2xs'
+                ? 'bg-[var(--surface)] font-bold text-[var(--label)] shadow-sm ring-1 ring-black/5 dark:ring-white/10'
                 : 'font-medium text-[var(--label-3)] hover:text-[var(--label)]'
             }`}
           >
             <Icon name="bolt" size={14} className={isQuickMode ? 'text-[#155dfc]' : 'text-[var(--label-3)]'} />
             <span>سریع</span>
-            <span className={isQuickMode ? 'text-[#155dfc]' : 'text-[var(--label-3)]'}>
+            <span
+              className={`inline-flex min-w-[20px] items-center justify-center rounded-full px-1.5 py-0.5 text-[10.5px] font-bold leading-none transition-colors ${
+                isQuickMode
+                  ? 'bg-[#155dfc]/12 text-[#155dfc]'
+                  : 'bg-black/[0.06] text-[var(--label-3)] dark:bg-white/10'
+              }`}
+            >
               {toPersianDigits(QUICK_STEP_INDICES.length)}
             </span>
           </button>
@@ -115,59 +122,68 @@ export function AnalysisHeader({
             type="button"
             role="tab"
             aria-selected={!isQuickMode}
+            aria-label={`حالت جامع، ${toPersianDigits(FULL_STEP_INDICES.length)} مرحله`}
             onClick={() => {
               vibrate(10)
               setProfilingMode('full')
             }}
-            className={`inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-3 text-xs tabular-nums transition-colors ${
+            className={`inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl px-3 text-xs tabular-nums transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#155dfc]/50 ${
               !isQuickMode
-                ? 'bg-[var(--surface)] font-semibold text-[var(--label)] shadow-2xs'
+                ? 'bg-[var(--surface)] font-bold text-[var(--label)] shadow-sm ring-1 ring-black/5 dark:ring-white/10'
                 : 'font-medium text-[var(--label-3)] hover:text-[var(--label)]'
             }`}
           >
             <Icon name="clipboard" size={14} className={!isQuickMode ? 'text-[#155dfc]' : 'text-[var(--label-3)]'} />
             <span>جامع</span>
-            <span className={!isQuickMode ? 'text-[#155dfc]' : 'text-[var(--label-3)]'}>
+            <span
+              className={`inline-flex min-w-[20px] items-center justify-center rounded-full px-1.5 py-0.5 text-[10.5px] font-bold leading-none transition-colors ${
+                !isQuickMode
+                  ? 'bg-[#155dfc]/12 text-[#155dfc]'
+                  : 'bg-black/[0.06] text-[var(--label-3)] dark:bg-white/10'
+              }`}
+            >
               {toPersianDigits(FULL_STEP_INDICES.length)}
             </span>
           </button>
         </div>
 
-        {/* Close Button on Left (End in RTL) */}
-        {!mandatory && (
-          <button
-            type="button"
-            onClick={handleClose}
-            aria-label="بستن"
-            title="بستن"
-            className="analysis-nav-button flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface-2)] text-[var(--label-2)] transition-colors hover:text-[var(--label)] active:scale-95"
-          >
-            <Icon name="xmark" size={16} />
-          </button>
-        )}
+        {/* Close Button on End (Left in RTL); empty spacer when mandatory keeps switcher centered */}
+        <div className="flex items-center justify-self-end">
+          {!mandatory && (
+            <button
+              type="button"
+              onClick={handleClose}
+              aria-label="بستن"
+              title="بستن"
+              className="analysis-nav-button flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface-2)] text-[var(--label-2)] transition-colors hover:border-[var(--border-strong,var(--border))] hover:text-[var(--label)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#155dfc]/50 active:scale-95"
+            >
+              <Icon name="xmark" size={16} />
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Step Context Banner: Current Step Title, Category & Combined Step/Progress */}
-      <div className="flex items-center justify-between gap-2 px-0.5">
-        <div className="flex min-w-0 items-center gap-2">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface-2)] text-[#155dfc]">
-            <Icon name={currentMeta.icon} size={16} />
+      <div className="flex flex-nowrap items-center justify-between gap-1.5 px-0.5 sm:gap-2">
+        <div className="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-2">
+          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface-2)] text-[#155dfc] sm:h-8 sm:w-8">
+            <Icon name={currentMeta.icon} size={15} />
           </div>
-          <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <span className="text-sm font-bold leading-relaxed text-[var(--label)]">
-                {currentMeta.titleFa}
-              </span>
-            </div>
-          </div>
+          <span className="min-w-0 truncate whitespace-nowrap text-[13px] font-bold leading-tight text-[var(--label)] sm:text-sm sm:leading-relaxed">
+            {currentMeta.titleFa}
+          </span>
         </div>
 
         <button
           type="button"
           onClick={handleResetToStart}
+          disabled={currentStepNum <= 1}
           title={currentStepNum > 1 ? 'بازگشت به مرحله ۱' : 'مرحله فعلی'}
-          className="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg bg-[var(--surface-2)] px-2.5 py-1.5 text-xs font-medium tabular-nums text-[var(--label-2)] transition-colors hover:text-[var(--label)]"
+          className={`flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg bg-[var(--surface-2)] px-2 py-1 text-[11px] font-medium tabular-nums text-[var(--label-2)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#155dfc]/50 sm:gap-1.5 sm:px-2.5 sm:py-1.5 sm:text-xs ${
+            currentStepNum > 1 ? 'cursor-pointer hover:text-[var(--label)]' : 'cursor-default'
+          }`}
         >
+          {currentStepNum > 1 && <Icon name="rotateCcw" size={12} className="text-[var(--label-3)]" />}
           <span>{toPersianDigits(currentStepNum)} از {toPersianDigits(TOTAL_STEPS)}</span>
         </button>
       </div>
@@ -182,6 +198,7 @@ export function AnalysisHeader({
               <button
                 key={group.id}
                 type="button"
+                aria-current={group.isCurrent ? 'step' : undefined}
                 onClick={() => {
                   vibrate(8)
                   syncCurrentDataToStore()
@@ -189,7 +206,7 @@ export function AnalysisHeader({
                 }}
                 title={firstStepMeta ? `${groupLabel} — ${firstStepMeta.titleFa}` : groupLabel}
                 aria-label={groupLabel}
-                className="relative h-2 flex-1 cursor-pointer overflow-hidden rounded-full bg-black/10 transition-opacity hover:opacity-90 dark:bg-white/10"
+                className="relative h-2 flex-1 cursor-pointer overflow-hidden rounded-full bg-black/10 transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#155dfc]/50 dark:bg-white/10"
               >
                 <span
                   className={`block h-full rounded-full transition-[width] duration-300 ${

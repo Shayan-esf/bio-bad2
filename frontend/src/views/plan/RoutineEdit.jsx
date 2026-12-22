@@ -14,6 +14,7 @@ import { glyphPicker, exercisePicker, exConfigSheet, confirmSheet, supersetSheet
 import { supersetMeta, setSupersetMeta } from '@domains/workout/lib/superset-meta.js'
 import { estimateRoutineDuration, fmtRest } from '@domains/workout/lib/progression/duration.js'
 import Icon from '@shared/ui/Icon.jsx'
+import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
 import CardIcon from '@shared/ui/CardIcon.jsx'
 import PageHeader from '@shared/ui/PageHeader.jsx'
 import { glyphOf } from '@app/lib/glyphs.js'
@@ -32,338 +33,10 @@ import { removeRoutineExercise, undoRemoveRoutineExercise } from './lib/routine-
 import { ShareCardStudio, useShareCard } from '@shared/ui/share/index.js'
 import { buildRoutineShareCard } from '@domains/plan/lib/plan-share-card.js'
 
-export const ROUTINE_LONG_PRESS_MS = 380
-export const ROUTINE_DRAG_SLOP = 8
-export { reorderRoutineUnit, removeRoutineExercise, undoRemoveRoutineExercise }
+import { ROUTINE_COLORS, FA_DAY_INITIAL, RoutineGroupSheet } from './RoutineGroupSheet.jsx'
+import { ROUTINE_LONG_PRESS_MS, ROUTINE_DRAG_SLOP, useRoutineReorder } from './useRoutineReorder.js'
 
-const ROUTINE_COLORS = [
-  { id: 'peach',  hex: '#f6c8ad', labelFa: 'هلویی',  labelEn: 'Peach' },
-  { id: 'purple', hex: '#b59df8', labelFa: 'یاسی',   labelEn: 'Purple' },
-  { id: 'mint',   hex: '#a4d4a2', labelFa: 'نعنایی', labelEn: 'Mint' },
-  { id: 'blue',   hex: '#9ec5ea', labelFa: 'آبی',    labelEn: 'Blue' },
-  { id: 'amber',  hex: '#ecd088', labelFa: 'طلایی',  labelEn: 'Amber' },
-  { id: 'pink',   hex: '#eea8ba', labelFa: 'صورتی',  labelEn: 'Pink' },
-]
-
-const FA_DAY_INITIAL = { 6: 'ش', 0: 'ی', 1: 'د', 2: 'س', 3: 'چ', 4: 'پ', 5: 'ج' }
-const PRESET_GROUPS = ['PPL', 'Upper / Lower', 'Full Body', 'Strength']
-
-function RoutineGroupSheet({ current, existing, isFa, onSelect, close }) {
-  const [draft, setDraft] = useState('')
-  const options = [...new Set([...existing, ...PRESET_GROUPS])].filter(Boolean)
-  const commitCustom = e => {
-    e.preventDefault()
-    const clean = draft.trim()
-    if (!clean) return
-    onSelect(clean)
-    close()
-  }
-  return (
-    <>
-      <h3>{t("Group")}</h3>
-      <form className="routine-group-form" onSubmit={commitCustom}>
-        <TextField
-          value={draft}
-          onChange={e => setDraft(e.target.value)}
-          placeholder={t("New group name (e.g. PPL)...")}
-          aria-label={t("New group name")}
-        />
-        <Button type="submit" size="sm" variant="primary" disabled={!draft.trim()}>
-          {t("Save")}
-        </Button>
-      </form>
-      <div className="sect-b">
-        <button type="button" className="lrow tap" onClick={() => { onSelect(''); close() }}>
-          <span className="lrow-m"><span className="lrow-t">{t("None")}</span></span>
-          {!current && <Icon name="check" className="lrow-k" />}
-        </button>
-        {options.map(group => (
-          <button key={group} type="button" className="lrow tap" onClick={() => { onSelect(group); close() }}>
-            <span className="lrow-m"><span className="lrow-t">{group}</span></span>
-            {current === group && <Icon name="check" className="lrow-k" />}
-          </button>
-        ))}
-      </div>
-      <div style={{ height: 8 }} />
-    </>
-  )
-}
-
-const clamp = (value, low, high) => Math.max(low, Math.min(high, value))
-
-function unitGeometry(list, exercises) {
-  const rows = new Map([...list.querySelectorAll('[data-routine-row]')]
-    .map(row => [Number(row.dataset.exIndex), row]))
-  const units = supersetUnits(exercises)
-  const geometry = units.map((unit, position) => {
-    const rects = unit.map(index => rows.get(index)?.getBoundingClientRect()).filter(Boolean)
-    if (rects.length !== unit.length) return null
-    const top = Math.min(...rects.map(rect => rect.top))
-    const bottom = Math.max(...rects.map(rect => rect.bottom))
-    return { unit, position, top, bottom, center: top + (bottom - top) / 2 }
-  })
-  return geometry.every(Boolean) ? geometry : null
-}
-
-function scrollHostFor(node) {
-  for (let parent = node.parentElement; parent && parent !== document.body; parent = parent.parentElement) {
-    const overflowY = window.getComputedStyle(parent).overflowY
-    if (/(auto|scroll)/.test(overflowY) && parent.scrollHeight > parent.clientHeight) return parent
-  }
-  return window
-}
-
-function autoScrollStep(host, clientY) {
-  const edge = 64
-  const maxStep = 14
-  let top, bottom, scrollTop, maxScroll
-  if (host === window) {
-    const root = document.scrollingElement || document.documentElement
-    top = window.visualViewport?.offsetTop || 0
-    bottom = top + (window.visualViewport?.height || window.innerHeight || root.clientHeight)
-    scrollTop = window.scrollY || root.scrollTop || 0
-    maxScroll = Math.max(root.scrollHeight, document.body?.scrollHeight || 0) - (bottom - top)
-  } else {
-    const rect = host.getBoundingClientRect()
-    top = rect.top; bottom = rect.bottom
-    scrollTop = host.scrollTop; maxScroll = host.scrollHeight - host.clientHeight
-  }
-  if (clientY < top + edge && scrollTop > 0) return -Math.ceil(maxStep * clamp((top + edge - clientY) / edge, 0, 1))
-  if (clientY > bottom - edge && scrollTop < maxScroll) return Math.ceil(maxStep * clamp((clientY - bottom + edge) / edge, 0, 1))
-  return 0
-}
-
-function useRoutineReorder(routineIdentity, exercises, onDrop) {
-  const listRef = useRef(null)
-  const gestureRef = useRef(null)
-  const exercisesRef = useRef(exercises)
-  const routineIdentityRef = useRef(routineIdentity)
-  const onDropRef = useRef(onDrop)
-  const suppressClickRef = useRef(false)
-  const suppressTimerRef = useRef(null)
-  const [drag, setDrag] = useState(null)
-  exercisesRef.current = exercises
-  routineIdentityRef.current = routineIdentity
-  onDropRef.current = onDrop
-  const hasRows = exercises.length > 0
-
-  useEffect(() => () => {
-    suppressClickRef.current = false
-    window.clearTimeout(suppressTimerRef.current)
-  }, [])
-
-  useEffect(() => {
-    const list = listRef.current
-    if (!list) return undefined
-    let frame = null
-    setDrag(current => current ? null : current)
-
-    const clearFrame = () => {
-      if (frame != null) window.cancelAnimationFrame(frame)
-      frame = null
-    }
-    const clearTimer = gesture => {
-      if (gesture?.timer != null) window.clearTimeout(gesture.timer)
-      if (gesture) gesture.timer = null
-    }
-    const matchesSnapshot = gesture => routineIdentityRef.current === gesture.routineIdentity
-      && exercisesRef.current === gesture.listIdentity
-      && JSON.stringify(exercisesRef.current) === gesture.snapshot
-    const releaseCapture = gesture => {
-      const target = gesture?.captureTarget
-      if (!target?.releasePointerCapture) return
-      try { target.releasePointerCapture(gesture.pointerId) } catch { /* already released */ }
-    }
-    const finish = (gesture, commit, x = gesture?.lastX, y = gesture?.lastY) => {
-      if (!gesture || gestureRef.current !== gesture) return
-      clearTimer(gesture)
-      clearFrame()
-      gestureRef.current = null
-      if (!gesture.active) return
-      releaseCapture(gesture)
-      suppressClickRef.current = true
-      window.clearTimeout(suppressTimerRef.current)
-      // The compatibility click lands synchronously after pointerup; anything
-      // later is a real tap, so the guard only needs to outlive that one event.
-      suppressTimerRef.current = window.setTimeout(() => { suppressClickRef.current = false }, 150)
-      setDrag(null)
-      const rect = list.getBoundingClientRect()
-      const inside = x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom
-      const geometry = unitGeometry(list, exercisesRef.current)
-      if (commit && inside && geometry && matchesSnapshot(gesture) && gesture.targetSlot !== gesture.sourcePosition) {
-        onDropRef.current(gesture.sourceIndex, gesture.targetSlot)
-      }
-    }
-    const indicatorTop = (geometry, gesture, slot, listRect) => {
-      if (slot === gesture.sourcePosition) return clamp(gesture.sourceTop - listRect.top, 0, listRect.height)
-      const remaining = geometry.filter(unit => unit.position !== gesture.sourcePosition)
-      let top
-      if (slot <= 0) top = remaining[0]?.top ?? gesture.sourceTop
-      else if (slot >= remaining.length) top = remaining.at(-1)?.bottom ?? gesture.sourceBottom
-      else top = (remaining[slot - 1].bottom + remaining[slot].top) / 2
-      return clamp(top - listRect.top, 0, listRect.height)
-    }
-    const updateDrag = (gesture, x, y, schedule = true) => {
-      if (gestureRef.current !== gesture || !gesture.active || !matchesSnapshot(gesture)) {
-        if (gestureRef.current === gesture) finish(gesture, false)
-        return
-      }
-      const geometry = unitGeometry(list, exercisesRef.current)
-      if (!geometry) { finish(gesture, false); return }
-      const listRect = list.getBoundingClientRect()
-      const remaining = geometry.filter(unit => unit.position !== gesture.sourcePosition)
-      const probeY = clamp(y, listRect.top, listRect.bottom)
-      const moved = Math.hypot(x - gesture.startX, y - gesture.startY) > ROUTINE_DRAG_SLOP
-      const slot = moved ? remaining.reduce((count, unit) => count + (probeY > unit.center ? 1 : 0), 0) : gesture.sourcePosition
-      const rawDelta = y - gesture.grabOffset - gesture.sourceTop
-      const deltaY = clamp(rawDelta, listRect.top - gesture.sourceTop, listRect.bottom - gesture.sourceBottom)
-      gesture.lastX = x; gesture.lastY = y; gesture.targetSlot = slot
-      setDrag({ first: gesture.sourceUnit[0], last: gesture.sourceUnit.at(-1), deltaY, indicatorTop: indicatorTop(geometry, gesture, slot, listRect) })
-      if (schedule && frame == null) frame = window.requestAnimationFrame(runAutoScroll)
-    }
-    function runAutoScroll() {
-      frame = null
-      const gesture = gestureRef.current
-      if (!gesture?.active) return
-      const step = autoScrollStep(gesture.scrollHost, gesture.lastY)
-      if (!step) return
-      if (gesture.scrollHost === window) window.scrollBy(0, step)
-      else gesture.scrollHost.scrollTop += step
-      updateDrag(gesture, gesture.lastX, gesture.lastY, false)
-      if (gestureRef.current === gesture) frame = window.requestAnimationFrame(runAutoScroll)
-    }
-    const lift = gesture => {
-      if (gestureRef.current !== gesture) return
-      if (!matchesSnapshot(gesture)) { finish(gesture, false); return }
-      const geometry = unitGeometry(list, exercisesRef.current)
-      const source = geometry?.find(unit => unit.unit.includes(gesture.sourceIndex))
-      if (!source) { finish(gesture, false); return }
-      gesture.active = true; gesture.timer = null
-      gesture.sourcePosition = source.position; gesture.sourceUnit = source.unit
-      gesture.sourceTop = source.top; gesture.sourceBottom = source.bottom
-      gesture.grabOffset = gesture.lastY - source.top; gesture.targetSlot = source.position
-      gesture.scrollHost = scrollHostFor(list)
-      gesture.captureTarget = gesture.downTarget
-      try { gesture.captureTarget.setPointerCapture?.(gesture.pointerId) } catch { /* unsupported */ }
-      suppressClickRef.current = true
-      window.clearTimeout(suppressTimerRef.current)
-      updateDrag(gesture, gesture.lastX, gesture.lastY)
-    }
-    const onPointerDown = event => {
-      // a new touch is intentional — never let the post-drop guard eat its click
-      suppressClickRef.current = false
-      window.clearTimeout(suppressTimerRef.current)
-      const current = gestureRef.current
-      if (current) {
-        if (event.pointerId !== current.pointerId) finish(current, false)
-        return
-      }
-      if (event.isPrimary === false || (event.pointerType === 'mouse' && event.button !== 0)) return
-      const target = event.target
-      if (!target?.closest || target.closest('button:not([data-row-open]),a,input,textarea,select,[data-nodrag]')) return
-      const row = target.closest('[data-routine-row]')
-      if (!row || !list.contains(row)) return
-      const sourceIndex = Number(row.dataset.exIndex)
-      if (!Number.isInteger(sourceIndex)) return
-      const gesture = {
-        pointerId: event.pointerId, sourceIndex, downTarget: target,
-        startX: event.clientX, startY: event.clientY, lastX: event.clientX, lastY: event.clientY,
-        routineIdentity: routineIdentityRef.current,
-        listIdentity: exercisesRef.current,
-        snapshot: JSON.stringify(exercisesRef.current), active: false, timer: null,
-      }
-      gestureRef.current = gesture
-      // The grip, pressed with a mouse, picks the row up at once (#277): the hold exists so a
-      // finger can still scroll the list, and a mouse scrolls with its wheel. preventDefault
-      // keeps the press from starting a text selection or the row's swipe-to-delete, which
-      // listen to the mouse events a pointerdown would otherwise go on to fire.
-      if (event.pointerType === 'mouse' && target.closest('[data-drag-handle]')) {
-        event.preventDefault()
-        lift(gesture)
-        return
-      }
-      gesture.timer = window.setTimeout(() => lift(gesture), ROUTINE_LONG_PRESS_MS)
-    }
-    const onPointerMove = event => {
-      const gesture = gestureRef.current
-      if (!gesture || event.pointerId !== gesture.pointerId) return
-      if (!gesture.active) {
-        if (Math.hypot(event.clientX - gesture.startX, event.clientY - gesture.startY) > ROUTINE_DRAG_SLOP) {
-          clearTimer(gesture); gestureRef.current = null
-        } else { gesture.lastX = event.clientX; gesture.lastY = event.clientY }
-        return
-      }
-      event.preventDefault()
-      updateDrag(gesture, event.clientX, event.clientY)
-    }
-    const onPointerUp = event => {
-      const gesture = gestureRef.current
-      if (!gesture || event.pointerId !== gesture.pointerId) return
-      if (gesture.active) event.preventDefault()
-      finish(gesture, gesture.active, event.clientX, event.clientY)
-    }
-    const onPointerCancel = event => {
-      const gesture = gestureRef.current
-      if (gesture && event.pointerId === gesture.pointerId) finish(gesture, false)
-    }
-    const onLostCapture = event => {
-      const gesture = gestureRef.current
-      if (gesture && event.pointerId === gesture.pointerId) finish(gesture, false)
-    }
-    const cancelActive = () => finish(gestureRef.current, false)
-    const onKeyDown = event => {
-      if (event.key !== 'Escape' || !gestureRef.current) return
-      event.preventDefault(); cancelActive()
-    }
-    const onVisibility = () => { if (document.visibilityState === 'hidden') cancelActive() }
-    const onContextMenu = event => { if (gestureRef.current?.active && event.target.closest?.('[data-routine-row]')) event.preventDefault() }
-    const onDragStart = event => { if (event.target.closest?.('[data-routine-row]')) event.preventDefault() }
-
-    // Touch: the rows keep `touch-action: pan-y` so the list still scrolls with a finger, but once
-    // a long-press has lifted a row the browser must not claim the vertical drag as a pan — it
-    // would fire pointercancel and scroll instead. preventDefault on a pointer event cannot stop
-    // that; only a non-passive touchmove listener can, and only while a drag is actually active.
-    const onTouchMove = event => { if (gestureRef.current?.active) event.preventDefault() }
-
-    document.addEventListener('pointerdown', onPointerDown)
-    document.addEventListener('touchmove', onTouchMove, { passive: false })
-    document.addEventListener('pointermove', onPointerMove, { passive: false })
-    document.addEventListener('pointerup', onPointerUp, { passive: false })
-    document.addEventListener('pointercancel', onPointerCancel)
-    document.addEventListener('lostpointercapture', onLostCapture)
-    document.addEventListener('keydown', onKeyDown)
-    document.addEventListener('visibilitychange', onVisibility)
-    list.addEventListener('contextmenu', onContextMenu)
-    list.addEventListener('dragstart', onDragStart)
-    window.addEventListener('blur', cancelActive)
-    return () => {
-      const gesture = gestureRef.current
-      clearTimer(gesture); clearFrame(); gestureRef.current = null
-      releaseCapture(gesture)
-      document.removeEventListener('pointerdown', onPointerDown)
-      document.removeEventListener('touchmove', onTouchMove)
-      document.removeEventListener('pointermove', onPointerMove)
-      document.removeEventListener('pointerup', onPointerUp)
-      document.removeEventListener('pointercancel', onPointerCancel)
-      document.removeEventListener('lostpointercapture', onLostCapture)
-      document.removeEventListener('keydown', onKeyDown)
-      document.removeEventListener('visibilitychange', onVisibility)
-      list.removeEventListener('contextmenu', onContextMenu)
-      list.removeEventListener('dragstart', onDragStart)
-      window.removeEventListener('blur', cancelActive)
-    }
-  }, [hasRows, routineIdentity, exercises])
-
-  const onClickCapture = event => {
-    if (!suppressClickRef.current) return
-    suppressClickRef.current = false
-    window.clearTimeout(suppressTimerRef.current)
-    event.preventDefault(); event.stopPropagation()
-  }
-  // Whether a long press has picked a row up: the row's swipe stays out of the way while it has.
-  const lifted = () => !!gestureRef.current?.active
-  return { listRef, drag, onClickCapture, lifted }
-}
+export { ROUTINE_LONG_PRESS_MS, ROUTINE_DRAG_SLOP, reorderRoutineUnit, removeRoutineExercise, undoRemoveRoutineExercise }
 
 export default function RoutineEdit() {
   const nav = useNavigate()
@@ -611,7 +284,7 @@ export default function RoutineEdit() {
 
       <button type="button" className="routine-group-row" onClick={openGroupPicker}>
         <span className="routine-group-lead">
-          <span className="routine-group-ico"><Icon name="folder" /></span>
+          <span className="routine-group-ico"><IllustratedIcon name="folder" size={24} /></span>
           <span className="routine-group-title">{t("Group")}</span>
         </span>
         <span className="routine-group-trail">
@@ -626,24 +299,24 @@ export default function RoutineEdit() {
     <div className="routine-hero-panel">
       <div className="routine-summary-pills" aria-label={t('Routine summary')}>
         <span className="routine-summary-pill">
-          <Icon name="dumbbell" />
+          <IllustratedIcon name="workoutExercises" size={20} />
           <span>{tn('{0} exercise', '{0} exercises', r.ex.length)}</span>
         </span>
         {totalSets > 0 && (
           <span className="routine-summary-pill">
-            <Icon name="layers" />
+            <IllustratedIcon name="workoutSets" size={20} />
             <span>{tn('{0} set', '{0} sets', totalSets)}</span>
           </span>
         )}
         {durationMinutes > 0 && (
           <span className="routine-summary-pill">
-            <Icon name="clock" />
+            <IllustratedIcon name="workoutDuration" size={20} />
             <span>{durationLabel}</span>
           </span>
         )}
         {isDeload && (
           <span className="routine-summary-pill is-deload">
-            <Icon name="chartLinePause" />
+            <IllustratedIcon name="workoutDeload" size={20} />
             <span>{t('Deload routine')}</span>
           </span>
         )}
@@ -662,7 +335,7 @@ export default function RoutineEdit() {
     </div>
 
     <div className={'sect-b routine-prog-card' + (isDeload ? ' is-deload' : '')}>
-      <SelectRow icon="chartLineUp" iconTint="var(--brand-blue)" title={t('Progression')} sheetTitle={t('Progression')}
+      <SelectRow iconNode={<IllustratedIcon name="workoutProgression" size={26} />} iconTint="var(--brand-blue)" title={t('Progression')} sheetTitle={t('Progression')}
         value={r.prog || 'linear'} onChange={v => update(s => { s.routines.find(x => x.id === id).prog = v })}
         options={POLICIES_FOR.reps.map(p => ({ value: p, label: t(POLICY_NAME[p]), subtitle: t(POLICY_DESC[p]) }))} />
       {/* Two controls that read alike and are not (issue #294). Progression picks how this
@@ -670,7 +343,7 @@ export default function RoutineEdit() {
           This switch decides whether the routine's workouts count at all: a deload routine's
           sessions open at its own numbers and are never the baseline the next regular session
           progresses from (session-start.js, history.js entryExcluded). */}
-      <Row icon="chartLinePause" iconTint="var(--orange)" title={t('Deload routine')}
+      <Row iconNode={<IllustratedIcon name="workoutDeload" size={26} />} iconTint="var(--orange)" title={t('Deload routine')}
         subtitle={t('Its workouts do not count toward progression. They still show in history and statistics.')}>
         <Switch checked={isDeload} onChange={v => update(s => {
           const routine = s.routines.find(x => x.id === id)
@@ -753,7 +426,7 @@ export default function RoutineEdit() {
                 ))}
                 {restBadge && (
                   <span className="routine-ex-pill is-rest">
-                    <Icon name="clock" />
+                    <IllustratedIcon name="workoutDuration" size={20} />
                     <span>{restBadge}</span>
                   </span>
                 )}
@@ -875,3 +548,4 @@ export default function RoutineEdit() {
     <ShareCardStudio {...share.studioProps} />
   </div>
 }
+

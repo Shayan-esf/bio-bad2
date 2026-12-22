@@ -6,6 +6,7 @@ import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { fmtRest } from '../../workout/lib/progression/duration.js'
 import { Thumb } from '../../media/index.js'
 import Icon from '@shared/ui/Icon.jsx'
+import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
 import { exerciseDetailSheet } from '@app/sheets.jsx'
 import { fatigueOf } from '../../workout/lib/progression/recovery.js'
 import { MUSCLE_NAME } from '../../exercises/lib/muscles.js'
@@ -76,7 +77,7 @@ export default function RoutinePreviewDrawer({ routine, nav, logged = false }) {
           <span>{logged ? (t("Logged exercises")) : (t("Routine exercises"))}</span>
           {!logged && estimatedWorkoutMinutes > 0 && (
             <span className="inline-flex items-center gap-1 text-blue-600 dark:text-blue-400 font-extrabold">
-              <Icon name="clock" style={{ fontSize: 11 }} />
+              <IllustratedIcon name="workoutDuration" size={18} />
               <span>{isFa ? `~${toPersianDigits(estimatedWorkoutMinutes)} دقیقه` : `~${estimatedWorkoutMinutes} min`}</span>
             </span>
           )}

@@ -5,7 +5,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { getCalorieAiConfig, analyzeFoodImage, suggestMeal } from './engine.js';
+import { getCalorieAiConfig, analyzeFoodImage, analyzeFoodLabelImage, suggestMeal } from './engine.js';
+import { evaluateFoodCompatibility } from './compatibility.js';
 import { searchFoods, getFoodById, CATEGORIES } from './csv-loader.js';
 import { atomicWrite } from '../../durable.js';
 import { log } from '../../kernel/log.js';
@@ -143,10 +144,47 @@ export function calorieRoutes({ json, readBody, readSession }) {
         const hint = body.hint || '';
 
         const result = await analyzeFoodImage({ imageBase64, mealSlot, hint });
+        if (body.healthProfile && typeof body.healthProfile === 'object') {
+          result.compatibility = evaluateFoodCompatibility(result, body.healthProfile);
+        }
         return json(res, 200, result);
       } catch (err) {
         log.error('[calorie-routes] scan error:', err);
         return json(res, 500, { ok: false, error: err.message || 'خطا در اسکن تصویر غذا' });
+      }
+    },
+
+    'POST /api/calorie/scan-label': async (req, res) => {
+      try {
+        const body = await readBody(req);
+        const imageBase64 = body.image || body.imageBase64 || '';
+        const hint = body.hint || '';
+
+        const result = await analyzeFoodLabelImage({ imageBase64, hint });
+        const compatibility = body.healthProfile && typeof body.healthProfile === 'object'
+          ? evaluateFoodCompatibility(result, body.healthProfile)
+          : null;
+        return json(res, 200, {
+          ...result,
+          ...(compatibility ? { compatibility } : {}),
+        });
+      } catch (err) {
+        log.error('[calorie-routes] scan-label error:', err);
+        return json(res, 500, { ok: false, error: err.message || 'خطا در تحلیل برچسب محصول' });
+      }
+    },
+
+    'POST /api/calorie/check-compatibility': async (req, res) => {
+      try {
+        const body = await readBody(req);
+        if (!body?.product || typeof body.product !== 'object') {
+          return json(res, 400, { ok: false, error: 'اطلاعات محصول الزامی است' });
+        }
+        const compatibility = evaluateFoodCompatibility(body.product, body.healthProfile || {});
+        return json(res, 200, { ok: true, compatibility });
+      } catch (err) {
+        log.error('[calorie-routes] check-compatibility error:', err);
+        return json(res, 500, { ok: false, error: err.message || 'خطا در بررسی سازگاری سلامت' });
       }
     },
 
@@ -210,7 +248,7 @@ export function calorieRoutes({ json, readBody, readSession }) {
 
         // 3. Fallback: Open Food Facts proxy with timeout
         try {
-          const offUrl = `https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(barcode)}.json?fields=product_name,product_name_fa,product_name_en,brands,nutriments,image_url,serving_quantity`;
+          const offUrl = `https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(barcode)}.json?fields=product_name,product_name_fa,product_name_en,brands,nutriments,image_url,serving_quantity,ingredients_text,ingredients_text_fa,allergens_tags,traces_tags`;
           const controller = new AbortController();
           const timer = setTimeout(() => controller.abort(), 4000);
           const resp = await fetch(offUrl, {
@@ -228,6 +266,12 @@ export function calorieRoutes({ json, readBody, readSession }) {
               const protein = Number(Number(nut.proteins_100g || nut.proteins || 0).toFixed(1));
               const carbs = Number(Number(nut.carbohydrates_100g || nut.carbohydrates || 0).toFixed(1));
               const fat = Number(Number(nut.fat_100g || nut.fat || 0).toFixed(1));
+              const sugars = nut.sugars_100g != null ? Number(Number(nut.sugars_100g).toFixed(1)) : null;
+              const saturatedFat = nut['saturated-fat_100g'] != null ? Number(Number(nut['saturated-fat_100g']).toFixed(1)) : null;
+              const transFat = nut['trans-fat_100g'] != null ? Number(Number(nut['trans-fat_100g']).toFixed(2)) : null;
+              const sodiumMg = nut.sodium_100g != null
+                ? Math.round(Number(nut.sodium_100g) * 1000)
+                : (nut.salt_100g != null ? Math.round(Number(nut.salt_100g) * 400) : null);
               const nameFa = p.product_name_fa || p.product_name || p.product_name_en || `محصول بارکد ${barcode}`;
               const brand = p.brands || '';
               const servingGrams = Math.round(Number(p.serving_quantity)) || 100;
@@ -241,6 +285,13 @@ export function calorieRoutes({ json, readBody, readSession }) {
                 proteinPer100g: protein,
                 carbsPer100g: carbs,
                 fatPer100g: fat,
+                ...(sugars !== null ? { sugarsPer100g: sugars } : {}),
+                ...(saturatedFat !== null ? { saturatedFatPer100g: saturatedFat } : {}),
+                ...(transFat !== null ? { transFatPer100g: transFat } : {}),
+                ...(sodiumMg !== null ? { sodiumMgPer100g: sodiumMg } : {}),
+                ...(p.ingredients_text_fa || p.ingredients_text ? { ingredientsText: p.ingredients_text_fa || p.ingredients_text } : {}),
+                ...(Array.isArray(p.allergens_tags) && p.allergens_tags.length ? { allergensTags: p.allergens_tags } : {}),
+                ...(Array.isArray(p.traces_tags) && p.traces_tags.length ? { tracesTags: p.traces_tags } : {}),
                 image: p.image_url || null,
                 servingGrams: servingGrams > 0 ? servingGrams : 100,
               };
@@ -285,6 +336,9 @@ export function calorieRoutes({ json, readBody, readSession }) {
           fatPer100g: Math.max(0, Number(body.fatPer100g) || 0),
           servingGrams: Math.max(10, Number(body.servingGrams) || 100),
           icon: body.icon || '📦',
+          ...(Array.isArray(body.allergensTags) && body.allergensTags.length ? { allergensTags: body.allergensTags.slice(0, 15) } : {}),
+          ...(body.iranTrafficLight && typeof body.iranTrafficLight === 'object' ? { iranTrafficLight: body.iranTrafficLight } : {}),
+          ...(typeof body.ingredientsText === 'string' && body.ingredientsText.trim() ? { ingredientsText: body.ingredientsText.trim().slice(0, 1000) } : {}),
         };
 
         const saved = saveCrowdsourceBarcode(barcode, product);

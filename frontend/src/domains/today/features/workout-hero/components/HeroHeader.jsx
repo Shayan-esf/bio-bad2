@@ -1,5 +1,5 @@
 import { t } from '@shared/lib/i18n/i18n.js'
-import Icon from '@shared/ui/Icon.jsx'
+import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
 import '@shared/ui/card-header.css'
 import { getRestReasonMeta } from './RestReasonSheet.jsx'
 
@@ -67,21 +67,33 @@ export default function HeroHeader({
   const headerTone = tone === 'emerald' ? 'mint' : tone
 
   return (
-    <div className="mb-4 text-start">
+    <div className="mb-3 text-start">
       <div className="card-header-core !mb-0 !justify-start" data-tone={headerTone}>
         <div className="flex min-w-0 flex-1 items-center gap-2.5">
           {!hasPlanned && !isActive && !isDone && !isSubstituted && !isWeekComplete && (
             <span className="card-header-squircle" aria-hidden="true">
-              <Icon name={!iconName || iconName === 'calendar' ? 'dumbbell' : iconName} className="card-header-glyph" />
+              <IllustratedIcon
+                name={
+                  reason?.icon
+                    ? reason.icon
+                    : !iconName || iconName === 'calendar'
+                      ? 'dumbbell'
+                      : iconName === 'batteryCharging' && headerTone === 'slate'
+                        ? 'restBatterySlate'
+                        : iconName
+                }
+                size={28}
+                className="card-header-glyph"
+              />
             </span>
           )}
           <div className="min-w-0 flex-1">
             {eyebrow && (
-              <span className={`block text-[11px] font-bold tracking-wide text-[var(--label-3)] ${!isFa ? 'uppercase' : ''}`}>
+              <span className={`workout-hero-eyebrow ${!isFa ? 'uppercase' : ''}`}>
                 {eyebrow}
               </span>
             )}
-            <h3 title={todayName || undefined} className="card-header-title min-w-0">
+            <h3 title={todayName || undefined} className="workout-hero-title min-w-0">
               {heading}
             </h3>
           </div>

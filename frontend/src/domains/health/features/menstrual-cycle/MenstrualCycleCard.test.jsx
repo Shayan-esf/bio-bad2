@@ -33,7 +33,7 @@ describe('MenstrualCycleCard', () => {
     expect(host.textContent).toContain('پریود')
     expect(host.textContent).toContain('۴ روز مانده')
     expect(host.textContent).not.toContain('ایبوپروفن')
-    expect(host.innerHTML).toContain('women-lotus.svg')
+    expect(host.innerHTML).toContain('health_menstrual_cycle.webp')
     expect(host.innerHTML).not.toContain('period-bone.svg')
   })
 

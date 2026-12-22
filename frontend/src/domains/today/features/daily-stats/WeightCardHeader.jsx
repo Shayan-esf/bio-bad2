@@ -14,6 +14,7 @@ export default function WeightCardHeader({ isFa, latest, unit }) {
       tone="peach"
       showOpen={false}
       className="!mb-0"
+      style={{ '--card-header-glyph-size': '30px' }}
       actions={latest && (
         <span dir="ltr" className="shrink-0 text-2xl font-black leading-none tabular-nums text-[var(--label)] sm:text-3xl">
           {isFa ? toPersianDigits(fmtNum(latest.w)) : fmtNum(latest.w)}{' '}

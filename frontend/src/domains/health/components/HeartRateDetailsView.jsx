@@ -250,7 +250,7 @@ export default function HeartRateDetailsView() {
       <PageHeader
         title={t("Heart Rate & HRV")}
         subtitle={t("24-hour heart rate")}
-        icon="heart"
+        icon="heartRate"
         iconColor="rose"
         iconSize="lg"
         heroImage="hero-heart.webp"
@@ -300,7 +300,7 @@ export default function HeartRateDetailsView() {
           onSelectIso={setCurrentIso}
           S={S}
           tone="rose"
-          icon="heart"
+          icon="heartRate"
         />
         {loading && (
           <div className="absolute -bottom-1 inset-x-3 h-0.5 bg-rose-500/20 rounded-full overflow-hidden">

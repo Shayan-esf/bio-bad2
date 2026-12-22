@@ -8,16 +8,16 @@ import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import PageHeader from '@shared/ui/PageHeader.jsx'
 import Icon from '@shared/ui/Icon.jsx'
+import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
 import { isAddonActive } from '@domains/addons/lib/addon-store.js'
 import { effectiveSubscription } from '@domains/subscription/index.js'
 import { isLocalhost } from '@app/lib/dev-auth.js'
 import { MOBILE } from '@app/lib/mobile.js'
-import HealthConnectModalSheet from '@domains/health/components/HealthConnectModalSheet.jsx'
+import HealthViewModals from './HealthViewModals.jsx'
+import HealthAddonCards from './HealthAddonCards.jsx'
+import HealthVitalsTailCards from './HealthVitalsTailCards.jsx'
 import HealthSyncReport from '@domains/health/components/HealthSyncReport.jsx'
 import { readHealthSyncSnapshot } from '@domains/health/platform/health-sync-report.js'
-import HealthSyncHistoryModalSheet from '@domains/health/components/HealthSyncHistoryModalSheet.jsx'
-import HealthTrackerGuideModal from '@domains/health/components/HealthTrackerGuideModal.jsx'
-import HealthConnectWebNoticeModal from '@domains/health/components/HealthConnectWebNoticeModal.jsx'
 import {
   getProviderStatus,
   loadHealthConfig,
@@ -392,21 +392,28 @@ export default function HealthView({ scoreDetails = false }) {
         <PageHeader
           showBack={false}
           title={t("Health Hub")}
-          subtitle={t("Daily health metrics")}
           icon="heartPulse"
           iconColor="rose"
-          onInfo={() => setShowGuideModal(true)}
-          infoTitle={t("Tracker & Health Connect Guide")}
           actions={
-            <div className="flex items-center gap-1.5">
+            <div className="inline-flex items-center p-0.5 rounded-2xl bg-[#F7F7F7] dark:bg-[var(--surface-2)] border border-[var(--sep)]">
               <button
                 type="button"
                 onClick={() => setShowHistorySheet(true)}
-                className="iconbtn"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-xl border-0 bg-transparent text-[var(--label-2)] transition-colors hover:bg-[var(--surface)]/75 hover:text-[var(--label-1)] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--brand-blue)] cursor-pointer"
                 title={t("Sync History")}
                 aria-label={t("Sync History")}
               >
-                <Icon name="history" style={{ fontSize: 16 }} />
+                <IllustratedIcon name="healthHistoryBlue" size={26} />
+              </button>
+              <span className="h-4 w-px bg-[var(--sep)]" aria-hidden="true" />
+              <button
+                type="button"
+                onClick={() => setShowGuideModal(true)}
+                className="inline-flex h-9 w-9 items-center justify-center rounded-xl border-0 bg-transparent text-[var(--label-2)] transition-colors hover:bg-[var(--surface)]/75 hover:text-[var(--label-1)] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--brand-blue)] cursor-pointer"
+                title={t("Tracker & Health Connect Guide")}
+                aria-label={t("Tracker & Health Connect Guide")}
+              >
+                <IllustratedIcon name="healthGuideBlue" size={26} />
               </button>
             </div>
           }
@@ -554,7 +561,7 @@ export default function HealthView({ scoreDetails = false }) {
               route: '/sleep',
               healthDate: telemetry.sleep.date,
               label: t("Sleep Telemetry"),
-              icon: 'moon',
+              icon: 'sleepTelemetry',
               tone: 'blue',
               metricValue: telemetry.sleep.hasData && telemetry.sleep.durationMinutes != null
                 ? `${toPersianDigits(Math.floor(telemetry.sleep.durationMinutes / 60))}:${toPersianDigits(String(telemetry.sleep.durationMinutes % 60).padStart(2, '0'))}`
@@ -581,7 +588,7 @@ export default function HealthView({ scoreDetails = false }) {
                 route: '/heart',
                 healthDate: telemetry.heartRate.date,
                 label: t("Heart Rate & Cardio Vitals"),
-                icon: 'heart',
+                icon: 'heartRate',
                 tone: 'pink',
                 metricValue: telemetry.heartRate.hasData && telemetry.heartRate.currentBpm != null
                   ? `${toPersianDigits(telemetry.heartRate.currentBpm)} BPM`
@@ -606,7 +613,7 @@ export default function HealthView({ scoreDetails = false }) {
                 route: '/blood-oxygen',
                 healthDate: telemetry.bloodOxygen.date,
                 label: t("Blood Oxygen (SpO2)"),
-                icon: 'drop',
+                icon: 'oxygen',
                 tone: 'cyan',
                 metricValue: telemetry.bloodOxygen.hasData && telemetry.bloodOxygen.spo2 != null
                   ? `${toPersianDigits(telemetry.bloodOxygen.spo2)}٪`
@@ -621,131 +628,30 @@ export default function HealthView({ scoreDetails = false }) {
           />
         )}
 
-        {/* 5. Nightly Skin Temperature (دمای پوست) */}
-        {shouldShowCard('health_skin_temperature') && (
-          <SkinTemperatureCard
-            deltaCelsius={telemetry.skinTemperature.deltaCelsius}
-            emptyMessage={metricStatus('READ_SKIN_TEMPERATURE')}
-            baselineCelsius={telemetry.skinTemperature.baselineCelsius}
-            wristCelsius={telemetry.skinTemperature.wristCelsius}
-            status={telemetry.skinTemperature.status}
-            hasData={telemetry.skinTemperature.hasData}
-            onClick={() =>
-              handleCardClick({
-                route: '/skin-temperature',
-                healthDate: telemetry.skinTemperature.date,
-                label: t("Skin Temperature Changes"),
-                icon: 'thermometer',
-                tone: 'peach',
-                metricValue: telemetry.skinTemperature.hasData && telemetry.skinTemperature.deltaCelsius != null
-                  ? `${telemetry.skinTemperature.deltaCelsius > 0 ? '+' : ''}${toPersianDigits(telemetry.skinTemperature.deltaCelsius.toFixed(1))} °C`
-                  : null,
-                metricSub: telemetry.skinTemperature.hasData && telemetry.skinTemperature.baselineCelsius != null
-                  ? (isFa
-                      ? `پایه خواب: ${toPersianDigits(telemetry.skinTemperature.baselineCelsius)}°C`
-                      : `Baseline: ${telemetry.skinTemperature.baselineCelsius}°C`)
-                  : null,
-              })
-            }
-          />
-        )}
+        <HealthVitalsTailCards
+          S={S}
+          isFa={isFa}
+          telemetry={telemetry}
+          shouldShowCard={shouldShowCard}
+          metricStatus={metricStatus}
+          handleCardClick={handleCardClick}
+          shouldShowWomensCard={shouldShowWomensCard}
+          presenterMode={presenterMode}
+          presenterModeKind={presenterModeKind}
+          isDevAdmin={isDevAdmin}
+          devMode={devMode}
+          isConnected={isConnected}
+          latestPeriod={latestPeriod}
+        />
 
-        {/* 6. Women's Health & Menstrual Cycle */}
-        {shouldShowWomensCard && (() => {
-          const isExplicitEmpty =
-            (presenterMode && presenterModeKind === 'empty') ||
-            (!MOBILE && isDevAdmin && devMode === 'empty')
-          const preview = presenterMode || (!MOBILE && isDevAdmin && devMode === 'sample')
-          const hcStart = isConnected && latestPeriod?.start ? latestPeriod.start : null
-          let hcDay
-          if (hcStart) {
-            const startMs = new Date(`${hcStart}T12:00:00`).getTime()
-            const nowMs = new Date(`${todayISO()}T12:00:00`).getTime()
-            const diff = Math.floor((nowMs - startMs) / 86400000) + 1
-            if (diff >= 1 && diff <= 40) hcDay = diff
-          }
-          return (
-            <MenstrualCycleCard
-              currentDay={isExplicitEmpty ? null : preview ? telemetry.menstrualCycle?.currentDay : hcDay}
-              cycleLength={preview ? telemetry.menstrualCycle?.cycleLength : undefined}
-              fallback={preview ? null : S?.womenHealth}
-              hasData={!isExplicitEmpty}
-              syncWithStore={!isExplicitEmpty && !preview}
-              onClick={() => handleCardClick({ route: '/womens' })}
-            />
-          )
-        })()}
-
-        {/* Energy Burn & Active Calories (Gated by Addon) */}
-        {(shouldShowCard('health_calories_burn') || (!MOBILE && isLocalhost())) && (
-          <CaloriesBurnCard
-            {...energyCard}
-            onClick={() =>
-              handleCardClick({
-                route: '/health/records/energy',
-                label: t("Calories & Energy"),
-                icon: 'flame',
-                tone: 'orange',
-                metricValue: energyCard.hasData && energyCard.activeCalories != null
-                  ? (isFa ? `${toPersianDigits(energyCard.activeCalories)} کالری فعال` : `${energyCard.activeCalories} kcal active`)
-                  : null,
-                metricSub: t("Expenditure"),
-              })
-            }
-          />
-        )}
-
-        {/* Blood Pressure & Vascular Telemetry (Gated by Addon) */}
-        {S?.addons?.health_blood_pressure === 'active' && (
-          <BloodPressureCard
-            systolic={telemetry.bloodPressure.systolic}
-            diastolic={telemetry.bloodPressure.diastolic}
-            pulse={telemetry.bloodPressure.pulse}
-            status={telemetry.bloodPressure.status}
-            hasData={telemetry.bloodPressure.hasData}
-            onClick={() =>
-              handleCardClick({
-                route: '/health/records/blood-pressure',
-                healthDate: telemetry.bloodPressure.date,
-                label: t("Blood Pressure Telemetry"),
-                icon: 'activity',
-                tone: 'indigo',
-                metricValue: telemetry.bloodPressure.hasData && telemetry.bloodPressure.systolic != null
-                  ? `${toPersianDigits(telemetry.bloodPressure.systolic)} / ${toPersianDigits(telemetry.bloodPressure.diastolic)} mmHg`
-                  : null,
-                metricSub: telemetry.bloodPressure.hasData && telemetry.bloodPressure.pulse != null
-                  ? (isFa
-                      ? `نبض: ${toPersianDigits(telemetry.bloodPressure.pulse)} BPM`
-                      : `Pulse: ${telemetry.bloodPressure.pulse} BPM`)
-                  : null,
-              })
-            }
-          />
-        )}
-
-        {/* Body Composition & Smart Scale (Gated by Addon) */}
-        {S?.addons?.health_body_composition === 'active' && (
-          <BodyCompositionCard
-            weightKg={telemetry.bodyComposition.weightKg}
-            bodyFatPercent={telemetry.bodyComposition.bodyFatPercent}
-            bmi={telemetry.bodyComposition.bmi}
-            unit={telemetry.bodyComposition.unit}
-            hasData={telemetry.bodyComposition.hasData}
-            onClick={() =>
-              handleCardClick({
-                route: '/health/records/body-composition',
-                healthDate: telemetry.bodyComposition.date,
-                label: t("Body Composition"),
-                icon: 'scale',
-                tone: 'mint',
-                metricValue: telemetry.bodyComposition.hasData && telemetry.bodyComposition.weightKg != null
-                  ? `${toPersianDigits(telemetry.bodyComposition.weightKg)} ${telemetry.bodyComposition.unit === 'lb' ? (t("lb")) : (t("kg"))}`
-                  : null,
-                metricSub: t("Bioimpedance Scale"),
-              })
-            }
-          />
-        )}
+        <HealthAddonCards
+          S={S}
+          isFa={isFa}
+          telemetry={telemetry}
+          energyCard={energyCard}
+          shouldShowCard={shouldShowCard}
+          handleCardClick={handleCardClick}
+        />
 
         {/* 7. Today's Health & Activity Timeline */}
         <HealthTimelineCard
@@ -761,45 +667,26 @@ export default function HealthView({ scoreDetails = false }) {
         />
       </div>
 
-      {/* 5. Health Connect Detailed Configuration Sheet */}
-      {showSettingsSheet && (
-        <HealthConnectModalSheet
-          S={S}
-          update={update}
-          toast={toast}
-          close={() => {
-            setShowSettingsSheet(false)
-            setRefreshCount(count => count + 1)
-          }}
-          isFa={isFa}
-        />
-      )}
-
-      {/* 6. Health Connect Sync History Modal Sheet */}
-      {showHistorySheet && (
-        <HealthSyncHistoryModalSheet
-          close={() => setShowHistorySheet(false)}
-          onManualSync={handleManualSync}
-          syncing={syncing}
-          isFa={isFa}
-          lastSyncAt={readHistory[0]?.timestamp}
-          history={readHistory}
-        />
-      )}
-
-      {/* 8. Health Tracker Connection Guide Modal */}
-      <HealthTrackerGuideModal
-        isOpen={showGuideModal}
-        onClose={() => setShowGuideModal(false)}
-        onOpenSettings={() => setShowSettingsSheet(true)}
-        isFa={isFa}
-      />
-      <HealthConnectWebNoticeModal
-        isOpen={showWebHealthNotice}
-        onClose={() => setShowWebHealthNotice(false)}
+      <HealthViewModals
+        showSettingsSheet={showSettingsSheet}
+        setShowSettingsSheet={setShowSettingsSheet}
+        setRefreshCount={setRefreshCount}
+        showHistorySheet={showHistorySheet}
+        setShowHistorySheet={setShowHistorySheet}
+        handleManualSync={handleManualSync}
+        syncing={syncing}
+        readHistory={readHistory}
+        showGuideModal={showGuideModal}
+        setShowGuideModal={setShowGuideModal}
+        showWebHealthNotice={showWebHealthNotice}
+        setShowWebHealthNotice={setShowWebHealthNotice}
+        S={S}
+        update={update}
+        toast={toast}
         isFa={isFa}
       />
     </div>
   </>
   )
 }
+

@@ -400,7 +400,7 @@ export function calculateDailyHabitsProgress(S, dateISO = todayISO()) {
       pct: proteinPct,
       current: Math.round(dayTotals.protein),
       target: Math.round(targetProtein),
-      icon: 'utensils',
+      icon: 'proteinFood',
       color: '#10B981',
       statusText: `${fa(Math.round(dayTotals.protein))} از ${fa(Math.round(targetProtein))} گ`,
     })
@@ -414,7 +414,7 @@ export function calculateDailyHabitsProgress(S, dateISO = todayISO()) {
       pct: caloriePct,
       current: dayTotals.kcal,
       target: targetCalories,
-      icon: 'flame',
+      icon: 'calorieFood',
       color: '#F59E0B',
       statusText: `${fa(dayTotals.kcal)} از ${fa(targetCalories)}`,
     })
@@ -427,7 +427,7 @@ export function calculateDailyHabitsProgress(S, dateISO = todayISO()) {
     pct: waterPct,
     current: currentWaterMl,
     target: targetWaterMl,
-    icon: 'droplet',
+    icon: 'drop',
     color: '#0EA5E9',
     statusText: `${fa(currentWaterMl)} از ${fa(targetWaterMl)} م‌ل`,
   })
@@ -440,7 +440,7 @@ export function calculateDailyHabitsProgress(S, dateISO = todayISO()) {
       pct: sleepPct,
       current: sleepHours,
       target: targetSleepHours,
-      icon: 'bed',
+      icon: 'sleepGoal',
       color: '#8B5CF6',
       statusText: sleepMinutes > 0 ? `${fa(sleepHours)} / ${fa(targetSleepHours)} h` : '\u062b\u0628\u062a \u0646\u0634\u062f\u0647',
     })

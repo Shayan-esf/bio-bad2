@@ -3,6 +3,7 @@ import { motion } from 'framer-motion'
 import { baseLang, dateLocale, getLang, t } from '@shared/lib/i18n/i18n.js'
 import { DAYS, fmtDur, isoOf, todayISO, trRoutineName } from '@shared/lib/i18n/format.js'
 import { effectiveRoutines, setsDone, workoutDay, workoutVolume } from '@domains/workout/lib/history/history.js'
+import { estimateWorkoutBurnLocal } from '@domains/workout/lib/mets-burn.js'
 import { dayNoteOf } from '@domains/workout/lib/day-notes.js'
 import { LightSessionBanner } from '@domains/workout/index.js'
 import { sessionNoProg } from '@domains/workout/lib/session-noprog.js'
@@ -128,6 +129,12 @@ export default function TodayWorkoutHeroCard({
     }
     return null
   }, [isSelectedToday, doneDuration, selectedDoneWorkout])
+
+  const resolvedDoneKcal = useMemo(() => {
+    if (!selectedDoneWorkout) return 0
+    const burn = estimateWorkoutBurnLocal(selectedDoneWorkout, S)
+    return Math.round(burn?.grossKcal || 0)
+  }, [selectedDoneWorkout, S])
 
   const isActive = isSelectedToday && isWeeklyPlanWorkout(S?.active)
   const isDone = Boolean(selectedDoneWorkout)
@@ -356,6 +363,7 @@ export default function TodayWorkoutHeroCard({
             {isDone && (
               <DoneWorkoutSummary
                 isFa={isFa}
+                doneKcal={resolvedDoneKcal}
                 doneVol={resolvedDoneVol}
                 doneSetsCount={resolvedDoneSetsCount}
                 doneDuration={resolvedDoneDuration}
@@ -367,6 +375,7 @@ export default function TodayWorkoutHeroCard({
         ) : isDone ? (
           <DoneWorkoutSummary
             isFa={isFa}
+            doneKcal={resolvedDoneKcal}
             doneVol={resolvedDoneVol}
             doneSetsCount={resolvedDoneSetsCount}
             doneDuration={resolvedDoneDuration}

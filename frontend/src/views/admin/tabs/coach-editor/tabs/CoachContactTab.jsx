@@ -63,6 +63,12 @@ export default function CoachContactTab({ form }) {
             checked={form.showInDedicatedSheet}
             onChange={form.setShowInDedicatedSheet}
           />
+          <ToggleRow
+            label="انتخاب به‌عنوان مربی ویژه (کارت برتر)"
+            hint="با فعال بودن، این مربی به‌صورت کارت هیرو در بالای صفحه مربیان نمایش داده می‌شود. فعال‌سازی برای این مربی، انتخاب قبلی را غیرفعال می‌کند."
+            checked={form.featured}
+            onChange={form.setFeatured}
+          />
           <Field label="وضعیت حساب مربی">
             <Select
               value={form.status}

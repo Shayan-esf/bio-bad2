@@ -6,20 +6,13 @@ import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { api } from '@shared/api/api.js'
 import { profileOf, withProfileUpdated } from '@shared/lib/profile/profile-model.js'
-import { CharacterAvatar } from '@domains/companion/index.js'
 import { formatToman } from '@domains/coaching/lib/format.js'
 import { suggestCoach } from '@domains/coaching/lib/coach-match.js'
 import SuggestedCoachCard from './SuggestedCoachCard.jsx'
+import CoachCatalogCard from './CoachCatalogCard.jsx'
 import { DEFAULT_COACHES } from '@data/coaching/default-coaches.js'
 
 export { DEFAULT_COACHES }
-
-// The cover is full-bleed and dissolves into the card body, the same way a partnered gym's
-// cover does on the gyms page.
-const PHOTO_FADE = {
-  WebkitMaskImage: 'linear-gradient(to top, transparent 0%, #000 34%)',
-  maskImage: 'linear-gradient(to top, transparent 0%, #000 34%)',
-}
 
 const CATEGORIES = [
   { id: 'all', labelFa: 'همه مربیان', labelEn: 'All Coaches' },
@@ -37,7 +30,6 @@ export default function CoachBrowsePanel({ S, update, toast, close, isFa = true,
   const [coaches, setCoaches] = useState(DEFAULT_COACHES)
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
-  const [showFilters, setShowFilters] = useState(false)
   const [selectedCategory, setSelectedCategory] = useState('all')
 
   // User pending / active request state
@@ -194,7 +186,6 @@ export default function CoachBrowsePanel({ S, update, toast, close, isFa = true,
     return true
   })
 
-  const activeFilterCount = selectedCategory !== 'all' ? 1 : 0
   const resetFilters = () => {
     setSelectedCategory('all')
     setSearch('')
@@ -368,276 +359,132 @@ export default function CoachBrowsePanel({ S, update, toast, close, isFa = true,
           matchPct={suggestion.matchPct}
           reasons={suggestion.reasons}
           personalized={suggestion.personalized}
+          featured={suggestion.featured}
           isFa={isFa}
           onOpen={openProfile}
         />
       )}
 
-      {/* Search & category filter bar, shaped like the gyms page's */}
-      <div className="rounded-2xl bg-[var(--surface)] border border-[var(--sep)] shadow-xs overflow-hidden">
-        <div className="p-3 flex items-center gap-2">
-          <div className="flex items-center gap-2 flex-1 min-w-0 px-3 py-2 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] transition-all focus-within:border-amber-500/50 focus-within:ring-2 focus-within:ring-amber-500/15">
-            <Icon name="magnifier" size={16} className="text-[var(--label-3)] shrink-0" />
-            <input
-              type="text"
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-              placeholder={t("Coach name, specialty or services…")}
-              className="w-full bg-transparent border-0 outline-none text-xs text-[var(--label)] placeholder:text-[var(--label-3)]"
-            />
-            {search && (
-              <button
-                type="button"
-                onClick={() => setSearch('')}
-                aria-label={t("Clear search")}
-                className="text-[var(--label-3)] hover:text-[var(--label)] cursor-pointer"
-              >
-                <Icon name="xmark" size={13} />
-              </button>
-            )}
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setShowFilters(v => !v)}
-            aria-expanded={showFilters}
-            className={`relative px-3.5 py-2.5 rounded-xl border transition-all active:scale-95 cursor-pointer shrink-0 ${
-              showFilters || activeFilterCount > 0
-                ? 'bg-amber-500/12 text-amber-700 dark:text-amber-300 border-amber-500/35'
-                : 'bg-[var(--surface-2)] text-[var(--label-2)] border-[var(--sep)] hover:text-[var(--label)]'
-            }`}
-          >
-            <Icon name="filter" size={16} />
-            {activeFilterCount > 0 && (
-              <span className="absolute -top-1.5 -end-1.5 min-w-[16px] h-4 px-1 rounded-full bg-amber-500 text-stone-950 text-[9px] font-black flex items-center justify-center">
-                {toPersianDigits(activeFilterCount)}
-              </span>
-            )}
-          </button>
+      {/* Search & always-visible category pills */}
+      <div className="rounded-2xl bg-[var(--surface)] border border-[var(--sep)] shadow-xs overflow-hidden p-3 space-y-2.5">
+        <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] transition-all focus-within:border-amber-500/50 focus-within:ring-2 focus-within:ring-amber-500/15">
+          <Icon name="magnifier" size={16} className="text-[var(--label-3)] shrink-0" />
+          <input
+            type="search"
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            placeholder={t("Coach name, specialty or services…")}
+            aria-label={t("Coach name, specialty or services…")}
+            className="w-full bg-transparent border-0 outline-none text-xs text-[var(--label)] placeholder:text-[var(--label-3)]"
+          />
+          {search && (
+            <button
+              type="button"
+              onClick={() => setSearch('')}
+              aria-label={t("Clear search")}
+              className="text-[var(--label-3)] hover:text-[var(--label)] cursor-pointer p-0.5"
+            >
+              <Icon name="xmark" size={13} />
+            </button>
+          )}
         </div>
 
-        {showFilters && (
-          <div className="px-3 pb-3 space-y-3 border-t border-[var(--sep)] pt-3">
-            <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <div className="text-[10.5px] font-black text-[var(--label-3)]">{t("Specialty")}</div>
-                {(selectedCategory !== 'all' || search) && (
-                  <button
-                    type="button"
-                    onClick={resetFilters}
-                    className="text-[11px] font-bold text-rose-600 dark:text-rose-400 hover:underline cursor-pointer"
-                  >
-                    {t("Clear filters")}
-                  </button>
-                )}
-              </div>
-              <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none py-0.5">
-                {CATEGORIES.map(cat => {
-                  const active = selectedCategory === cat.id
-                  return (
-                    <button
-                      key={cat.id}
-                      type="button"
-                      onClick={() => setSelectedCategory(cat.id)}
-                      className={`px-3 py-1.5 rounded-xl text-[11px] font-bold transition-all shrink-0 cursor-pointer ${
-                        active
-                          ? 'bg-amber-500 text-stone-950 shadow-md shadow-amber-500/20'
-                          : 'bg-[var(--surface-2)] text-[var(--label-2)] hover:text-[var(--label)]'
-                      }`}
-                    >
-                      {isFa ? cat.labelFa : cat.labelEn}
-                    </button>
-                  )
-                })}
-              </div>
-            </div>
-          </div>
-        )}
+        <div
+          className="flex items-center gap-1.5 overflow-x-auto scrollbar-none py-0.5"
+          role="group"
+          aria-label={t("Specialty")}
+        >
+          {CATEGORIES.map(cat => {
+            const active = selectedCategory === cat.id
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setSelectedCategory(cat.id)}
+                className={`px-3 py-1.5 rounded-full text-[11px] font-bold transition-all shrink-0 cursor-pointer border ${
+                  active
+                    ? 'bg-amber-500 text-stone-950 border-amber-500 shadow-xs shadow-amber-500/20'
+                    : 'bg-[var(--surface-2)] text-[var(--label-2)] border-[var(--sep)] hover:text-[var(--label)] hover:border-amber-500/35'
+                }`}
+              >
+                {isFa ? cat.labelFa : cat.labelEn}
+              </button>
+            )
+          })}
+        </div>
       </div>
 
       {/* Result count */}
       {!loading && filteredCoaches.length > 0 && (
-        <div className="mt-3 px-1 flex items-center justify-between text-[10.5px] font-bold text-[var(--label-3)]">
+        <div className="mt-3 px-1 flex items-center justify-between text-[11px] font-bold text-[var(--label-3)]">
           <span>
             {t("Showing ")}
-            <span className="text-amber-600 dark:text-amber-400">{toPersianDigits(filteredCoaches.length)}</span>
+            <span className="text-amber-600 dark:text-amber-400 tabular-nums">{toPersianDigits(filteredCoaches.length)}</span>
             {t(" of ")}
-            {toPersianDigits(coaches.length)}
+            <span className="tabular-nums">{toPersianDigits(coaches.length)}</span>
             {t(" coaches")}
           </span>
+          {(selectedCategory !== 'all' || search.trim()) && (
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="text-[11px] font-bold text-rose-600 dark:text-rose-400 hover:underline cursor-pointer"
+            >
+              {t("Clear filters")}
+            </button>
+          )}
         </div>
       )}
 
-      {/* Coach cards, shaped like the partnered gym cards */}
+      {/* Coach cards grid */}
       <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
         {loading ? (
           [0, 1].map(i => (
-            <div key={i} className="rounded-[26px] bg-[var(--surface)] border border-[var(--sep)] overflow-hidden animate-pulse">
+            <div key={i} className="rounded-[24px] bg-[var(--surface)] border border-[var(--sep)] overflow-hidden animate-pulse">
               <div className="h-48 bg-[var(--surface-3)]" />
-              <div className="px-3.5 pt-1 pb-3 space-y-2">
+              <div className="px-3.5 pt-2.5 pb-3.5 space-y-2.5">
                 <div className="h-3 rounded-lg bg-[var(--surface-3)] w-2/3" />
                 <div className="h-2.5 rounded-lg bg-[var(--surface-3)] w-1/2" />
                 <div className="flex items-stretch gap-2 pt-1">
                   <div className="h-11 flex-1 rounded-2xl bg-[var(--surface-3)]" />
-                  <div className="h-11 w-[76px] rounded-2xl bg-[var(--surface-3)]" />
+                  <div className="h-11 w-[86px] rounded-2xl bg-[var(--surface-3)]" />
                 </div>
               </div>
             </div>
           ))
         ) : filteredCoaches.length === 0 ? (
-          <div className="sm:col-span-2 p-10 text-center rounded-3xl bg-[var(--surface)] border border-[var(--sep)]">
+          <div className="sm:col-span-2 p-8 sm:p-10 text-center rounded-3xl bg-[var(--surface)] border border-[var(--sep)]">
             <div className="w-12 h-12 rounded-2xl bg-[var(--surface-2)] text-[var(--label-3)] flex items-center justify-center mx-auto mb-3">
               <Icon name="magnifier" size={22} />
             </div>
             <div className="text-xs font-black text-[var(--label)]">
               {t("No coaches matched your search")}
             </div>
-            <div className="text-[10.5px] text-[var(--label-3)] mt-1 font-medium">
+            <div className="text-[11px] text-[var(--label-3)] mt-1 font-medium">
               {t("Change the filters or clear the search")}
             </div>
+            {(selectedCategory !== 'all' || search.trim()) && (
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="mt-4 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 text-[11.5px] font-black cursor-pointer transition-colors"
+              >
+                {t("Clear filters")}
+              </button>
+            )}
           </div>
         ) : (
-          filteredCoaches.map(coach => {
-            const isCurrent = currentCoachId === coach.id
-            const hasPendingHere = myRequest && myRequest.status === 'pending' && myRequest.coachId === coach.id
-            const price = coach.monthlyPackagePrice || coach.sessionPrice || 0
-
-            return (
-              <div
-                key={coach.id}
-                role="button"
-                tabIndex={0}
-                onClick={() => openProfile(coach)}
-                onKeyDown={e => {
-                  if (e.key !== 'Enter' && e.key !== ' ') return
-                  e.preventDefault()
-                  openProfile(coach)
-                }}
-                className={`relative rounded-[26px] overflow-hidden transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-amber-500/15 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/60 ${
-                  isCurrent
-                    ? 'border border-emerald-500/55 ring-2 ring-emerald-500/20 bg-gradient-to-b from-emerald-500/[0.10] via-[var(--surface)] to-[var(--surface)]'
-                    : hasPendingHere
-                    ? 'border border-amber-500/55 ring-2 ring-amber-500/20 bg-gradient-to-b from-amber-500/[0.10] via-[var(--surface)] to-[var(--surface)]'
-                    : 'border border-[var(--sep)] bg-gradient-to-b from-[var(--surface-2)] via-[var(--surface)] to-[var(--surface)] hover:border-amber-500/35'
-                }`}
-              >
-                <div className="pointer-events-none absolute -top-10 end-4 w-36 h-36 rounded-full bg-amber-500/[0.10] blur-3xl" />
-                <div className="pointer-events-none absolute -bottom-10 start-2 w-40 h-28 rounded-full bg-orange-500/[0.08] blur-3xl" />
-
-                {/* Cover — full-bleed, dissolving into the card body */}
-                <div className="relative h-48">
-                  {(coach.cardPhotoUrl || coach.photoUrl) ? (
-                    <img
-                      src={coach.cardPhotoUrl || coach.photoUrl}
-                      alt={coach.name}
-                      className="absolute inset-0 w-full h-full object-cover object-[center_18%] transition-transform duration-700 hover:scale-[1.06]"
-                      style={PHOTO_FADE}
-                      loading="lazy"
-                    />
-                  ) : coach.avatarId ? (
-                    <div
-                      className="absolute inset-0 bg-gradient-to-br from-amber-600 via-orange-700 to-stone-900 flex items-center justify-center"
-                      style={PHOTO_FADE}
-                    >
-                      <CharacterAvatar id={coach.avatarId} size={70} ring={false} />
-                    </div>
-                  ) : (
-                    <div
-                      className="absolute inset-0 bg-gradient-to-br from-amber-600 via-orange-700 to-stone-900 flex items-center justify-center text-white/20"
-                      style={PHOTO_FADE}
-                    >
-                      <Icon name="personCircle" size={70} />
-                    </div>
-                  )}
-                  <div
-                    className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent"
-                    style={PHOTO_FADE}
-                  />
-
-                  {isCurrent ? (
-                    <span className="absolute top-3 start-3 text-[9px] font-black px-2 py-1 rounded-full bg-emerald-600/85 text-white shadow-md backdrop-blur-md border border-white/15 inline-flex items-center gap-1">
-                      <Icon name="checkCircle" size={9} />
-                      {t("Your coach")}
-                    </span>
-                  ) : hasPendingHere ? (
-                    <span className="absolute top-3 start-3 text-[9px] font-black px-2 py-1 rounded-full bg-amber-500/90 text-stone-950 shadow-md backdrop-blur-md inline-flex items-center gap-1">
-                      <span>⏳</span>
-                      {t("Pending")}
-                    </span>
-                  ) : (
-                    <span className="absolute top-3 start-3 text-[9px] font-black px-2 py-1 rounded-full bg-amber-500/90 text-stone-950 shadow-md backdrop-blur-md inline-flex items-center gap-1">
-                      <Icon name="shield" size={9} />
-                      {t("Certified")}
-                    </span>
-                  )}
-
-                  <div className="absolute bottom-3 inset-x-3.5 text-white min-w-0">
-                    <div className="flex items-center gap-1.5 min-w-0">
-                      <span className="text-[15px] font-black truncate drop-shadow-sm">{coach.name}</span>
-                      <span className="w-4 h-4 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[9px] font-black shadow-xs shrink-0">
-                        ✓
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-1 text-[10px] font-bold text-amber-200/95 min-w-0 mt-0.5">
-                      <Icon name="dumbbell" size={9} className="shrink-0" />
-                      <span className="truncate">{coach.specialty}</span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Body */}
-                <div className="px-3.5 pt-1 pb-3">
-                  <p className="text-[11px] text-[var(--label-2)] leading-relaxed line-clamp-2 m-0">
-                    {coach.bio}
-                  </p>
-
-                  <div className="mt-2.5 flex items-stretch gap-2">
-                    {/* Price tile — the card's hero number */}
-                    <div
-                      className="relative flex-1 min-w-0 overflow-hidden rounded-2xl border border-amber-500/30 bg-gradient-to-br from-amber-500/[0.18] via-orange-500/[0.09] to-transparent px-3 py-2"
-                      title={isFa ? `${formatToman(price)} تومان در ماه` : `${formatToman(price)} Toman / month`}
-                    >
-                      <span className="pointer-events-none absolute inset-x-3 top-0 h-px bg-gradient-to-r from-transparent via-white/70 to-transparent" />
-                      <span className="pointer-events-none absolute -top-6 -end-4 w-16 h-16 rounded-full bg-amber-500/25 blur-xl" />
-                      <span className="pointer-events-none absolute -end-1 bottom-0 text-amber-600/[0.09] dark:text-amber-400/[0.12] rotate-[-12deg]">
-                        <Icon name="tag" size={44} />
-                      </span>
-
-                      <div className="relative flex items-center justify-between gap-2 leading-none">
-                        <span className="text-[8.5px] font-bold text-[var(--label-3)]">
-                          {t("Monthly")}
-                        </span>
-                      </div>
-                      <div className="relative flex items-baseline gap-1 mt-1 min-w-0">
-                        <span className="text-[16px] font-black text-[var(--label)] tabular-nums leading-none truncate">
-                          {formatToman(price)}
-                        </span>
-                        <span className="text-[8px] font-bold text-[var(--label-3)] shrink-0">
-                          {t("Toman / mo")}
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Remote & Virtual Trainees tile */}
-                    <div className="relative shrink-0 w-[84px] overflow-hidden rounded-2xl border border-[var(--sep)] bg-gradient-to-b from-[var(--surface-2)] to-[var(--surface)] px-2 py-2 flex flex-col justify-between">
-                      <span className="pointer-events-none absolute inset-x-2 top-0 h-px bg-gradient-to-r from-transparent via-white/60 to-transparent" />
-                      <div className="text-[8px] font-bold text-amber-600 dark:text-amber-400 leading-none text-center truncate">
-                        {t("Online Trainees")}
-                      </div>
-                      <div className="flex items-center justify-center gap-1 mt-1 leading-none">
-                        <Icon name="sparkles" size={11} className="text-amber-500 dark:text-amber-300 shrink-0" />
-                        <span className="text-[13.5px] font-black text-[var(--label)] tabular-nums leading-none">
-                          +{toPersianDigits(coach.onlineTrainees || (coach.activeTrainees ? coach.activeTrainees * 10 + 25 : 185))}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-
-                  
-                </div>
-              </div>
-            )
-          })
+          filteredCoaches.map(coach => (
+            <CoachCatalogCard
+              key={coach.id}
+              coach={coach}
+              isCurrent={currentCoachId === coach.id}
+              hasPendingHere={Boolean(myRequest && myRequest.status === 'pending' && myRequest.coachId === coach.id)}
+              isFa={isFa}
+              onOpen={openProfile}
+            />
+          ))
         )}
       </div>
 

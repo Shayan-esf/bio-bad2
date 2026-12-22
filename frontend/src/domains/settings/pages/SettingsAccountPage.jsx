@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useRef, useSyncExternalStore } from 'react'
-import Icon from '@shared/ui/Icon.jsx'
 import { Section, Row, Button, TextField } from '@shared/ui/controls.jsx'
 import { t } from '@shared/lib/i18n/i18n.js'
 import { DEMO, REPO } from '@app/lib/demo.js'
@@ -11,9 +10,10 @@ import { api, webauthnOK, passkeyRegister, passkeyError } from '@shared/api/api.
 import { ServerSyncSection, KeptChangesRows, passkeySignIn, showsConnection, showsLocalLine } from '@domains/sync/index.js'
 import { PasswordRow, openPasswordSignIn, openPasswordRegister, PasskeysRow, DeviceLinkRow, openDeviceLinkRedeem } from '@domains/auth/index.js'
 import { isLocalhost, loginAsLocalAdmin } from '@app/lib/dev-auth.js'
-import { profileOf, withProfileUpdated } from '@shared/lib/profile/profile-model.js'
+import { DEFAULT_AVATAR_ID, profileOf, withProfileUpdated } from '@shared/lib/profile/profile-model.js'
 import { syncProfileFields } from '@shared/lib/profile/profile-sync.js'
 import ProfileSettingsHub from '../components/ProfileSettingsHub.jsx'
+import SettingsIllustration, { SettingsIllustratedRow } from '../components/SettingsIllustration.jsx'
 import AccountInfoSheet from '../components/AccountInfoSheet.jsx'
 import { HealthConnectModalSheet } from '@domains/health/index.js'
 import { AvatarPickerSheet } from '@domains/companion/index.js'
@@ -37,7 +37,7 @@ export function MediaRow() {
   const sub = remote
     ? [usage, pending ? t('{0} waiting to upload', pending) : null].filter(Boolean).join(' · ') || undefined
     : t('Kept on this device only. Export with photos & videos keeps a copy.')
-  return <Row className="sp-root-row" icon="image" title={t('Photos & videos')} subtitle={sub}
+  return <Row className="sp-root-row" iconNode={<SettingsIllustration name="camera" />} title={t('Photos & videos')} subtitle={sub}
     onClick={remote ? () => syncMedia({ force: true, retryRejected: true }) : undefined} />
 }
 
@@ -45,7 +45,7 @@ export function AccountIdRow({ id }) {
   const toast = useUI(s => s.toast)
   if (!id) return null
   const copy = async () => { if (await copyText(id)) toast(t('Account ID copied')) }
-  return <Row className="sp-root-row" icon="personCircle" title={t('Account ID')} subtitle={<span className="acct-id">{id}</span>} onClick={copy} />
+  return <SettingsIllustratedRow illustration="account-id" accessory="none" title={t('Account ID')} subtitle={<span className="acct-id">{id}</span>} onClick={copy} />
 }
 
 export function PairSheet({ close }) {
@@ -131,7 +131,7 @@ export function SettingsAccountPage({
   const openAvatarPicker = () => {
     useUI.getState().openSheet(close => (
       <AvatarPickerSheet
-        selectedId={p.avatarId || 'gym_titan'}
+        selectedId={p.avatarId || DEFAULT_AVATAR_ID}
         currentPhoto={p.photoUrl}
         isFa={lang === 'fa'}
         onSelect={avatarId => {
@@ -148,7 +148,7 @@ export function SettingsAccountPage({
         }}
         close={close}
       />
-    ))
+    ), { kind: 'viewer' })
   }
 
   const registerHere = () => useUI.getState().openSheet(close => (
@@ -166,23 +166,23 @@ export function SettingsAccountPage({
     />
 
     {user && isCoachUser(user, S) && <Section title={lang === 'fa' ? 'پنل مربی' : 'Coach panel'}>
-      <Row icon="dumbbell" title={lang === 'fa' ? 'مدیریت هنرجویان' : 'Manage trainees'}
+      <SettingsIllustratedRow illustration="whistle" title={lang === 'fa' ? 'مدیریت هنرجویان' : 'Manage trainees'}
         subtitle={lang === 'fa' ? 'برنامه‌ها، پیگیری‌ها و درخواست‌های هنرجویان' : 'Plans, check-ins and trainee requests'}
-        accessory="chevron" className="sp-root-row" onClick={() => nav('/coach/trainees')} />
+        onClick={() => nav('/coach/trainees')} />
     </Section>}
 
     {user && !DEMO && <ServerSyncSection>
       {MOBILE && <>
-        {user.admin && <Row icon="crown" title={t('Admin dashboard')} accessory="chevron" className="sp-root-row" onClick={() => nav('/admin')} />}
+        {user.admin && <SettingsIllustratedRow illustration="admin" title={t('Admin dashboard')} onClick={() => nav('/admin')} />}
         <AccountIdRow id={user.id} />
-        <Row className="sp-root-row" icon="signOut" title={t('Disconnect')} danger onClick={disconnect} />
+        <SettingsIllustratedRow illustration="sign-out" accessory="none" title={t('Disconnect')} danger onClick={disconnect} />
       </>}
     </ServerSyncSection>}
 
     {!(MOBILE && user) && <Section title={MOBILE ? t('Your data') : DEMO ? t('Demo') : t('Account')}>
       {MOBILE ? <>
         <Row className="sp-root-row" icon="lock" title={t('All data stays on this phone')} subtitle={t('No account, no cloud. Back it up anytime in Data & backup.')} />
-        <Row icon="cloud" title={t('Connect to my server')} subtitle={t('Sync this device to your own self-hosted openGym instead.')} accessory="chevron" className="sp-root-row"
+        <SettingsIllustratedRow illustration="cloud-sync" title={t('Connect to my server')} subtitle={t('Sync this device to your own self-hosted openGym instead.')}
           onClick={connectServer} />
         <KeptChangesRows />
       </> : DEMO ? <>
@@ -192,14 +192,14 @@ export function SettingsAccountPage({
         <Row icon="rocket" title={t('Self-host openGym')} subtitle={t('Passkey sign-in, sync across your devices, your own data.')} accessory="chevron" className="sp-root-row"
           onClick={() => window.open(REPO, '_blank', 'noopener')} />
       </> : user ? <>
-        {user.admin && <Row icon="crown" title={t('Admin dashboard')} accessory="chevron" className="sp-root-row" onClick={() => nav('/admin')} />}
-        <PasskeysRow state={passkeys.st} changed={credsChanged} />
-        <DeviceLinkRow state={passkeys.st} />
-        <Row icon="qr" title={t('Pair the mobile app')} subtitle={t('Connect the openGym app on your phone to this account.')} accessory="chevron" className="sp-root-row"
+        {user.admin && <SettingsIllustratedRow illustration="admin" title={t('Admin dashboard')} onClick={() => nav('/admin')} />}
+        <PasskeysRow state={passkeys.st} changed={credsChanged} iconNode={<SettingsIllustration name="fingerprint" />} />
+        <DeviceLinkRow state={passkeys.st} iconNode={<SettingsIllustration name="devices" />} />
+        <SettingsIllustratedRow illustration="pair-app" title={t('Pair the mobile app')} subtitle={t('Connect the openGym app on your phone to this account.')}
           onClick={() => useUI.getState().openSheet(close => <PairSheet close={close} />)} />
-        {pwOn && <PasswordRow version={credsV} />}
-        <Row className="sp-root-row" icon="signOut" title={t('Sign out')} danger onClick={signOutHere} />
-        <Row className="sp-root-row" icon="shield" title={t('Sign out everywhere')} subtitle={t('Ends this profile’s sessions on all your devices.')} danger onClick={signOutEverywhere} />
+        {pwOn && <PasswordRow version={credsV} iconNode={<SettingsIllustration name="password" />} />}
+        <SettingsIllustratedRow illustration="sign-out" accessory="none" title={t('Sign out')} danger onClick={signOutHere} />
+        <SettingsIllustratedRow illustration="sign-out-all" accessory="none" title={t('Sign out everywhere')} subtitle={t('Ends this profile’s sessions on all your devices.')} danger onClick={signOutEverywhere} />
         <AccountIdRow id={user.id} />
       </> : <>
         {isLocalhost() && (

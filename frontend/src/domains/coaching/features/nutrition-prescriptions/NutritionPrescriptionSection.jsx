@@ -25,6 +25,7 @@ import CoachCustomFoodModal from './components/CoachCustomFoodModal.jsx'
 import CopyDayPlanModal from './components/CopyDayPlanModal.jsx'
 import CoachSupplementStudio from '../supplements/CoachSupplementStudio.jsx'
 import usePrescriptionPlan from './hooks/usePrescriptionPlan.js'
+import PrescriptionSecondaryModals from './PrescriptionSecondaryModals.jsx'
 import {
   ACTIVITY_LEVELS,
   CALORIE_GOALS,
@@ -585,108 +586,61 @@ export default function NutritionPrescriptionSection({
         onAddFood={handleAddFoodToMeal}
       />
 
-      {/* 5. Custom Food Item Modal */}
-      <CoachCustomFoodModal
-        isOpen={isCustomFoodModalOpen}
-        onClose={() => setIsCustomFoodModalOpen(false)}
-        dietaryRestrictions={dietaryRestrictions}
-        customFoodIcon={customFoodIcon}
-        setCustomFoodIcon={setCustomFoodIcon}
-        customFoodName={customFoodName}
-        setCustomFoodName={setCustomFoodName}
-        customFoodAmount={customFoodAmount}
-        setCustomFoodAmount={setCustomFoodAmount}
-        customFoodKcal={customFoodKcal}
-        setCustomFoodKcal={setCustomFoodKcal}
-        customFoodProtein={customFoodProtein}
-        setCustomFoodProtein={setCustomFoodProtein}
-        customFoodCarbs={customFoodCarbs}
-        setCustomFoodCarbs={setCustomFoodCarbs}
-        customFoodFat={customFoodFat}
-        setCustomFoodFat={setCustomFoodFat}
-        customFoodPrepNote={customFoodPrepNote}
-        setCustomFoodPrepNote={setCustomFoodPrepNote}
-        saveToCoachLibrary={saveToCoachLibrary}
-        setSaveToCoachLibrary={setSaveToCoachLibrary}
-        onAddCustomFood={handleAddCustomFood}
-      />
-
-      {/* 6. Copy Day Modal */}
-      <CopyDayPlanModal
-        isOpen={isCopyDayModalOpen}
-        onClose={() => setIsCopyDayModalOpen(false)}
-        activeDayIdx={activeDayIdx}
-        copyTargetDays={copyTargetDays}
-        setCopyTargetDays={setCopyTargetDays}
-        onExecuteCopyDay={() => {
-          if (!copyTargetDays.length) return
-          handleExecuteCopyDay()
-          setIsCopyDayModalOpen(false)
+      <PrescriptionSecondaryModals
+        customFoodProps={{
+          isOpen: isCustomFoodModalOpen, onClose: () => setIsCustomFoodModalOpen(false),
+          dietaryRestrictions, customFoodIcon, setCustomFoodIcon, customFoodName, setCustomFoodName,
+          customFoodAmount, setCustomFoodAmount, customFoodKcal, setCustomFoodKcal,
+          customFoodProtein, setCustomFoodProtein, customFoodCarbs, setCustomFoodCarbs,
+          customFoodFat, setCustomFoodFat, customFoodPrepNote, setCustomFoodPrepNote,
+          saveToCoachLibrary, setSaveToCoachLibrary, onAddCustomFood: handleAddCustomFood,
         }}
-      />
-
-      {/* 7. Sports Diet Presets Modal */}
-      <SportsDietPresetsModal
-        isOpen={isPresetsModalOpen}
-        onClose={() => setIsPresetsModalOpen(false)}
-        onApplyPreset={handleApplySportsPreset}
-        coachName={selectedTrainee?.coachName || 'مربی فیتنس'}
-      />
-
-      {/* 7b. Coach Diet Bank Modal (الگوهای ذخیره‌شدهٔ خود مربی) */}
-      <CoachDietBankPickerModal
-        isOpen={isDietBankModalOpen}
-        onClose={() => setIsDietBankModalOpen(false)}
-        records={bank.dietBankRecords}
-        currentPlanTitle={planTitle.trim()}
-        onApplyRecord={bank.handleApplyDietBankRecord}
-        onSaveCurrentPlan={bank.handleSavePlanToDietBank}
-      />
-
-      {/* 8. Smart Food Macro Substitutes Modal */}
-      <FoodSubstitutesModal
-        isOpen={isSubstitutesModalOpen}
-        onClose={() => setIsSubstitutesModalOpen(false)}
-        sourceFood={substituteTargetItem}
-        onApplySubstitute={handleApplySubstitute}
-        onAppendNote={handleAppendNoteToFood}
-      />
-
-      {/* 9. Smart Auto-Balance Meal Modal */}
-      <AutoBalanceMealModal
-        isOpen={isAutoBalanceModalOpen}
-        onClose={() => setIsAutoBalanceModalOpen(false)}
-        initialTargetProtein={Math.round((Number(proteinInput) || 0) / 4)}
-        initialTargetKcal={Math.round((Number(caloriesInput) || 0) / 4)}
-        mealTitle={MEAL_CATEGORIES.find(m => m.key === autoBalanceTargetMealKey)?.label || 'وعده'}
-        onAddItems={handleAddAutoBalancedItems}
-      />
-
-      {/* 10. Smart Copy Meal Modal */}
-      <CopyMealModal
-        isOpen={isCopyMealModalOpen}
-        onClose={() => setIsCopyMealModalOpen(false)}
-        sourceMealKey={copyMealSourceKey}
-        sourceMealLabel={MEAL_CATEGORIES.find(m => m.key === copyMealSourceKey)?.label || 'این وعده'}
-        sourceDayIdx={activeDayIdx}
-        onCopyMeal={handleExecuteCopyMeal}
-      />
-
-      {/* 11. Coach Custom Recipe Modal */}
-      <CoachCustomRecipeModal
-        isOpen={isCustomRecipeModalOpen}
-        onClose={() => setIsCustomRecipeModalOpen(false)}
-        onSave={handleSaveCustomRecipe}
-      />
-
-      {/* 12. Coach Recipe Picker Modal */}
-      <CoachRecipePickerModal
-        isOpen={isRecipePickerModalOpen}
-        onClose={() => setIsRecipePickerModalOpen(false)}
-        onSelectRecipe={handleAddRecipeToMeal}
-        coachRecipes={coachCustomRecipes}
-        targetMealKey={recipePickerTargetMealKey}
-        onCreateNewRecipe={() => setIsCustomRecipeModalOpen(true)}
+        copyDayProps={{
+          isOpen: isCopyDayModalOpen, onClose: () => setIsCopyDayModalOpen(false),
+          activeDayIdx, copyTargetDays, setCopyTargetDays,
+          onExecuteCopyDay: () => {
+            if (!copyTargetDays.length) return
+            handleExecuteCopyDay()
+            setIsCopyDayModalOpen(false)
+          },
+        }}
+        presetsProps={{
+          isOpen: isPresetsModalOpen, onClose: () => setIsPresetsModalOpen(false),
+          onApplyPreset: handleApplySportsPreset, coachName: selectedTrainee?.coachName || 'مربی فیتنس',
+        }}
+        dietBankProps={{
+          isOpen: isDietBankModalOpen, onClose: () => setIsDietBankModalOpen(false),
+          records: bank.dietBankRecords, currentPlanTitle: planTitle.trim(),
+          onApplyRecord: bank.handleApplyDietBankRecord, onSaveCurrentPlan: bank.handleSavePlanToDietBank,
+        }}
+        substitutesProps={{
+          isOpen: isSubstitutesModalOpen, onClose: () => setIsSubstitutesModalOpen(false),
+          sourceFood: substituteTargetItem, onApplySubstitute: handleApplySubstitute,
+          onAppendNote: handleAppendNoteToFood,
+        }}
+        autoBalanceProps={{
+          isOpen: isAutoBalanceModalOpen, onClose: () => setIsAutoBalanceModalOpen(false),
+          initialTargetProtein: Math.round((Number(proteinInput) || 0) / 4),
+          initialTargetKcal: Math.round((Number(caloriesInput) || 0) / 4),
+          mealTitle: MEAL_CATEGORIES.find(m => m.key === autoBalanceTargetMealKey)?.label || 'وعده',
+          onAddItems: handleAddAutoBalancedItems,
+        }}
+        copyMealProps={{
+          isOpen: isCopyMealModalOpen, onClose: () => setIsCopyMealModalOpen(false),
+          sourceMealKey: copyMealSourceKey,
+          sourceMealLabel: MEAL_CATEGORIES.find(m => m.key === copyMealSourceKey)?.label || 'این وعده',
+          sourceDayIdx: activeDayIdx, onCopyMeal: handleExecuteCopyMeal,
+        }}
+        customRecipeProps={{
+          isOpen: isCustomRecipeModalOpen, onClose: () => setIsCustomRecipeModalOpen(false),
+          onSave: handleSaveCustomRecipe,
+        }}
+        recipePickerProps={{
+          isOpen: isRecipePickerModalOpen, onClose: () => setIsRecipePickerModalOpen(false),
+          onSelectRecipe: handleAddRecipeToMeal, coachRecipes: coachCustomRecipes,
+          targetMealKey: recipePickerTargetMealKey,
+          onCreateNewRecipe: () => setIsCustomRecipeModalOpen(true),
+        }}
       />
     </div>
   )

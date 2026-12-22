@@ -2,7 +2,7 @@
 // Two-way synchronization between useStore, useCompanionStore, S.goals, S.nutrition, and Onboarding
 
 export { profileOf, withProfileUpdated, calculateBMI, calculateBMR, calculateIdealWeightRange, FITNESS_GOALS } from './profile-model.js'
-import { profileOf, withProfileUpdated, calculateBMI, calculateBMR, calculateIdealWeightRange, FITNESS_GOALS } from './profile-model.js'
+import { DEFAULT_AVATAR_ID, profileOf, withProfileUpdated, calculateBMI, calculateBMR, calculateIdealWeightRange, FITNESS_GOALS } from './profile-model.js'
 import { useCompanionStore } from '@domains/companion/store/companion-store.js'
 import { useStore } from '@store/core/useStore.js'
 import { applyWorkoutLocationEquipment } from './location-equipment.js'
@@ -120,7 +120,7 @@ export function getMergedProfile(S, user = null) {
   return {
     // 0. Base Identity & Extras from State Profile
     ...p,
-    avatarId: p.avatarId || 'gym_titan',
+    avatarId: p.avatarId || DEFAULT_AVATAR_ID,
     photoUrl: p.photoUrl || '',
     fullName: p.fullName || (user?.name && user.name !== 'Guest' ? user.name : ''),
     phone: p.phone || '',
@@ -169,9 +169,18 @@ export function getMergedProfile(S, user = null) {
     hasInjuries: Boolean(p.hasInjuries || (cStore.injuries && cStore.injuries.length > 0)),
     inWorkoutCues: p.inWorkoutCues || { sound: true, vibrate: true, count: true },
 
-    // 6. Nutrition
+    // 6. Nutrition & Health Allergies
     dietaryStyle: p.dietaryStyle || cStore.dietPreference || 'regular',
     allergies: Array.isArray(p.allergies) && p.allergies.length ? p.allergies : (Array.isArray(cStore.allergies) ? cStore.allergies : []),
+    foodAllergies: Array.isArray(p.foodAllergies) ? p.foodAllergies : [],
+    foodAllergiesOther: p.foodAllergiesOther || '',
+    foodAllergySeverity: p.foodAllergySeverity && typeof p.foodAllergySeverity === 'object' ? p.foodAllergySeverity : {},
+    drugAllergies: Array.isArray(p.drugAllergies) ? p.drugAllergies : [],
+    drugAllergiesOther: p.drugAllergiesOther || '',
+    medicalConditions: Array.isArray(p.medicalConditions) ? p.medicalConditions : [],
+    medicalConditionsOther: p.medicalConditionsOther || '',
+    medications: Array.isArray(p.medications) ? p.medications : [],
+    medicationsOther: p.medicationsOther || '',
     dailyMeals: cStore.dailyMeals || p.mealFrequency || '3',
     fastingHours: p.fastingHours || 14,
     cookingPreference: p.cookingPreference || 'moderate',
@@ -281,6 +290,15 @@ export function syncProfileFields(rawUpdates = {}, updateFn = null) {
         ...(updates.injuries ? { injuryZones: updates.injuries, hasInjuries: updates.injuries.length > 0 } : {}),
         ...(updates.dietaryStyle ? { dietaryStyle: updates.dietaryStyle } : {}),
         ...(updates.allergies ? { allergies: updates.allergies } : {}),
+        ...(updates.medicalConditions !== undefined ? { medicalConditions: updates.medicalConditions } : {}),
+        ...(updates.medicalConditionsOther !== undefined ? { medicalConditionsOther: updates.medicalConditionsOther } : {}),
+        ...(updates.medications !== undefined ? { medications: updates.medications } : {}),
+        ...(updates.medicationsOther !== undefined ? { medicationsOther: updates.medicationsOther } : {}),
+        ...(updates.foodAllergies !== undefined ? { foodAllergies: updates.foodAllergies } : {}),
+        ...(updates.foodAllergiesOther !== undefined ? { foodAllergiesOther: updates.foodAllergiesOther } : {}),
+        ...(updates.foodAllergySeverity !== undefined ? { foodAllergySeverity: updates.foodAllergySeverity } : {}),
+        ...(updates.drugAllergies !== undefined ? { drugAllergies: updates.drugAllergies } : {}),
+        ...(updates.drugAllergiesOther !== undefined ? { drugAllergiesOther: updates.drugAllergiesOther } : {}),
         ...(updates.dailyMeals ? { mealFrequency: String(updates.dailyMeals) } : {}),
         ...(updates.fastingHours ? { fastingHours: Number(updates.fastingHours) } : {}),
         ...(updates.cookingPreference ? { cookingPreference: updates.cookingPreference } : {}),

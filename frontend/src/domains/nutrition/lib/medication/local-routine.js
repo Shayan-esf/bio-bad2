@@ -6,7 +6,7 @@
  * This module is the guest's store: synchronous, tolerant of a blocked/full localStorage
  * and of rows written by an older build.
  */
-import { validDays } from './schedule.js'
+import { normalizeTimes, validDays } from './schedule.js'
 import { cleanDose } from './dose.js'
 import { adjustInventory, cleanInventory, cleanNutrients } from './inventory.js'
 
@@ -44,6 +44,7 @@ const cleanRow = row => {
   const dose = cleanDose(row.dose)
   const inventory = cleanInventory(row.inventory)
   const nutrients = cleanNutrients(row.nutrients)
+  const times = normalizeTimes(row.times, row.time)
   return {
     id: row.id,
     name: row.name,
@@ -51,7 +52,9 @@ const cleanRow = row => {
     ...(dose ? { dose } : {}),
     ...(inventory ? { inventory } : {}),
     ...(nutrients ? { nutrients } : {}),
-    time: typeof row.time === 'string' ? row.time : null,
+    ...(row.course ? { course: row.course } : {}),
+    time: times[0] || null,
+    ...(times.length > 0 ? { times } : {}),
     days: validDays(row.days),
     tz: typeof row.tz === 'string' ? row.tz : 'UTC',
     active: row.active !== false,

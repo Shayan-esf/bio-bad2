@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { api } from '@shared/api/api.js'
+import { confirmSheet } from '@app/sheets.jsx'
 
 const MAX_FILE_BYTES = 300 * 1024 * 1024
 
@@ -32,13 +33,7 @@ export default function UserDataBackupSection({ user }) {
     } finally { setPhase('') }
   }
 
-  const submitImport = async mode => {
-    if (!file || phase) return
-    if (file.size > MAX_FILE_BYTES) {
-      setMessage({ error: true, text: 'حجم فایل باید حداکثر ۳۰۰ مگابایت باشد.' })
-      return
-    }
-    if (mode === 'restore' && !window.confirm(`اطلاعات پشتیبان روی حساب «${user.name}» بازیابی شود؟ اطلاعات ورود و نقش حساب تغییر نمی‌کند.`)) return
+  const executeImport = async mode => {
     setPhase(mode)
     setMessage(null)
     try {
@@ -68,6 +63,25 @@ export default function UserDataBackupSection({ user }) {
         : error.message || 'بازیابی اطلاعات کاربر انجام نشد.'
       setMessage({ error: true, text })
     } finally { setPhase('') }
+  }
+
+  const submitImport = async mode => {
+    if (!file || phase) return
+    if (file.size > MAX_FILE_BYTES) {
+      setMessage({ error: true, text: 'حجم فایل باید حداکثر ۳۰۰ مگابایت باشد.' })
+      return
+    }
+    if (mode === 'restore') {
+      confirmSheet({
+        title: 'بازیابی اطلاعات کاربر',
+        body: `اطلاعات پشتیبان روی حساب «${user.name}» بازیابی شود؟ اطلاعات ورود و نقش حساب تغییر نمی‌کند.`,
+        confirmText: 'بازیابی',
+        danger: true,
+        onConfirm: () => executeImport('restore'),
+      })
+      return
+    }
+    await executeImport(mode)
   }
 
   return (

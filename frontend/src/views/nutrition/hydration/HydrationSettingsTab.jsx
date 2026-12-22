@@ -72,16 +72,9 @@ export function HydrationSettingsTab({ S, update, toast, isFa }) {
       <section className="card blue p-4" data-tone="blue">
         <div className="mb-3 flex items-center gap-2.5">
           <CardIcon name="slider" tone="blue" size="sm" />
-          <div>
-            <h3 className="m-0 text-sm font-black text-(--label)">
-              {t("Daily Target Method")}
-            </h3>
-            <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">
-              {isFa
-                ? 'هوشمند یا عدد ثابت دستی'
-                : 'Physiological smart formula or fixed manual target'}
-            </p>
-          </div>
+          <h3 className="m-0 text-[18px] font-extrabold text-(--label)">
+            {t("Daily Target Method")}
+          </h3>
         </div>
 
         <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-(--surface-2) p-1">
@@ -182,14 +175,9 @@ export function HydrationSettingsTab({ S, update, toast, isFa }) {
           <section className="card blue p-4" data-tone="blue">
             <div className="mb-3 flex items-center gap-2.5">
               <CardIcon name="bolt" tone="blue" size="sm" />
-              <div>
-                <h3 className="m-0 text-sm font-black text-(--label)">
-                  {t("Smart Modifiers")}
-                </h3>
-                <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">
-                  {t("Automatic hydration bonuses")}
-                </p>
-              </div>
+              <h3 className="m-0 text-[18px] font-extrabold text-(--label)">
+                {t("Smart Modifiers")}
+              </h3>
             </div>
 
             <div className="flex flex-col gap-2.5">
@@ -316,14 +304,9 @@ export function HydrationSettingsTab({ S, update, toast, isFa }) {
       <section className="card blue p-4" data-tone="blue">
         <div className="mb-3 flex items-center gap-2.5">
           <CardIcon name="cup" tone="blue" size="sm" />
-          <div>
-            <h3 className="m-0 text-sm font-black text-(--label)">
-              {t("Custom Cup & Smart Reminder")}
-            </h3>
-            <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">
-              {t("Customize your 1-tap glass size and reminders")}
-            </p>
-          </div>
+          <h3 className="m-0 text-[18px] font-extrabold text-(--label)">
+            {t("Custom Cup & Smart Reminder")}
+          </h3>
         </div>
 
         <div className="mb-4">

@@ -107,8 +107,10 @@ describe('Measurements View UI & Anatomical Zones', () => {
     expect(canvasCard).not.toBeNull()
 
     // View toggles (front / back)
-    const toggleBtns = host.querySelectorAll('.measure-toggle-btn')
-    expect(toggleBtns.length).toBeGreaterThanOrEqual(4)
+    const toggleBtns = canvasCard.querySelectorAll('.measure-toggle-btn')
+    expect(toggleBtns).toHaveLength(2)
+    act(() => { toggleBtns[1].click() })
+    expect(toggleBtns[1].getAttribute('aria-pressed')).toBe('true')
 
     // Quick entry stepper and save button
     const stepBtns = host.querySelectorAll('.measure-step-btn')
@@ -153,7 +155,7 @@ describe('Measurements View UI & Anatomical Zones', () => {
     const host = render()
 
     // Switch to fields tab
-    const fieldsTab = [...host.querySelectorAll('button')].find(b => b.textContent?.includes('نمای فیلدی') || b.textContent?.includes('All Fields'))
+    const fieldsTab = host.querySelector('#measure-tab-fields')
     expect(fieldsTab).toBeDefined()
     act(() => {
       fieldsTab.click()
@@ -175,20 +177,35 @@ describe('Measurements View UI & Anatomical Zones', () => {
     expect(chestElem).toBeDefined()
   })
 
-  it('toggles metric and imperial units in the store', () => {
+  it('switches views and moves tab focus with the arrow keys', () => {
     const host = render()
-    const imperialBtn = [...host.querySelectorAll('button')].find(b => b.textContent?.trim() === 'ایمپریال' || b.textContent?.trim() === 'Imperial')
-    expect(imperialBtn).toBeDefined()
+    const mapTab = host.querySelector('#measure-tab-visual')
+    const fieldsTab = host.querySelector('#measure-tab-fields')
+    const panel = host.querySelector('#measurement-view')
+
+    mapTab.focus()
+    act(() => {
+      mapTab.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }))
+    })
+    expect(document.activeElement).toBe(fieldsTab)
+    expect(fieldsTab.getAttribute('aria-selected')).toBe('true')
+    expect(panel.getAttribute('aria-labelledby')).toBe(fieldsTab.id)
+  })
+
+  it('changes measurement units in the store', () => {
+    const host = render()
+    const select = host.querySelector('.measure-unit-select')
+    expect(select.value).toBe('kg')
 
     act(() => {
-      imperialBtn.click()
+      select.value = 'lb'
+      select.dispatchEvent(new Event('change', { bubbles: true }))
     })
     expect(mocks.S.unit).toBe('lb')
 
-    const metricBtn = [...host.querySelectorAll('button')].find(b => b.textContent?.trim() === 'متریک' || b.textContent?.trim() === 'Metric')
-    expect(metricBtn).toBeDefined()
     act(() => {
-      metricBtn.click()
+      select.value = 'kg'
+      select.dispatchEvent(new Event('change', { bubbles: true }))
     })
     expect(mocks.S.unit).toBe('kg')
   })

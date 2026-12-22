@@ -225,3 +225,44 @@ export function generatePersianCoachingFeedback(summary) {
 
   return parts.join(' ');
 }
+
+/**
+ * Summarize camera-vs-user rep correction deltas (privacy-safe numeric flywheel).
+ */
+export function computeRepCorrectionStats(setLogs = []) {
+  const byRule = {};
+  let totalSets = 0;
+  let correctedSets = 0;
+  let totalAbsError = 0;
+  for (const log of Array.isArray(setLogs) ? setLogs : []) {
+    const cam = Number(log?.completedReps);
+    const user = Number(log?.correctedReps);
+    if (!Number.isFinite(cam) || !Number.isFinite(user)) continue;
+    totalSets++;
+    const delta = user - cam;
+    const absErr = Math.abs(delta);
+    totalAbsError += absErr;
+    if (delta !== 0) correctedSets++;
+    const ruleId = String(log?.ruleId || log?.exerciseId || 'unknown');
+    const bucket = (byRule[ruleId] ||= { ruleId, sets: 0, correctedSets: 0, totalAbsError: 0, sumDelta: 0 });
+    bucket.sets++;
+    if (delta !== 0) bucket.correctedSets++;
+    bucket.totalAbsError += absErr;
+    bucket.sumDelta += delta;
+  }
+  const perRule = Object.values(byRule)
+    .map(b => ({
+      ruleId: b.ruleId,
+      sets: b.sets,
+      correctedSets: b.correctedSets,
+      mae: Number((b.totalAbsError / Math.max(1, b.sets)).toFixed(2)),
+      meanBias: Number((b.sumDelta / Math.max(1, b.sets)).toFixed(2)),
+    }))
+    .sort((a, b) => b.mae - a.mae);
+  return {
+    totalSets,
+    correctedSets,
+    overallMae: totalSets > 0 ? Number((totalAbsError / totalSets).toFixed(2)) : 0,
+    perRule,
+  };
+}

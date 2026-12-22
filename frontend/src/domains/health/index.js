@@ -277,5 +277,18 @@ export {
   resetWomensData
 } from './platform/womens-api.js'
 
+export { default as RecoveryPeerNormsCard } from './features/sleep-details/RecoveryPeerNormsCard.jsx'
+
+export {
+  AGE_GROUPS,
+  resolveAgeGroup,
+  getSleepRecoveryNorms,
+  evaluateSleepDuration,
+  evaluateSleepEfficiency,
+  evaluateRestingHeartRate,
+  evaluateHrvRmssd,
+  buildRecoveryPeerSummary,
+} from './lib/recovery/sleep-recovery-norms.js'
+
 
 

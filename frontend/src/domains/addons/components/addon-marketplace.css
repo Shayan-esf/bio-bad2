@@ -1,0 +1,185 @@
+.addon-artwork {
+  display: inline-grid;
+  flex: 0 0 auto;
+  place-items: center;
+  inline-size: var(--art-size);
+  block-size: var(--art-size);
+  border-radius: calc(var(--art-size) * 0.28);
+  background: radial-gradient(
+    circle at 35% 18%,
+    color-mix(in srgb, var(--addon-color, #0284c7) 19%, var(--surface-card)),
+    color-mix(in srgb, var(--addon-color, #0284c7) 7%, var(--surface-card))
+  );
+  color: var(--addon-color, #0284c7);
+}
+
+.addon-artwork img {
+  display: block;
+  width: 88%;
+  height: 88%;
+  object-fit: contain;
+}
+
+.addon-market-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(72px, 120px);
+  grid-template-areas: "copy art";
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+  padding: 14px clamp(12px, 4vw, 22px);
+  border-radius: 24px;
+  background:
+    radial-gradient(ellipse at center, #1d63a0, transparent 72%),
+    linear-gradient(120deg, #0e1e39, #193d6a);
+  color: white;
+}
+
+.addon-summary-copy {
+  grid-area: copy;
+  min-width: 0;
+}
+
+.addon-summary-art {
+  grid-area: art;
+  justify-self: center;
+  inline-size: min(100%, var(--art-size));
+  block-size: auto;
+  aspect-ratio: 1;
+  border: 1px solid #ffffff23;
+  border-radius: 50%;
+  background: radial-gradient(circle, #5dbbfa34, #ffffff05);
+  color: #dbeeff;
+}
+
+.addon-summary-art img {
+  width: 100%;
+  height: 100%;
+}
+
+.addon-featured-card {
+  position: relative;
+  display: flex;
+  flex: 0 0 clamp(216px, 64vw, 244px);
+  flex-direction: column;
+  overflow: hidden;
+  scroll-snap-align: start;
+  border: 1px solid var(--sep);
+  border-radius: 22px;
+  background: var(--surface-card);
+  text-align: start;
+  cursor: pointer;
+}
+
+.addon-featured-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 112px;
+  background: radial-gradient(ellipse at 50% 36%,
+    color-mix(in srgb, var(--addon-color) 29%, var(--surface-card)),
+    color-mix(in srgb, var(--addon-color) 8%, var(--surface-card)));
+}
+
+.addon-featured-access {
+  position: absolute;
+  inset-block-start: 10px;
+  inset-inline-start: 10px;
+  background: var(--surface-card);
+}
+
+.addon-featured-art .addon-artwork {
+  background: none;
+}
+
+.addon-featured-art .addon-artwork img {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 6px 6px #17233a26);
+}
+
+.addon-featured-copy {
+  flex: 1;
+  padding: 12px 14px 0;
+}
+
+.addon-featured-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 42px;
+  margin-inline: 14px;
+  border-block-start: 1px solid var(--sep);
+  color: var(--label);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.addon-active-card {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 9px;
+  min-height: 59px;
+  padding: 8px 10px;
+  border: 1px solid var(--sep);
+  border-radius: 16px;
+  background: var(--surface-card);
+  text-align: start;
+  cursor: pointer;
+}
+
+.addon-market-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+.addon-market-card {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 12px;
+  border: 1px solid var(--sep);
+  border-radius: 20px;
+  background: var(--surface-card);
+  text-align: start;
+}
+
+.addon-market-card:hover,
+.addon-active-card:hover,
+.addon-featured-card:hover {
+  border-color: color-mix(in srgb, var(--addon-color) 38%, var(--sep));
+}
+
+.addon-market-card-body {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.addon-market-card-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  min-height: 44px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--sep);
+}
+
+@media (max-width: 360px) {
+  .addon-market-summary {
+    grid-template-columns: minmax(0, 1fr) 68px;
+  }
+}
+
+@media (min-width: 700px) {
+  .addon-market-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

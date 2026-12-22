@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { Link } from 'react-router-dom'
 import Icon from '@shared/ui/Icon.jsx'
+import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { fmtToman } from '../lib/format.js'
 import { useCartStore } from '../hooks/useCartStore.js'
@@ -25,7 +26,7 @@ export default function CartSheet({ onClose }) {
       <div className="flex items-center justify-between border-b border-[var(--border)] px-4 py-3.5">
         <div className="flex items-center gap-2">
           <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
-            <Icon name="shoppingBag" size={17} />
+            <IllustratedIcon name="shopCart" size={29} />
           </div>
           <div>
             <h2 className="text-[14px] font-black text-[var(--label)]">سبد خرید</h2>
@@ -49,7 +50,7 @@ export default function CartSheet({ onClose }) {
         {items.length === 0 ? (
           <div className="py-12 text-center">
             <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-3xl bg-[var(--surface-2)] text-[var(--label-3)]">
-              <Icon name="shoppingBag" size={32} />
+              <IllustratedIcon name="shopCart" size={54} />
             </div>
             <h3 className="text-[13px] font-black text-[var(--label)]">سبد خرید شما خالی است</h3>
             <p className="mt-1 text-[11px] text-[var(--label-3)]">
@@ -106,7 +107,7 @@ export default function CartSheet({ onClose }) {
                             <img src={item.image} alt="" className="h-full w-full object-cover" />
                           ) : (
                             <div className="flex h-full w-full items-center justify-center text-[var(--label-3)]">
-                              <Icon name="package" size={20} />
+                              <IllustratedIcon name="shopOrder" size={29} />
                             </div>
                           )}
                         </div>

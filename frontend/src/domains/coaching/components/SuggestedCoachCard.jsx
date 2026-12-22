@@ -4,86 +4,120 @@ import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { CharacterAvatar } from '@domains/companion/index.js'
 
-// One coach, chosen for this user, sitting directly above the search/filter bar. The whole card
-// is the button — it opens the same profile page the catalogue cards open. It carries a face,
-// a name and the match score: the catalogue below already sells price and capacity.
-export default function SuggestedCoachCard({ coach, matchPct = null, reasons = [], personalized = false, isFa = true, onOpen }) {
+/**
+ * Full-bleed hero spotlight card for the featured or top-matched coach.
+ */
+export default function SuggestedCoachCard({
+  coach,
+  matchPct = null,
+  reasons = [],
+  personalized = false,
+  featured = false,
+  isFa = true,
+  onOpen,
+}) {
   if (!coach) return null
 
   const reason = reasons[0]
   const cardPhoto = coach.cardPhotoUrl || coach.photoUrl
+  const specialtyChips = String(coach.specialty || '')
+    .split(/[،,]/)
+    .map(s => s.trim())
+    .filter(Boolean)
+    .slice(0, 2)
 
   return (
     <button
       type="button"
       onClick={() => onOpen?.(coach)}
-      className="group relative mb-3.5 w-full cursor-pointer overflow-hidden rounded-[26px] border border-amber-500/35 bg-[var(--surface)] text-start shadow-sm transition-all hover:border-amber-500/60 hover:shadow-lg hover:shadow-amber-500/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/60"
+      className="group relative mb-4 block w-full overflow-hidden rounded-[28px] border border-amber-500/35 bg-stone-950 text-start shadow-lg shadow-amber-500/10 transition-all duration-300 hover:-translate-y-0.5 hover:border-amber-400/60 hover:shadow-xl hover:shadow-amber-500/18 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/70"
     >
-      <span className="pointer-events-none absolute -top-10 -end-6 h-32 w-32 rounded-full bg-amber-500/[0.13] blur-3xl" />
+      <div className="relative h-60 sm:h-72 w-full overflow-hidden">
+        {cardPhoto ? (
+          <img
+            src={cardPhoto}
+            alt={coach.name}
+            className="absolute inset-0 h-full w-full object-cover object-[center_18%] transition-transform duration-700 group-hover:scale-[1.04]"
+            loading="eager"
+            decoding="async"
+          />
+        ) : coach.avatarId ? (
+          <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-amber-600 via-orange-700 to-stone-950">
+            <CharacterAvatar id={coach.avatarId} size={96} ring={false} />
+          </div>
+        ) : (
+          <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-amber-600 via-orange-700 to-stone-950 text-white/25">
+            <Icon name="personCircle" size={88} />
+          </div>
+        )}
 
-      <div className="relative flex min-h-[148px] items-stretch gap-3.5 sm:min-h-[196px] sm:gap-4">
-        <div className="relative w-[132px] shrink-0 self-stretch overflow-hidden bg-[var(--surface-2)] sm:w-[188px]">
-          {cardPhoto ? (
-            <img
-              src={cardPhoto}
-              alt={coach.name}
-              className="absolute inset-0 h-full w-full object-cover object-[center_22%] transition-transform duration-500 group-hover:scale-[1.06]"
-              loading="lazy"
-            />
-          ) : coach.avatarId ? (
-            <span className="absolute inset-0 flex items-center justify-center">
-              <CharacterAvatar id={coach.avatarId} size={72} ring={false} />
+        {/* Editorial gradient scrim for crisp text contrast */}
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-black/15" />
+
+        {/* Top spotlight bar */}
+        <div className="absolute inset-x-4 top-4 flex items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/30 bg-black/45 px-3 py-1.5 text-[11px] font-black text-amber-300 backdrop-blur-md">
+            <Icon name="sparkles" size={12} className="shrink-0" />
+            <span>
+              {featured
+                ? (isFa ? 'مربی ویژه بیوپاد' : 'Featured BioPad coach')
+                : personalized
+                ? t('Based on your profile')
+                : t('BioPad’s top pick')}
             </span>
-          ) : (
-            <span className="absolute inset-0 flex items-center justify-center text-[var(--label-3)]">
-              <Icon name="personCircle" size={42} />
+          </span>
+
+          {matchPct != null && (
+            <span className="inline-flex items-baseline gap-1 rounded-full border border-white/20 bg-black/45 px-3 py-1.5 text-white backdrop-blur-md tabular-nums">
+              <span className="text-sm font-black leading-none">
+                {isFa ? `${toPersianDigits(matchPct)}٪` : `${matchPct}%`}
+              </span>
+              <span className="text-[10px] font-bold text-white/80">
+                {t('match')}
+              </span>
             </span>
           )}
-          <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
-          <span className="pointer-events-none absolute inset-y-0 end-0 w-px bg-gradient-to-b from-transparent via-amber-500/45 to-transparent" />
         </div>
 
-        <div className="min-w-0 flex-1 py-3.5 pe-1 sm:py-5">
-          <div className="flex items-center gap-1 text-[10px] font-black text-amber-600 sm:text-[11px] dark:text-amber-300">
-            <Icon name="sparkles" size={11} className="shrink-0" />
-            <span className="truncate">
-              {personalized
-                ? (t("Based on your profile"))
-                : (t("BioPad’s top pick"))}
-            </span>
-          </div>
-
-          <div className="mt-1.5 flex items-center gap-1.5">
-            <span className="min-w-0 truncate text-[16px] font-black leading-tight text-[var(--label)] sm:text-[19px]">{coach.name}</span>
-            <span className="flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-white sm:h-5 sm:w-5">
-              <Icon name="check" size={10} />
-            </span>
-          </div>
-          <div className="mt-1 truncate text-[11.5px] font-bold text-[var(--label-2)] sm:text-[12.5px]">{coach.specialty}</div>
-
-          {reason && (
-            <div className="mt-2 line-clamp-2 text-[11px] font-bold leading-snug text-amber-800/90 sm:text-[11.5px] dark:text-amber-200/90">
-              {reason}
+        {/* Bottom hero content */}
+        <div className="absolute inset-x-4 bottom-4 sm:inset-x-5 sm:bottom-5 flex items-end justify-between gap-3">
+          <div className="min-w-0 flex-1 text-white">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="truncate text-[22px] sm:text-[26px] font-black leading-tight drop-shadow-sm">
+                {coach.name}
+              </span>
+              <span
+                className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-white shadow-sm"
+                aria-label={t('BioPad verified')}
+              >
+                <Icon name="check" size={11} />
+              </span>
             </div>
-          )}
-        </div>
 
-        <div className="flex shrink-0 flex-col items-center justify-center gap-1 pe-3.5 text-center sm:pe-4">
-          {matchPct != null ? (
-            <>
-              <span className="text-[24px] font-black leading-none tabular-nums text-[var(--label)] sm:text-[28px]">
-                {isFa ? toPersianDigits(matchPct) : matchPct}
-                <span className="text-[13px] sm:text-[15px]">٪</span>
-              </span>
-              <span className="text-[9.5px] font-bold leading-tight text-[var(--label-3)] sm:text-[10px]">
-                {t("match")}
-              </span>
-            </>
-          ) : (
-            <span className="text-[10px] font-black leading-tight text-amber-600 dark:text-amber-300">
-              {t("Our pick")}
-            </span>
-          )}
+            {specialtyChips.length > 0 && (
+              <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                {specialtyChips.map(chip => (
+                  <span
+                    key={chip}
+                    className="rounded-full border border-white/20 bg-white/12 px-2.5 py-0.5 text-[11px] font-bold text-white/95 backdrop-blur-xs"
+                  >
+                    {chip}
+                  </span>
+                ))}
+              </div>
+            )}
+
+            {reason && (
+              <p className="m-0 mt-2 line-clamp-1 text-[12px] font-medium text-white/80">
+                {reason}
+              </p>
+            )}
+          </div>
+
+          <span className="hidden sm:inline-flex shrink-0 items-center gap-1.5 rounded-2xl bg-amber-500 px-4 py-2.5 text-xs font-black text-stone-950 shadow-md shadow-amber-500/25 transition-colors group-hover:bg-amber-400">
+            <span>{isFa ? 'مشاهده پروفایل' : 'View profile'}</span>
+            <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} size={14} />
+          </span>
         </div>
       </div>
     </button>

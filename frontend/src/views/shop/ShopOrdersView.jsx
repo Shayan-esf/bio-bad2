@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import PageHeader from '@shared/ui/PageHeader.jsx'
 import Icon from '@shared/ui/Icon.jsx'
+import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
 import { useUI } from '@store/ui/useUI.js'
 import { confirmSheet } from '@app/sheets.jsx'
 import { toPersianDigits, formatJalaliNumeric } from '@shared/lib/i18n/persian-date.js'
@@ -14,6 +15,14 @@ import {
   canCancelOrder
 } from '@domains/shop/lib/order-status.js'
 import { InvoiceSheet } from '@domains/shop/index.js'
+
+const ORDER_STATUS_ARTWORK = {
+  awaiting_payment: 'billingCard',
+  receipt_submitted: 'billingReceipt',
+  processing: 'shopOrder',
+  confirmed: 'shieldCheck',
+  shipped: 'shopDelivery',
+}
 
 function StatusChip({ status }) {
   const meta = orderStatusMeta(status)
@@ -100,7 +109,7 @@ function OrderPaymentSection({ order, onUploadReceipt, onZoomImage, toast }) {
     return (
       <div className="rounded-2xl border border-blue-500/25 bg-blue-500/5 p-3 text-[10.5px] leading-relaxed text-blue-800 dark:text-blue-200">
         <div className="flex items-center gap-1.5 font-black text-blue-700 dark:text-blue-300">
-          <Icon name="package" size={13} />
+          <IllustratedIcon name="shopOrder" size={20} />
           <span>پرداخت تأیید شد — در حال پردازش و آماده‌سازی</span>
         </div>
         <p className="mt-1 text-[10px] text-[var(--label-2)]">
@@ -116,7 +125,7 @@ function OrderPaymentSection({ order, onUploadReceipt, onZoomImage, toast }) {
       <div className="rounded-2xl border border-cyan-500/30 bg-cyan-500/5 p-3.5 space-y-2.5">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-1.5 text-[11px] font-black text-cyan-700 dark:text-cyan-300">
-            <Icon name="documentText" size={14} />
+            <IllustratedIcon name="billingReceipt" size={22} />
             <span>رسید پرداخت ارسال شد</span>
           </div>
           <span className="text-[9.5px] font-bold text-[var(--label-3)]">
@@ -172,7 +181,7 @@ function OrderPaymentSection({ order, onUploadReceipt, onZoomImage, toast }) {
       <div className="rounded-2xl border border-purple-500/30 bg-purple-500/5 p-3.5 space-y-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-1.5 text-[11.5px] font-black text-purple-700 dark:text-purple-300">
-            <Icon name="creditCard" size={14} />
+            <IllustratedIcon name="billingCard" size={22} />
             <span>واریز کارت‌به‌کارت و ارسال رسید</span>
           </div>
           <span className="rounded-lg bg-purple-500/10 px-2 py-0.5 text-[9.5px] font-black text-purple-700 dark:text-purple-300">
@@ -331,7 +340,7 @@ function OrderCard({ order, onCancel, onUploadReceipt, onZoomImage, onViewInvoic
       <div className="flex items-center justify-between gap-2 border-b border-[var(--border)] px-3.5 py-2.5">
         <div className="flex items-center gap-2">
           <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--surface-2)] text-[var(--label-2)]">
-            <Icon name={meta.icon} size={14} />
+            <IllustratedIcon name={ORDER_STATUS_ARTWORK[order.status] || meta.icon} size={18} />
           </span>
           <div>
             <div className="text-[11.5px] font-black text-[var(--label)]" dir="ltr">#{order.number}</div>
@@ -357,7 +366,7 @@ function OrderCard({ order, onCancel, onUploadReceipt, onZoomImage, onViewInvoic
                   <img src={item.image} alt="" className="h-full w-full object-cover" />
                 ) : (
                   <div className="flex h-full w-full items-center justify-center text-[var(--label-3)]">
-                    <Icon name="package" size={16} />
+                    <IllustratedIcon name="shopOrder" size={24} />
                   </div>
                 )}
               </div>
@@ -531,7 +540,7 @@ export default function ShopOrdersView() {
       <PageHeader
         title="سفارش‌های من"
         subtitle="پیگیری وضعیت سفارش‌های فروشگاه"
-        icon="package"
+        icon="shopOrder"
         iconColor="blue"
         backTo="/shop"
       />
@@ -595,7 +604,7 @@ export default function ShopOrdersView() {
 
         {!loading && !error && orders.length === 0 && (
           <div className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] py-14 text-center shadow-xs">
-            <Icon name="package" size={40} className="mx-auto mb-2 text-[var(--label-3)]" />
+            <IllustratedIcon name="shopOrder" size={66} className="mx-auto mb-2 text-[var(--label-3)]" />
             <h4 className="text-[13px] font-black text-[var(--label)]">هنوز سفارشی ثبت نکرده‌اید</h4>
             <p className="mt-1 text-[11px] font-medium text-[var(--label-3)]">
               کالای مورد نظرتان را از فروشگاه انتخاب کنید.
@@ -605,7 +614,7 @@ export default function ShopOrdersView() {
               onClick={() => nav('/shop')}
               className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-[11.5px] font-black text-white shadow-xs"
             >
-              <Icon name="shoppingBag" size={14} />
+              <IllustratedIcon name="shopStore" size={22} />
               <span>رفتن به فروشگاه</span>
             </button>
           </div>

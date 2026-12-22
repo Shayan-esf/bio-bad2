@@ -90,7 +90,7 @@ test('no bag key is carried for a factory that never asks for it', async () => {
   }
   assert.deepEqual(wholeBag, ['adminRoutes'], 'a second factory takes the bag whole — the dead-key sweep below cannot see through it')
   const admin = await adminTableNames()
-  assert.equal(admin.files, 14, 'modules/admin/index.js no longer merges fourteen tables')
+  assert.equal(admin.files, 15, 'modules/admin/index.js no longer merges fifteen tables')
   for (const name of admin.names) used.add(name)
   assert.deepEqual([...bagKeys()].filter(k => !used.has(k)).sort(), [], 'routeDeps carries a name nobody destructures')
 })

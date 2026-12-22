@@ -1,11 +1,12 @@
 import { createSign } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { envRaw } from '../../kernel/config.js';
 
 const TOKEN_URL = 'https://oauth2.googleapis.com/token';
 const SCOPE = 'https://www.googleapis.com/auth/firebase.messaging';
 
 export function createFcm() {
-  const file = process.env.BIOPAD_FCM_CREDENTIALS;
+  const file = envRaw('BIOPAD_FCM_CREDENTIALS');
   const account = file ? JSON.parse(readFileSync(file, 'utf8')) : null;
   if (!account) return null;
   const project = account.project_id;

@@ -4,6 +4,7 @@ import { useUI } from '@store/ui/useUI.js'
 import { t } from '@shared/lib/i18n/i18n.js'
 import { fmtNum } from '@shared/lib/i18n/format.js'
 import Icon from '@shared/ui/Icon.jsx'
+import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
 import { mergePlan } from '../../workout/lib/plan-share.js'
 import { CATALOGUE } from '../../exercises/lib/exercises.js'
 import { activeProfile, profileEquipment, eqAvailable } from '../../exercises/lib/equipment.js'
@@ -21,16 +22,19 @@ export default function PlanImportModal({ isOpen, onClose }) {
   const update = useStore(s => s.update)
   const toast = useUI(s => s.toast)
 
-  // Active equipment profile and count of available exercises
-  const activeProf = activeProfile(S)
+  const [importTab, setImportTab] = useState('text') // 'text' | 'json'
+
+  // Active equipment profile and count of available exercises (only needed on the JSON tab)
+  const activeProf = useMemo(() => activeProfile(S), [S])
   const availableExercisesCount = useMemo(() => {
+    if (importTab !== 'json') return 0
     let list = CATALOGUE || []
     if (activeProf || S?.equipFilterOn) {
       const have = activeProf ? profileEquipment(activeProf) : []
       list = list.filter(e => eqAvailable(have, e))
     }
     return list.length
-  }, [activeProf, S?.equipFilterOn])
+  }, [importTab, activeProf, S?.equipFilterOn])
 
   // Discipline state - Default checked on بدنسازی (Bodybuilding)
   const [isBodybuildingDefault, setIsBodybuildingDefault] = useState(true)
@@ -51,7 +55,6 @@ export default function PlanImportModal({ isOpen, onClose }) {
   const [errorMessage, setErrorMessage] = useState('')
   const [replaceSchedule, setReplaceSchedule] = useState(true)
   const [strictCatalog, setStrictCatalog] = useState(true)
-  const [importTab, setImportTab] = useState('text') // 'text' | 'json'
 
   const fileInputRef = useRef(null)
 
@@ -236,7 +239,10 @@ export default function PlanImportModal({ isOpen, onClose }) {
         <div className="modal-grab-bar" />
 
         {/* Modal Header */}
-        <div className="modal-hdr">
+        <div className="modal-hdr gap-2.5">
+          <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-blue-500/10">
+            <IllustratedIcon name="routineImport" size={35} />
+          </span>
           <div className="modal-hdr-text">
             <h2 id="plan-import-title">درون‌ریزی برنامه تمرینی</h2>
             <p className="modal-sub">
@@ -263,7 +269,7 @@ export default function PlanImportModal({ isOpen, onClose }) {
                 : 'text-[var(--label-2)] hover:text-[var(--label)] bg-transparent'
             }`}
           >
-            <Icon name="note" style={{ fontSize: 13 }} />
+            <IllustratedIcon name="note" size={20} />
             <span>متن هوشمند / عامیانه</span>
           </button>
           <button
@@ -277,7 +283,7 @@ export default function PlanImportModal({ isOpen, onClose }) {
                 : 'text-[var(--label-2)] hover:text-[var(--label)] bg-transparent'
             }`}
           >
-            <Icon name="download" style={{ fontSize: 13 }} />
+            <IllustratedIcon name="routineImport" size={20} />
             <span>فایل پیشرفته JSON</span>
           </button>
         </div>
@@ -504,7 +510,7 @@ export default function PlanImportModal({ isOpen, onClose }) {
                   onChange={handleFileChange}
                 />
                 <div className="drop-icon-circle">
-                  <Icon name={parsedResult ? 'check' : (isDragging ? 'folder' : 'download')} size={28} />
+                  {parsedResult ? <Icon name="check" size={28} /> : <IllustratedIcon name="routineImport" size={39} />}
                 </div>
                 <div className="drop-zone-text">
                   <div className="drop-primary-prompt">
@@ -547,7 +553,7 @@ export default function PlanImportModal({ isOpen, onClose }) {
 
               <div className="plan-summary-badge">
                 <div className="plan-name-title">
-                  <Icon name="dumbbell" size={18} />
+                  <IllustratedIcon name="workoutExercises" size={25} />
                   <h4>{parsedResult.bundle.name || 'برنامه تمرینی'}</h4>
                 </div>
                 <div className="plan-metrics-row">

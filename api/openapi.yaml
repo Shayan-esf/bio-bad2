@@ -11407,6 +11407,63 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/CalorieFailure' }
 
+  /api/calorie/scan-label:
+    post:
+      tags: [nutrition]
+      operationId: calorieScanLabel
+      summary: 'OCR a packaged food label and evaluate health compatibility'
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                image: { type: string }
+                imageBase64: { type: string }
+                hint: { type: string }
+                healthProfile: { type: object }
+      responses:
+        '200':
+          description: Extracted label facts, Iranian traffic light, and optional compatibility verdict
+          content:
+            application/json:
+              schema: { type: object }
+        '500':
+          description: Server error during label analysis
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CalorieFailure' }
+
+  /api/calorie/check-compatibility:
+    post:
+      tags: [nutrition]
+      operationId: calorieCheckCompatibility
+      summary: 'Evaluate a food product against medical conditions, food allergies, and medications'
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [product]
+              properties:
+                product: { type: object }
+                healthProfile: { type: object }
+      responses:
+        '200':
+          description: Deterministic 3-tier compatibility verdict (safe, caution, avoid, or unknown)
+          content:
+            application/json:
+              schema: { type: object }
+        '400':
+          description: Missing product payload
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CalorieFailure' }
+
   /api/calorie/suggest:
     post:
       tags: [nutrition]
@@ -11768,6 +11825,53 @@ paths:
                             fa: { type: string }
         '403': { description: Account disabled }
         '503': { description: Catalog unavailable }
+  /api/medications/offline-pack/meta:
+    get:
+      operationId: getMedicationOfflinePackMeta
+      security: []
+      summary: Return metadata (version, size, coverage) for the pre-compressed offline medication safety pack
+      responses:
+        '200':
+          description: Pack metadata
+          content:
+            application/json:
+              schema: { type: object }
+  /api/medications/offline-pack:
+    get:
+      operationId: downloadMedicationOfflinePack
+      security: []
+      summary: Download the pre-gzipped DDInter + drug allergy + Persian alias pack for on-device offline checking
+      responses:
+        '200':
+          description: Compressed JSON pack (gzip when supported) with ETag caching
+          content:
+            application/json:
+              schema: { type: object }
+        '304': { description: Not modified (ETag matched) }
+        '503': { description: Offline pack unavailable }
+  /api/medications/check-allergy:
+    post:
+      operationId: checkMedicationAllergy
+      security: []
+      summary: Check one or more medication names against recorded drug allergies and class cross-reactivity
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string }
+                names: { type: array, items: { type: string } }
+                drugAllergies: { type: array, items: { type: string } }
+                drugAllergiesOther: { type: string }
+      responses:
+        '200':
+          description: Deterministic allergy conflict report
+          content:
+            application/json:
+              schema: { type: object }
+        '400': { description: Medication name required }
   /api/medications/reminders:
     get:
       operationId: listMedicationReminders
@@ -15770,6 +15874,56 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/AssistantFailure' }
+
+  /api/assistant/knowledge:
+    get:
+      tags: [assistant]
+      operationId: assistantSportsScienceKnowledge
+      summary: 'Evidence-based sports science reference entries (protocol, caution, and peer-reviewed citation)'
+      description: >-
+        Returns compact, curated sports-science entries from the in-memory knowledge base used by the
+        assistant RAG and frontend evidence cards. Supports exact `id` lookup (404 when unknown),
+        Persian/English keyword search via `q`, category filtering (`hypertrophy`, `strength`,
+        `recovery`, `nutrition`, `supplements`, `training`), and `limit` clamping (1..20).
+      parameters:
+        - name: id
+          in: query
+          required: false
+          schema: { type: string }
+        - name: q
+          in: query
+          required: false
+          schema: { type: string }
+        - name: category
+          in: query
+          required: false
+          schema: { type: string }
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 20 }
+      responses:
+        '200':
+          description: '`{ ok: true, total, items }` — matching sports-science entries.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  total: { type: integer }
+                  items:
+                    type: array
+                    items: { type: object }
+        '404':
+          description: 'Unknown `id` query parameter.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  error: { type: string }
 
   /api/assistant/rag-summary:
     get:

@@ -124,11 +124,9 @@ describe('CoachSidebar', () => {
     expect(img.getAttribute('src')).toBe('https://example.com/coach.jpg')
   })
 
-  it('renders CharacterAvatar svg when coach has avatarId and no photoUrl', () => {
+  it('renders the default portrait when the coach has a removed avatar', () => {
     render({ coach: { ...defaultProps.coach, photoUrl: '', avatarId: 'gym_titan' } })
-    const svg = container.querySelector('.coach-avatar svg')
-    expect(svg).toBeTruthy()
-    expect(container.querySelector('.coach-avatar img')).toBeFalsy()
+    expect(container.querySelector('.coach-avatar img')?.getAttribute('src')).toMatch(/\/profile-avatars\/lion_beast\.webp$/)
   })
 
   it('renders initials when coach has neither photo nor avatarId', () => {

@@ -6,7 +6,7 @@
    paired base, api() now refuses before any request goes out. */
 import { publicMediaUrl } from './public-media-url.js'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { gifSrc, imgSrc } from '../../domains/exercises/lib/exercises.js'
+import { gifSrc, imgSrc } from '@domains/exercises/lib/exercises.js'
 
 vi.mock('@app/lib/mobile.js', () => ({ MOBILE: true, SERVER_URL: '' }))
 

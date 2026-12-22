@@ -7,6 +7,8 @@ import ProfileFitnessFields from './profile-edit/ProfileFitnessFields.jsx'
 import ProfileNutritionFields from './profile-edit/ProfileNutritionFields.jsx'
 import HealthConditionsSelector from './profile-edit/HealthConditionsSelector.jsx'
 import MedicationsSelector from './profile-edit/MedicationsSelector.jsx'
+import FoodAllergiesSelector from './profile-edit/FoodAllergiesSelector.jsx'
+import DrugAllergiesSelector from './profile-edit/DrugAllergiesSelector.jsx'
 
 // Re-export all options & constants for backward compatibility
 export {
@@ -55,6 +57,8 @@ const FITNESS_KEYS = new Set([
 const HEALTH_KEYS = new Set([
   'medicalConditions',
   'medications',
+  'foodAllergies',
+  'drugAllergies',
 ])
 
 export default function ProfileFieldEditSheet({
@@ -73,6 +77,8 @@ export default function ProfileFieldEditSheet({
       if (Array.isArray(initialValue)) return initialValue
       if (fieldKey === 'medicalConditions') return profile?.medicalConditions || []
       if (fieldKey === 'medications') return profile?.medications || []
+      if (fieldKey === 'foodAllergies') return profile?.foodAllergies || []
+      if (fieldKey === 'drugAllergies') return profile?.drugAllergies || []
       return []
     }
     return initialValue
@@ -81,8 +87,14 @@ export default function ProfileFieldEditSheet({
   const [healthOtherText, setHealthOtherText] = useState(() => {
     if (fieldKey === 'medicalConditions') return initialValue?.otherText ?? profile?.medicalConditionsOther ?? ''
     if (fieldKey === 'medications') return initialValue?.otherText ?? profile?.medicationsOther ?? ''
+    if (fieldKey === 'foodAllergies') return initialValue?.otherText ?? profile?.foodAllergiesOther ?? ''
+    if (fieldKey === 'drugAllergies') return initialValue?.otherText ?? profile?.drugAllergiesOther ?? ''
     return ''
   })
+
+  const [foodSeverityMap, setFoodSeverityMap] = useState(() => (
+    initialValue?.severityMap ?? profile?.foodAllergySeverity ?? {}
+  ))
 
   const handleSaveAndClose = (overrideVal = null) => {
     let toSave = overrideVal !== null ? overrideVal : val
@@ -92,7 +104,11 @@ export default function ProfileFieldEditSheet({
       toSave = { goal, motivationLevel }
     } else if (HEALTH_KEYS.has(fieldKey)) {
       const list = Array.isArray(toSave?.list) ? toSave.list : (Array.isArray(toSave) ? toSave : [])
-      toSave = { list, otherText: healthOtherText }
+      toSave = {
+        list,
+        otherText: healthOtherText,
+        ...(fieldKey === 'foodAllergies' ? { severityMap: foodSeverityMap } : {}),
+      }
     }
     vibrate(10)
     onSave(toSave)
@@ -150,6 +166,26 @@ export default function ProfileFieldEditSheet({
 
         {fieldKey === 'medications' && (
           <MedicationsSelector
+            selected={val}
+            onChange={setVal}
+            otherText={healthOtherText}
+            onOtherTextChange={setHealthOtherText}
+          />
+        )}
+
+        {fieldKey === 'foodAllergies' && (
+          <FoodAllergiesSelector
+            selected={val}
+            onChange={setVal}
+            otherText={healthOtherText}
+            onOtherTextChange={setHealthOtherText}
+            severityMap={foodSeverityMap}
+            onSeverityChange={setFoodSeverityMap}
+          />
+        )}
+
+        {fieldKey === 'drugAllergies' && (
+          <DrugAllergiesSelector
             selected={val}
             onChange={setVal}
             otherText={healthOtherText}

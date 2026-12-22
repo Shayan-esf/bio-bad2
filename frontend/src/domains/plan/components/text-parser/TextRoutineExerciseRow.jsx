@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { exerciseNameText } from '@shared/lib/i18n/format.js'
 import { t } from '@shared/lib/i18n/i18n.js'
@@ -29,6 +29,7 @@ function BankMedia({ ex }) {
       className="thumb"
       src={clip}
       poster={imgSrc(ex, figure)}
+      preload="metadata"
       ref={autoplayMuted}
       autoPlay
       muted
@@ -45,6 +46,13 @@ function BankMedia({ ex }) {
    of three inputs, which read as a sentence and was edited as a puzzle; a review fixes one number
    at a time, so each gets a box of its own and room for a thumb. */
 function Field({ label, value, onChange, min, max, step = 1, unit }) {
+  const [draft, setDraft] = useState(String(value ?? ''))
+  const [focused, setFocused] = useState(false)
+
+  useEffect(() => {
+    if (!focused) setDraft(String(value ?? ''))
+  }, [value, focused])
+
   return (
     <label className="flex flex-col gap-1 items-stretch rounded-xl bg-[var(--surface-3)] border border-black/5 dark:border-white/5 px-2 py-1.5">
       <span className="text-[10px] font-bold text-[var(--label-3)] text-center">{label}</span>
@@ -55,8 +63,18 @@ function Field({ label, value, onChange, min, max, step = 1, unit }) {
           min={min}
           max={max}
           step={step}
-          value={value}
-          onChange={e => onChange(e.target.value)}
+          value={focused ? draft : value}
+          onFocus={() => { setFocused(true); setDraft(String(value ?? '')) }}
+          onBlur={() => {
+            setFocused(false)
+            if (draft === '') { setDraft(String(value ?? '')); return }
+            onChange(draft)
+          }}
+          onChange={e => {
+            const raw = e.target.value
+            setDraft(raw)
+            if (raw !== '') onChange(raw)
+          }}
           className="w-full min-w-0 text-center bg-transparent focus:outline-none focus:ring-1 focus:ring-blue-500/60 rounded font-black text-sm text-[var(--label)]"
           aria-label={label}
         />

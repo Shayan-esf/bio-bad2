@@ -16,7 +16,7 @@ export default function GymMembershipEmptyCard({ isFa, nav }) {
       >
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <CardIcon name="trophy" tone="purple" size="md" />
+            <CardIcon name="gymMembership" tone="purple" size="md" />
             <div>
               <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: 'var(--label)' }}>
                 {t("Gym Membership & Pass")}

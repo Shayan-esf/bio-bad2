@@ -1,4 +1,5 @@
 import Icon from '@shared/ui/Icon.jsx'
+import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
 import CardIcon from '@shared/ui/CardIcon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 
@@ -41,7 +42,7 @@ export function CoachPrescriptionBanner({ plan }) {
       {notes && (
         <div className="mt-3 rounded-2xl border border-[var(--sep)] bg-[var(--surface-2)]/80 px-3.5 py-2.5">
           <div className="flex items-center gap-1.5 text-[11px] font-extrabold text-emerald-700 dark:text-emerald-300">
-            <Icon name="sparkles" size={12} />
+            <IllustratedIcon name="dietPlan" size={18} />
             <span>توصیهٔ مربی</span>
           </div>
           <p className="mb-0 mt-1 text-[11.5px] font-medium leading-relaxed text-[var(--label)]">

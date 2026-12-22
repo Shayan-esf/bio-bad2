@@ -5,9 +5,15 @@ import { choiceList, hasChoice } from './profile-options.js'
 export {
   MEDICAL_CONDITION_OPTIONS,
   MEDICATION_OPTIONS,
+  FOOD_ALLERGY_OPTIONS,
+  DRUG_ALLERGY_OPTIONS,
   formatConditionsSummary,
   formatMedicationsSummary,
+  formatFoodAllergiesSummary,
+  formatDrugAllergiesSummary,
 } from './health-options.js'
+
+export const DEFAULT_AVATAR_ID = 'lion_beast'
 
 export const DEFAULT_PROFILE = {
   fullName: '',
@@ -21,7 +27,7 @@ export const DEFAULT_PROFILE = {
   goal: '', // first of `goals` — kept as a single value for the plan/energy consumers
   goals: [], // several goals may be picked, never all of them
   motivationLevel: 5, // 0 - 10 readiness / motivation scale
-  avatarId: 'gym_titan',
+  avatarId: DEFAULT_AVATAR_ID,
   photoUrl: '', // Base64 data-URL or custom image URL
   handle: '',
   bio: '',
@@ -66,6 +72,11 @@ export const DEFAULT_PROFILE = {
   medicalConditionsOther: '',
   medications: [], // ['none' | 'tirzepatide' | 'metformin' | ... | 'other']
   medicationsOther: '',
+  foodAllergies: [], // ['none' | 'gluten' | 'lactose' | 'peanuts' | ... | 'other']
+  foodAllergiesOther: '',
+  foodAllergySeverity: {}, // { [allergyId]: 'intolerance' | 'allergy' | 'severe' }
+  drugAllergies: [], // ['none' | 'penicillin' | 'nsaid_aspirin' | ... | 'other']
+  drugAllergiesOther: '',
 
   // Comprehensive 18-step Analysis («آنالیز جامع فیزیولوژی و تمرین»):
   biggestChallenge: '', // first of `biggestChallenges`
@@ -93,7 +104,6 @@ export const DEFAULT_PROFILE = {
   waterIntakeGoal: '', // '' | 'low' | 'moderate' | 'high' | 'very_high'
   dietaryStyle: '', // '' | 'standard' | 'high_protein' | 'keto' | 'vegetarian' | 'fasting'
   mealFrequency: '', // '' | '2' | '3' | '4_plus'
-  medicalConditions: [], // 'none' | 'bp' | 'asthma' | 'diabetes' | 'cardiac'
   cycleAdaptation: '', // '' | 'yes' | 'no'
   completedSections: [], // ['goals', 'training', 'circadian', 'nutrition', 'injuries', 'female']
   eatingAssessment: null, // { pattern: {}, safety: {}, wellbeing: {}, completedAt: string }
@@ -433,7 +443,7 @@ export function ensureHydratedProfileOnImport(state, user = null) {
     fullName: resolvedFullName,
     firstName: resolvedFirstName,
     lastName: resolvedLastName,
-    avatarId: baseProfile.avatarId || 'gym_titan',
+    avatarId: baseProfile.avatarId || DEFAULT_AVATAR_ID,
     weightKg: resolvedWeight,
     workoutDaysPerWeek: resolvedDays,
     experienceYears: resolvedExpYears,

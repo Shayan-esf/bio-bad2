@@ -1,5 +1,6 @@
 import { t } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
+import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
 import CardIcon from '@shared/ui/CardIcon.jsx'
 
 export function EmptyDietPlan({
@@ -59,7 +60,7 @@ export function EmptyDietPlan({
                       : 'border-[var(--sep)] bg-[var(--surface-1)] text-[var(--label-2)] hover:border-emerald-500/35 hover:text-emerald-700 dark:hover:text-emerald-300'
                   }`}
                 >
-                  {opt.icon && <Icon name={opt.icon} size={12} />}
+                  {opt.icon && <IllustratedIcon name={opt.icon} size={16} />}
                   <span>{isFa ? opt.labelFa : opt.id}</span>
                 </button>
               )
@@ -76,7 +77,7 @@ export function EmptyDietPlan({
       >
         <span className="flex min-w-0 items-center gap-3">
           <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-white/15">
-            <Icon name="book" size={18} />
+            <IllustratedIcon name="dietPlan" size={30} />
           </span>
           <span className="min-w-0">
             <strong className="block text-sm font-black leading-tight">
@@ -114,7 +115,7 @@ export function EmptyDietPlan({
           className="flex min-h-14 cursor-pointer flex-col items-start justify-center gap-1 rounded-2xl border border-[var(--sep)] bg-[var(--surface-2)] px-3.5 py-2.5 text-start transition-colors hover:border-emerald-500/30 disabled:opacity-50"
         >
           <span className="flex items-center gap-1.5 text-xs font-black text-[var(--label)]">
-            <Icon name="sparkles" size={15} className="text-emerald-600 dark:text-emerald-400" />
+            <IllustratedIcon name="sparkles" size={21} />
             <span>{t("Coach template")}</span>
           </span>
           <span className="text-[10.5px] font-medium text-[var(--label-2)]">

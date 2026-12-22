@@ -4,3 +4,6 @@ export { default as ArticlesPaywallCard } from './components/ArticlesPaywallCard
 export { useCategoryArticles, default as useCategoryArticlesDefault } from './hooks/useCategoryArticles.jsx'
 export { useArticlesAccess } from './hooks/useArticlesAccess.js'
 export { articleCoverUrl } from './lib/article-cover.js'
+export { default as ScienceNoteCard } from './components/ScienceNoteCard.jsx'
+export { default as DailyScienceTipCard } from './components/DailyScienceTipCard.jsx'
+export { fetchSportsScienceKB, pickDailyScienceTip, resetSportsScienceCache } from './lib/sports-science-client.js'

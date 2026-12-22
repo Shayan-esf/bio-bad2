@@ -19,26 +19,9 @@ import {
 } from './biomechanics.js';
 import { analyzeForm, patternAngles, uprightDuringFloorExercise, visiblePoint as isLandmarkVisible } from './VisionFormAnalyzer.js';
 import { RepCounterFSM, FSM_STATES } from './rep-counter-fsm.js';
-
-// MediaPipe is ~1 MB of JS, and most sessions never open the vision coach, so it is a
-// lazy chunk rather than part of the initial bundle. Vite rewrites this specifier at
-// build time, so the chunk ships with the app and resolves offline.
-let tasksVisionPromise = null;
-function loadTasksVision() {
-  if (!tasksVisionPromise) {
-    tasksVisionPromise = import('@mediapipe/tasks-vision').catch(error => {
-      tasksVisionPromise = null;
-      throw error;
-    });
-  }
-  return tasksVisionPromise;
-}
-
-// Wasm runtime and model weights, served from the app's own static assets so pose
-// tracking needs no backend and no network. `base: './'` in vite.config.js means these
-// resolve relative to the document, which is also what makes them work under Capacitor.
-const LOCAL_WASM_PATH = 'models';
-const LOCAL_MODEL_PATH = 'models/pose_landmarker_lite.task';
+import { cameraError, getPoseLandmarker, resetPoseLandmarker } from './pose-landmarker.js';
+import { evaluateIsometricHoldFrame } from './pose-isometric-eval.js';
+import { debounceFaults, evaluateDebouncedSymmetry, evaluateFinishGesture } from './pose-tracker-signals.js';
 
 // Brief tracking blinks (< 250 ms) shouldn't discard a rep already in progress.
 const POSE_LOST_GRACE_MS = 250;
@@ -53,64 +36,6 @@ const GESTURE_HOLD_MS = 1600;
 const GESTURE_POST_REP_COOLDOWN_MS = 1200;
 const GESTURE_MAX_DRIFT = 0.095;
 const UI_INTERVAL_MS = 80;
-
-function cameraError(err) {
-  switch (err?.name) {
-    case 'NotAllowedError':
-    case 'SecurityError':
-      return 'Camera permission was denied. Enable camera access in your site or app settings.';
-    case 'NotFoundError':
-      return 'No camera was found. Check your camera connection if using an external one.';
-    case 'NotReadableError':
-    case 'AbortError':
-      return 'Could not open the camera. Close any other apps using the camera.';
-    default:
-      return 'Could not start the camera. Please try again.';
-  }
-}
-
-let landmarkerPromise;
-let preferCpu = false;
-function getPoseLandmarker() {
-  landmarkerPromise ??= createLandmarker(LOCAL_WASM_PATH, LOCAL_MODEL_PATH)
-    .catch(error => {
-      landmarkerPromise = null;
-      throw error;
-    });
-  return landmarkerPromise;
-}
-
-async function createLandmarker(wasmPath, modelPath) {
-  const { FilesetResolver, PoseLandmarker } = await loadTasksVision();
-  const vision = await FilesetResolver.forVisionTasks(wasmPath);
-  const options = {
-    runningMode: 'VIDEO',
-    numPoses: 1,
-    minPoseDetectionConfidence: 0.72,
-    minPosePresenceConfidence: 0.72,
-    minTrackingConfidence: 0.65,
-  };
-  const create = delegate => PoseLandmarker.createFromOptions(vision, {
-    ...options,
-    baseOptions: { modelAssetPath: modelPath, delegate },
-  });
-
-  // Avoid the cost of GPU readback when the browser only offers software WebGL.
-  if (!preferCpu && typeof WebGL2RenderingContext !== 'undefined') {
-    const probe = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true });
-    preferCpu = !probe;
-    probe?.getExtension('WEBGL_lose_context')?.loseContext();
-  }
-  if (preferCpu) return create('CPU');
-  try {
-    return await create('GPU');
-  } catch (err) {
-    // GPU delegate is unavailable on some browsers/drivers, and headless GPUs are
-    // frequently blocklisted. The CPU delegate runs the identical graph, slower.
-    console.warn('[usePoseTracker] GPU delegate failed, retrying on CPU:', err);
-    return create('CPU');
-  }
-}
 
 export function usePoseTracker({
   rule,
@@ -459,8 +384,7 @@ export function usePoseTracker({
             inferenceInterval += (budget - inferenceInterval) * 0.2;
           } catch (err) {
             console.warn('[usePoseTracker] Pose inference failed:', err);
-            preferCpu = true;
-            landmarkerPromise = null;
+            resetPoseLandmarker({ forceCpu: true });
             landmarkerRef.current = null;
             try { landmarker.close(); } catch { /* The failed delegate may already be disposed. */ }
             stopCamera();
@@ -621,43 +545,23 @@ export function usePoseTracker({
               const rawFaults = callbacksRef.current.countingEnabled ? form.faults : [];
 
               // Debounce faults so single-frame landmark jitter never triggers false alerts.
-              const rawSet = new Set(rawFaults);
-              for (const key of Array.from(faultSince.keys())) {
-                if (!rawSet.has(key)) faultSince.delete(key);
-              }
-              const detectedFaults = [];
-              for (const faultId of rawFaults) {
-                if (!faultSince.has(faultId)) faultSince.set(faultId, now);
-                if (now - faultSince.get(faultId) >= FAULT_CONFIRM_MS) {
-                  detectedFaults.push(faultId);
-                }
-              }
+              const detectedFaults = debounceFaults(faultSince, rawFaults, now, FAULT_CONFIRM_MS);
 
               // Live bilateral symmetry balance (debounced so single-frame noise never nags)
-              let symmetry = null;
-              if (bilateralAngles && orientation === 'front' && confidence('left') >= 0.75 && confidence('right') >= 0.75) {
-                const rawSym = evaluateSymmetry(bilateralAngles[0], bilateralAngles[1], rule);
-                if (rawSym.status !== 'balanced') {
-                  if (asymStatus !== rawSym.status) {
-                    asymStatus = rawSym.status;
-                    asymSince = now;
-                  }
-                  const confirmed = asymSince != null && now - asymSince >= SYMMETRY_CONFIRM_MS;
-                  symmetry = confirmed
-                    ? rawSym
-                    : { ...rawSym, status: 'balanced', hint: null };
-                } else {
-                  asymStatus = 'balanced';
-                  asymSince = null;
-                  symmetry = rawSym;
-                }
-              } else {
-                asymStatus = 'balanced';
-                asymSince = null;
-              }
+              const symState = { asymStatus, asymSince };
+              const symmetry = evaluateDebouncedSymmetry({
+                bilateralAngles,
+                orientation,
+                confidence,
+                rule,
+                now,
+                confirmMs: SYMMETRY_CONFIRM_MS,
+                state: symState,
+              });
+              asymStatus = symState.asymStatus;
+              asymSince = symState.asymSince;
 
               // Hands-free finish gesture: hold one hand high overhead & still for 1.6s after >=1 rep
-              let gesture = null;
               const completedCount = rule.metric === 'isometricHold'
                 ? Math.floor(holdRef.current.ms / 1000)
                 : (fsmRef.current?.repCount || 0);
@@ -666,89 +570,40 @@ export function usePoseTracker({
                 !gestureTriggered &&
                 completedCount >= 1 &&
                 (now - lastRepAtRef.current >= GESTURE_POST_REP_COOLDOWN_MS);
-              if (canUseGesture) {
-                const detected = detectRaisedSingleHand(rawLandmarks);
-                if (detected) {
-                  if (!gestureHold || gestureHold.side !== detected.side) {
-                    gestureHold = { side: detected.side, startAt: now, anchor: detected.point };
-                  } else {
-                    const drift = Math.hypot(detected.point.x - gestureHold.anchor.x, detected.point.y - gestureHold.anchor.y);
-                    if (drift > GESTURE_MAX_DRIFT) {
-                      gestureHold = { side: detected.side, startAt: now, anchor: detected.point };
-                    }
-                  }
-                  const progress = Math.min(1, (now - gestureHold.startAt) / GESTURE_HOLD_MS);
-                  gesture = {
-                    active: true,
-                    side: detected.side,
-                    point: smoothed[detected.side === 'L' ? 15 : 16] || detected.point,
-                    progress,
-                    label: 'Log set',
-                  };
-                  if (progress >= 1) {
-                    gestureTriggered = true;
-                    gestureHold = null;
-                    finishSetRef.current?.();
-                  }
-                } else {
-                  gestureHold = null;
-                }
-              } else {
-                gestureHold = null;
-              }
+              const gestureState = { gestureHold, gestureTriggered };
+              const gesture = evaluateFinishGesture({
+                rawLandmarks,
+                smoothed,
+                canUseGesture,
+                now,
+                holdMs: GESTURE_HOLD_MS,
+                maxDrift: GESTURE_MAX_DRIFT,
+                state: gestureState,
+                onTrigger: () => finishSetRef.current?.(),
+              });
+              gestureHold = gestureState.gestureHold;
+              gestureTriggered = gestureState.gestureTriggered;
 
               // Timed / isometric hold evaluation (plank, side plank, wall sit, dead hang)
               if (rule.metric === 'isometricHold') {
-                const minA = rule.thresholds?.minAngle ?? 145;
-                const maxA = rule.thresholds?.maxAngle ?? 185;
-                const isHolding = !upright && angle >= minA && angle <= maxA;
-                const h = holdRef.current;
-                const activeCounting = callbacksRef.current.countingEnabled && !h.completed;
-                if (activeCounting && h.lastTick != null) {
-                  const dt = Math.min(250, Math.max(0, now - h.lastTick));
-                  h.totalMs += dt;
-                  if (isHolding) h.ms += dt;
-                }
-                h.lastTick = activeCounting ? now : null;
-                const holdSec = Math.floor(h.ms / 1000);
-                const holdPct = targetReps > 0 ? Math.min(100, Math.round((holdSec / targetReps) * 100)) : (isHolding ? 100 : 0);
-                const holdFaults = activeCounting && !isHolding ? ['formBreak'] : [];
-
-                if (activeCounting && targetReps > 0 && h.ms >= targetReps * 1000 && !h.completed) {
-                  h.completed = true;
-                  const stability = h.totalMs > 0 ? Math.round((h.ms / h.totalMs) * 100) : 100;
-                  callbacksRef.current.onSetFinished?.({
-                    isTimed: true,
-                    completedSec: targetReps,
-                    completedReps: targetReps,
-                    targetSec: targetReps,
-                    targetReps,
-                    validReps: 1,
-                    partialReps: 0,
-                    averageRomPct: stability,
-                    formScore: stability,
-                    reps: [],
-                  });
-                }
-
-                publish({
-                  landmarks: smoothed,
-                  activeJoints: activeSide ? jointsFor(activeSide) : null,
-                  currentAngle: angle,
-                  romPct: holdPct,
-                  holdSec,
-                  isHolding,
-                  state: !activeCounting ? FSM_STATES.IDLE : (isHolding ? 'HOLDING' : 'PAUSED'),
-                  fps: currentFps,
-                  activeFaults: holdFaults,
-                  poseVisible: true,
+                publish(evaluateIsometricHoldFrame({
+                  rule,
+                  upright,
+                  angle,
+                  holdRef,
+                  countingEnabled: callbacksRef.current.countingEnabled,
+                  targetReps,
+                  now,
+                  onSetFinished: callbacksRef.current.onSetFinished,
+                  smoothed,
+                  activeSide,
+                  jointsFor,
+                  currentFps,
                   orientation,
                   orientationHint,
                   symmetry,
                   gesture,
-                  patternMismatch: false,
-                  patternValidation: { isMatch: true, score: 1 },
-                }, now);
+                }), now);
               } else {
                 const counting = callbacksRef.current.countingEnabled;
                 const fsm = fsmRef.current;

@@ -33,9 +33,9 @@ export default function CardIcon({
   const resolvedTone = toneMap[tone] || tone
 
   const sizeMap = {
-    sm: { box: 34, icon: 18, radius: 11 },
-    md: { box: 40, icon: 21, radius: 13 },
-    lg: { box: 46, icon: 23, radius: 15 },
+    sm: { box: 34, icon: 24, radius: 11 },
+    md: { box: 40, icon: 28, radius: 13 },
+    lg: { box: 46, icon: 30, radius: 15 },
   }
 
   const { box, icon, radius } = sizeMap[size] || sizeMap.md

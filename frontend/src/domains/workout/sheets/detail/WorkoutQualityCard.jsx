@@ -1,4 +1,4 @@
-import Icon from '@shared/ui/Icon.jsx'
+import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
 import { fmtNum } from '@shared/lib/i18n/format.js'
 import { t } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -9,7 +9,7 @@ export function WorkoutQualityCard({ w, st, isFa, qualityEval }) {
       <div className="row between wd-eval-header" style={{ alignItems: 'flex-start', marginBottom: 8 }}>
         <div className="row" style={{ gap: 10, alignItems: 'center' }}>
           <span className="card-icon-squircle mini gold">
-            <Icon name="sparkles" />
+            <IllustratedIcon name="sparkles" size={25} />
           </span>
           <div>
             <div className="row" style={{ gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
@@ -37,18 +37,18 @@ export function WorkoutQualityCard({ w, st, isFa, qualityEval }) {
 
       <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
         <span className="wd-eval-chip">
-          <Icon name="check" style={{ fontSize: 11, color: 'var(--green)' }} />
+          <IllustratedIcon name="workoutSets" size={16} />
           <span>{isFa ? `${toPersianDigits(qualityEval.done)} ست انجام‌شده` : `${qualityEval.done} sets done`}</span>
         </span>
         {qualityEval.prCount > 0 && (
           <span className="wd-eval-chip gold">
-            <Icon name="trophy" style={{ fontSize: 11, color: '#f59e0b' }} />
+            <IllustratedIcon name="trophy" size={16} />
             <span>{isFa ? `${toPersianDigits(qualityEval.prCount)} رکورد شخصی` : `${qualityEval.prCount} PRs`}</span>
           </span>
         )}
         {w.vol > 0 && (
           <span className="wd-eval-chip">
-            <Icon name="dumbbell" style={{ fontSize: 11, color: 'var(--acc)' }} />
+            <IllustratedIcon name="workoutVolume" size={16} />
             <span>{isFa ? `${toPersianDigits(fmtNum(w.vol))} ${st.unit} بار کل` : `${fmtNum(w.vol)} ${st.unit}`}</span>
           </span>
         )}

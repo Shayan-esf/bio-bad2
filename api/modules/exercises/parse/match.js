@@ -22,9 +22,8 @@
 import { EQ_FA } from '../library-fa.js';
 import { catalog, candidates } from './catalog.js';
 import { ALIASES, EXCLUSIVE_GROUPS, SHORTFORMS, eqFamily } from './lexicon.js';
-import { editDistance, nameTokens, normalizeFa, typosFor } from './normalize.js';
+import { editDistance, isPersian, nameTokens, normalizeFa, typosFor } from './normalize.js';
 
-const escapeRe = s => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const spaced = phrase => ` ${phrase} `;
 
 // Phrases to look for in a line's signal, longest first and masked once consumed: "سیم کش" reads as
@@ -80,10 +79,18 @@ export function posturesIn(signal) {
  * abbreviation standing for a phrase ("فیس پول" for "face pull") pulls in the fifteen rows holding
  * both words, not the two thousand holding one of them.
  */
+// Pre-folded alias entries so `needles()` never allocates a RegExp per alias on every line.
+const ALIAS_ENTRIES = Object.entries(ALIASES).map(([alias, expansion]) => ({
+  padded: spaced(alias),
+  tokens: nameTokens(alias),
+  expansion,
+}));
+
 export function needles(words, signal) {
   const groups = words.map(w => [w]);
   const query = new Set(words);
   const expand = new Map();
+  const paddedSignal = spaced(signal);
   const add = keys => {
     // One group per phrase: "ohp" stands for three different names, and a row has to hold all the
     // words of one of them, not one word from each.
@@ -99,9 +106,8 @@ export function needles(words, signal) {
       }
     }
   };
-  for (const [alias, expansion] of Object.entries(ALIASES)) {
-    if (!new RegExp(`(?:^|\\s)${escapeRe(alias)}(?:\\s|$)`).test(signal)) continue;
-    add({ tokens: nameTokens(alias), expansion });
+  for (const entry of ALIAS_ENTRIES) {
+    if (paddedSignal.includes(entry.padded)) add(entry);
   }
   for (const word of words) {
     if (SHORTFORMS[word]) add({ tokens: [word], expansion: SHORTFORMS[word] });
@@ -117,7 +123,8 @@ function neighbours(word) {
   if (!max || word.length < 4) return [];
   const c = catalog();
   const out = [];
-  for (const vocab of [c.postFa, c.postEn]) {
+  const vocabs = isPersian(word) ? [c.postFa] : [c.postEn];
+  for (const vocab of vocabs) {
     for (const held of vocab.keys()) {
       if (Math.abs(held.length - word.length) > max) continue;
       if (editDistance(word, held, max) <= max) out.push(held);
@@ -135,7 +142,12 @@ const TIER_RANK = { A: 0, B: 1, C: 2 };
 // together, which is what a phone without a space produces ("سیمکش" for "سیم کش").
 function explained(word, nameWords, ctx) {
   if (nameWords.includes(word)) return true;
-  if ([...(ctx.expand.get(word) || NO_EXPANSION)].some(e => nameWords.includes(e))) return true;
+  const expanded = ctx.expand.get(word);
+  if (expanded) {
+    for (const e of expanded) {
+      if (nameWords.includes(e)) return true;
+    }
+  }
   for (let i = 0; i + 1 < nameWords.length; i++) {
     if (nameWords[i] + nameWords[i + 1] === word || nameWords[i + 1] + nameWords[i] === word) return true;
   }
@@ -233,10 +245,10 @@ const W = {
  * arrives with something to answer it.
  */
 export function scoreRow(row, ctx) {
-  if (ctx.equipment.size && row.eq && !new Set([...ctx.equipment].map(eqFamily)).has(row.family)) return null;
-  const nameText = spaced(`${row.faText} ${row.enText}`);
+  if (ctx.equipmentFamilies.size && row.eq && !ctx.equipmentFamilies.has(row.family)) return null;
   let agreesPosture = false;
   if (ctx.postures.size) {
+    const nameText = spaced(`${row.faText} ${row.enText}`);
     for (const [group, phrase] of ctx.postures) {
       if (nameText.includes(spaced(phrase))) { agreesPosture = true; continue; }
       for (const other of POSE_TABLES[group]) {
@@ -309,12 +321,14 @@ export function matchLine(line, customs = [], kit = NO_KIT) {
     }
     if (set.size) expand.set(w, set);
   }
+  const equipment = equipmentIn(line.signal);
   const ctx = {
     words,
     query,
     expand,
     kit,
-    equipment: equipmentIn(line.signal),
+    equipment,
+    equipmentFamilies: equipment.size ? new Set([...equipment].map(eqFamily)) : NO_KIT,
     postures: posturesIn(line.signal),
   };
   const pool = candidates(groups).map(i => c.rows[i]);

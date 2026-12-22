@@ -1,22 +1,22 @@
 import { t } from '@shared/lib/i18n/i18n.js'
-export default function NutritionGoalTile({ isFa, label, amount, target, children, tone }) {
+export default function NutritionGoalTile({ isFa, label, amount, target, children, tone, unit = t("g"), inline = false, onClick }) {
   const format = new Intl.NumberFormat(isFa ? 'fa-IR' : 'en', { maximumFractionDigits: 1 })
-  const unit = t("g")
+  const Tile = onClick ? 'button' : 'div'
   const percent = target > 0 ? Math.max(0, Math.min(100, amount * 100 / target)) : 0
   const goal = target > 0 ? `${t("of")} ${format.format(target)} ${unit}` : unit
   const value = format.format(amount)
 
   return (
-    <div className={`@container flex min-w-0 items-center justify-between gap-1 rounded-[18px] border border-[var(--sep)] bg-linear-to-l from-current/10 to-current/2 px-2.5 py-3 ltr:bg-linear-to-r ${tone}`}>
-      <div className="min-w-0 text-start text-[var(--label)]">
-        <strong className="block text-xs font-bold leading-5 @min-[140px]:text-[13px]">{label}</strong>
-        <div className="mt-0.5 flex flex-col items-start tabular-nums">
-          <bdi dir="ltr" className="text-[clamp(1.375rem,17cqi,2rem)] font-black leading-tight [overflow-wrap:anywhere]">{value}</bdi>{' '}
+    <Tile type={onClick ? "button" : undefined} onClick={onClick} className={`@container flex min-w-0 items-center justify-between gap-1 rounded-[18px] border border-[var(--sep)] bg-linear-to-l from-current/10 to-current/2 px-2.5 ${inline ? "mt-2 w-full cursor-pointer py-2 active:scale-[0.99]" : "py-3"} ltr:bg-linear-to-r ${tone}`}>
+      <div className={`min-w-0 text-start text-[var(--label)] ${inline ? "order-2" : ""} ${inline ? "flex flex-1 items-center justify-between gap-2 pe-2 whitespace-nowrap" : ""}`}>
+        <strong className="block truncate text-xs font-bold leading-5 @min-[140px]:text-[13px]">{label}</strong>
+        <div className={`flex tabular-nums ${inline ? "items-baseline gap-1" : "mt-0.5 flex-col items-start"}`}>
+          <bdi dir="ltr" className={`font-black leading-tight ${inline ? "text-xl" : "text-[clamp(1.375rem,17cqi,2rem)] [overflow-wrap:anywhere]"}`}>{value}</bdi>{' '}
           <span className="text-[11px] font-medium leading-5 text-[var(--label-2)] @min-[140px]:text-xs">{goal}</span>
         </div>
       </div>
       <div
-        className="relative grid size-[clamp(2.5rem,41cqi,4rem)] shrink-0 place-items-center rounded-full bg-[var(--surface)]"
+        className={`relative grid shrink-0 place-items-center rounded-full bg-[var(--surface)] ${inline ? "order-1" : ""} ${inline ? "size-10" : "size-[clamp(2.5rem,41cqi,4rem)]"}`}
         role={target > 0 ? 'progressbar' : undefined}
         aria-label={target > 0 ? label : undefined}
         aria-valuenow={target > 0 ? Math.floor(percent) : undefined}
@@ -37,6 +37,6 @@ export default function NutritionGoalTile({ isFa, label, amount, target, childre
           </svg>
         )}
       </div>
-    </div>
+    </Tile>
   )
 }

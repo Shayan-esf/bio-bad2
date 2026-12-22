@@ -20,12 +20,9 @@ export default function NutritionSupplementBank({
         <div className="flex min-w-0 flex-1 items-start gap-2.5">
           <CardIcon name="sparkles" tone="blue" size="md" />
           <div className="min-w-0">
-            <h3 className="m-0 text-[15px] font-black leading-6 text-[var(--label)]">
-              <span>بانک جامع ۶۹ مکمل تخصصی ورزشی و دارویی</span>
+            <h3 className="m-0 text-[18px] font-extrabold leading-6 text-[var(--label)]">
+              <span>بانک مکمل تخصصی</span>
             </h3>
-            <p className="m-0 mt-0.5 text-[11.5px] leading-4 text-[var(--label-2)]">
-              مکمل‌های مصرفی را برای رهگیری روزانه انتخاب کنید.
-            </p>
           </div>
         </div>
 

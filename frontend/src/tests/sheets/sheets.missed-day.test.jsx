@@ -10,6 +10,7 @@ import { useUI } from '../../store/ui/useUI.js'
 import { dayOverrideSheet, logPastWorkoutSheet, finishWorkout } from '../../app/sheets.jsx'
 import { markAllSetsDone } from '../../domains/workout/lib/history/backfill.js'
 import { EXDB } from '../../domains/exercises/lib/exercises-data.js'
+import { formatJalaliNumeric } from '../../shared/lib/i18n/persian-date.js'
 
 const BENCH = '0025'
 const ROW = EXDB.find(e => e.id !== BENCH && e.bp === 'back' && e.eq === 'barbell').id
@@ -86,7 +87,7 @@ describe('logging a missed planned day', () => {
     expect(useUI.getState().sheets).toHaveLength(1)
     const host = mountTopSheet()
     expect(host.querySelector('h3').textContent).toBe('Log a past workout')
-    expect(host.querySelector('input[type=date]').value).toBe('2026-09-14')
+    expect(host.querySelector('button[aria-label="Date"]').textContent.trim()).toBe(formatJalaliNumeric('2026-09-14'))
     expect(host.textContent).toContain('Push + Pull')
     act(() => { button(host, 'Continue').click() })
 
@@ -151,7 +152,7 @@ describe('logging a missed planned day', () => {
   it('treats a click event from the History button as no day at all', () => {
     logPastWorkoutSheet({ type: 'click', target: null })
     const host = mountTopSheet()
-    expect(host.querySelector('input[type=date]').value).toBe('2026-09-15')
+    expect(host.querySelector('button[aria-label="Date"]').textContent.trim()).toBe(formatJalaliNumeric('2026-09-15'))
     expect(host.textContent).toContain('Freestyle')
   })
 })

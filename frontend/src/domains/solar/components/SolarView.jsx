@@ -56,6 +56,9 @@ import SolarSkinQuizModal from './SolarSkinQuizModal.jsx'
 import SolarPostRecoveryCard from './SolarPostRecoveryCard.jsx'
 import SolarLotionTrackerCard from './SolarLotionTrackerCard.jsx'
 import SolarPhotoLogModal from './SolarPhotoLogModal.jsx'
+import SolarSafetyCard from './SolarSafetyCard.jsx'
+import SolarLogSessionCard from './SolarLogSessionCard.jsx'
+import SolarTrendsTab from './SolarTrendsTab.jsx'
 
 const AMBER = '#F59E0B'
 const n = value => toPersianDigits(value)
@@ -480,353 +483,38 @@ export default function SolarView() {
             </div>
           </div>
 
-          <section className="mb-4 rounded-2xl border border-[var(--sep)] bg-[var(--surface)] p-4">
-            <div className="flex items-center gap-2">
-              <span
-                className="grid h-8 w-8 shrink-0 place-items-center rounded-xl"
-                style={{ background: 'rgba(245,158,11,0.15)', color: '#B45309' }}
-              >
-                <Icon name="plus" size={16} />
-              </span>
-              <div className="min-w-0">
-                <div className="text-[13px] font-black text-[var(--label)]">
-                  {t("Log a solarium session")}
-                </div>
-                <div className="mt-0.5 truncate text-[10px] font-bold text-[var(--label-3)]">
-                  {isFa ? `امروز · پیشنهاد ${n(suggested)} دقیقه` : `Today · suggested ${suggested} min`}
-                </div>
-              </div>
-            </div>
-
-            <div className="mt-3 flex flex-col gap-3">
-              <div>
-                <div className="mb-1.5 text-[10.5px] font-bold text-[var(--label-3)]">
-                  {t("Session length (minutes)")}
-                </div>
-                <div className="grid grid-cols-6 gap-1">
-                  {SOLAR_MINUTE_OPTIONS.map(option => (
-                    <Seg key={option} active={minutes === option} onClick={() => setMinutes(option)}>
-                      {n(option)}
-                    </Seg>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <div className="mb-1.5 text-[10.5px] font-bold text-[var(--label-3)]">
-                  {t("UV index")}
-                </div>
-                <div className="grid grid-cols-5 gap-1">
-                  {SOLAR_UV_OPTIONS.map(option => (
-                    <Seg key={option} active={uv === option} onClick={() => setUv(option)}>
-                      {n(option)}
-                    </Seg>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <div className="mb-1.5 flex items-center justify-between gap-2">
-                  <span className="text-[10.5px] font-bold text-[var(--label-3)]">
-                    {t("Lotion SPF")}
-                  </span>
-                  {spf < SOLAR_SPF_THRESHOLD && (
-                    <span className="text-[9.5px] font-bold" style={{ color: '#B45309' }}>
-                      {isFa ? `زیر حد محافظت (${n(SOLAR_SPF_THRESHOLD)})` : `Below SPF ${SOLAR_SPF_THRESHOLD}`}
-                    </span>
-                  )}
-                </div>
-                <div className="grid grid-cols-4 gap-1">
-                  {SOLAR_SPF_OPTIONS.map(option => (
-                    <Seg key={option} active={spf === option} onClick={() => setSpf(option)}>
-                      {option === 0 ? (t("None")) : n(option)}
-                    </Seg>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <div className="mb-1.5 text-[10.5px] font-bold text-[var(--label-3)]">
-                  {t("Exposed areas")}
-                </div>
-                <div className="grid grid-cols-3 gap-1">
-                  {SOLAR_AREA_OPTIONS.map(area => (
-                    <Seg key={area.id} active={areas.includes(area.id)} onClick={() => toggleArea(area.id)}>
-                      {isFa ? area.labelFa : area.labelEn}
-                    </Seg>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <div className="mb-1.5 flex items-center justify-between gap-2">
-                  <span className="text-[10.5px] font-bold text-[var(--label-3)]">
-                    {t("Skin condition (optional)")}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setSkinValue(0)}
-                    aria-pressed={skinValue === 0}
-                    className="cursor-pointer text-[9.5px] font-bold"
-                    style={{ color: skinValue === 0 ? '#B45309' : 'var(--label-3)' }}
-                  >
-                    {t("Skip")}
-                  </button>
-                </div>
-                <div className="grid grid-cols-5 gap-1">
-                  {SOLAR_SKIN_TONES.map(tone => {
-                    const selected = skinValue === tone.value
-                    return (
-                      <button
-                        key={tone.value}
-                        type="button"
-                        onClick={() => setSkinValue(tone.value)}
-                        aria-pressed={selected}
-                        className="flex min-h-11 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border text-[9.5px] font-bold transition-colors"
-                        style={
-                          selected
-                            ? {
-                                borderColor: tone.color,
-                                background: `color-mix(in srgb, ${tone.color} 16%, var(--surface))`,
-                                color: 'var(--label)',
-                              }
-                            : { borderColor: 'var(--sep)', background: 'var(--surface-2)', color: 'var(--label-3)' }
-                        }
-                      >
-                        <span
-                          className="h-1.5 w-5 rounded-full"
-                          style={{ background: tone.color, opacity: selected ? 1 : 0.45 }}
-                        />
-                        {isFa ? tone.labelFa : tone.labelEn}
-                      </button>
-                    )
-                  })}
-                </div>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onClick={handleLog}
-              className="mt-4 flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl text-[13px] font-black text-white transition-transform active:scale-[0.99]"
-              style={{ background: `linear-gradient(135deg, ${AMBER}, #FBBF24)` }}
-            >
-              <Icon name="check" size={16} />
-              <span>
-                {isFa
-                  ? hasCoachPackage
-                    ? 'ثبت جلسه امروز'
-                    : 'ثبت جلسه امروز (خوداظهاری)'
-                  : hasCoachPackage
-                    ? 'Log today’s session'
-                    : 'Log today’s session (self-declared)'}
-              </span>
-            </button>
-          </section>
+          <SolarLogSessionCard
+            isFa={isFa}
+            suggested={suggested}
+            minutes={minutes}
+            setMinutes={setMinutes}
+            uv={uv}
+            setUv={setUv}
+            spf={spf}
+            setSpf={setSpf}
+            areas={areas}
+            toggleArea={toggleArea}
+            skinValue={skinValue}
+            setSkinValue={setSkinValue}
+            hasCoachPackage={hasCoachPackage}
+            onLog={handleLog}
+          />
 
           <SolarLotionTrackerCard S={S} update={update} toast={toast} isFa={isFa} />
         </div>
 
         {/* TAB 2: TRENDS & HISTORY */}
         <div hidden={viewTab !== 'trends'}>
-          <section className="mb-4 rounded-2xl border border-[var(--sep)] bg-[var(--surface)] p-1.5">
-            <div className="grid grid-cols-3 gap-1.5">
-              {statsTiles.map(tile => (
-                <div
-                  key={tile.key}
-                  className="rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] px-2 py-2 text-center"
-                >
-                  <Icon name={tile.icon} size={14} className="mx-auto text-[var(--label-3)]" />
-                  <div className="mt-1 text-[14px] font-black text-[var(--label)]">{tile.value}</div>
-                  <div className="mt-0.5 text-[9.5px] font-bold text-[var(--label-3)]">{tile.label}</div>
-                </div>
-              ))}
-            </div>
-          </section>
-
-          <section className="mb-4 rounded-2xl border border-[var(--sep)] bg-[var(--surface)] p-4">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <span
-                  className="grid h-8 w-8 place-items-center rounded-xl"
-                  style={{ background: 'rgba(245,158,11,0.15)', color: '#B45309' }}
-                >
-                  <Icon name="sparkles" size={16} />
-                </span>
-                <div>
-                  <div className="text-[13px] font-black text-[var(--label)]">
-                    {t("Skin tone improvement")}
-                  </div>
-                  <div className="mt-0.5 text-[10px] font-bold text-[var(--label-3)]">
-                    {skin.hasData
-                      ? isFa
-                        ? `${n(skin.sessions)} ثبت وضعیت پوست`
-                        : `${skin.sessions} skin check-ins`
-                      : isFa
-                        ? 'مقایسه اولین و آخرین ثبت'
-                        : 'First vs latest check-in'}
-                  </div>
-                </div>
-              </div>
-              {skin.hasData && skin.sessions > 1 && (
-                <span
-                  className="shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-black"
-                  style={{ background: 'rgba(245,158,11,0.16)', color: '#B45309' }}
-                >
-                  {skin.delta > 0 ? `+${n(skin.delta)}` : n(skin.delta)} {t("steps")}
-                </span>
-              )}
-            </div>
-
-            {skin.hasData ? (
-              <>
-                <div className="mt-3 flex items-center gap-1">
-                  {SOLAR_SKIN_TONES.map(tone => (
-                    <div
-                      key={tone.value}
-                      className="h-2 flex-1 rounded-full transition-opacity"
-                      style={{ background: tone.color, opacity: tone.value <= skin.latest.value ? 1 : 0.22 }}
-                    />
-                  ))}
-                </div>
-                <div className="mt-2 flex items-center justify-between gap-2 text-[10px] font-bold text-[var(--label-3)]">
-                  <span className="truncate">
-                    {skin.first.tone?.[isFa ? 'labelFa' : 'labelEn']} · {fmtDate(skin.first.d, true)}
-                  </span>
-                  <span className="truncate font-black" style={{ color: '#B45309' }}>
-                    {skin.latest.tone?.[isFa ? 'labelFa' : 'labelEn']} · {fmtDate(skin.latest.d, true)}
-                  </span>
-                </div>
-                <p className="m-0 mt-2 text-[11px] font-medium leading-relaxed text-[var(--label-2)]">
-                  {skin.sessions === 1
-                    ? isFa
-                      ? 'یک ثبت داری؛ بعد از جلسه بعدی مقایسه بهبود ساخته می‌شود.'
-                      : 'One check-in so far; the next one starts the comparison.'
-                    : skin.delta > 0
-                      ? isFa
-                        ? 'رنگ پوستت نسبت به اولین ثبت رو به بهبود است؛ جلسات و لوسیون فعلی را حفظ کن.'
-                        : 'Your skin has improved since the first check-in — keep the current sessions and lotion.'
-                      : skin.delta === 0
-                        ? isFa
-                          ? 'رنگ پوست ثابت مانده؛ بعد از جلسه بعدی دوباره ثبت کن تا روند مشخص شود.'
-                          : 'Skin is unchanged; log again after the next session to see the trend.'
-                        : isFa
-                          ? 'رنگ پوستت افت کرده؛ بین جلسات مرطوب‌کننده و استراحت را بیشتر کن.'
-                          : 'Your skin has slipped back — add moisturiser and rest between sessions.'}
-                </p>
-              </>
-            ) : (
-              <p className="m-0 mt-3 text-[11px] font-medium leading-relaxed text-[var(--label-3)]">
-                {isFa
-                  ? 'هنوز وضعیت رنگ پوست ثبت نشده. بعد از هر جلسه یکی از گزینه‌های کدر تا درخشان را انتخاب کن تا روند بهبود ساخته شود.'
-                  : 'No skin check-in yet. After each session pick a rating from dull to glowing to build the improvement trend.'}
-              </p>
-            )}
-          </section>
-
-          <div className="mb-4 rounded-2xl border border-[var(--sep)] bg-[var(--surface)] p-3.5 shadow-xs">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2.5">
-                <span
-                  className="grid h-8 w-8 place-items-center rounded-xl"
-                  style={{ background: 'rgba(245,158,11,0.15)', color: '#B45309' }}
-                >
-                  <Icon name="camera" size={16} />
-                </span>
-                <div>
-                  <div className="text-[12px] font-black text-[var(--label)]">
-                    {t("Shade Photo Journal")}
-                  </div>
-                  <div className="text-[10px] font-medium text-[var(--label-3)]">
-                    {isFa
-                      ? `${n(photoLogs.length)} تصویر ثبت‌شده · مقایسه Before/After`
-                      : `${photoLogs.length} photos logged · Before/After compare`}
-                  </div>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setPhotoLogOpen(true)}
-                className="flex cursor-pointer items-center gap-1.5 rounded-xl border border-amber-500/30 bg-amber-500/15 px-3 py-1.5 text-[10.5px] font-black text-[#B45309] transition-colors active:scale-95"
-              >
-                <Icon name="camera" size={12} />
-                <span>{t("View Photos")}</span>
-              </button>
-            </div>
-          </div>
-
-          <section className="rounded-2xl border border-[var(--sep)] bg-[var(--surface)] p-4">
-            <div className="flex items-center justify-between gap-2">
-              <div className="text-[13px] font-black text-[var(--label)]">
-                {t("Session history")}
-              </div>
-              <span className="rounded-full bg-[var(--surface-2)] px-2 py-0.5 text-[10px] font-black text-[var(--label-2)]">
-                {isFa ? `${n(stats.totalVisits)} جلسه` : `${stats.totalVisits} total`}
-              </span>
-            </div>
-
-            {visits.length === 0 ? (
-              <p className="m-0 mt-3 text-[11.5px] font-medium leading-relaxed text-[var(--label-3)]">
-                {isFa
-                  ? 'هنوز جلسه‌ای ثبت نکرده‌ای. اولین جلسه‌ات را از تب امروز اضافه کن تا آمار رفت‌وآمد ساخته شود.'
-                  : 'No sessions yet. Log your first one from Today to start building attendance stats.'}
-              </p>
-            ) : (
-              <div className="mt-2 flex flex-col">
-                {visits.slice(0, 10).map((visit, index) => (
-                  <div
-                    key={visit.id || `${visit.d}-${index}`}
-                    className="flex items-center justify-between gap-2 border-b border-[var(--sep)] py-2 last:border-b-0"
-                  >
-                    <div className="flex min-w-0 items-center gap-2">
-                      <span
-                        className="grid h-7 w-7 shrink-0 place-items-center rounded-lg"
-                        style={{ background: 'rgba(245,158,11,0.14)', color: '#B45309' }}
-                      >
-                        <Icon name="sun" size={13} />
-                      </span>
-                      <div className="min-w-0">
-                        <div className="truncate text-[11.5px] font-black text-[var(--label)]">
-                          {fmtDate(visit.d, true)}
-                        </div>
-                        <div className="truncate text-[10px] font-medium text-[var(--label-3)]">
-                          {visit.areas?.length
-                            ? visit.areas
-                                .map(id => SOLAR_AREA_OPTIONS.find(area => area.id === id)?.[isFa ? 'labelFa' : 'labelEn'] || id)
-                                .join(' · ')
-                            : isFa
-                              ? 'بدون ناحیه ثبت‌شده'
-                              : 'No areas recorded'}
-                        </div>
-                      </div>
-                    </div>
-                    <div className="flex shrink-0 items-center gap-1">
-                      <div className="text-end">
-                        <div className="text-[11.5px] font-black text-[var(--label)]">
-                          {n(visit.minutes)} {t("min")}
-                        </div>
-                        <div className="text-[10px] font-bold text-[var(--label-3)]">
-                          UV {n(visit.uv)} · SPF {n(visit.spf)}
-                          {visit.skin >= SOLAR_SKIN_MIN && visit.skin <= SOLAR_SKIN_MAX
-                            ? ` · ${solarSkinToneOf(visit.skin)?.[isFa ? 'labelFa' : 'labelEn']}`
-                            : ''}
-                        </div>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => confirmRemove(visit)}
-                        aria-label={t("Delete this session")}
-                        className="grid h-8 w-8 cursor-pointer place-items-center rounded-lg border border-[var(--sep)] bg-[var(--surface-2)] text-[var(--label-3)]"
-                      >
-                        <Icon name="trash" size={13} />
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </section>
+          <SolarTrendsTab
+            isFa={isFa}
+            statsTiles={statsTiles}
+            skin={skin}
+            photoLogs={photoLogs}
+            onOpenPhotoLog={() => setPhotoLogOpen(true)}
+            visits={visits}
+            stats={stats}
+            onConfirmRemove={confirmRemove}
+          />
         </div>
 
         {/* TAB 3: SETTINGS */}
@@ -853,52 +541,7 @@ export default function SolarView() {
             onTimeChange={applyReminder}
           />
 
-          <section className="mb-4 rounded-2xl border border-[var(--sep)] bg-[var(--surface)] p-4">
-            <div className="flex items-center gap-2">
-              <span
-                className="grid h-8 w-8 place-items-center rounded-xl"
-                style={{ background: 'rgba(245,158,11,0.15)', color: '#B45309' }}
-              >
-                <Icon name="shield" size={16} />
-              </span>
-              <div className="text-[13px] font-black text-[var(--label)]">
-                {t("Lotion & skin protection")}
-              </div>
-            </div>
-            <ul className="m-0 mt-3 flex list-none flex-col gap-2 p-0">
-              {[
-                {
-                  icon: 'shieldCheck',
-                  text: isFa
-                    ? `لوسیون با SPF حداقل ${n(SOLAR_SPF_THRESHOLD)} برای هر جلسه؛ SPF ۳۰ برای پوست روشن یا حساس.`
-                    : `Use lotion with SPF ${SOLAR_SPF_THRESHOLD}+ per session; SPF 30 for fair or sensitive skin.`,
-                },
-                {
-                  icon: 'clock',
-                  text: isFa
-                    ? 'لوسیون را ۱۵ تا ۲۰ دقیقه قبل از ورود بزن و بعد از هر ۲ جلسه تجدید کن.'
-                    : 'Apply 15–20 minutes before exposure and reapply after every two sessions.',
-                },
-                {
-                  icon: 'sun',
-                  text: isFa
-                    ? 'در UV بالای ۷ جلسه را کوتاه‌تر کن و نواحی حساس مثل صورت را بپوشان.'
-                    : 'Above UV 7 keep sessions short and cover sensitive areas such as the face.',
-                },
-                {
-                  icon: 'drop',
-                  text: isFa
-                    ? 'بعد از جلسه مرطوب‌کننده بزن و آب بدنت را جبران کن.'
-                    : 'Moisturise after each session and rehydrate.',
-                },
-              ].map(item => (
-                <li key={item.icon} className="flex items-start gap-2 text-[11.5px] font-medium leading-relaxed text-[var(--label-2)]">
-                  <Icon name={item.icon} size={14} className="mt-0.5 shrink-0 text-[var(--label-3)]" />
-                  <span>{item.text}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
+          <SolarSafetyCard isFa={isFa} />
         </div>
       </div>
 

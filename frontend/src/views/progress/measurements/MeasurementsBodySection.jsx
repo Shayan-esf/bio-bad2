@@ -34,54 +34,62 @@ export default function MeasurementsBodySection({
           const unitLabel = S.unit === 'lb'
             ? (item.isWeight ? (t("lb")) : (t("in")))
             : (item.isWeight ? (t("kg")) : (t("cm")))
+          const displayName = isFa ? item.nameFa : item.nameEn
 
           return (
             <div
               key={item.id}
+              role="button"
+              tabIndex={0}
+              aria-pressed={isSelected}
               onClick={() => handleTargetCardClick(item)}
-              className={`measure-target-card ${isSelected ? 'is-selected' : ''}`}
+              onKeyDown={e => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault()
+                  handleTargetCardClick(item)
+                }
+              }}
+              className={`measure-target-card ${isSelected ? 'is-selected' : ''} ${latestData ? 'has-value' : ''}`}
             >
-              {/* Top: English ID & Persian Name */}
+              {/* Top: Name & icon */}
               <div className="measure-target-card-top">
-                <div>
-                  <div className="measure-target-card-slug">{item.nameEn}</div>
-                  <div className="measure-target-card-title">{item.nameFa}</div>
-                </div>
-                <span className="measure-target-card-icon">
+                <div className="measure-target-card-title">{displayName}</div>
+                <span className="measure-target-card-icon" aria-hidden="true">
                   <Icon name={item.icon || 'ruler'} style={{ fontSize: 13 }} />
                 </span>
               </div>
 
-              {/* Middle: Latest recorded date & value */}
+              {/* Middle: Latest value & date */}
               <div className="measure-target-card-body">
                 {latestData ? (
-                  <div>
-                    <div className="measure-target-card-date">
-                      {isFa ? formatSolarDateSlash(latestData.date) : fmtDate(latestData.date, false)}
-                    </div>
+                  <>
                     <div className="measure-target-card-val">
                       {isFa ? toPersianDigits(fmtNum(latestData.displayVal)) : fmtNum(latestData.displayVal)}
                       <span className="measure-target-card-unit">{unitLabel}</span>
                     </div>
-                  </div>
+                    <div className="measure-target-card-date">
+                      {isFa ? formatSolarDateSlash(latestData.date) : fmtDate(latestData.date, false)}
+                    </div>
+                  </>
                 ) : (
                   <div className="measure-target-card-empty">
-                    {t("No measurement recorded")}
+                    <span className="measure-target-card-dash" aria-hidden="true">—</span>
+                    <span>{isFa ? 'ثبت نشده' : t("No measurement recorded")}</span>
                   </div>
                 )}
               </div>
 
-              {/* Bottom: Measure CTA */}
+              {/* Bottom: Measure / Update CTA */}
               <button
                 type="button"
                 onClick={e => {
                   e.stopPropagation()
                   openQuickMeasureModal(item)
                 }}
-                className="measure-target-card-btn"
+                className={`measure-target-card-btn ${latestData ? 'is-recorded' : ''}`}
               >
-                <Icon name="plus" style={{ fontSize: 12 }} />
-                <span>{t("Measure")}</span>
+                <Icon name={latestData ? 'edit' : 'plus'} style={{ fontSize: 12 }} />
+                <span>{latestData ? (isFa ? 'به‌روزرسانی' : t("Update")) : (isFa ? 'ثبت اندازه' : t("Measure"))}</span>
               </button>
             </div>
           )

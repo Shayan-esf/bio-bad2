@@ -34,7 +34,7 @@ export default function HistoryHeader({
         icon={activeTab === 'records' ? 'trophy' : activeTab === 'calculator' ? 'calculator' : 'calendar'}
         iconColor={activeTab === 'records' ? 'amber' : 'blue'}
         heroImage={activeTab === 'records' ? 'hero-challenges.webp' : 'hero-history.webp'}
-        onBack={() => (window.history.length > 1 ? nav(-1) : nav('/stats'))}
+        onBack={() => nav('/stats')}
         onShare={() => setShowShareDialog(true)}
         shareTitle={t("Share workout records")}
         onInfo={() => setShowInfoDialog(true)}

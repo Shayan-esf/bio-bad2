@@ -1,6 +1,7 @@
 import { useState, useSyncExternalStore } from 'react'
 import { useStore } from '@store/core/useStore.js'
-import { Section, Row, Switch } from '@shared/ui/controls.jsx'
+import { Section, Switch } from '@shared/ui/controls.jsx'
+import { SettingsOptionRow } from './SettingsIllustration.jsx'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { ensureNotifyPermission } from '@app/lib/mobile.js'
 import { AndroidPush, androidPushEnabled, setAndroidPushEnabled, getAndroidPushStatus, pushDefaults, subscribeAndroidPush, syncAndroidPush, testAndroidPush } from '@app/lib/android-push.js'
@@ -44,30 +45,30 @@ export default function AndroidPushSettings({ S, update, toast }) {
     'signed-out': label('برای اعلان‌های حساب وارد بیوپاد شو.', 'Sign in for account notifications.'),
   }
   const categories = [
-    ['service', label('مربی و عضویت باشگاه', 'Coaching and gym membership')],
-    ['announcements', label('اطلاعیه‌های مهم و اختلال سرویس', 'Important notices and service outages')],
-    ['offers', label('پیشنهادهای ویژه بیوپاد', 'Special offers from BioPad')],
-    ['return', label('یادآوری بازگشت پس از ۷ روز', 'Return reminder after 7 days away')],
+    ['service', 'coach-service', label('مربی و عضویت باشگاه', 'Coaching and gym membership')],
+    ['announcements', 'updates', label('اطلاعیه‌های مهم و اختلال سرویس', 'Important notices and service outages')],
+    ['offers', 'referral', label('پیشنهادهای ویژه بیوپاد', 'Special offers from BioPad')],
+    ['return', 'history', label('یادآوری بازگشت پس از ۷ روز', 'Return reminder after 7 days away')],
   ]
   return (
     <Section className="[--acc:#2563eb]" title={label('پوش گوشی', 'Phone push')} footer={label('پیشنهاد و یادآوری بازگشت باهم حداکثر هفته‌ای یک اعلان دارند.', 'Offers and return reminders share a limit of one per week.')}>
-      <Row icon="bell" iconTint="var(--blue)" title={label('دریافت روی این گوشی', 'Receive on this phone')} subtitle={descriptions[status]}>
+      <SettingsOptionRow illustration="reminders" title={label('دریافت روی این گوشی', 'Receive on this phone')} subtitle={descriptions[status]}>
         <Switch checked={prefs.enabled} onChange={toggle} disabled={busy || !account} aria-label={label('دریافت پوش گوشی', 'Receive phone push')} />
-      </Row>
-      {prefs.enabled && categories.map(([id, title]) => (
-        <Row key={id} title={title}>
+      </SettingsOptionRow>
+      {prefs.enabled && categories.map(([id, illustration, title]) => (
+        <SettingsOptionRow key={id} illustration={illustration} title={title}>
           <Switch checked={prefs[id]} onChange={value => setPrefs({ [id]: value })} aria-label={title} />
-        </Row>
+        </SettingsOptionRow>
       ))}
-      <Row icon="moon" iconTint="var(--blue)" title={label('ساعت سکوت اعلان‌ها', 'Notification quiet hours')}>
+      <SettingsOptionRow illustration="silent-alerts" title={label('ساعت سکوت اعلان‌ها', 'Notification quiet hours')}>
         <Switch checked={prefs.quiet} onChange={value => setPrefs({ quiet: value })} aria-label={label('ساعت سکوت', 'Quiet hours')} />
-      </Row>
-      {prefs.quiet && <Row title={label('بازه سکوت', 'Quiet period')}>
+      </SettingsOptionRow>
+      {prefs.quiet && <SettingsOptionRow illustration="clock" title={label('بازه سکوت', 'Quiet period')}>
         <div className="flex flex-wrap gap-2" dir="ltr">
           <input className="timef" type="time" aria-label={label('شروع سکوت', 'Quiet hours start')} value={prefs.from} onChange={e => e.target.value && setPrefs({ from: e.target.value })} />
           <input className="timef" type="time" aria-label={label('پایان سکوت', 'Quiet hours end')} value={prefs.to} onChange={e => e.target.value && setPrefs({ to: e.target.value })} />
         </div>
-      </Row>}
+      </SettingsOptionRow>}
       <div className="flex flex-wrap gap-2 px-3 py-3" aria-live="polite">
         <button type="button" className="btn min-h-11" onClick={() => AndroidPush.systemSettings().catch(() => {})}>
           {label('تنظیمات اندروید', 'Android settings')}

@@ -26,7 +26,8 @@ export function useSetFlow({ restSec, currentSetIdx, sets, singleSet, feedbackMo
     const summary = pending.current;
     if (!summary) return;
     const correctedReps = Math.min(999, Math.max(1, (summary.correctedReps ?? summary.completedReps) + delta));
-    pending.current = { ...summary, correctedReps };
+    const repCorrectionDelta = correctedReps - (summary.completedReps ?? 0);
+    pending.current = { ...summary, correctedReps, repCorrectionDelta };
     setLastSummary(pending.current);
     const hasNext = nextSet >= 0;
     onCompleteSet?.(

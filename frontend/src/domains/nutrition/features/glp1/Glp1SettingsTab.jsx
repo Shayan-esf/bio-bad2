@@ -11,48 +11,13 @@ import { GLP1_DRUGS, INJECTION_SITES, calculateGlp1ProteinTarget } from '../../l
 import { GLP1_ONBOARDING_DRUGS } from '../../lib/glp1/glp1-onboarding.js'
 import { glp1SlotDate } from '../../lib/glp1/glp1-schedule.js'
 
-const RELATED_ADDONS = addonsInGroup('nutrition').filter(addon => addon.id !== 'glp1_companion')
-const RECEIVED_DRUGS = GLP1_ONBOARDING_DRUGS.filter(drug => drug.id !== 'other')
-const COURSE_WEEK_PRESETS = [4, 8, 12, 16, 24]
-const PEN_DOSE_PRESETS = [4, 6, 8, 15]
-const PANEL = 'card flex flex-col gap-3 p-4 sm:p-5'
-const ACTION = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500'
-const PRIMARY = `${ACTION} bg-blue-700 text-white hover:bg-blue-800 disabled:opacity-50`
-const SECONDARY = `${ACTION} bg-(--surface-2) text-(--label) hover:bg-(--surface-3)`
-const INPUT = 'mt-1.5 block min-h-11 w-full rounded-xl border border-(--sep) bg-(--surface-2) px-3 text-xs font-bold text-(--label)'
-const choice = selected => `${SECONDARY} ${selected ? 'ring-2 ring-inset ring-blue-500 bg-blue-500/10 text-blue-700 dark:text-blue-300' : ''}`
+import { RECEIVED_DRUGS, COURSE_WEEK_PRESETS, PEN_DOSE_PRESETS, PANEL, ACTION, PRIMARY, SECONDARY, INPUT, choice, formatDate, CollapsibleChoiceRow } from './Glp1SettingsWidgets.jsx'
+import Glp1DailyNeedsSection from './Glp1DailyNeedsSection.jsx'
+import Glp1ScheduleSection from './Glp1ScheduleSection.jsx'
+import Glp1SettingsTailSections from './Glp1SettingsTailSections.jsx'
+import { Glp1TitrationSection, Glp1ArchiveCourseBar } from './Glp1TitrationAndArchive.jsx'
 
-const formatDate = value => {
-  const date = new Date(value?.length === 10 ? `${value}T12:00:00` : value)
-  return value && Number.isFinite(date.getTime())
-    ? date.toLocaleDateString('fa-IR', { day: 'numeric', month: 'long', year: 'numeric' })
-    : ''
-}
-
-function CollapsibleChoiceRow({ label, valueLabel, open, onToggle, children }) {
-  return (
-    <div className="min-w-0">
-      <button
-        type="button"
-        aria-expanded={open}
-        onClick={onToggle}
-        className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-xl bg-(--surface-2) px-3 py-2 text-xs font-bold text-(--label) transition-colors hover:bg-(--surface-3) focus-visible:outline-2 focus-visible:outline-blue-500"
-      >
-        <span className="text-(--label-2)">{label}</span>
-        <span className="flex items-center gap-1.5 font-black text-(--label)">
-          <span>{valueLabel}</span>
-          <Icon
-            name="chevronDown"
-            size={16}
-            aria-hidden="true"
-            className={`shrink-0 text-(--label-2) transition-transform ${open ? 'rotate-180' : ''}`}
-          />
-        </span>
-      </button>
-      {open && <div className="mt-2.5">{children}</div>}
-    </div>
-  )
-}
+const RELATED_ADDONS = addonsInGroup('nutrition').filter(addon => addon.id !== 'glp1')
 
 export default function Glp1SettingsTab({
   S,
@@ -618,488 +583,67 @@ export default function Glp1SettingsTab({
             )}
 
             {/* Titration Schedule */}
-            <div className="border-t border-(--sep) pt-3">
-              <div className="mb-2 text-xs font-extrabold text-(--label)">برنامه تیتراسیون (پله‌های ارتقای دوز)</div>
-              {titration.plan.length > 0 && (
-                <ul className="m-0 mb-2.5 list-none space-y-1.5 p-0">
-                  {titration.plan.map(step => (
-                    <li key={step.startWeek} className="flex items-center justify-between gap-2 rounded-xl bg-blue-500/[0.07] px-3 py-2 text-xs">
-                      <span className="font-bold text-(--label)">
-                        از هفته {fa(step.startWeek)} · <strong className="text-blue-700 dark:text-blue-300">{fa(step.doseMg)} میلی‌گرم</strong>
-                      </span>
-                      <button
-                        type="button"
-                        aria-label={`حذف پله هفته ${fa(step.startWeek)}`}
-                        onClick={() => removeTitrationStep(step.startWeek)}
-                        className="rounded-lg px-2 py-1 text-[11px] font-bold text-(--label-2) hover:bg-blue-500/15"
-                      >
-                        حذف
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              <form onSubmit={addTitrationStep} className="grid grid-cols-3 gap-2">
-                <input
-                  type="number"
-                  min={1}
-                  max={104}
-                  inputMode="numeric"
-                  aria-label="شماره هفته شروع دوز"
-                  placeholder="از هفته..."
-                  value={stepWeek}
-                  onChange={event => setStepWeek(event.target.value)}
-                  className="min-h-11 rounded-xl border border-(--sep) bg-(--surface-2) px-2.5 text-xs font-bold text-(--label)"
-                />
-                {isCustomDrug ? (
-                  <input
-                    type="number"
-                    min={0.05}
-                    max={50}
-                    step="any"
-                    inputMode="decimal"
-                    aria-label="دوز پله تیتراسیون"
-                    placeholder="دوز (mg)"
-                    value={stepDose}
-                    onChange={event => setStepDose(event.target.value)}
-                    className="min-h-11 rounded-xl border border-(--sep) bg-(--surface-2) px-2.5 text-xs font-bold text-(--label)"
-                  />
-                ) : (
-                  <select
-                    aria-label="دوز پله تیتراسیون"
-                    value={stepDose}
-                    onChange={event => setStepDose(event.target.value)}
-                    className="min-h-11 rounded-xl border border-(--sep) bg-(--surface-2) px-2 text-xs font-bold text-(--label)"
-                  >
-                    {activeDrug.dosesMg.map(val => (
-                      <option key={val} value={val}>{fa(val)} میلی‌گرم</option>
-                    ))}
-                  </select>
-                )}
-                <button type="submit" className={SECONDARY}>افزودن پله</button>
-              </form>
-            </div>
+            <Glp1TitrationSection
+              titration={titration}
+              isCustomDrug={isCustomDrug}
+              activeDrug={activeDrug}
+              stepWeek={stepWeek}
+              setStepWeek={setStepWeek}
+              stepDose={stepDose}
+              setStepDose={setStepDose}
+              addTitrationStep={addTitrationStep}
+              removeTitrationStep={removeTitrationStep}
+            />
           </div>
         </div>
 
-        {hasCourse && <div className="border-t border-(--sep) pt-3">
-          {confirmArchive ? (
-            <div className="rounded-xl bg-(--surface-2) p-3">
-              <p className="m-0 text-xs text-(--label)">
-                با قطع دوره در بیوپاد، سوابق آن آرشیو و برنامه و یادآور تزریق پاک می‌شوند.
-              </p>
-              <div className="mt-2.5 flex flex-wrap gap-2">
-                <button type="button" className={`${ACTION} bg-red-700 text-white hover:bg-red-800`} onClick={endCourse}>
-                  تأیید قطع دوره
-                </button>
-                <button type="button" className={SECONDARY} onClick={() => setConfirmArchive(false)}>
-                  انصراف
-                </button>
-              </div>
-            </div>
-          ) : (
-            <button
-              type="button"
-              className={`${ACTION} w-full bg-red-500/10 text-red-700 hover:bg-red-500/15 dark:text-red-300`}
-              onClick={() => setConfirmArchive(true)}
-            >
-              قطع دوره
-            </button>
-          )}
-        </div>}
+        <Glp1ArchiveCourseBar
+          hasCourse={hasCourse}
+          confirmArchive={confirmArchive}
+          setConfirmArchive={setConfirmArchive}
+          endCourse={endCourse}
+        />
       </section>
 
-      {/* 4. Course Duration & Schedule */}
-      <section className={`${PANEL} min-w-0 overflow-hidden`} aria-label="مدت دوره و برنامه تزریق">
-        <header className="flex items-start gap-2.5">
-          <CardIcon name="calendar" tone="blue" size="sm" />
-          <div className="min-w-0">
-            <h3 className="m-0 text-sm font-black text-(--label)">مدت دوره و زمان‌بندی تزریق</h3>
-            <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">طول دوره و زمان اولین نوبت برای محاسبه باقی‌مانده و یادآور</p>
-          </div>
-        </header>
+      <Glp1ScheduleSection
+        protocol={protocol}
+        activeDrug={activeDrug}
+        openField={openField}
+        toggleField={toggleField}
+        setOpenField={setOpenField}
+        customWeeks={customWeeks}
+        setCustomWeeks={setCustomWeeks}
+        scheduleStart={scheduleStart}
+        setScheduleStart={setScheduleStart}
+        saveCourseWeeks={saveCourseWeeks}
+        saveProtocol={saveProtocol}
+      />
 
-        <CollapsibleChoiceRow
-          label="مدت دوره (هفته)"
-          valueLabel={Number(protocol.courseWeeks) > 0 ? `${fa(protocol.courseWeeks)} هفته` : 'تنظیم نشده'}
-          open={openField === 'courseWeeks'}
-          onToggle={() => toggleField('courseWeeks')}
-        >
-          <fieldset className="min-w-0">
-            <legend className="sr-only">مدت دوره (هفته)</legend>
-            <div className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap">
-              {COURSE_WEEK_PRESETS.map(weeks => (
-                <button
-                  key={weeks}
-                  type="button"
-                  className={choice(Number(protocol.courseWeeks) === weeks)}
-                  aria-pressed={Number(protocol.courseWeeks) === weeks}
-                  onClick={() => {
-                    saveCourseWeeks(weeks)
-                    setOpenField(null)
-                  }}
-                >
-                  {fa(weeks)} هفته
-                </button>
-              ))}
-            </div>
-            <div className="mt-2.5 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
-              <input
-                type="number"
-                min={1}
-                max={104}
-                inputMode="numeric"
-                aria-label="مدت دلخواه دوره به هفته"
-                placeholder="تعداد هفته دلخواه"
-                value={customWeeks}
-                onChange={event => setCustomWeeks(event.target.value)}
-                className="min-h-11 flex-1 rounded-xl border border-(--sep) bg-(--surface-2) px-3 text-xs font-bold text-(--label)"
-              />
-              <button
-                type="button"
-                className={SECONDARY}
-                onClick={() => {
-                  saveCourseWeeks(customWeeks)
-                  setOpenField(null)
-                }}
-                disabled={!Number(customWeeks) || Number(customWeeks) < 1 || Number(customWeeks) > 104}
-              >
-                ثبت مدت
-              </button>
-            </div>
-          </fieldset>
-        </CollapsibleChoiceRow>
-
-        <form
-          className="min-w-0 space-y-3 border-t border-(--sep) pt-4"
-          onSubmit={event => {
-            event.preventDefault()
-            if (glp1SlotDate(scheduleStart)) {
-              saveProtocol({
-                scheduleStart,
-                drugId: activeDrug.id,
-                reminderEnabled: Boolean(protocol.scheduleStart && protocol.reminderEnabled),
-              })
-            }
-          }}
-        >
-          <label className="block text-xs font-bold text-(--label)">
-            تاریخ و ساعت اولین نوبت طبق برنامهٔ تجویزشده
-            <span className="mt-2 block min-w-0 [&>span]:flex [&>span]:w-full [&>span>*]:min-w-0 [&>span>*]:flex-1">
-            <PersianDateField
-              withTime
-              value={scheduleStart}
-              onChange={event => setScheduleStart(event.target.value)}
-              className={SECONDARY + ' w-full'}
-              required
-            />
-            </span>
-          </label>
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-            <button type="submit" className={PRIMARY + ' w-full'} disabled={!glp1SlotDate(scheduleStart)}>
-              ذخیره برنامه
-            </button>
-            {protocol.scheduleStart && (
-              <button
-                type="button"
-                className={SECONDARY + ' w-full'}
-                onClick={() => {
-                  setScheduleStart('')
-                  saveProtocol({ scheduleStart: null, reminderEnabled: false })
-                }}
-              >
-                توقف برنامه
-              </button>
-            )}
-          </div>
-        </form>
-      </section>
-
-      <section className={PANEL}>
-        <button
-          type="button"
-          className="flex min-h-11 w-full items-center gap-2.5 rounded-xl text-start focus-visible:outline-2 focus-visible:outline-blue-500"
-          aria-haspopup="dialog"
-          onClick={() => useUI.getState().openSheet(close => (
-            <Glp1ReminderSheet protocol={protocol} weekly={weeklyReminder} onSave={saveProtocol} close={close} />
-          ))}
-        >
-          <CardIcon name="bell" tone="blue" size="sm" />
-          <span className="min-w-0 flex-1">
-            <span className="block text-sm font-black text-(--label)">یادآور تزریق</span>
-            <span className="mt-0.5 block text-xs text-(--label-2)">{reminderSummary}</span>
-          </span>
-          <Icon name="chevronLeft" size={16} className="shrink-0 text-(--label-2)" />
-        </button>
-      </section>
-
-      {/* 6. Shared User Daily Needs (Water, Protein, Weight Goal, Fiber, Strength) */}
-      <section className={PANEL} aria-label="نیازهای روزانه مشترک">
-        <header className="flex items-start gap-2.5">
-          <CardIcon name="drop" tone="blue" size="sm" />
-          <div className="min-w-0">
-            <h3 className="m-0 text-sm font-black text-(--label)">نیازهای روزانه و اهداف مشترک</h3>
-            <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">
-              همگام با بخش‌های آب‌رسانی، تغذیه، وزن و تمرین کل اپلیکیشن
-            </p>
-          </div>
-        </header>
-
-        {/* Water Goal */}
-        <div className="rounded-2xl bg-(--surface-2) p-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <label htmlFor="glp1-water-goal" className="text-xs font-extrabold text-(--label)">
-              هدف آب روزانه (میلی‌لیتر)
-            </label>
-            <Link to="/hydration" className="text-[11px] font-bold text-blue-700 hover:underline dark:text-blue-300">
-              تنظیمات کامل آب‌رسانی
-            </Link>
-          </div>
-          <div className="mt-2 flex items-center gap-2">
-            <input
-              id="glp1-water-goal"
-              type="number"
-              min={1000}
-              max={8000}
-              step={100}
-              inputMode="numeric"
-              value={waterInput}
-              onChange={event => setWaterInput(event.target.value)}
-              className="min-h-11 flex-1 rounded-xl border border-(--sep) bg-(--surface-card) px-3 text-xs font-bold text-(--label)"
-            />
-            <button
-              type="button"
-              className={PRIMARY}
-              onClick={() => onSaveHydrationGoal(Number(waterInput))}
-              disabled={!Number(waterInput) || Number(waterInput) < 1000}
-            >
-              ذخیره
-            </button>
-          </div>
-          {isManualWater && (
-            <button
-              type="button"
-              onClick={onResetHydrationGoal}
-              className="mt-2 text-[11px] font-bold text-blue-700 hover:underline dark:text-blue-300"
-            >
-              بازگشت به محاسبه هوشمند بر اساس وزن و تمرین
-            </button>
-          )}
-        </div>
-
-        {/* Protein Goal */}
-        <div className="rounded-2xl bg-(--surface-2) p-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <label htmlFor="glp1-protein-goal" className="text-xs font-extrabold text-(--label)">
-              هدف پروتئین روزانه (گرم)
-            </label>
-            <Link to="/nutrition" className="text-[11px] font-bold text-blue-700 hover:underline dark:text-blue-300">
-              تنظیمات کامل تغذیه
-            </Link>
-          </div>
-          <div className="mt-2 flex items-center gap-2">
-            <input
-              id="glp1-protein-goal"
-              type="number"
-              min={40}
-              max={350}
-              step={5}
-              inputMode="numeric"
-              value={proteinInput}
-              onChange={event => setProteinInput(event.target.value)}
-              className="min-h-11 flex-1 rounded-xl border border-(--sep) bg-(--surface-card) px-3 text-xs font-bold text-(--label)"
-            />
-            <button
-              type="button"
-              className={PRIMARY}
-              onClick={() => onSaveProteinGoal(Number(proteinInput))}
-              disabled={!Number(proteinInput) || Number(proteinInput) < 40}
-            >
-              ذخیره
-            </button>
-          </div>
-          <button
-            type="button"
-            onClick={() => {
-              setProteinInput(String(recommendedProtein.minGrams))
-              onSaveProteinGoal(recommendedProtein.minGrams)
-            }}
-            className="mt-2 text-[11px] font-bold text-blue-700 hover:underline dark:text-blue-300"
-          >
-            پیشنهاد محافظت عضلانی GLP-1: {fa(recommendedProtein.minGrams)} گرم در روز
-          </button>
-        </div>
-
-        {/* Weight Start & Target (Synced with S.goals.targetWeight) */}
-        <div className="rounded-2xl bg-(--surface-2) p-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs font-extrabold text-(--label)">وزن شروع و وزن هدف دوره (کیلوگرم)</span>
-            <Link to="/weight-trend" className="text-[11px] font-bold text-blue-700 hover:underline dark:text-blue-300">
-              گزارش وزن
-            </Link>
-          </div>
-          <div className="mt-2 grid grid-cols-2 gap-2">
-            <input
-              type="number"
-              min={30}
-              max={250}
-              step={0.1}
-              inputMode="decimal"
-              aria-label="وزن شروع دوره"
-              placeholder="وزن شروع"
-              value={startWeightInput}
-              onChange={event => setStartWeightInput(event.target.value)}
-              className="min-h-11 rounded-xl border border-(--sep) bg-(--surface-card) px-3 text-xs font-bold text-(--label)"
-            />
-            <input
-              type="number"
-              min={30}
-              max={250}
-              step={0.1}
-              inputMode="decimal"
-              aria-label="وزن هدف دوره"
-              placeholder="وزن هدف"
-              value={targetWeightInput}
-              onChange={event => setTargetWeightInput(event.target.value)}
-              className="min-h-11 rounded-xl border border-(--sep) bg-(--surface-card) px-3 text-xs font-bold text-(--label)"
-            />
-          </div>
-          <button
-            type="button"
-            className={PRIMARY + ' mt-2 w-full'}
-            onClick={() => onSaveWeightTargets(Number(startWeightInput) || null, Number(targetWeightInput) || null)}
-          >
-            ذخیره وزن شروع و هدف
-          </button>
-        </div>
-
-        {/* Fiber & Weekly Strength Goals */}
-        <div className="grid grid-cols-2 gap-2">
-          <div className="rounded-2xl bg-(--surface-2) p-3">
-            <label htmlFor="glp1-fiber-goal" className="block text-[11px] font-extrabold text-(--label)">هدف فیبر روزانه (گرم)</label>
-            <div className="mt-1.5 flex items-center gap-1.5">
-              <input
-                id="glp1-fiber-goal"
-                type="number"
-                min={10}
-                max={70}
-                value={fiberInput}
-                onChange={event => setFiberInput(event.target.value)}
-                className="min-h-10 w-full rounded-xl border border-(--sep) bg-(--surface-card) px-2 text-xs font-bold text-(--label)"
-              />
-              <button
-                type="button"
-                className="min-h-10 shrink-0 rounded-xl bg-blue-700 px-2.5 text-[11px] font-bold text-white"
-                onClick={() => saveProtocol({ dailyFiberGoalG: Math.max(10, Math.round(Number(fiberInput) || 25)) })}
-              >
-                ثبت
-              </button>
-            </div>
-          </div>
-
-          <div className="rounded-2xl bg-(--surface-2) p-3">
-            <label htmlFor="glp1-strength-goal" className="block text-[11px] font-extrabold text-(--label)">تمرین مقاومتی هفتگی</label>
-            <div className="mt-1.5 flex items-center gap-1.5">
-              <input
-                id="glp1-strength-goal"
-                type="number"
-                min={1}
-                max={7}
-                value={strengthInput}
-                onChange={event => setStrengthInput(event.target.value)}
-                className="min-h-10 w-full rounded-xl border border-(--sep) bg-(--surface-card) px-2 text-xs font-bold text-(--label)"
-              />
-              <button
-                type="button"
-                className="min-h-10 shrink-0 rounded-xl bg-blue-700 px-2.5 text-[11px] font-bold text-white"
-                onClick={() => saveProtocol({ weeklyStrengthGoal: Math.max(1, Math.min(7, Math.round(Number(strengthInput) || 3))) })}
-              >
-                ثبت
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 7. Preferred Injection Sites */}
-      <section className={PANEL} aria-label="موضع‌های ترجیحی تزریق">
-        <header className="flex items-start gap-2.5">
-          <CardIcon name="target" tone="blue" size="sm" />
-          <div className="min-w-0">
-            <h3 className="m-0 text-sm font-black text-(--label)">موضع‌های ترجیحی چرخش تزریق</h3>
-            <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">نواحی مورد نظر برای پیشنهاد خودکار چرخش محل تزریق</p>
-          </div>
-        </header>
-        <CollapsibleChoiceRow
-          label="نواحی انتخاب‌شده"
-          valueLabel={`${fa(preferredSites.length)} موضع`}
-          open={openField === 'preferredSites'}
-          onToggle={() => toggleField('preferredSites')}
-        >
-          <div className="grid grid-cols-2 gap-2">
-            {INJECTION_SITES.map(site => {
-              const selected = preferredSites.includes(site.id)
-              return (
-                <button
-                  key={site.id}
-                  type="button"
-                  aria-pressed={selected}
-                  onClick={() => togglePreferredSite(site.id)}
-                  className={choice(selected)}
-                >
-                  {site.labelFa}
-                </button>
-              )
-            })}
-          </div>
-        </CollapsibleChoiceRow>
-      </section>
-
-      {archivedCourses.length > 0 && (
-        <section className={PANEL}>
-          <details>
-            <summary className="cursor-pointer text-xs font-bold text-(--label-2)">
-              دوره‌های آرشیوشده ({fa(archivedCourses.length)} دوره)
-            </summary>
-            <ul className="m-0 mt-2 list-none divide-y divide-(--sep) p-0">
-              {archivedCourses.map(item => (
-                <li key={item.id} className="py-2 text-xs">
-                  <div className="flex items-center justify-between gap-2">
-                    <strong className="text-(--label)">{item.courseTitle} · {item.drugName}</strong>
-                    <span className="text-[11px] text-(--label-2)">{fa(item.totalShots)} تزریق</span>
-                  </div>
-                  <div className="mt-0.5 text-[11px] text-(--label-2)">
-                    آرشیو شده در {formatDate(item.archivedAt)}
-                    {item.lastDoseMg ? ` · آخرین دوز ${fa(item.lastDoseMg)} میلی‌گرم` : ''}
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </details>
-        </section>
-      )}
-
-      {/* 9. Related Nutrition Addons */}
-      <details className="card p-4 sm:p-5">
-        <summary className="cursor-pointer rounded-lg text-sm font-bold focus-visible:outline-2 focus-visible:outline-blue-500">
-          افزودنی‌های مرتبط با تغذیه
-        </summary>
-        <p className="m-0 mt-1 text-[11px] text-(--label-2)">سایر ابزارهای مرتبط با تغذیه و کنترل وزن در اپلیکیشن</p>
-        <ul className="m-0 mt-2 list-none divide-y divide-(--sep) p-0">
-          {RELATED_ADDONS.map(addon => (
-            <li key={addon.id}>
-              <Link
-                to={`/addons/${addon.id}`}
-                className="flex min-h-11 items-center gap-2 rounded-lg py-2 text-xs font-semibold hover:text-blue-700 focus-visible:outline-2 focus-visible:outline-blue-500 dark:hover:text-blue-300"
-              >
-                <Icon name={addon.icon} size={16} className="shrink-0 text-(--label-2)" />
-                <span className="flex-1">{addon.name}</span>
-                <Icon name="chevronLeft" size={14} className="shrink-0 text-(--label-2)" />
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </details>
+      <Glp1DailyNeedsSection
+        waterInput={waterInput} setWaterInput={setWaterInput}
+        onSaveHydrationGoal={onSaveHydrationGoal} isManualWater={isManualWater} onResetHydrationGoal={onResetHydrationGoal}
+        proteinInput={proteinInput} setProteinInput={setProteinInput}
+        onSaveProteinGoal={onSaveProteinGoal} recommendedProtein={recommendedProtein}
+        startWeightInput={startWeightInput} setStartWeightInput={setStartWeightInput}
+        targetWeightInput={targetWeightInput} setTargetWeightInput={setTargetWeightInput}
+        onSaveWeightTargets={onSaveWeightTargets}
+        fiberInput={fiberInput} setFiberInput={setFiberInput}
+        strengthInput={strengthInput} setStrengthInput={setStrengthInput}
+        saveProtocol={saveProtocol} toast={toast}
+      />
+      <Glp1SettingsTailSections
+        protocol={protocol}
+        weeklyReminder={weeklyReminder}
+        reminderSummary={reminderSummary}
+        saveProtocol={saveProtocol}
+        preferredSites={preferredSites}
+        openField={openField}
+        toggleField={toggleField}
+        togglePreferredSite={togglePreferredSite}
+        archivedCourses={archivedCourses}
+      />
     </div>
   )
 }
+
+

@@ -70,17 +70,17 @@ export function usePasskeys(on) {
    Settings → Account: the passkeys, and a code for another device. `changed` tells Settings to
    read the list again, and the password row with it — whether a password may be removed depends
    on how many passkeys there are. */
-export function PasskeysRow({ state, changed }) {
+export function PasskeysRow({ state, changed, iconNode }) {
   if (!state) return null
   const n = state.passkeys.length
-  return <Row icon="fingerprint" iconTint="var(--acc)" title={t('Passkeys')} accessory="chevron"
+  return <Row icon="fingerprint" iconNode={iconNode} iconTint="var(--acc)" className={iconNode ? 'sp-root-row' : undefined} title={t('Passkeys')} accessory="chevron"
     subtitle={n === 0 ? t('None yet. Add one and sign in without your password.') : tn('1 passkey', '{0} passkeys', n)}
     onClick={() => ui().openSheet(close => <PasskeysSheet close={close} changed={changed} />)} />
 }
 
-export function DeviceLinkRow({ state }) {
+export function DeviceLinkRow({ state, iconNode }) {
   if (!state) return null
-  return <Row icon="qr" iconTint="var(--blue)" title={t('Add another device')} accessory="chevron"
+  return <Row icon="qr" iconNode={iconNode} iconTint="var(--blue)" className={iconNode ? 'sp-root-row' : undefined} title={t('Add another device')} accessory="chevron"
     subtitle={t('A one-time code lets your phone or another computer sign in with a passkey of its own.')}
     onClick={() => ui().openSheet(close => <DeviceLinkSheet close={close} />)} />
 }

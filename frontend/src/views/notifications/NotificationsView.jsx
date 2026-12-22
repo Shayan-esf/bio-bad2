@@ -10,62 +10,136 @@ import { effectiveRoutines, effectiveRoutineIds } from '@domains/workout/lib/his
 import { dayOverrideSheet, beginWorkout, bwSheet } from '@app/sheets.jsx'
 import PageHeader from '@shared/ui/PageHeader.jsx'
 import Icon from '@shared/ui/Icon.jsx'
+import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
 import { detectTodayEvents } from '@domains/today/index.js'
 import { fetchCheckins } from '@domains/today/lib/checkin-api.js'
 import { isAddonActive } from '@domains/addons/index.js'
 import { solarCoachNotice } from '@domains/solar/index.js'
 import { DEFAULT_CHANGELOG } from '@shared/ui/ChangelogModal.jsx'
-import NotificationSettingsSheet from './components/NotificationSettingsSheet.jsx'
+import { reminderTimes, scheduledOn } from '@domains/nutrition/lib/medication/schedule.js'
+import { localIntake, localReminders } from '@domains/nutrition/lib/medication/local-routine.js'
+import NotificationSettingsSheet, { NOTIFICATION_CATEGORIES } from './components/NotificationSettingsSheet.jsx'
+import NotificationChangelogCard from './NotificationChangelogCard.jsx'
 
-const TONE_STYLES = {
+const TONE_MAP = {
   red: {
-    bg: 'color-mix(in srgb, var(--red) 10%, var(--surface))',
-    border: 'color-mix(in srgb, var(--red) 30%, var(--sep))',
-    accent: 'var(--red)',
-    iconBg: 'color-mix(in srgb, var(--red) 20%, transparent)',
-    btnBg: 'var(--red)',
+    iconBg: 'bg-rose-500/12',
+    cta: 'bg-rose-500/12 text-rose-600 hover:bg-rose-500/18 dark:text-rose-400',
+    dot: 'bg-rose-500',
   },
   amber: {
-    bg: 'color-mix(in srgb, var(--amber, #f59e0b) 10%, var(--surface))',
-    border: 'color-mix(in srgb, var(--amber, #f59e0b) 30%, var(--sep))',
-    accent: 'var(--amber, #f59e0b)',
-    iconBg: 'color-mix(in srgb, var(--amber, #f59e0b) 20%, transparent)',
-    btnBg: 'var(--amber, #f59e0b)',
+    iconBg: 'bg-amber-500/12',
+    cta: 'bg-amber-500/12 text-amber-700 hover:bg-amber-500/18 dark:text-amber-300',
+    dot: 'bg-amber-500',
   },
   purple: {
-    bg: 'color-mix(in srgb, #8b5cf6 10%, var(--surface))',
-    border: 'color-mix(in srgb, #8b5cf6 30%, var(--sep))',
-    accent: '#8b5cf6',
-    iconBg: 'color-mix(in srgb, #8b5cf6 20%, transparent)',
-    btnBg: '#8b5cf6',
+    iconBg: 'bg-indigo-500/12',
+    cta: 'bg-indigo-500/12 text-indigo-600 hover:bg-indigo-500/18 dark:text-indigo-400',
+    dot: 'bg-indigo-500',
   },
   blue: {
-    bg: 'color-mix(in srgb, var(--blue, #0284c7) 10%, var(--surface))',
-    border: 'color-mix(in srgb, var(--blue, #0284c7) 30%, var(--sep))',
-    accent: 'var(--blue, #0284c7)',
-    iconBg: 'color-mix(in srgb, var(--blue, #0284c7) 20%, transparent)',
-    btnBg: 'var(--blue, #0284c7)',
+    iconBg: 'bg-blue-500/12',
+    cta: 'bg-blue-500/12 text-blue-600 hover:bg-blue-500/18 dark:text-blue-400',
+    dot: 'bg-blue-500',
   },
   cyan: {
-    bg: 'color-mix(in srgb, var(--teal, #06B6D4) 10%, var(--surface))',
-    border: 'color-mix(in srgb, var(--teal, #06B6D4) 30%, var(--sep))',
-    accent: 'var(--teal, #06B6D4)',
-    iconBg: 'color-mix(in srgb, var(--teal, #06B6D4) 20%, transparent)',
-    btnBg: 'var(--teal, #06B6D4)',
+    iconBg: 'bg-sky-500/12',
+    cta: 'bg-sky-500/12 text-sky-700 hover:bg-sky-500/18 dark:text-sky-300',
+    dot: 'bg-sky-500',
   },
   green: {
-    bg: 'color-mix(in srgb, var(--blue, #2563eb) 10%, var(--surface))',
-    border: 'color-mix(in srgb, var(--blue, #2563eb) 30%, var(--sep))',
-    accent: 'var(--blue, #2563eb)',
-    iconBg: 'color-mix(in srgb, var(--blue, #2563eb) 20%, transparent)',
-    btnBg: 'var(--blue, #2563eb)',
+    iconBg: 'bg-emerald-500/12',
+    cta: 'bg-emerald-500/12 text-emerald-700 hover:bg-emerald-500/18 dark:text-emerald-300',
+    dot: 'bg-emerald-500',
   },
+}
+
+const CATEGORY_ARTWORK = Object.fromEntries(NOTIFICATION_CATEGORIES.map(({ key, icon }) => [key, icon]))
+
+function NotificationRow({
+  tone = 'blue',
+  icon = 'bell',
+  categoryLabel,
+  title,
+  desc,
+  meta,
+  actionLabel,
+  onAction,
+  onDismiss,
+  urgent = false,
+  isFa,
+}) {
+  const styles = TONE_MAP[tone] || TONE_MAP.blue
+
+  return (
+    <article className="px-4 py-3.5 transition-colors hover:bg-[var(--surface-2)]/40">
+      {/* Header Row: Icon + Title/Meta + Dismiss */}
+      <div className="flex items-center gap-3">
+        <span
+          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${styles.iconBg}`}
+        >
+          <IllustratedIcon name={icon} size={28} />
+        </span>
+
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-1.5 min-w-0">
+            {urgent && (
+              <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${styles.dot}`} aria-hidden="true" />
+            )}
+            <h3 className="m-0 truncate text-[13.5px] font-extrabold text-[var(--label-1)]">
+              {title}
+            </h3>
+          </div>
+          {(categoryLabel || meta) && (
+            <div className="mt-0.5 flex items-center gap-1.5 text-[11px] font-medium text-[var(--label-3)]">
+              {categoryLabel && <span>{categoryLabel}</span>}
+              {categoryLabel && meta && <span aria-hidden="true">·</span>}
+              {meta && <span className="tabular-nums">{meta}</span>}
+            </div>
+          )}
+        </div>
+
+        {onDismiss && (
+          <button
+            type="button"
+            onClick={onDismiss}
+            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border-0 bg-transparent text-[var(--label-3)] transition-colors hover:bg-[var(--surface-2)] hover:text-[var(--label-1)] cursor-pointer"
+            aria-label={t('Dismiss')}
+          >
+            <Icon name="xmark" size={14} />
+          </button>
+        )}
+      </div>
+
+      {/* Body: Full width, natural reading rhythm */}
+      {desc && (
+        <p className="m-0 mt-2.5 text-[12.5px] leading-relaxed text-[var(--label-2)] whitespace-pre-line">
+          {desc}
+        </p>
+      )}
+
+      {/* Action: Start-aligned soft pill right below content */}
+      {actionLabel && onAction && (
+        <div className="mt-2.5">
+          <button
+            type="button"
+            onClick={onAction}
+            className={`inline-flex items-center gap-1 rounded-xl border-0 px-3 py-1.5 text-[12px] font-bold transition-all active:scale-95 cursor-pointer ${styles.cta}`}
+          >
+            <span>{actionLabel}</span>
+            <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} size={12} />
+          </button>
+        </div>
+      )}
+    </article>
+  )
 }
 
 export default function NotificationsView() {
   const isFa = baseLang(getLang()) === 'fa'
   const nav = useNavigate()
   const S = useStore(s => s.S)
+  const user = useStore(s => s.user)
   const update = useStore(s => s.update)
   const toast = useUI(s => s.toast)
   const openSheet = useUI(s => s.openSheet)
@@ -86,7 +160,8 @@ export default function NotificationsView() {
     else dayOverrideSheet(todayISO())
   }
 
-  // Dismissed IDs in session storage
+  const [activeTab, setActiveTab] = useState('all')
+
   const [dismissedSmartIds, setDismissedSmartIds] = useState(() => {
     try {
       return JSON.parse(sessionStorage.getItem('biopod_dismissed_smart_events') || '[]')
@@ -116,9 +191,9 @@ export default function NotificationsView() {
   const [announcements, setAnnouncements] = useState([])
   const [rules, setRules] = useState([])
   const [solarProgram, setSolarProgram] = useState(null)
+  const [todayMeds, setTodayMeds] = useState({ items: [], takenIds: new Set() })
   const [loading, setLoading] = useState(true)
 
-  // Notification Category Filters (workout, gym, calorie, water, weight, health, announcements, remarketing)
   const [filters, setFilters] = useState(() => {
     try {
       const saved = JSON.parse(localStorage.getItem('biopod_notification_filters') || '{}')
@@ -128,6 +203,7 @@ export default function NotificationsView() {
         calorie: saved.calorie !== false,
         water: saved.water !== false,
         weight: saved.weight !== false,
+        medication: saved.medication !== false,
         health: saved.health !== false,
         announcements: saved.announcements !== false,
         remarketing: saved.remarketing !== false,
@@ -139,6 +215,7 @@ export default function NotificationsView() {
         calorie: true,
         water: true,
         weight: true,
+        medication: true,
         health: true,
         announcements: true,
         remarketing: true,
@@ -156,7 +233,6 @@ export default function NotificationsView() {
     })
   }
 
-  // Load announcements, rules & changelog from backend
   useEffect(() => {
     let alive = true
     Promise.allSettled([
@@ -164,7 +240,8 @@ export default function NotificationsView() {
       api('/api/remarketing/rules'),
       api('/api/changelog'),
       fetchCheckins(),
-    ]).then(([annRes, rulesRes, chgRes, chkRes]) => {
+      user?.id ? api('/api/medications/reminders?date=' + encodeURIComponent(todayIso)) : Promise.resolve(null),
+    ]).then(([annRes, rulesRes, chgRes, chkRes, medRes]) => {
       if (!alive) return
       if (annRes.status === 'fulfilled' && Array.isArray(annRes.value?.announcements)) {
         setAnnouncements(annRes.value.announcements)
@@ -178,6 +255,15 @@ export default function NotificationsView() {
       if (chkRes.status === 'fulfilled' && chkRes.value?.ok && chkRes.value?.solarProgram) {
         setSolarProgram(chkRes.value.solarProgram)
       }
+      if (user?.id && medRes?.status === 'fulfilled' && Array.isArray(medRes.value?.items)) {
+        const scheduled = medRes.value.items.filter(r => r && r.active !== false && r.kind !== 'supplement' && scheduledOn(r, todayIso))
+        const takenIds = new Set((medRes.value.taken || []).map(t => t.id))
+        setTodayMeds({ items: scheduled, takenIds })
+      } else if (!user?.id) {
+        const scheduled = localReminders().filter(r => r && r.active !== false && r.kind !== 'supplement' && scheduledOn(r, todayIso))
+        const takenIds = new Set(localIntake(todayIso).map(t => t.id))
+        setTodayMeds({ items: scheduled, takenIds })
+      }
       setLoading(false)
     })
     return () => {
@@ -185,7 +271,6 @@ export default function NotificationsView() {
     }
   }, [])
 
-  // Detect real-time smart events
   const rawSmartEvents = useMemo(() => {
     try {
       const events = detectTodayEvents({
@@ -201,13 +286,38 @@ export default function NotificationsView() {
         active: isAddonActive(S, 'solar_lotion'),
         isFa,
       })
-      return solarNotice ? [solarNotice, ...events] : events
+      const nowMin = new Date().getHours() * 60 + new Date().getMinutes()
+      const medEvents = todayMeds.items
+        .filter(m => !todayMeds.takenIds.has(m.id))
+        .map(m => {
+          const slots = reminderTimes(m)
+          const nextDue = slots.find(s => nowMin >= Number(s.slice(0, 2)) * 60 + Number(s.slice(3))) || null
+          const displayTime = nextDue || slots[0] || m.time || null
+          const isDue = Boolean(nextDue)
+          return {
+            id: `med_due_${m.id}_${todayIso}`,
+            category: 'medication',
+            priority: isDue ? 1 : 3,
+            tone: isDue ? 'red' : 'purple',
+            title: isFa ? `یادآور دارو: ${m.name}` : `Medication: ${m.name}`,
+            desc: displayTime
+              ? (isFa
+                ? (isDue ? `نوبت ساعت ${toPersianDigits(displayTime)} رسیده است؛ پس از مصرف آن را ثبت کنید.` : `نوبت بعدی شما ساعت ${toPersianDigits(displayTime)} تنظیم شده است.`)
+                : (isDue ? `Dose scheduled for ${displayTime} is due.` : `Scheduled for ${displayTime}.`))
+              : (isFa ? 'نوبت مصرف امروز هنوز ثبت نشده است.' : 'Today’s dose has not been logged yet.'),
+            meta: slots.length > 1
+              ? slots.map(s => (isFa ? toPersianDigits(s) : s)).join(isFa ? '، ' : ', ')
+              : (displayTime ? (isFa ? toPersianDigits(displayTime) : displayTime) : undefined),
+            actionLabel: isFa ? 'ثبت مصرف دارو' : 'Log medication',
+            route: '/nutrition?section=medications',
+          }
+        })
+      return [...medEvents, ...(solarNotice ? [solarNotice] : []), ...events]
     } catch {
       return []
     }
-  }, [S, todayIso, todayRoutines, doneToday, todayName, rules, solarProgram, isFa])
+  }, [S, todayIso, todayRoutines, doneToday, todayName, rules, solarProgram, todayMeds, isFa])
 
-  // Filter out dismissed AND category-disabled smart events
   const activeSmartEvents = useMemo(() => {
     return rawSmartEvents.filter(e => {
       if (dismissedSmartIds.includes(e.id)) return false
@@ -217,33 +327,35 @@ export default function NotificationsView() {
     })
   }, [rawSmartEvents, dismissedSmartIds, filters])
 
-  // Filter out dismissed AND disabled announcements
   const activeAnnouncements = useMemo(() => {
     if (filters.announcements === false) return []
     return announcements.filter(a => !dismissedAnnounceIds.includes(a.id || a.createdAt))
   }, [announcements, dismissedAnnounceIds, filters.announcements])
 
-  const showChangelog = !changelogDismissed && filters.announcements !== false
+  const showChangelog = !changelogDismissed && filters.announcements !== false && Boolean(changelog)
 
-  // CATEGORY 1: Urgent & Special (فوری و اختصاصی / چنج‌لاگ ادمین)
-  const urgentSmartEvents = useMemo(() => {
-    return activeSmartEvents.filter(e => e.tone === 'red' || e.priority <= 2)
-  }, [activeSmartEvents])
+  const urgentSmartEvents = useMemo(
+    () => activeSmartEvents.filter(e => e.tone === 'red' || e.priority <= 2),
+    [activeSmartEvents],
+  )
+  const urgentAnnouncements = useMemo(
+    () => activeAnnouncements.filter(a => a.priority === 'urgent' || a.priority === 'high'),
+    [activeAnnouncements],
+  )
+  const generalSmartEvents = useMemo(
+    () => activeSmartEvents.filter(e => e.tone !== 'red' && e.priority > 2),
+    [activeSmartEvents],
+  )
+  const generalAnnouncements = useMemo(
+    () => activeAnnouncements.filter(a => a.priority !== 'urgent' && a.priority !== 'high'),
+    [activeAnnouncements],
+  )
 
-  const urgentAnnouncements = useMemo(() => {
-    return activeAnnouncements.filter(a => a.priority === 'urgent' || a.priority === 'high')
-  }, [activeAnnouncements])
+  const urgentCount = urgentSmartEvents.length + urgentAnnouncements.length
+  const remindersCount = generalSmartEvents.length
+  const updatesCount = generalAnnouncements.length + (showChangelog ? 1 : 0)
+  const totalCount = urgentCount + remindersCount + updatesCount
 
-  // CATEGORY 2: General & Daily Notifications (لیست عمومی)
-  const generalSmartEvents = useMemo(() => {
-    return activeSmartEvents.filter(e => e.tone !== 'red' && e.priority > 2)
-  }, [activeSmartEvents])
-
-  const generalAnnouncements = useMemo(() => {
-    return activeAnnouncements.filter(a => a.priority !== 'urgent' && a.priority !== 'high')
-  }, [activeAnnouncements])
-
-  // Handlers
   const handleDismissSmartEvent = (e, id) => {
     e?.stopPropagation?.()
     const next = [...dismissedSmartIds, id]
@@ -270,6 +382,20 @@ export default function NotificationsView() {
     } catch {}
   }
 
+  const handleClearAll = () => {
+    const nextSmart = [...new Set([...dismissedSmartIds, ...activeSmartEvents.map(e => e.id)])]
+    const nextAnn = [...new Set([...dismissedAnnounceIds, ...activeAnnouncements.map(a => a.id || a.createdAt)])]
+    setDismissedSmartIds(nextSmart)
+    setDismissedAnnounceIds(nextAnn)
+    if (showChangelog) setChangelogDismissed(true)
+    try {
+      sessionStorage.setItem('biopod_dismissed_smart_events', JSON.stringify(nextSmart))
+      sessionStorage.setItem('biopod_dismissed_announcements', JSON.stringify(nextAnn))
+      if (showChangelog) sessionStorage.setItem('biopod_dismissed_changelog', changelog?.version || '1')
+    } catch {}
+    toast?.(isFa ? 'همه اعلان‌ها پاک شدند' : 'All notifications cleared')
+  }
+
   const handleSmartAction = ev => {
     if (ev.discountCode) {
       try {
@@ -277,25 +403,11 @@ export default function NotificationsView() {
         toast?.(isFa ? `کد تخفیف ${ev.discountCode} کپی شد!` : `Code ${ev.discountCode} copied!`)
       } catch {}
     }
-    if (ev.actionType === 'workout') {
-      onToday()
-      return
-    }
-    if (ev.actionType === 'weight') {
-      bwSheet?.()
-      return
-    }
-    if (ev.actionType === 'water') {
-      nav('/hydration')
-      return
-    }
-    if (ev.actionType === 'calories') {
-      nav('/calories')
-      return
-    }
-    if (ev.actionUrl || ev.route) {
-      nav(ev.actionUrl || ev.route)
-    }
+    if (ev.actionType === 'workout') { onToday(); return }
+    if (ev.actionType === 'weight') { bwSheet?.(); return }
+    if (ev.actionType === 'water') { nav('/hydration'); return }
+    if (ev.actionType === 'calories') { nav('/calories'); return }
+    if (ev.actionUrl || ev.route) nav(ev.actionUrl || ev.route)
   }
 
   const openNotificationSettings = () => {
@@ -313,6 +425,17 @@ export default function NotificationsView() {
     ))
   }
 
+  const formatDate = value => {
+    if (!value) return ''
+    try {
+      return isFa
+        ? toPersianDigits(new Date(value).toLocaleDateString('fa-IR'))
+        : new Date(value).toLocaleDateString()
+    } catch {
+      return ''
+    }
+  }
+
   const categoryLabels = {
     workout: t("Workout"),
     remarketing: t("Special Offer"),
@@ -322,24 +445,33 @@ export default function NotificationsView() {
     health: t("Recovery"),
   }
 
-  const hasUrgentSection = urgentSmartEvents.length > 0 || urgentAnnouncements.length > 0 || (showChangelog && Boolean(changelog))
-  const hasGeneralSection = generalSmartEvents.length > 0 || generalAnnouncements.length > 0
-  const hasAnyItems = hasUrgentSection || hasGeneralSection
+  const num = v => (isFa ? toPersianDigits(v) : String(v))
+
+  const tabs = [
+    { id: 'all', label: isFa ? 'همه' : 'All', count: totalCount },
+    ...(urgentCount > 0 ? [{ id: 'urgent', label: isFa ? 'فوری' : 'Urgent', count: urgentCount }] : []),
+    ...(remindersCount > 0 ? [{ id: 'reminders', label: isFa ? 'یادآورها' : 'Reminders', count: remindersCount }] : []),
+    ...(updatesCount > 0 ? [{ id: 'updates', label: isFa ? 'بروزرسانی' : 'Updates', count: updatesCount }] : []),
+  ]
+
+  const effectiveTab = tabs.some(tab => tab.id === activeTab) ? activeTab : 'all'
+  const showUrgentBlock = urgentCount > 0 && (effectiveTab === 'all' || effectiveTab === 'urgent')
+  const showRemindersBlock = remindersCount > 0 && (effectiveTab === 'all' || effectiveTab === 'reminders')
+  const showUpdatesBlock = updatesCount > 0 && (effectiveTab === 'all' || effectiveTab === 'updates')
 
   return (
-    <div className="narrow pb-12">
+    <div className="narrow pb-14">
       <PageHeader
         title={t('Notifications')}
-        sub={t("Alerts & updates")}
         icon="bell"
         iconColor="amber"
-        showBack={true}
+        showBack
         backTo="/home"
         actions={
           <button
             type="button"
             onClick={openNotificationSettings}
-            className="iconbtn text-[var(--label-2)] hover:text-[var(--label)] relative"
+            className="iconbtn text-[var(--label-2)] hover:text-[var(--label-1)]"
             aria-label={t("Notification filters")}
             title={t("Notification filters")}
           >
@@ -348,353 +480,200 @@ export default function NotificationsView() {
         }
       />
 
-      {/* 1. TOP SECTION: فوری و اختصاصی / چنج‌لاگ ادمین */}
-      {hasUrgentSection && (
-        <section className="mb-6">
-          <div className="mb-3 flex items-center gap-2 px-1">
-            <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-red-500/10 text-red-500">
-              <Icon name="bolt" size={14} />
-            </span>
-            <h2 className="text-[14.5px] font-extrabold text-[var(--label)]">
-              {t("Urgent & System Updates")}
-            </h2>
-          </div>
-
-          <div className="space-y-3">
-            {/* Urgent Admin Announcements */}
-            {urgentAnnouncements.map(item => (
-              <div
-                key={item.id || item.createdAt}
-                className="card p-4 border border-red-500/30 bg-red-500/5 relative overflow-hidden transition-all shadow-xs"
-              >
-                <div className="flex items-start justify-between gap-2 mb-2">
-                  <div className="flex items-center gap-2">
-                    <span className="text-[10.5px] px-2 py-0.5 rounded-full bg-red-500 text-white font-bold tracking-tight">
-                      {t("Urgent")}
-                    </span>
-                    <h3 className="font-bold text-[14.5px] text-[var(--label)] leading-snug">
-                      {item.title}
-                    </h3>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={e => handleDismissAnnouncement(e, item.id || item.createdAt)}
-                    className="text-[var(--label-3)] hover:text-[var(--label)] p-1 rounded-md transition-colors"
-                    aria-label={t('Dismiss')}
-                  >
-                    <Icon name="xmark" size={15} />
-                  </button>
-                </div>
-                <p className="text-[13px] text-[var(--label-2)] leading-relaxed whitespace-pre-line mb-2">
-                  {item.content || item.body || item.text}
-                </p>
-                {item.createdAt && (
-                  <p className="text-[11px] text-[var(--label-3)]">
-                    {isFa
-                      ? toPersianDigits(new Date(item.createdAt).toLocaleDateString('fa-IR'))
-                      : new Date(item.createdAt).toLocaleDateString()}
-                  </p>
-                )}
-              </div>
-            ))}
-
-            {/* Urgent Smart Events (e.g. Expired gym pass, Streak risk) */}
-            {urgentSmartEvents.map(event => {
-              const tone = TONE_STYLES[event.tone] || TONE_STYLES.red
-              const title = isFa ? (event.titleFa || event.title) : (event.titleEn || event.title)
-              const desc = isFa ? (event.descFa || event.desc || event.message) : (event.descEn || event.desc || event.message)
-              const actionLabel = isFa ? (event.actionLabelFa || event.actionLabel) : (event.actionLabelEn || event.actionLabel)
-              const icon = event.icon || 'bell'
-
+      {/* Filter Bar & Clear All */}
+      {!loading && totalCount > 0 && (
+        <div className="mb-4 flex items-center justify-between gap-2">
+          <div
+            className="no-scrollbar flex min-w-0 items-center gap-1.5 overflow-x-auto py-0.5"
+            role="tablist"
+            aria-label={isFa ? 'فیلتر اعلان‌ها' : 'Notification tabs'}
+          >
+            {tabs.map(tab => {
+              const isActive = effectiveTab === tab.id
               return (
-                <div
-                  key={event.id}
-                  className="card p-4 transition-all shadow-xs"
-                  style={{
-                    background: tone.bg,
-                    border: `1px solid ${tone.border}`,
-                    borderRadius: 'var(--r-card, 16px)',
-                  }}
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-[12px] font-bold transition-colors cursor-pointer ${
+                    isActive
+                      ? 'border-[var(--label-1)] bg-[var(--label-1)] text-[var(--surface)]'
+                      : 'border-[var(--sep)] bg-[var(--surface)] text-[var(--label-2)] hover:text-[var(--label-1)]'
+                  }`}
                 >
-                  <div className="flex items-start justify-between gap-2 mb-2">
-                    <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                      <div
-                        className="w-8 h-8 rounded-xl flex items-center justify-center flex-none"
-                        style={{ background: tone.iconBg, color: tone.accent }}
-                      >
-                        <Icon name={icon} size={16} />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span
-                            className="text-[10.5px] px-2 py-0.5 rounded-full font-bold"
-                            style={{
-                              background: tone.accent,
-                              color: '#fff',
-                            }}
-                          >
-                            {categoryLabels[event.category] || (t("Urgent Alert"))}
-                          </span>
-                          <h3 className="font-bold text-[14px] text-[var(--label)] leading-snug truncate">
-                            {title}
-                          </h3>
-                        </div>
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={e => handleDismissSmartEvent(e, event.id)}
-                      className="text-[var(--label-3)] hover:text-[var(--label)] p-1 rounded-md transition-colors flex-none"
-                      aria-label={t('Dismiss')}
-                    >
-                      <Icon name="xmark" size={15} />
-                    </button>
-                  </div>
-                  <p className="text-[13px] text-[var(--label-2)] leading-relaxed mb-3">
-                    {desc}
-                  </p>
-                  {actionLabel && (
-                    <div className="flex justify-end">
-                      <button
-                        type="button"
-                        onClick={() => handleSmartAction(event)}
-                        className="btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-[12.5px] font-bold text-white shadow-xs active:scale-95 transition-transform cursor-pointer"
-                        style={{ background: tone.btnBg }}
-                      >
-                        <span>{actionLabel}</span>
-                        <Icon name="arrowLeft" size={13} className="rtl:rotate-180" />
-                      </button>
-                    </div>
-                  )}
-                </div>
+                  <span>{tab.label}</span>
+                  <span className={`text-[10.5px] font-bold tabular-nums ${isActive ? 'opacity-75' : 'text-[var(--label-3)]'}`}>
+                    {num(tab.count)}
+                  </span>
+                </button>
               )
             })}
-
-            {/* Changelog & New Update Card from Admin */}
-            {showChangelog && changelog && (
-              <div className="card p-4 border border-[var(--sep)] bg-[var(--surface)] relative overflow-hidden transition-all shadow-xs">
-                <div className="flex items-start justify-between gap-2 mb-2">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-[10.5px] px-2.5 py-0.5 rounded-full bg-[var(--acc)] text-white font-bold">
-                      {changelog.badgeText || (t("Update"))}
-                    </span>
-                    <span className="text-[11px] font-semibold text-[var(--label-3)] dir-ltr">
-                      {changelog.version}
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={handleDismissChangelog}
-                    className="text-[var(--label-3)] hover:text-[var(--label)] p-1 rounded-md transition-colors"
-                    aria-label={t('Dismiss')}
-                  >
-                    <Icon name="xmark" size={15} />
-                  </button>
-                </div>
-
-                <h3 className="font-bold text-[14.5px] text-[var(--label)] mb-1 leading-snug">
-                  {changelog.title}
-                </h3>
-                <p className="text-[13px] text-[var(--label-2)] leading-relaxed mb-3">
-                  {changelog.summary}
-                </p>
-
-                {/* Expandable Changelog Details */}
-                {changelogExpanded && Array.isArray(changelog.added) && changelog.added.length > 0 && (
-                  <div className="mt-3 pt-3 border-t border-[var(--sep)] space-y-2">
-                    {changelog.added.map((item, idx) => (
-                      <div key={idx} className="p-2.5 rounded-xl bg-[var(--surface-2)] text-[12.5px]">
-                        <div className="flex items-center justify-between gap-2 mb-0.5">
-                          <span className="font-bold text-[var(--label)]">{item.title}</span>
-                          {item.tag && (
-                            <span className="text-[10px] px-1.5 py-0.2 rounded bg-[var(--surface-3)] text-[var(--label-2)]">
-                              {item.tag}
-                            </span>
-                          )}
-                        </div>
-                        <p className="text-[12px] text-[var(--label-2)] leading-normal">{item.desc}</p>
-                      </div>
-                    ))}
-                  </div>
-                )}
-
-                <div className="flex items-center justify-between pt-1">
-                  <button
-                    type="button"
-                    onClick={() => setChangelogExpanded(x => !x)}
-                    className="text-[12px] font-bold text-[var(--acc)] hover:underline flex items-center gap-1 cursor-pointer"
-                  >
-                    <span>{changelogExpanded ? (t("Close details")) : (t("View new features"))}</span>
-                    <Icon name={changelogExpanded ? 'chevronUp' : 'chevronDown'} size={12} />
-                  </button>
-                  {changelog.releaseDate && (
-                    <span className="text-[11px] text-[var(--label-3)]">
-                      {changelog.releaseDate}
-                    </span>
-                  )}
-                </div>
-              </div>
-            )}
           </div>
-        </section>
+
+          <button
+            type="button"
+            onClick={handleClearAll}
+            className="shrink-0 rounded-xl border-0 bg-transparent px-2 py-1 text-[11.5px] font-bold text-[var(--label-3)] transition-colors hover:text-[var(--label-1)] cursor-pointer"
+          >
+            {isFa ? 'پاک کردن' : 'Clear'}
+          </button>
+        </div>
       )}
 
-      {/* 2. GENERAL NOTIFICATIONS LIST (لیست عمومیه) */}
-      <section className="mb-6">
-        <div className="mb-3 flex items-center gap-2 px-1">
-          <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-blue-500/10 text-blue-500">
-            <Icon name="bell" size={14} />
-          </span>
-          <h2 className="text-[14.5px] font-extrabold text-[var(--label)]">
-            {t("General Notifications & Reminders")}
-          </h2>
-        </div>
-
-        {hasGeneralSection ? (
-          <div className="space-y-3">
-            {/* General Smart Events */}
-            {generalSmartEvents.map(event => {
-              const tone = TONE_STYLES[event.tone] || TONE_STYLES.blue
-              const title = isFa ? (event.titleFa || event.title) : (event.titleEn || event.title)
-              const desc = isFa ? (event.descFa || event.desc || event.message) : (event.descEn || event.desc || event.message)
-              const actionLabel = isFa ? (event.actionLabelFa || event.actionLabel) : (event.actionLabelEn || event.actionLabel)
-              const icon = event.icon || 'bell'
-
-              return (
-                <div
-                  key={event.id}
-                  className="card p-4 transition-all shadow-xs"
-                  style={{
-                    background: tone.bg,
-                    border: `1px solid ${tone.border}`,
-                    borderRadius: 'var(--r-card, 16px)',
-                  }}
-                >
-                  <div className="flex items-start justify-between gap-2 mb-2">
-                    <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                      <div
-                        className="w-8 h-8 rounded-xl flex items-center justify-center flex-none"
-                        style={{ background: tone.iconBg, color: tone.accent }}
-                      >
-                        <Icon name={icon} size={16} />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span
-                            className="text-[10.5px] px-2 py-0.5 rounded-full font-bold"
-                            style={{
-                              background: tone.iconBg,
-                              color: tone.accent,
-                            }}
-                          >
-                            {categoryLabels[event.category] || (t("Smart Event"))}
-                          </span>
-                          <h3 className="font-bold text-[14px] text-[var(--label)] leading-snug truncate">
-                            {title}
-                          </h3>
-                        </div>
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={e => handleDismissSmartEvent(e, event.id)}
-                      className="text-[var(--label-3)] hover:text-[var(--label)] p-1 rounded-md transition-colors flex-none"
-                      aria-label={t('Dismiss')}
-                    >
-                      <Icon name="xmark" size={15} />
-                    </button>
-                  </div>
-                  <p className="text-[13px] text-[var(--label-2)] leading-relaxed mb-3">
-                    {desc}
-                  </p>
-                  {actionLabel && (
-                    <div className="flex justify-end">
-                      <button
-                        type="button"
-                        onClick={() => handleSmartAction(event)}
-                        className="btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[12px] font-bold text-white shadow-xs active:scale-95 transition-transform cursor-pointer"
-                        style={{ background: tone.btnBg }}
-                      >
-                        <span>{actionLabel}</span>
-                        <Icon name="arrowLeft" size={12} className="rtl:rotate-180" />
-                      </button>
-                    </div>
-                  )}
+      {/* Loading Skeleton */}
+      {loading && (
+        <div className="overflow-hidden rounded-[22px] border border-[var(--sep)] bg-[var(--surface)] divide-y divide-[var(--sep)]" aria-busy="true">
+          {[0, 1, 2].map(i => (
+            <div key={i} className="p-4">
+              <div className="flex items-center gap-3">
+                <div className="h-9 w-9 animate-pulse rounded-xl bg-[var(--surface-2)]" />
+                <div className="flex-1 space-y-1.5">
+                  <div className="h-3.5 w-1/3 animate-pulse rounded-md bg-[var(--surface-2)]" />
+                  <div className="h-2.5 w-1/4 animate-pulse rounded-md bg-[var(--surface-2)]" />
                 </div>
-              )
-            })}
-
-            {/* General Announcements */}
-            {generalAnnouncements.map(item => (
-              <div
-                key={item.id || item.createdAt}
-                className="card p-4 border border-[var(--sep)] bg-[var(--surface)] transition-all shadow-xs"
-              >
-                <div className="flex items-start justify-between gap-2 mb-1.5">
-                  <div className="flex items-center gap-2">
-                    <span className="text-[10.5px] px-2 py-0.5 rounded-full bg-[var(--surface-2)] text-[var(--label-2)] font-semibold">
-                      {t("Notice")}
-                    </span>
-                    <h3 className="font-bold text-[14px] text-[var(--label)] leading-snug">
-                      {item.title}
-                    </h3>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={e => handleDismissAnnouncement(e, item.id || item.createdAt)}
-                    className="text-[var(--label-3)] hover:text-[var(--label)] p-1 rounded-md transition-colors"
-                    aria-label={t('Dismiss')}
-                  >
-                    <Icon name="xmark" size={15} />
-                  </button>
-                </div>
-                <p className="text-[13px] text-[var(--label-2)] leading-relaxed whitespace-pre-line mb-2">
-                  {item.content || item.body || item.text}
-                </p>
-                {item.createdAt && (
-                  <p className="text-[11px] text-[var(--label-3)]">
-                    {isFa
-                      ? toPersianDigits(new Date(item.createdAt).toLocaleDateString('fa-IR'))
-                      : new Date(item.createdAt).toLocaleDateString()}
-                  </p>
-                )}
               </div>
-            ))}
-          </div>
-        ) : (
-          <div className="card text-center py-6 px-4 bg-[var(--surface)] border border-dashed border-[var(--sep)]">
-            <p className="text-[13px] text-[var(--label-3)]">
-              {t("No general notifications at this time.")}
-            </p>
-          </div>
-        )}
-      </section>
+              <div className="mt-3 h-3 w-5/6 animate-pulse rounded-md bg-[var(--surface-2)]" />
+            </div>
+          ))}
+        </div>
+      )}
 
-      {/* EMPTY STATE (when everything is cleared) */}
-      {!loading && !hasAnyItems && (
-        <div className="card text-center py-12 px-4 flex flex-col items-center justify-center my-4 border border-dashed border-[var(--sep)]">
-          <div className="w-16 h-16 rounded-3xl bg-[var(--surface-2)] flex items-center justify-center text-[var(--label-2)] mb-3 shadow-inner">
-            <Icon name="bell" size={28} />
+      {/* Grouped Inbox Sections */}
+      {!loading && totalCount > 0 && (
+        <div className="space-y-5">
+          {/* Urgent Group */}
+          {showUrgentBlock && (
+            <section>
+              {effectiveTab === 'all' && (
+                <h2 className="m-0 mb-2 px-1 text-[12px] font-extrabold text-rose-600 dark:text-rose-400">
+                  {isFa ? 'فوری' : 'Urgent'}
+                </h2>
+              )}
+              <div className="overflow-hidden rounded-[22px] border border-rose-500/20 bg-[var(--surface)] divide-y divide-[var(--sep)]">
+                {urgentAnnouncements.map(item => (
+                  <NotificationRow
+                    key={item.id || item.createdAt}
+                    tone="red"
+                    icon="warning"
+                    urgent
+                    categoryLabel={t("Urgent")}
+                    title={item.title}
+                    desc={item.content || item.body || item.text}
+                    meta={formatDate(item.createdAt)}
+                    onDismiss={e => handleDismissAnnouncement(e, item.id || item.createdAt)}
+                    isFa={isFa}
+                  />
+                ))}
+
+                {urgentSmartEvents.map(event => (
+                  <NotificationRow
+                    key={event.id}
+                    tone={event.tone || 'red'}
+                    icon={CATEGORY_ARTWORK[event.category] || event.icon || 'warning'}
+                    urgent
+                    categoryLabel={categoryLabels[event.category] || t("Urgent Alert")}
+                    title={isFa ? (event.titleFa || event.title) : (event.titleEn || event.title)}
+                    desc={isFa ? (event.descFa || event.desc || event.message) : (event.descEn || event.desc || event.message)}
+                    actionLabel={isFa ? (event.actionLabelFa || event.actionLabel) : (event.actionLabelEn || event.actionLabel)}
+                    onAction={() => handleSmartAction(event)}
+                    onDismiss={e => handleDismissSmartEvent(e, event.id)}
+                    isFa={isFa}
+                  />
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* Reminders Group */}
+          {showRemindersBlock && (
+            <section>
+              {effectiveTab === 'all' && (
+                <h2 className="m-0 mb-2 px-1 text-[12px] font-extrabold text-[var(--label-3)]">
+                  {isFa ? 'یادآورها' : 'Reminders'}
+                </h2>
+              )}
+              <div className="overflow-hidden rounded-[22px] border border-[var(--sep)] bg-[var(--surface)] divide-y divide-[var(--sep)]">
+                {generalSmartEvents.map(event => (
+                  <NotificationRow
+                    key={event.id}
+                    tone={event.tone || 'blue'}
+                    icon={CATEGORY_ARTWORK[event.category] || event.icon || 'bell'}
+                    categoryLabel={categoryLabels[event.category] || t("Smart Event")}
+                    title={isFa ? (event.titleFa || event.title) : (event.titleEn || event.title)}
+                    desc={isFa ? (event.descFa || event.desc || event.message) : (event.descEn || event.desc || event.message)}
+                    actionLabel={isFa ? (event.actionLabelFa || event.actionLabel) : (event.actionLabelEn || event.actionLabel)}
+                    onAction={() => handleSmartAction(event)}
+                    onDismiss={e => handleDismissSmartEvent(e, event.id)}
+                    isFa={isFa}
+                  />
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* Updates & Notices Group */}
+          {showUpdatesBlock && (
+            <section>
+              {effectiveTab === 'all' && (
+                <h2 className="m-0 mb-2 px-1 text-[12px] font-extrabold text-[var(--label-3)]">
+                  {isFa ? 'بروزرسانی‌ها و اطلاعیه‌ها' : 'Updates & Notices'}
+                </h2>
+              )}
+              <div className="overflow-hidden rounded-[22px] border border-[var(--sep)] bg-[var(--surface)] divide-y divide-[var(--sep)]">
+                {showChangelog && (
+                  <NotificationChangelogCard
+                    changelog={changelog}
+                    changelogExpanded={changelogExpanded}
+                    setChangelogExpanded={setChangelogExpanded}
+                    onDismiss={handleDismissChangelog}
+                  />
+                )}
+
+                {generalAnnouncements.map(item => (
+                  <NotificationRow
+                    key={item.id || item.createdAt}
+                    tone="blue"
+                    icon="announcement"
+                    categoryLabel={t("Notice")}
+                    title={item.title}
+                    desc={item.content || item.body || item.text}
+                    meta={formatDate(item.createdAt)}
+                    onDismiss={e => handleDismissAnnouncement(e, item.id || item.createdAt)}
+                    isFa={isFa}
+                  />
+                ))}
+              </div>
+            </section>
+          )}
+        </div>
+      )}
+
+      {/* Single Calm Empty State */}
+      {!loading && totalCount === 0 && (
+        <div className="my-6 flex flex-col items-center justify-center rounded-[24px] border border-dashed border-[var(--sep)] bg-[var(--surface)] px-6 py-14 text-center">
+          <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--surface-2)]">
+            <IllustratedIcon name="checkCircle" size={34} />
           </div>
-          <h3 className="font-bold text-[16px] text-[var(--label)] mb-1">
-            {t("No notifications")}
+          <h3 className="m-0 mb-1 text-[15px] font-extrabold text-[var(--label-1)]">
+            {isFa ? 'همه‌چیز مرتب است' : t("No notifications")}
           </h3>
-          <p className="text-[13px] text-[var(--label-2)] max-w-xs leading-normal">
+          <p className="m-0 max-w-xs text-[12.5px] leading-relaxed text-[var(--label-3)]">
             {isFa
-              ? 'همه پیام‌ها، یادآورهای تمرین و هشدارهای مهم شما در این بخش نمایش داده می‌شوند.'
-              : 'All messages, workout reminders, and important health alerts will appear here.'}
+              ? 'اعلان، یادآور تمرین یا هشدار جدیدی ندارید.'
+              : 'You have no new alerts, reminders, or updates right now.'}
           </p>
         </div>
       )}
 
-      {/* Quick Link to Reminder Settings */}
-      <div className="mt-8 flex justify-center">
+      <div className="mt-6 flex justify-center">
         <button
           type="button"
           onClick={openNotificationSettings}
-          className="text-[13px] font-medium text-[var(--label-2)] hover:text-[var(--label)] flex items-center gap-2 py-2 px-4 rounded-xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] transition-colors cursor-pointer shadow-xs active:scale-95"
+          className="inline-flex items-center gap-1.5 border-0 bg-transparent px-3 py-1.5 text-[12px] font-semibold text-[var(--label-3)] transition-colors hover:text-[var(--label-1)] cursor-pointer"
         >
-          <Icon name="sliders" size={15} />
+          <Icon name="sliders" size={13} />
           <span>{t("Notification settings & filters")}</span>
         </button>
       </div>

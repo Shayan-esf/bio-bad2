@@ -1,5 +1,6 @@
 import { t } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
+import SubscriptionGem from './SubscriptionGem.jsx'
 import { formatToman, calcPlanPrice } from '../lib/subscription.js'
 
 export default function SubscriptionPlanCard({
@@ -44,16 +45,8 @@ export default function SubscriptionPlanCard({
           marginBottom: 10,
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <span
-            style={{
-              width: 14,
-              height: 14,
-              borderRadius: 99,
-              background: tier.color,
-              display: 'inline-block',
-            }}
-          />
+        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+          <SubscriptionGem tier={tier.id} size={40} interactive={false} autoRotate={false} />
           <h3
             style={{
               margin: 0,
@@ -101,6 +94,7 @@ export default function SubscriptionPlanCard({
           style={{
             width: 22,
             height: 22,
+            flexShrink: 0,
             borderRadius: 99,
             border: isSelected ? `6px solid ${tier.color}` : '2px solid var(--sep)',
             background: 'var(--surface)',

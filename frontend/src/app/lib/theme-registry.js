@@ -11,6 +11,9 @@
 //   reflected onto `<html>` data attributes so future themes can style against them cleanly.
 // - `S.accent` / `S.accentCustom` controls the interactive accent color (`html[data-accent]`).
 
+import { DEFAULT_ACCENT } from './accent.js'
+import { ACCENTS } from '@shared/lib/i18n/format.js'
+
 export const DEFAULT_THEME_PACK = 'biopad-classic'
 
 export const DEFAULT_THEME_OPTIONS = {
@@ -79,8 +82,8 @@ export const BUILTIN_THEME_PACKS = [
     defaultMode: 'light',
     metaThemeColor: { light: '#f5f7fb', dark: '#09090b' },
     preview: {
-      light: { bg: '#f5f7fb', surface: '#ffffff', primary: '#0a090a', accent: '#15803d', text: '#0a090a' },
-      dark: { bg: '#09090b', surface: '#17181f', primary: '#ffffff', accent: '#30d158', text: '#f9fafb' },
+      light: { bg: '#f5f7fb', surface: '#ffffff', primary: '#0a090a', accent: ACCENTS[DEFAULT_ACCENT], text: '#0a090a' },
+      dark: { bg: '#09090b', surface: '#17181f', primary: '#ffffff', accent: ACCENTS[DEFAULT_ACCENT], text: '#f9fafb' },
     },
     tokens: { light: {}, dark: {} },
   },

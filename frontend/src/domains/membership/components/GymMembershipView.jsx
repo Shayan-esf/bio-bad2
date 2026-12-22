@@ -63,7 +63,7 @@ export default function GymMembershipView() {
                 ? `${toPersianDigits(stats.daysRemaining)} روز اعتبار · ${toPersianDigits(stats.remainingSessions ?? '∞')} جلسه باقیمانده`
                 : `${stats.daysRemaining} days left · ${stats.remainingSessions ?? '∞'} sessions left`)
         }
-        icon="trophy"
+        icon="gymMembership"
         iconColor="slate"
         heroImage="hero-membership.webp"
         onBack={() => nav(-1)}

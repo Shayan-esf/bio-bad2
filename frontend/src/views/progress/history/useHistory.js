@@ -41,7 +41,7 @@ export function useHistory({}) {
       if (tab === 'sessions') next.delete('tab')
       else next.set('tab', tab)
       return next
-    })
+    }, { replace: true })
   }
 
   const rows = useMemo(() => historyRows(S), [S])

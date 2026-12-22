@@ -3,12 +3,14 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { toFaNum, MEAL_SLOTS } from '../../features/calories/calorie-data.js'
 
 import Icon from '@shared/ui/Icon.jsx'
+import { HealthCompatibilityBanner } from './HealthCompatibilityBanner.jsx'
 
 export function PlateResult({
   scanResult,
   capturedImage,
   plateItems,
   totals,
+  compatibility,
   quickFoods,
   showAddMenu,
   onToggleAddMenu,
@@ -26,6 +28,10 @@ export function PlateResult({
 
   return (
     <div>
+      {compatibility && compatibility.hasProfileData && (
+        <HealthCompatibilityBanner compatibility={compatibility} compact />
+      )}
+
       {/* What the camera thinks this plate is */}
       <div className="p-4 rounded-2xl bg-[var(--surface-2)] border border-black/5 dark:border-white/5 mb-4">
         <div className="flex items-center gap-3">

@@ -372,7 +372,7 @@ export default function PlanExportModal({
       <div className="plan-export-preview" ref={previewRef}>
         <article
           id="biopod-plan-printable-canvas"
-          className={`plan-export-paper ${densityStyles.padding} ${densityStyles.gap} ${densityStyles.fontSize}`}
+          className={`plan-export-paper ${densityStyles.gap} ${densityStyles.fontSize}`}
           style={{ '--export-accent': theme.primaryColor, '--export-tint': theme.primaryBorder }}
         >
           <header className="plan-export-cover">

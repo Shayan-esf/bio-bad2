@@ -7,6 +7,7 @@ import { toPersianDigits, formatPersianDateShort, getPersianDate } from '@shared
 import { calculateMembershipStats } from '../lib/membership-model.js'
 import { workoutVolume } from '../../workout/lib/history/history.js'
 import Icon from '@shared/ui/Icon.jsx'
+import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
 
 export default function MembershipAttendanceSheet({ close }) {
   const isFa = baseLang(getLang()) === 'fa'
@@ -49,7 +50,7 @@ export default function MembershipAttendanceSheet({ close }) {
             className="w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 shadow-sm"
             style={{ background: 'linear-gradient(135deg, var(--purple), var(--blue))' }}
           >
-            <Icon name="calendar" style={{ fontSize: 18, color: '#fff' }} />
+            <IllustratedIcon name="calendar" size={27} />
           </span>
           <div className="min-w-0">
             <h3 className="text-[15px] font-black text-[var(--label)] m-0 leading-snug">

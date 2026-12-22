@@ -4,7 +4,7 @@ import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
 import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { CardHeader } from '@shared/ui'
+import { CardHeader, PageHeader } from '@shared/ui'
 import Icon, { ICON_NAMES } from '@shared/ui/Icon.jsx'
 import { confirmSheet } from '@app/sheets.jsx'
 import {
@@ -27,6 +27,7 @@ import { effectiveSubscription } from '@domains/subscription/index.js'
 import AddonSubscriptionModal from './AddonSubscriptionModal.jsx'
 import { isLocalhost } from '@app/lib/dev-auth.js'
 import AddonPreview from './AddonPreview.jsx'
+import AddonArtwork from './AddonArtwork.jsx'
 
 function formatInstalls(value, isFa) {
   const count = Number(value) || 0
@@ -218,21 +219,13 @@ export default function AddonDetailView() {
 
   return (
     <div className="narrow pb-24">
-      <header className="mb-3 mt-2 flex items-center justify-between gap-2">
-        <button
-          type="button"
-          onClick={handleBack}
-          className="iconbtn"
-          title={t("Back")}
-          aria-label={t("Back")}
-        >
-          <Icon name={isFa ? 'chevronRight' : 'chevronLeft'} />
-        </button>
-        <span className="text-[12px] font-bold text-[var(--label-2)]">
-          {t("Add-on details")}
-        </span>
-        <span className="h-10 w-10" aria-hidden="true" />
-      </header>
+      <PageHeader
+        title={t("Add-on details")}
+        icon="grid"
+        iconColor="blue"
+        onBack={handleBack}
+        backAriaLabel={t("Back")}
+      />
 
       <section className="relative mb-4 overflow-hidden rounded-[28px] border border-[var(--border)] bg-[var(--surface-card)] shadow-sm">
         <div
@@ -248,12 +241,9 @@ export default function AddonDetailView() {
 
         <div className="relative p-4">
           <div className="flex items-start gap-3">
-            <div
-              className="grid h-16 w-16 shrink-0 place-items-center rounded-[20px] text-white shadow-lg"
-              style={{ background: `linear-gradient(135deg, ${primaryColor}, ${secondaryColor})` }}
-            >
-              <Icon name={addonIcon} size={30} />
-            </div>
+            <span className="shrink-0" style={{ '--addon-color': primaryColor }}>
+              <AddonArtwork id={addon.id} icon={addonIcon} size={70} loading="eager" />
+            </span>
 
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-1.5">
@@ -275,12 +265,12 @@ export default function AddonDetailView() {
                 {isActive && (
                   <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-emerald-500/12 px-2 py-0.5 text-[9.5px] font-black text-emerald-600 dark:text-emerald-400">
                     <Icon name="checkCircle" size={10} />
-                    {t("Active")}
+                    {isFa ? 'فعال' : t("Active")}
                   </span>
                 )}
                 {isDisabled && (
                   <span className="inline-flex shrink-0 whitespace-nowrap rounded-full bg-[var(--surface-3)] px-2 py-0.5 text-[9.5px] font-black text-[var(--label-3)]">
-                    {t("Off")}
+                    {isFa ? 'خاموش' : t("Off")}
                   </span>
                 )}
               </div>

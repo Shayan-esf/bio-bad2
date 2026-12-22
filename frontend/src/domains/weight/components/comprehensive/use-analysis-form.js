@@ -1,11 +1,14 @@
 import { useState, useMemo, useEffect } from 'react'
 import { GYM_MACHINES_OPTIONS, calculateBMI, calculateBMR } from '@shared/lib/profile/profile-model.js'
+import { ADDON_STATUS, isAddonActive } from '@domains/addons/lib/addon-store.js'
+import { addonById } from '@domains/addons/lib/addons-data.js'
 import { FOCUS_TO_BODYMAP_SLUGS } from './maps.js'
 import { syncBodyAnalysisToStore } from './profile-sync.js'
+import { ONBOARDING_ADDONS } from './OnboardingAddonsStep.jsx'
 
-// Every answer the 17-step analysis collects, the few values derived from them, and the live
+// Every answer the analysis collects, the few values derived from them, and the live
 // write-through to the store. Kept out of the sheet so the sheet can stay a layout.
-export function useAnalysisForm({ currentProfile, update }) {
+export function useAnalysisForm({ S, currentProfile, update }) {
   // 1. Occupation & Lifestyle (کارت چیه؟) — several answers allowed, never all of them
   const [occupations, setOccupations] = useState(
     Array.isArray(currentProfile.occupations) && currentProfile.occupations.length
@@ -133,6 +136,29 @@ export function useAnalysisForm({ currentProfile, update }) {
     currentProfile.medicationsOther || ''
   )
 
+  // 19. Non-health Add-ons selection (synced directly to S.addons on toggle)
+  const [selectedAddons, setSelectedAddons] = useState(() =>
+    ONBOARDING_ADDONS.filter(addon => isAddonActive(S, addon.id)).map(addon => addon.id)
+  )
+
+  const toggleOnboardingAddon = (addonId) => {
+    const meta = addonById(addonId)
+    const nextActive = !selectedAddons.includes(addonId)
+    setSelectedAddons(prev =>
+      nextActive
+        ? (prev.includes(addonId) ? prev : [...prev, addonId])
+        : prev.filter(id => id !== addonId)
+    )
+    if (update) {
+      update(s => {
+        if (!s.addons || typeof s.addons !== 'object') s.addons = {}
+        s.addons[addonId] = nextActive
+          ? ADDON_STATUS.active
+          : (meta?.enabled ? ADDON_STATUS.disabled : ADDON_STATUS.removed)
+      }, false)
+    }
+  }
+
   // Calculations
   const bmiInfo = useMemo(() => calculateBMI(Number(heightCm), Number(weightKg)), [heightCm, weightKg])
   const bmrValue = useMemo(() => calculateBMR(Number(heightCm), Number(weightKg), gender, birthDate), [heightCm, weightKg, gender, birthDate])
@@ -219,6 +245,7 @@ export function useAnalysisForm({ currentProfile, update }) {
     medicalConditions, setMedicalConditions, medicalConditionsOther, setMedicalConditionsOther,
     supplements, setSupplements,
     medications, setMedications, medicationsOther, setMedicationsOther,
+    selectedAddons, toggleOnboardingAddon,
     bmiInfo, bmrValue,
     toggleMultiItem, toggleSupplement, toggleMachine,
   }
