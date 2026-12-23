@@ -15,6 +15,7 @@ export default function StepsActivityCard({
   activeMinutes = null,
   hasData = steps != null,
   emptyMessage,
+  isConnected = false,
   source = null,
   liveCadenceSpm = 0,
   phoneStatus = null,
@@ -96,9 +97,12 @@ export default function StepsActivityCard({
       ) : (
         <HealthEmpty
           isFa={isFa}
+          noTodayData={isConnected}
           caption={
             emptyMessage ||
-            (t("Enable your step counter"))
+            (isConnected
+              ? (isFa ? 'متصل به سرویس سلامت — هنوز داده‌ای برای امروز دریافت نشده' : 'Connected — no data imported for today yet')
+              : t("Enable your step counter"))
           }
         />
       )}

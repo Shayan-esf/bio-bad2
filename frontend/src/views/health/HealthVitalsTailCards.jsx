@@ -26,6 +26,7 @@ export default function HealthVitalsTailCards({
         <SkinTemperatureCard
           deltaCelsius={telemetry.skinTemperature.deltaCelsius}
           emptyMessage={metricStatus('READ_SKIN_TEMPERATURE')}
+          isConnected={Boolean(isConnected || telemetry.syncStatus?.isConnected)}
           baselineCelsius={telemetry.skinTemperature.baselineCelsius}
           wristCelsius={telemetry.skinTemperature.wristCelsius}
           status={telemetry.skinTemperature.status}

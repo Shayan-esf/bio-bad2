@@ -226,7 +226,11 @@ export function useHealthViewState() {
   const metricStatus = permission => {
     if (statusInfo.provider === HEALTH_PROVIDERS.HEALTHKIT) {
       if (loading) return t("Reading Apple Health")
-      if (healthConfig.on) return t("No Apple Health readings in this range")
+      if (healthConfig.on) {
+        return isFa
+          ? 'متصل به Apple Health — هنوز داده‌ای برای امروز دریافت نشده'
+          : 'Connected to Apple Health — no data imported for today yet'
+      }
       return null
     }
     if (loading) return t("Reading Health Connect…")
@@ -234,10 +238,13 @@ export function useHealthViewState() {
     if (permission === 'READ_SKIN_TEMPERATURE' && statusInfo.skinTemperatureSupported === false) {
       return t("Skin temperature is unavailable on this device")
     }
-    if (!Array.isArray(statusInfo.grantedPermissions)) return null
-    return statusInfo.grantedPermissions.includes('android.permission.health.' + permission)
-      ? t("No device readings in this range")
-      : t("Allow this measurement in Health Connect")
+    if (Array.isArray(statusInfo.grantedPermissions)
+      && !statusInfo.grantedPermissions.includes('android.permission.health.' + permission)) {
+      return t("Allow this measurement in Health Connect")
+    }
+    return isFa
+      ? 'متصل به هلث کانکت — هنوز داده‌ای برای امروز دریافت نشده'
+      : 'Connected to Health Connect — no data imported for today yet'
   }
 
   const liveTelemetry = resolveHealthTelemetry({
@@ -246,6 +253,7 @@ export function useHealthViewState() {
     phoneActivity: phoneSteps,
     S,
     deviceOnly: true,
+    todayOnly: true,
     isConnected,
     syncing,
     statusInfo,

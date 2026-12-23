@@ -13,12 +13,17 @@ export default function HealthAddonCards({
   energyCard,
   shouldShowCard,
   handleCardClick,
+  isConnected = false,
+  metricStatus = null,
 }) {
+  const effectiveConnected = Boolean(isConnected || telemetry.syncStatus?.isConnected)
   return (
     <>
       {(shouldShowCard('health_calories_burn') || (!MOBILE && isLocalhost())) && (
         <CaloriesBurnCard
           {...energyCard}
+          isConnected={effectiveConnected}
+          emptyMessage={metricStatus?.('READ_ACTIVE_CALORIES_BURNED')}
           onClick={() =>
             handleCardClick({
               route: '/health/records/energy',
@@ -41,6 +46,8 @@ export default function HealthAddonCards({
           pulse={telemetry.bloodPressure.pulse}
           status={telemetry.bloodPressure.status}
           hasData={telemetry.bloodPressure.hasData}
+          isConnected={effectiveConnected}
+          emptyMessage={metricStatus?.('READ_BLOOD_PRESSURE')}
           onClick={() =>
             handleCardClick({
               route: '/health/records/blood-pressure',
@@ -68,6 +75,8 @@ export default function HealthAddonCards({
           bmi={telemetry.bodyComposition.bmi}
           unit={telemetry.bodyComposition.unit}
           hasData={telemetry.bodyComposition.hasData}
+          isConnected={effectiveConnected}
+          emptyMessage={metricStatus?.('READ_WEIGHT')}
           onClick={() =>
             handleCardClick({
               route: '/health/records/body-composition',

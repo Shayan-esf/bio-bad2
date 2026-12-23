@@ -22,7 +22,12 @@ export default function SleepDurationClockCard({
   const fmt = (v) => (isFa ? toPersianDigits(String(v)) : String(v))
 
   const bedM = parseTimeToMinutes(bedTime)
-  const durM = Math.max(0, Math.round(durationMinutes ?? 0))
+  const wakeM = parseTimeToMinutes(wakeTime)
+  const windowM =
+    bedTime && wakeTime && Number.isFinite(bedM) && Number.isFinite(wakeM)
+      ? ((wakeM - bedM + 1440) % 1440) || null
+      : null
+  const durM = Math.max(0, Math.round((windowM != null && windowM > 0 ? windowM : durationMinutes) ?? 0))
   const targetM = Math.max(360, Math.round(needMinutes || 480))
 
   // 12-hour clock face mapping (720 minutes = 360 deg -> 1 min = 0.5 deg)

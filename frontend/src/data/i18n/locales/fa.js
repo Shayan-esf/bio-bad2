@@ -4768,7 +4768,7 @@ export default {
   "Skin temperature is unavailable on this device": "Health Connect این گوشی از دمای پوست پشتیبانی نمی‌کند",
   "No device readings in this range": "نمونه‌ای در بازهٔ خوانده‌شده ثبت نشده است",
   "Allow this measurement in Health Connect": "مجوز خواندن این شاخص را در Health Connect فعال کنید",
-  "Readiness, recovery & stamina": "آمادگی، ریکاوری و استقامت",
+  "Readiness, recovery & stamina": "سلامت و آمادگی",
   "Daily scores, load & recovery": "خلاصه امتیازهای امروز و فشار تمرینی",
   "Daily health metrics": "شاخص‌های زیستی روزانه",
   "Sync History": "تاریخچه همگام‌سازی",

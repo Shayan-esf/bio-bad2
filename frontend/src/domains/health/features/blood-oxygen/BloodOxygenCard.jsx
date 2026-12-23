@@ -14,6 +14,7 @@ export default function BloodOxygenCard({
   minNightSpo2 = null,
   status = 'optimal',
   hasData = spo2 != null,
+  isConnected = false,
   emptyMessage,
   onClick,
 }) {
@@ -71,7 +72,13 @@ export default function BloodOxygenCard({
       ) : (
         <HealthEmpty
           isFa={isFa}
-          caption={emptyMessage || (t("Connect a compatible watch"))}
+          noTodayData={isConnected}
+          caption={
+            emptyMessage ||
+            (isConnected
+              ? (isFa ? 'متصل به سرویس سلامت — هنوز داده‌ای برای امروز دریافت نشده' : 'Connected — no blood oxygen data for today yet')
+              : t("Connect a compatible watch"))
+          }
         />
       )}
     </HealthCardShell>

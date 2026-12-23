@@ -14,6 +14,8 @@ export default function CaloriesBurnCard({
   estimated = false,
   goal = 800,
   hasData = activeCalories != null,
+  isConnected = false,
+  emptyMessage = null,
   onClick,
 }) {
   const isFa = baseLang(getLang()) === 'fa'
@@ -88,10 +90,16 @@ export default function CaloriesBurnCard({
       ) : (
         <HealthEmpty
           isFa={isFa}
+          noTodayData={isConnected}
           caption={
-            isFa
+            emptyMessage ||
+            (isConnected
+              ? isFa
+                ? 'متصل به سرویس سلامت — هنوز کالری فعال امروز دریافت نشده'
+                : 'Connected — no active energy data for today yet'
+              : isFa
               ? 'برای مشاهده مصرف انرژی پایشگر را متصل کنید'
-              : 'Connect a tracker to see active energy'
+              : 'Connect a tracker to see active energy')
           }
         />
       )}

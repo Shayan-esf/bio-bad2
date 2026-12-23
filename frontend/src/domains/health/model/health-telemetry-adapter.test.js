@@ -8,6 +8,7 @@ import {
   calculateCyclePhase,
   resolveHealthTelemetry,
 } from './health-telemetry-adapter.js'
+import { healthRecordDate } from './provider-records.js'
 
 describe('health-telemetry-adapter', () => {
   describe('physiological calculations', () => {
@@ -303,6 +304,81 @@ describe('health-telemetry-adapter', () => {
       expect(telemetry.steps.source).toBe('phone_sensor')
       expect(telemetry.steps.distanceMeters).toBeGreaterThan(3000)
       expect(telemetry.steps.activeMinutes).toBe(50)
+    })
+
+    it('ignores stale records older than today when todayOnly is true and flags noTodayData', () => {
+      const now = Date.now()
+      const fiveDaysAgo = now - 5 * 86400000
+      const oldDate = healthRecordDate(fiveDaysAgo)
+      const telemetry = resolveHealthTelemetry({
+        deviceOnly: true,
+        todayOnly: true,
+        isConnected: true,
+        vitals: {
+          heartRate: [{ time: fiveDaysAgo, bpm: 78 }],
+          restingHeartRate: [{ time: fiveDaysAgo, bpm: 58 }],
+          hrv: [{ time: fiveDaysAgo, rmssd: 64 }],
+          oxygenSaturation: [{ time: fiveDaysAgo, percentage: 97 }],
+          bloodPressure: [{ time: fiveDaysAgo, systolic: 118, diastolic: 76 }],
+          weight: [{ time: fiveDaysAgo, kg: 78.5 }],
+          bodyFat: [{ time: fiveDaysAgo, percentage: 15.2 }],
+          skinTemperature: [{ time: fiveDaysAgo, delta: 0.3, baselineCelsius: 36.6 }],
+          sleep: [{ start: fiveDaysAgo - 7 * 3600000, end: fiveDaysAgo, stages: [] }],
+        },
+      })
+
+      expect(telemetry.heartRate.hasData).toBe(false)
+      expect(telemetry.heartRate.currentBpm).toBeNull()
+      expect(telemetry.heartRate.restingBpm).toBeNull()
+      expect(telemetry.heartRate.noTodayData).toBe(true)
+      expect(telemetry.heartRate.staleDate).toBe(oldDate)
+
+      expect(telemetry.hrv.hasData).toBe(false)
+      expect(telemetry.hrv.hrvMs).toBeNull()
+      expect(telemetry.hrv.noTodayData).toBe(true)
+
+      expect(telemetry.sleep.hasData).toBe(false)
+      expect(telemetry.sleep.durationMinutes).toBeNull()
+      expect(telemetry.sleep.noTodayData).toBe(true)
+
+      expect(telemetry.bloodOxygen.hasData).toBe(false)
+      expect(telemetry.bloodOxygen.spo2).toBeNull()
+      expect(telemetry.bloodOxygen.noTodayData).toBe(true)
+
+      expect(telemetry.bloodPressure.hasData).toBe(false)
+      expect(telemetry.bloodPressure.systolic).toBeNull()
+      expect(telemetry.bloodPressure.noTodayData).toBe(true)
+
+      expect(telemetry.bodyComposition.hasData).toBe(false)
+      expect(telemetry.bodyComposition.weightKg).toBeNull()
+      expect(telemetry.bodyComposition.noTodayData).toBe(true)
+
+      expect(telemetry.skinTemperature.hasData).toBe(false)
+      expect(telemetry.skinTemperature.deltaCelsius).toBeNull()
+      expect(telemetry.skinTemperature.noTodayData).toBe(true)
+    })
+
+    it('keeps today records when todayOnly is true', () => {
+      const now = Date.now()
+      const telemetry = resolveHealthTelemetry({
+        deviceOnly: true,
+        todayOnly: true,
+        isConnected: true,
+        vitals: {
+          heartRate: [{ time: now - 3600000, bpm: 71 }],
+          oxygenSaturation: [{ time: now - 1800000, percentage: 98 }],
+          sleep: [{ start: now - 8 * 3600000, end: now - 1800000, stages: [] }],
+        },
+      })
+
+      expect(telemetry.heartRate.hasData).toBe(true)
+      expect(telemetry.heartRate.currentBpm).toBe(71)
+      expect(telemetry.heartRate.noTodayData).toBe(false)
+      expect(telemetry.bloodOxygen.hasData).toBe(true)
+      expect(telemetry.bloodOxygen.spo2).toBe(98)
+      expect(telemetry.bloodOxygen.noTodayData).toBe(false)
+      expect(telemetry.sleep.hasData).toBe(true)
+      expect(telemetry.sleep.noTodayData).toBe(false)
     })
   })
 })

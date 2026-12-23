@@ -12,6 +12,8 @@ export default function BloodPressureCard({
   pulse = null,
   status = 'optimal',
   hasData = systolic != null && diastolic != null,
+  isConnected = false,
+  emptyMessage = null,
   onClick,
 }) {
   const isFa = baseLang(getLang()) === 'fa'
@@ -78,7 +80,13 @@ export default function BloodPressureCard({
       ) : (
         <HealthEmpty
           isFa={isFa}
-          caption={t("Record manually or with a cuff")}
+          noTodayData={isConnected}
+          caption={
+            emptyMessage ||
+            (isConnected
+              ? (isFa ? 'متصل به سرویس سلامت — هنوز فشار خون امروز ثبت نشده' : 'Connected — no blood pressure data for today yet')
+              : t("Record manually or with a cuff"))
+          }
         />
       )}
     </HealthCardShell>

@@ -99,6 +99,7 @@ export function resolveHealthTelemetry({
   backendData: syncedData = null,
   phoneActivity = null,
   deviceOnly = false,
+  todayOnly = false,
   S = null,
   isConnected = false,
   syncing = false,
@@ -111,6 +112,7 @@ export function resolveHealthTelemetry({
   const bLatest = backendData?.latestVitals || {}
   const backendDay = backendData?.dailySummary
   const today = healthRecordDate(Date.now())
+  const isTodayDate = (date) => !todayOnly || !date || date === today
   const daily = !backendDay?.date || backendDay.date === today ? backendDay ?? bLatest : {}
   const latest = records => byMeasurementTime(records).at(-1)
   const hrSamples = byMeasurementTime(vit.heartRate).filter(sample => {
@@ -119,9 +121,12 @@ export function resolveHealthTelemetry({
   })
   const newestHeart = latest(hrSamples)
   const heartDate = healthRecordDate(recordTime(newestHeart), newestHeart?.zoneOffsetSeconds)
-  const dayHeartSamples = heartDate
-    ? hrSamples.filter(sample => healthRecordDate(recordTime(sample), sample.zoneOffsetSeconds) === heartDate)
-    : hrSamples
+  const heartIsToday = isTodayDate(heartDate)
+  const dayHeartSamples = heartIsToday
+    ? (heartDate
+        ? hrSamples.filter(sample => healthRecordDate(recordTime(sample), sample.zoneOffsetSeconds) === heartDate)
+        : hrSamples)
+    : []
 
   // 1. Steps & Mobility
   const hasHcSteps = isConnected && aggs.steps != null
@@ -147,8 +152,12 @@ export function resolveHealthTelemetry({
 
   // 2. Heart Rate
   const restingRecord = latest(vit.restingHeartRate)
-  const restingRaw = (isConnected ? restingRecord?.bpm ?? (typeof restingRecord === 'number' ? restingRecord : null)
-    ?? (typeof vit.restingHeartRate === 'number' ? vit.restingHeartRate : aggs.restingHeartRate) : null)
+  const restingDate = healthRecordDate(recordTime(restingRecord), restingRecord?.zoneOffsetSeconds)
+  const restingIsToday = isTodayDate(restingDate)
+  const restingRaw = (isConnected && restingIsToday
+    ? restingRecord?.bpm ?? (typeof restingRecord === 'number' ? restingRecord : null)
+      ?? (typeof vit.restingHeartRate === 'number' ? vit.restingHeartRate : aggs.restingHeartRate)
+    : null)
     ?? bLatest.restingHeartRate
   const restingBpm = restingRaw != null ? Math.round(Number(restingRaw)) : null
   const validBpms = isConnected
@@ -159,18 +168,25 @@ export function resolveHealthTelemetry({
   const maxBpm = validBpms.length ? validBpms.reduce((a, b) => Math.max(a, b)) : null
   const averageBpm = validBpms.length ? Math.round(validBpms.reduce((sum, bpm) => sum + bpm, 0) / validBpms.length) : null
   const hasHeartRate = restingBpm != null || currentBpm != null
+  const heartNoTodayData = Boolean(isConnected && todayOnly && !hasHeartRate && (newestHeart != null || restingRecord != null))
+  const heartStaleDate = heartNoTodayData ? (heartDate ?? restingDate ?? null) : null
   const heartStatus = restingBpm != null
     ? (restingBpm <= 65 ? 'optimal' : restingBpm <= 80 ? 'resting' : 'elevated')
     : 'resting'
 
   // 3. HRV Recovery
   const hrvRecord = latest(vit.hrv)
-  const hrvRaw = (isConnected ? hrvRecord?.rmssd ?? hrvRecord?.sdnn ?? (typeof hrvRecord === 'number' ? hrvRecord : null)
-    ?? (typeof vit.hrv === 'number' ? vit.hrv : aggs.hrvRmssd) : null) ?? bLatest.hrvRmssd
+  const hrvRecordDate = healthRecordDate(recordTime(hrvRecord), hrvRecord?.zoneOffsetSeconds)
+  const hrvIsToday = isTodayDate(hrvRecordDate)
+  const hrvRaw = (isConnected && hrvIsToday
+    ? hrvRecord?.rmssd ?? hrvRecord?.sdnn ?? (typeof hrvRecord === 'number' ? hrvRecord : null)
+      ?? (typeof vit.hrv === 'number' ? vit.hrv : aggs.hrvRmssd)
+    : null) ?? bLatest.hrvRmssd
   const hrvMs = hrvRaw != null ? Math.round(Number(hrvRaw)) : null
-  const hrvMethod = isConnected && hrvRecord?.sdnn != null ? 'SDNN' : 'RMSSD'
+  const hrvMethod = isConnected && hrvIsToday && hrvRecord?.sdnn != null ? 'SDNN' : 'RMSSD'
   const hasHrv = hrvMs != null
-  const hrvDate = healthRecordDate(recordTime(hrvRecord), hrvRecord?.zoneOffsetSeconds) ?? backendDay?.date
+  const hrvNoTodayData = Boolean(isConnected && todayOnly && !hasHrv && hrvRecord != null)
+  const hrvDate = (hrvIsToday ? hrvRecordDate : null) ?? backendDay?.date
   const biometrics = hrvDate ? evaluateBiometricsPillar(
     mergeHealthScoreData(S || {}, backendDay?.date ? [backendDay] : [], isConnected ? { vit, aggs } : null, hrvDate), hrvDate
   ) : null
@@ -180,7 +196,9 @@ export function resolveHealthTelemetry({
 
 
   // 4. Sleep Telemetry
-  const deviceSleep = isConnected ? sleepDays(vit.sleep).at(-1) : null
+  const latestDeviceSleep = isConnected ? sleepDays(vit.sleep).at(-1) : null
+  const deviceSleepIsToday = latestDeviceSleep ? isTodayDate(latestDeviceSleep.date) : false
+  const deviceSleep = deviceSleepIsToday ? latestDeviceSleep : null
   const backendSleep = backendData?.latestSleep
   const sleepDurationMinutes = deviceSleep?.durationMinutes ?? backendSleep?.durationMinutes
     ?? (isConnected ? aggs.sleepMinutes : null) ?? bLatest.sleepMinutes ?? null
@@ -193,6 +211,7 @@ export function resolveHealthTelemetry({
     ? (deepMinutes != null && remMinutes != null ? calculateSleepScore(sleepDurationMinutes, deepMinutes, remMinutes) : null)
     : backendSleep?.sleepScore ?? bLatest.sleepScore ?? null
   const hasSleep = sleepDurationMinutes != null
+  const sleepNoTodayData = Boolean(isConnected && todayOnly && !hasSleep && latestDeviceSleep != null)
 
   // 5. Active & Basal Calories
   const rawCalories = (isConnected && aggs.activeCalories != null) ? aggs.activeCalories : (daily.activeCalories ?? null)
@@ -208,16 +227,20 @@ export function resolveHealthTelemetry({
     .filter(sample => sample.value > 0 && sample.value <= 100) : []
   const oxygenLatest = oxygen.at(-1)
   const oxygenDate = healthRecordDate(oxygenLatest?.time, oxygenLatest?.offset)
-  const dayOxygenSamples = oxygenDate
-    ? oxygen.filter(sample => healthRecordDate(sample.time, sample.offset) === oxygenDate)
-    : oxygen
-  const oxygenRaw = oxygenLatest?.value ?? (isConnected ? aggs.spo2 : null) ?? bLatest.oxygenSaturation
+  const oxygenIsToday = isTodayDate(oxygenDate)
+  const dayOxygenSamples = oxygenIsToday
+    ? (oxygenDate
+        ? oxygen.filter(sample => healthRecordDate(sample.time, sample.offset) === oxygenDate)
+        : oxygen)
+    : []
+  const oxygenRaw = (oxygenIsToday ? oxygenLatest?.value : null) ?? (isConnected ? aggs.spo2 : null) ?? bLatest.oxygenSaturation
   const spo2 = oxygenRaw != null ? Math.round(Number(oxygenRaw)) : null
-  const nightSamples = deviceSleep
+  const nightSamples = deviceSleep && oxygenIsToday
     ? oxygen.filter(sample => deviceSleep.sessions.some(part => sample.time >= part.start && sample.time < part.end))
     : []
   const minNightSpo2 = nightSamples.length ? Math.round(nightSamples.reduce((min, sample) => Math.min(min, sample.value), 100)) : null
   const hasOxygen = spo2 != null
+  const oxygenNoTodayData = Boolean(isConnected && todayOnly && !hasOxygen && oxygenLatest != null)
   const spo2Status = spo2 != null ? classifySpO2(spo2) : 'optimal'
 
   // 7. Blood Pressure
@@ -226,7 +249,9 @@ export function resolveHealthTelemetry({
   let bpPulse = null
   let hasBP = false
   const bp = isConnected ? latest(vit.bloodPressure) : null
-  if (bp) {
+  const bpDate = healthRecordDate(recordTime(bp), bp?.zoneOffsetSeconds)
+  const bpIsToday = isTodayDate(bpDate)
+  if (bp && bpIsToday) {
     if (bp.systolic) systolic = Math.round(Number(bp.systolic))
     if (bp.diastolic) diastolic = Math.round(Number(bp.diastolic))
     if (bp.pulse) bpPulse = Math.round(Number(bp.pulse))
@@ -237,6 +262,7 @@ export function resolveHealthTelemetry({
     diastolic = bLatest.bloodPressureDiastolic != null ? Math.round(Number(bLatest.bloodPressureDiastolic)) : null
     hasBP = true
   }
+  const bpNoTodayData = Boolean(isConnected && todayOnly && !hasBP && bp != null)
   const bpStatus = systolic != null && diastolic != null ? classifyBloodPressure(systolic, diastolic) : 'optimal'
 
   // 8. Body Composition
@@ -244,7 +270,9 @@ export function resolveHealthTelemetry({
     ? S.bodyweight[S.bodyweight.length - 1]
     : null
   const weightRecord = isConnected ? latest(vit.weight) : null
-  const measuredWeight = weightRecord?.kg ?? (isConnected ? vit.weightKg : null)
+  const weightDate = healthRecordDate(recordTime(weightRecord), weightRecord?.zoneOffsetSeconds)
+  const weightIsToday = isTodayDate(weightDate)
+  const measuredWeight = weightIsToday ? (weightRecord?.kg ?? (isConnected ? vit.weightKg : null)) : null
   const weightUnit = S?.unit === 'lb' ? 'lb' : 'kg'
   const loggedWeightKg = lastWeightEntry?.w != null
     ? Number(lastWeightEntry.w) / (weightUnit === 'lb' ? 2.2046226218 : 1)
@@ -254,24 +282,30 @@ export function resolveHealthTelemetry({
     : (bLatest.weightKg != null ? Number(bLatest.weightKg) : loggedWeightKg)
   const weightKg = rawWeight != null ? rawWeight : null
   const fatRecord = isConnected ? latest(vit.bodyFat) : null
-  const measuredBodyFat = fatRecord?.percentage ?? (isConnected ? vit.bodyFatPercent : null)
+  const fatDate = healthRecordDate(recordTime(fatRecord), fatRecord?.zoneOffsetSeconds)
+  const fatIsToday = isTodayDate(fatDate)
+  const measuredBodyFat = fatIsToday ? (fatRecord?.percentage ?? (isConnected ? vit.bodyFatPercent : null)) : null
   const bodyFatPercent = measuredBodyFat != null
     ? Number(measuredBodyFat)
     : (bLatest.bodyFatPercent != null ? Number(bLatest.bodyFatPercent) : (lastWeightEntry?.fat != null ? Number(lastWeightEntry.fat) : null))
   const heightCm = Number(S?.profile?.height)
   const bmi = !deviceOnly && weightKg != null && heightCm > 0 ? calculateBmi(weightKg, heightCm) : null
   const hasBodyComp = weightKg != null || bodyFatPercent != null
+  const bodyCompNoTodayData = Boolean(isConnected && todayOnly && !hasBodyComp && (weightRecord != null || fatRecord != null))
 
   // 9. Skin Temperature
   const temperatureRecords = byMeasurementTime(vit.skinTemperature)
   const temperature = isConnected ? temperatureRecords.findLast(record => record.delta != null)
     ?? temperatureRecords.findLast(record => record.baselineCelsius != null || record.celsius != null)
     ?? (Array.isArray(vit.skinTemperature) ? null : vit.skinTemperature) : null
-  const rawDelta = (typeof temperature === 'number' ? temperature : temperature?.delta) ?? bLatest.skinTemperature
+  const tempDate = healthRecordDate(recordTime(temperature), temperature?.zoneOffsetSeconds)
+  const tempIsToday = isTodayDate(tempDate)
+  const rawDelta = (tempIsToday ? (typeof temperature === 'number' ? temperature : temperature?.delta) : null) ?? bLatest.skinTemperature
   const deltaCelsius = rawDelta != null ? Number(Number(rawDelta).toFixed(1)) : null
-  const baselineCelsius = temperature?.baselineCelsius ?? null
-  const wristCelsius = temperature?.celsius ?? null
+  const baselineCelsius = tempIsToday ? (temperature?.baselineCelsius ?? null) : null
+  const wristCelsius = tempIsToday ? (temperature?.celsius ?? null) : null
   const hasSkinTemp = deltaCelsius != null || baselineCelsius != null || wristCelsius != null
+  const skinTempNoTodayData = Boolean(isConnected && todayOnly && !hasSkinTemp && temperature != null)
   const skinStatus = deltaCelsius != null
     ? (deltaCelsius > 0.5 ? 'elevated' : deltaCelsius < -0.5 ? 'drop' : 'stable')
     : 'stable'
@@ -306,14 +340,16 @@ export function resolveHealthTelemetry({
     },
     heartRate: {
       currentBpm,
-      measuredAt: isConnected && newestHeart ? recordTime(newestHeart) : null,
+      measuredAt: isConnected && heartIsToday && newestHeart ? recordTime(newestHeart) : null,
       restingBpm,
       minBpm,
       maxBpm,
       averageBpm,
       status: heartStatus,
       hasData: hasHeartRate,
-      date: heartDate,
+      noTodayData: heartNoTodayData,
+      staleDate: heartStaleDate,
+      date: heartIsToday ? heartDate : null,
       samples: isConnected && dayHeartSamples.length > 0
         ? dayHeartSamples
         : (Array.isArray(backendData?.samples?.heartRate) ? backendData.samples.heartRate : null),
@@ -325,6 +361,8 @@ export function resolveHealthTelemetry({
       score: hrvRecoveryScore,
       status: hrvStatus,
       hasData: hasHrv,
+      noTodayData: hrvNoTodayData,
+      staleDate: hrvNoTodayData ? (hrvRecordDate ?? null) : null,
     },
     sleep: {
       durationMinutes: sleepDurationMinutes,
@@ -336,6 +374,8 @@ export function resolveHealthTelemetry({
       awakeMinutes,
       efficiency: sleepEfficiency,
       hasData: hasSleep,
+      noTodayData: sleepNoTodayData,
+      staleDate: sleepNoTodayData ? (latestDeviceSleep?.date ?? null) : null,
     },
     calories: {
       activeCalories,
@@ -346,36 +386,47 @@ export function resolveHealthTelemetry({
     },
     bloodOxygen: {
       spo2,
-      measuredAt: oxygenLatest?.time,
-      date: oxygenDate,
+      measuredAt: oxygenIsToday ? oxygenLatest?.time : null,
+      date: oxygenIsToday ? oxygenDate : null,
       samples: dayOxygenSamples,
       minNightSpo2,
       status: spo2Status,
       hasData: hasOxygen,
+      noTodayData: oxygenNoTodayData,
+      staleDate: oxygenNoTodayData ? (oxygenDate ?? null) : null,
     },
     bloodPressure: {
       systolic,
       diastolic,
-      date: healthRecordDate(recordTime(bp), bp?.zoneOffsetSeconds),
+      date: bpIsToday ? bpDate : null,
       pulse: bpPulse,
       status: bpStatus,
       hasData: hasBP,
+      noTodayData: bpNoTodayData,
+      staleDate: bpNoTodayData ? (bpDate ?? null) : null,
     },
     bodyComposition: {
       weightKg,
       bodyFatPercent,
-      date: healthRecordDate(recordTime(weightRecord ?? fatRecord), (weightRecord ?? fatRecord)?.zoneOffsetSeconds),
+      date: healthRecordDate(
+        recordTime((weightIsToday ? weightRecord : null) ?? (fatIsToday ? fatRecord : null)),
+        ((weightIsToday ? weightRecord : null) ?? (fatIsToday ? fatRecord : null))?.zoneOffsetSeconds,
+      ),
       bmi,
       unit: weightUnit,
       hasData: hasBodyComp,
+      noTodayData: bodyCompNoTodayData,
+      staleDate: bodyCompNoTodayData ? (weightDate ?? fatDate ?? null) : null,
     },
     skinTemperature: {
       deltaCelsius,
-      date: healthRecordDate(recordTime(temperature), temperature?.zoneOffsetSeconds),
+      date: tempIsToday ? tempDate : null,
       baselineCelsius,
       wristCelsius,
       status: skinStatus,
       hasData: hasSkinTemp,
+      noTodayData: skinTempNoTodayData,
+      staleDate: skinTempNoTodayData ? (tempDate ?? null) : null,
     },
     menstrualCycle: {
       currentDay,

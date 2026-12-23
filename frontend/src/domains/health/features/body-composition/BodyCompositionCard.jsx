@@ -12,6 +12,8 @@ export default function BodyCompositionCard({
   bmi = null,
   unit = 'kg',
   hasData = weightKg != null,
+  isConnected = false,
+  emptyMessage = null,
   onClick,
 }) {
   const isFa = baseLang(getLang()) === 'fa'
@@ -73,7 +75,13 @@ export default function BodyCompositionCard({
       ) : (
         <HealthEmpty
           isFa={isFa}
-          caption={t("Log weight or connect your scale")}
+          noTodayData={isConnected}
+          caption={
+            emptyMessage ||
+            (isConnected
+              ? (isFa ? 'متصل به سرویس سلامت — هنوز اندازه‌گیری امروز دریافت نشده' : 'Connected — no body composition data for today yet')
+              : t("Log weight or connect your scale"))
+          }
         />
       )}
     </HealthCardShell>

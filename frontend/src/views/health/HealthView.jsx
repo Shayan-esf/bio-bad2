@@ -228,6 +228,8 @@ export default function HealthView({ scoreDetails = false }) {
           energyCard={energyCard}
           shouldShowCard={shouldShowCard}
           handleCardClick={handleCardClick}
+          isConnected={isConnected}
+          metricStatus={metricStatus}
         />
 
         <HealthTimelineCard

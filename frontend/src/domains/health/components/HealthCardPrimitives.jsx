@@ -253,10 +253,13 @@ export function HealthMetricRow({
   )
 }
 
-export function HealthEmpty({ caption, isFa }) {
+export function HealthEmpty({ caption, title = null, noTodayData = false, isFa }) {
+  const defaultTitle = noTodayData
+    ? (isFa ? 'داده‌ای برای امروز نیست' : 'No data for today')
+    : t("No data")
   return (
-    <div className="widget-empty">
-      <strong>{t("No data")}</strong>
+    <div className="widget-empty" data-state={noTodayData ? 'connected-empty' : 'empty'}>
+      <strong>{title || defaultTitle}</strong>
       <span className="sr-only" aria-hidden="true">--</span>
       <div>{caption}</div>
     </div>

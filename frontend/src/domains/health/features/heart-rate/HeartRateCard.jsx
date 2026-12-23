@@ -15,6 +15,8 @@ export default function HeartRateCard({
   maxBpm = null,
   samples = null,
   hasData = currentBpm != null || averageBpm != null || minBpm != null || maxBpm != null,
+  isConnected = false,
+  emptyMessage = null,
   onClick,
 }) {
   const isFa = baseLang(getLang()) === 'fa'
@@ -68,8 +70,12 @@ export default function HeartRateCard({
       ) : (
         <HealthEmpty
           isFa={isFa}
+          noTodayData={isConnected}
           caption={
-            t("Connect a tracker to measure your pulse")
+            emptyMessage ||
+            (isConnected
+              ? (isFa ? 'متصل به سرویس سلامت — هنوز داده‌ای برای امروز دریافت نشده' : 'Connected — no heart rate data for today yet')
+              : t("Connect a tracker to measure your pulse"))
           }
         />
       )}

@@ -11,6 +11,7 @@ export default function SkinTemperatureCard({
   baselineCelsius = null,
   wristCelsius = null,
   hasData = deltaCelsius != null || baselineCelsius != null || wristCelsius != null,
+  isConnected = false,
   emptyMessage,
   onClick,
 }) {
@@ -86,9 +87,12 @@ export default function SkinTemperatureCard({
       ) : (
         <HealthEmpty
           isFa={isFa}
+          noTodayData={isConnected}
           caption={
             emptyMessage ||
-            (t("Connect a watch with a temperature sensor"))
+            (isConnected
+              ? (isFa ? 'متصل به سرویس سلامت — هنوز دمای پوست امروز دریافت نشده' : 'Connected — no temperature data for today yet')
+              : t("Connect a watch with a temperature sensor"))
           }
         />
       )}

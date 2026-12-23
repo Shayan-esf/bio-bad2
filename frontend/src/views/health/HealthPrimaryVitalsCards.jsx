@@ -19,6 +19,7 @@ export default function HealthPrimaryVitalsCards({
   loading,
   statusInfo,
 }) {
+  const effectiveConnected = Boolean(isConnected || telemetry.syncStatus?.isConnected)
   return (
     <>
       {/* 1. Steps & Activity Card */}
@@ -26,6 +27,7 @@ export default function HealthPrimaryVitalsCards({
         <StepsActivityCard
           steps={telemetry.steps.steps}
           emptyMessage={metricStatus('READ_STEPS')}
+          isConnected={effectiveConnected}
           goal={telemetry.steps.goal}
           distanceMeters={telemetry.steps.distanceMeters}
           activeMinutes={telemetry.steps.activeMinutes}
@@ -58,13 +60,16 @@ export default function HealthPrimaryVitalsCards({
       {/* 2. Sleep Telemetry & Stages */}
       <SleepTelemetryCard
         durationMinutes={telemetry.sleep.durationMinutes}
+        bedTime={telemetry.sleep.bedTime}
+        wakeTime={telemetry.sleep.wakeTime}
         score={telemetry.sleep.score}
         deepMinutes={telemetry.sleep.deepMinutes}
         remMinutes={telemetry.sleep.remMinutes}
         lightMinutes={telemetry.sleep.lightMinutes}
         awakeMinutes={telemetry.sleep.awakeMinutes}
         hasData={telemetry.sleep.hasData}
-        isConnected={isConnected}
+        isConnected={effectiveConnected}
+        emptyMessage={metricStatus('READ_SLEEP')}
         syncing={syncing}
         isChecking={loading || statusInfo?.status === 'checking'}
         provider={statusInfo?.provider || 'health_connect'}
@@ -95,6 +100,8 @@ export default function HealthPrimaryVitalsCards({
           maxBpm={telemetry.heartRate.maxBpm}
           samples={telemetry.heartRate.samples}
           hasData={telemetry.heartRate.hasData || telemetry.heartRate.currentBpm != null || telemetry.heartRate.averageBpm != null}
+          isConnected={effectiveConnected}
+          emptyMessage={metricStatus('READ_HEART_RATE')}
           onClick={() =>
             handleCardClick({
               route: '/heart',
@@ -116,6 +123,7 @@ export default function HealthPrimaryVitalsCards({
           spo2={telemetry.bloodOxygen.spo2}
           samples={telemetry.bloodOxygen.samples}
           emptyMessage={metricStatus('READ_OXYGEN_SATURATION')}
+          isConnected={effectiveConnected}
           measuredAt={telemetry.bloodOxygen.measuredAt}
           minNightSpo2={telemetry.bloodOxygen.minNightSpo2}
           status={telemetry.bloodOxygen.status}

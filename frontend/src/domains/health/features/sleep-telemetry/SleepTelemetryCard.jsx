@@ -7,22 +7,39 @@ import {
   HealthEmpty,
 } from '../../components/HealthCardPrimitives.jsx'
 
+import { parseTimeToMinutes } from '../../lib/sleep/sleep-model.js'
+
 export default function SleepTelemetryCard({
   durationMinutes = null,
+  bedTime = null,
+  wakeTime = null,
   score = null,
   deepMinutes = null,
   remMinutes = null,
   lightMinutes = null,
   awakeMinutes = null,
   hasData = durationMinutes != null,
+  isConnected = false,
+  emptyMessage = null,
   isChecking = false,
   onClick,
 }) {
   const isFa = baseLang(getLang()) === 'fa'
   const fmt = (val) => (isFa ? toPersianDigits(String(val)) : String(val))
-  const isAvailable = hasData && durationMinutes != null
-  const hours = isAvailable ? Math.floor(durationMinutes / 60) : 0
-  const mins = isAvailable ? durationMinutes % 60 : 0
+  const windowMinutes =
+    bedTime && wakeTime
+      ? (() => {
+          const b = parseTimeToMinutes(bedTime)
+          const w = parseTimeToMinutes(wakeTime)
+          if (!Number.isFinite(b) || !Number.isFinite(w)) return null
+          const span = (w - b + 1440) % 1440
+          return span > 0 ? span : null
+        })()
+      : null
+  const effectiveDuration = windowMinutes ?? durationMinutes
+  const isAvailable = (hasData || windowMinutes != null) && effectiveDuration != null
+  const hours = isAvailable ? Math.floor(effectiveDuration / 60) : 0
+  const mins = isAvailable ? effectiveDuration % 60 : 0
 
   const stageValues = [deepMinutes, remMinutes, lightMinutes].map((v) => Math.max(0, Number(v) || 0))
   const reportedSleepStageMinutes = stageValues.reduce((sum, v) => sum + v, 0)
@@ -117,14 +134,20 @@ export default function SleepTelemetryCard({
       ) : (
         <HealthEmpty
           isFa={isFa}
+          noTodayData={isConnected && !isChecking}
           caption={
             isChecking
               ? isFa
                 ? 'در حال دریافت خواب'
                 : 'Syncing'
-              : isFa
-              ? 'برای ثبت خواب، پایشگر را متصل کنید'
-              : 'Connect your sleep tracker'
+              : emptyMessage ||
+                (isConnected
+                  ? isFa
+                    ? 'متصل به سرویس سلامت — هنوز خواب امروز دریافت نشده'
+                    : 'Connected — no sleep data imported for today yet'
+                  : isFa
+                  ? 'برای ثبت خواب، پایشگر را متصل کنید'
+                  : 'Connect your sleep tracker')
           }
         />
       )}
