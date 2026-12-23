@@ -1,5 +1,5 @@
 /* Relief catalogue, supplements, companions, and default cycle logs for Womens Health. */
-import { womensAsset } from './womens-model.js'
+import { womensAsset } from './womens-core.js'
 export const RELIEF_CATALOGUE = {
   heat: {
     id: 'heat',

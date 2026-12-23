@@ -1,5 +1,5 @@
 import { log } from '../../kernel/log.js'
-import { money, normalizeBankInfo, normalizeCoachShopSettings, normalizeCoupon, str } from './lib/normalize.js'
+import { PLATFORM_COACH_ID, money, normalizeBankInfo, normalizeCoachShopSettings, normalizeCoupon, str } from './lib/normalize.js'
 import { enrichProductSummary, sellerTypeOf } from './lib/offers.js'
 
 export function shopCoachSalesRoutes({ crypto, db, json, readBody, saveDb, currentUser, isAdminUser, isCoach, getCoachProfile }) {
@@ -89,6 +89,13 @@ export function shopCoachSalesRoutes({ crypto, db, json, readBody, saveDb, curre
         const id = str(body?.id)
         const pres = (db.shopPrescriptions || []).find(p => p && p.id === id)
         if (!pres) return json(res, 404, { ok: false, error: 'تجویز یافت نشد' })
+
+        const traineeRecords = (db.trainees || []).filter(t => t && (t.userId === user.id || t.id === user.id))
+        const traineeIds = new Set([user.id, ...traineeRecords.map(t => t.id)])
+        const isCoachOwner = isCoach(user) && pres.coachId === getCoachProfile(user)?.coachId
+        if (!isAdminUser(user) && !isCoachOwner && !traineeIds.has(pres.traineeId)) {
+          return json(res, 403, { ok: false, error: 'شما مجاز به رد این تجویز نیستید' })
+        }
 
         pres.status = 'dismissed'
         pres.updatedAt = new Date().toISOString()

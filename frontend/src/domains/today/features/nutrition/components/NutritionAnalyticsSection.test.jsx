@@ -6,14 +6,23 @@ import { api } from '@shared/api/api.js'
 import { useStore } from '@store/core/useStore.js'
 import NutritionAnalyticsSection from './NutritionAnalyticsSection.jsx'
 
+import { setLang } from '@shared/lib/i18n/i18n.js'
+
 vi.mock('@shared/api/api.js', () => ({ api: vi.fn() }))
-vi.mock('@shared/lib/i18n/i18n.js', () => ({ baseLang: () => 'fa', getLang: () => 'fa' }))
-vi.mock('@shared/lib/i18n/format.js', () => ({ todayISO: () => '2026-12-05' }))
+vi.mock('@shared/lib/i18n/i18n.js', async importOriginal => {
+  const actual = await importOriginal()
+  return { ...actual, baseLang: () => 'fa', getLang: () => 'fa' }
+})
+vi.mock('@shared/lib/i18n/format.js', async importOriginal => {
+  const actual = await importOriginal()
+  return { ...actual, todayISO: () => '2026-12-05' }
+})
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
 let host, root
 beforeEach(() => {
+  setLang('fa')
   host = document.createElement('div')
   document.body.appendChild(host)
   root = createRoot(host)
@@ -23,6 +32,7 @@ beforeEach(() => {
 afterEach(() => {
   act(() => root.unmount())
   host.remove()
+  setLang('en')
   vi.clearAllMocks()
 })
 

@@ -65,8 +65,31 @@ export default function FastingTodayCard({ care } = {}) {
 
   useEffect(() => {
     if (!enabled) return
-    const timer = setInterval(() => setNow(Date.now()), running ? 1000 : 15000)
-    return () => clearInterval(timer)
+    const ms = running ? 1000 : 15000
+    let timer = null
+    const start = () => {
+      if (timer || document.hidden) return
+      timer = setInterval(() => setNow(Date.now()), ms)
+    }
+    const stop = () => {
+      if (!timer) return
+      clearInterval(timer)
+      timer = null
+    }
+    const onVisibility = () => {
+      if (document.hidden) {
+        stop()
+      } else {
+        setNow(Date.now())
+        start()
+      }
+    }
+    start()
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => {
+      stop()
+      document.removeEventListener('visibilitychange', onVisibility)
+    }
   }, [enabled, running])
 
   if (!enabled) return null

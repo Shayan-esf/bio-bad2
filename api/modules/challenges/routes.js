@@ -14,8 +14,8 @@ export function challengeRoutes({
     'GET /api/challenges': async (req, res) => {
       const user = sessionOf(req)?.user;
       const url = new URL(req.url, 'http://localhost');
-      const userId = url.searchParams.get('userId') || user?.id || 'guest';
-      const coachId = url.searchParams.get('coachId') || user?.dedicatedCoachId;
+      const userId = user?.id || 'guest';
+      const coachId = user?.dedicatedCoachId || url.searchParams.get('coachId');
       db.challenges = db.challenges || [];
 
       const list = db.challenges.filter(ch => {
@@ -38,11 +38,12 @@ export function challengeRoutes({
     },
 
     'POST /api/challenges/join': async (req, res) => {
+      const user = sessionOf(req)?.user;
+      if (!user?.id) return json(res, 401, { error: 'not signed in' });
       const body = await readBody(req);
       const { challengeId } = body;
-      const user = sessionOf(req)?.user;
-      const userId = body.userId || user?.id || 'guest';
-      const userName = body.userName || user?.name || 'ورزشکار بیوپاد';
+      const userId = user.id;
+      const userName = user.name || 'ورزشکار بیوپاد';
 
       db.challenges = db.challenges || [];
       const challenge = db.challenges.find(c => c.id === challengeId);
@@ -68,10 +69,11 @@ export function challengeRoutes({
     },
 
     'POST /api/challenges/leave': async (req, res) => {
+      const user = sessionOf(req)?.user;
+      if (!user?.id) return json(res, 401, { error: 'not signed in' });
       const body = await readBody(req);
       const { challengeId } = body;
-      const user = sessionOf(req)?.user;
-      const userId = body.userId || user?.id || 'guest';
+      const userId = user.id;
 
       db.challenges = db.challenges || [];
       const challenge = db.challenges.find(c => c.id === challengeId);
@@ -83,11 +85,12 @@ export function challengeRoutes({
     },
 
     'POST /api/challenges/log': async (req, res) => {
+      const user = sessionOf(req)?.user;
+      if (!user?.id) return json(res, 401, { error: 'not signed in' });
       const body = await readBody(req);
       const { challengeId, val, note, mode = 'increment' } = body;
-      const user = sessionOf(req)?.user;
-      const userId = body.userId || user?.id || 'guest';
-      const userName = body.userName || user?.name || 'ورزشکار بیوپاد';
+      const userId = user.id;
+      const userName = user.name || 'ورزشکار بیوپاد';
 
       db.challenges = db.challenges || [];
       const challenge = db.challenges.find(c => c.id === challengeId);

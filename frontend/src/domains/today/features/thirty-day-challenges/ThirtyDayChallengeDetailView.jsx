@@ -1,5 +1,5 @@
 import { canAccessChallenge } from '@domains/challenges/lib/challenge-access.js'
-import React, { useState, useRef, useEffect, useMemo } from 'react'
+import React, { useState, useRef, useEffect, useMemo, lazy, Suspense } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useNavigate } from 'react-router-dom'
@@ -261,16 +261,18 @@ export default function ThirtyDayChallengeDetailView({
       />
 
       {purchaseOpen && purchaseCoach && createPortal(
-        <CoachRequestModal
-          coach={purchaseCoach}
-          packages={purchasePackages}
-          initialPackageId={purchasePackages[0]?.id}
-          user={user}
-          profile={profile}
-          update={update}
-          toast={toast}
-          onClose={() => setPurchaseOpen(false)}
-        />,
+        <Suspense fallback={null}>
+          <CoachRequestModal
+            coach={purchaseCoach}
+            packages={purchasePackages}
+            initialPackageId={purchasePackages[0]?.id}
+            user={user}
+            profile={profile}
+            update={update}
+            toast={toast}
+            onClose={() => setPurchaseOpen(false)}
+          />
+        </Suspense>,
         document.body
       )}
 

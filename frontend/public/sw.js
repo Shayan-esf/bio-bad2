@@ -269,6 +269,7 @@ self.addEventListener('fetch', e => {
   const url = new URL(e.request.url)
   if (e.request.method !== 'GET' || url.origin !== location.origin) return
   if (url.pathname.startsWith('/api/') || url.pathname.startsWith(API)) return    // never cache auth/data
+  if (url.pathname.endsWith('/sw.js')) return                                    // never cache the worker itself (W04)
 
   if (isMediaPath(url.pathname)) {
     e.respondWith(media(e))
@@ -287,13 +288,21 @@ self.addEventListener('fetch', e => {
   // abort used, does not exist before iOS 16: the handler threw before it answered at all, the
   // cache fallback with it). A request the cache cannot answer keeps waiting for the network, as
   // it always did; and the network's answer, whenever it comes, still refreshes the cache.
+  const isAssetReq = e.request.mode !== 'navigate' && /\.(?:js|css|json|wasm|task)$/i.test(url.pathname)
+  const isCacheable = res => {
+    if (!res || res.status !== 200 || res.type === 'opaque') return false
+    // Prevent caching HTML fallback redirects under stale JS/CSS/JSON chunk URLs after deploy (W04).
+    const ct = (res.headers.get('content-type') || '').toLowerCase()
+    if (isAssetReq && ct.includes('text/html')) return false
+    return true
+  }
   const fromCache = () => caches.match(e.request, { ignoreSearch: true }).then(hit =>
     hit || (e.request.mode === 'navigate' ? caches.match('index.html') : undefined))
   e.respondWith(new Promise(resolve => {
     const slow = setTimeout(() => fromCache().then(hit => { if (hit) resolve(hit) }, () => {}), NET_WAIT_MS)
     fetch(e.request).then(res => {
       clearTimeout(slow)
-      if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => {}) }
+      if (isCacheable(res)) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => {}) }
       resolve(res)
     }, () => {
       clearTimeout(slow)

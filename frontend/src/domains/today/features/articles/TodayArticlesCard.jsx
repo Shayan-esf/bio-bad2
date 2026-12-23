@@ -6,7 +6,8 @@ import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { api } from '@shared/api/api.js'
 import { publicMediaUrl } from '@shared/api/public-media-url.js'
-import { articleCoverUrl, useArticlesAccess } from '@domains/articles/index.js'
+import { articleCoverUrl } from '@domains/articles/lib/article-cover.js'
+import { useArticlesAccess } from '@domains/articles/hooks/useArticlesAccess.js'
 
 const CATEGORY_MAP = {
   article: { label: 'مقاله علمی', icon: 'note' },

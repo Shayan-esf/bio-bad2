@@ -1,21 +1,37 @@
+import { isAdminUser, isCoachOwner, requireAuth } from './management-auth.js';
+
 export function coachBillingRoutes({
   crypto, db, json, readBody, readSession, saveDb, text,
 }) {
+  function resolveOwnedCoach(req, res, coachId) {
+    const user = requireAuth(req, res, readSession, json);
+    if (!user) return null;
+    const isAdmin = isAdminUser(user);
+    const coach = coachId
+      ? (db.coaches || []).find(c => c.id === coachId)
+      : (db.coaches || []).find(c => isCoachOwner(user, c));
+    if (!coach) {
+      json(res, 404, { ok: false, error: 'مربی یافت نشد' });
+      return null;
+    }
+    if (!isAdmin && !isCoachOwner(user, coach)) {
+      json(res, 403, { ok: false, error: 'not your coach panel' });
+      return null;
+    }
+    return { user, coach, isAdmin };
+  }
+
   return {
     'GET /api/coach/package-config': async (req, res) => {
       json(res, 200, { ok: true, config: db.coachPackageConfig || null });
     },
 
     'GET /api/coach/my-subscription': async (req, res) => {
-      const user = readSession(req);
       const url = new URL(req.url, 'http://localhost');
-      const coachId = url.searchParams.get('coachId') || user?.coachId || '';
-      const coach = (db.coaches || []).find(c =>
-        c.id === coachId ||
-        (user?.id && c.userId === user.id) ||
-        (user?.phone && c.phone === user.phone)
-      );
-      if (!coach) return json(res, 404, { ok: false, error: 'مربی یافت نشد' });
+      const coachId = url.searchParams.get('coachId') || '';
+      const auth = resolveOwnedCoach(req, res, coachId);
+      if (!auth) return;
+      const { coach } = auth;
 
       const config = db.coachPackageConfig || {};
       const proQuotaCfg = config.proQuota || { workoutPlans: 6, dietPlans: 2, supplementPlans: 2, questionnaires: 10, discountPct: 50 };
@@ -86,17 +102,15 @@ export function coachBillingRoutes({
     },
 
     'POST /api/coach/subscription/upgrade': async (req, res) => {
-      const user = readSession(req);
       const body = await readBody(req);
-      const coachId = body.coachId || user?.coachId || '';
-      const coach = (db.coaches || []).find(c =>
-        c.id === coachId ||
-        (user?.id && c.userId === user.id) ||
-        (user?.phone && c.phone === user.phone)
-      );
-      if (!coach) return json(res, 404, { ok: false, error: 'مربی یافت نشد' });
-
+      const auth = resolveOwnedCoach(req, res, body.coachId || '');
+      if (!auth) return;
+      const { coach, isAdmin } = auth;
       const targetTier = (body.tier || 'pro').toLowerCase();
+      // Only admins may grant paid PRO directly; coaches must submit a receipt via /request-pro.
+      if (targetTier === 'pro' && !isAdmin) {
+        return json(res, 403, { ok: false, error: 'فعال‌سازی اشتراک PRO نیاز به ثبت رسید و تایید ادمین دارد' });
+      }
       const cycle = body.cycle || 'monthly';
       const config = db.coachPackageConfig || {};
       const proQuotaCfg = config.proQuota || { workoutPlans: 6, dietPlans: 2, supplementPlans: 2, questionnaires: 10, discountPct: 50 };
@@ -202,15 +216,10 @@ export function coachBillingRoutes({
     },
 
     'POST /api/coach/subscription/request-pro': async (req, res) => {
-      const user = readSession(req);
       const body = await readBody(req);
-      const coachId = body.coachId || user?.coachId || '';
-      const coach = (db.coaches || []).find(c =>
-        c.id === coachId ||
-        (user?.id && c.userId === user.id) ||
-        (user?.phone && c.phone === user.phone)
-      );
-      if (!coach) return json(res, 404, { ok: false, error: 'مربی یافت نشد' });
+      const auth = resolveOwnedCoach(req, res, body.coachId || '');
+      if (!auth) return;
+      const { coach } = auth;
 
       db.coachSubscriptionRequests = db.coachSubscriptionRequests || [];
       const pending = db.coachSubscriptionRequests.find(r => r.coachId === coach.id && r.status === 'pending');
@@ -218,14 +227,14 @@ export function coachBillingRoutes({
         return json(res, 409, { ok: false, error: 'در حال حاضر یک درخواست در انتظار بررسی برای شما ثبت شده است', request: pending });
       }
 
-      const cycle = body.cycle || 'monthly';
+      const cycle = body.cycle === 'halfYear' ? 'halfYear' : 'monthly';
       const config = db.coachPackageConfig || {};
       const pricing = config.pricing || {};
       const festivalActive = Boolean(config.festival?.active);
-      const defaultAmount = cycle === 'halfYear'
+      // Authoritative server-side pricing — never trust client-submitted body.amount.
+      const amount = cycle === 'halfYear'
         ? (festivalActive ? (pricing.proHalfYear?.totalFestival || 1200000) : (pricing.proHalfYear?.totalBase || 1450000))
         : (festivalActive ? (pricing.proMonthly?.festival || 232000) : (pricing.proMonthly?.base || 290000));
-      const amount = Number(body.amount) || defaultAmount;
 
       const newReq = {
         id: 'csr_' + crypto.randomBytes(4).toString('hex'),
@@ -247,14 +256,9 @@ export function coachBillingRoutes({
     },
 
     'GET /api/coach/subscription/my-request': async (req, res) => {
-      const user = readSession(req);
-      const coachId = user?.coachId || '';
-      const coach = (db.coaches || []).find(c =>
-        c.id === coachId ||
-        (user?.id && c.userId === user.id) ||
-        (user?.phone && c.phone === user.phone)
-      );
-      if (!coach) return json(res, 404, { ok: false, error: 'مربی یافت نشد' });
+      const auth = resolveOwnedCoach(req, res, '');
+      if (!auth) return;
+      const { coach } = auth;
 
       db.coachSubscriptionRequests = db.coachSubscriptionRequests || [];
       const myRequests = db.coachSubscriptionRequests.filter(r => r.coachId === coach.id);
@@ -265,15 +269,10 @@ export function coachBillingRoutes({
     },
 
     'POST /api/coach/subscription/cancel-request': async (req, res) => {
-      const user = readSession(req);
       const body = await readBody(req);
-      const coachId = body.coachId || user?.coachId || '';
-      const coach = (db.coaches || []).find(c =>
-        c.id === coachId ||
-        (user?.id && c.userId === user.id) ||
-        (user?.phone && c.phone === user.phone)
-      );
-      if (!coach) return json(res, 404, { ok: false, error: 'مربی یافت نشد' });
+      const auth = resolveOwnedCoach(req, res, body.coachId || '');
+      if (!auth) return;
+      const { coach } = auth;
 
       db.coachSubscriptionRequests = db.coachSubscriptionRequests || [];
       const reqItem = db.coachSubscriptionRequests.find(r =>
@@ -289,15 +288,10 @@ export function coachBillingRoutes({
     },
 
     'POST /api/coach/send-plan/charge': async (req, res) => {
-      const user = readSession(req);
       const body = await readBody(req);
-      const coachId = body.coachId || user?.coachId || '';
-      const coach = (db.coaches || []).find(c =>
-        c.id === coachId ||
-        (user?.id && c.userId === user.id) ||
-        (user?.phone && c.phone === user.phone)
-      );
-      if (!coach) return json(res, 404, { ok: false, error: 'مربی یافت نشد' });
+      const auth = resolveOwnedCoach(req, res, body.coachId || '');
+      if (!auth) return;
+      const { coach } = auth;
 
       const traineeId = body.traineeId;
       const sendType = body.sendType || 'workout';

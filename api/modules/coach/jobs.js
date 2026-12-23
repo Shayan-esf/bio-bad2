@@ -11,10 +11,9 @@
  * household's gym app does not need a job queue with a broker; it needs jobs that cannot pile
  * up, cannot run forever, and cannot lie about what happened when the container restarts.
  */
-import fs from 'node:fs';
-import path from 'node:path';
 import crypto from 'node:crypto';
 import { createDocumentStore } from '../../store/document.js';
+import { createStateStore } from '../../store/state.js';
 import * as cfgStore from './config.js';
 import { adapterFor } from './adapters/index.js';
 import * as payloadLib from './core/payload.js';
@@ -34,6 +33,7 @@ import { dataDir, envNumber } from '../../kernel/config.js';
 export { hashPlan, buildPrompt };
 
 const DATA = dataDir();
+const stateStore = createStateStore({ dataDir: DATA });
 
 // Five minutes by default. A local model on a small CPU box can legitimately need more; a
 // cloud API that needs more has a problem. COACH_JOB_TIMEOUT_MS overrides, never below one minute.
@@ -91,9 +91,7 @@ export function clearUser(uid) {
 
 /** Every profile with a state file — the population a cohort is drawn from. */
 export function listUserIds() {
-  try {
-    return fs.readdirSync(DATA).filter(f => /^state-[a-zA-Z0-9_-]+\.json$/.test(f)).map(f => f.slice(6, -5));
-  } catch { return []; }
+  return stateStore.listIds();
 }
 
 /* ---------- "compare with others" opt-in ----------
@@ -108,8 +106,7 @@ export function setShare(uid, share) {
 }
 
 export function readState(uid) {
-  try { return JSON.parse(fs.readFileSync(path.join(DATA, 'state-' + safe(uid) + '.json'), 'utf8')); }
-  catch { return null; }
+  return stateStore.read(safe(uid));
 }
 
 /* ---------- caps ---------- */
@@ -347,9 +344,7 @@ export function resolvePending(uid, { accepted = [], rejected = [], dismissed = 
 export function recoverOnBoot() {
   let n = 0;
   try {
-    for (const f of fs.readdirSync(records.folder)) {
-      if (!f.endsWith('.json')) continue;
-      const uid = f.replace(/\.json$/, '');
+    for (const uid of records.listIds()) {
       const rec = readUser(uid);
       if (!rec.current) continue;
       writeUser(uid, {

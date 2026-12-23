@@ -2,17 +2,15 @@
    Moved out of server.js unchanged; the dependency bag is assembled by the entry point. */
 
 import { log } from '../../kernel/log.js';
-import { removeStravaConnection } from '../strava/routes.js';
-import { medicationIntakeStore } from '../medication/intake-store.js';
 import { applyUserBackupImport, exportUserBackup, planUserBackupImport } from './user-backup.js';
 
 export function adminUsersRoutes({
   ADMIN_ROLE_TEMPLATES, DATA, INVITE_ONLY, MEDIA, PASSWORD_LOGIN, atomicWrite,
   audit, coachConfig, crypto, dataWritable, db,
   dropDeviceLinks, emailTaken, fs, hasPassword, hashPassword,
-  invalidateStateCache, isAdmin, json, lastSyncOf, livePresence, nameTaken,
-  path,
-  passwordLength, presence, readBody, readState, records,
+  invalidateStateCache, isAdmin, json, lastSyncOf, livePresence, medicationIntakeStore, nameTaken,
+  path, purgeHealthStore, removeWomensStore,
+  passwordLength, presence, readBody, readState, records, removeStravaConnection = () => {},
   requireAdmin, saveDb, stateFile, text
 }) {
   return {
@@ -168,7 +166,15 @@ export function adminUsersRoutes({
       if (!u) return json(res, 404, { error: 'no such user' });
       if (u.id === admin.id) return json(res, 400, { error: 'you cannot delete your own account' });
       if (isAdmin(u) && db.users.filter(isAdmin).length <= 1) return json(res, 400, { error: 'cannot delete the last admin' });
-      const name = u.name;
+      // Fail explicitly on storage errors. A retry can safely remove an already absent document.
+      try {
+        if (!purgeHealthStore(u.id).ok) throw new Error('health_erasure_failed');
+        removeWomensStore(u.id);
+      } catch {
+        log.error('Account health erasure failed');
+        return json(res, 500, { error: 'health_erasure_failed' });
+      }
+      invalidateStateCache?.(u.id);
       db.users = db.users.filter(x => x.id !== u.id);
       db.creds = (db.creds || []).filter(c => c.userId !== u.id);
       db.subs = (db.subs || []).filter(x => x.userId !== u.id);
@@ -182,8 +188,7 @@ export function adminUsersRoutes({
       // Their photos and videos — the one place a profile's folder under uploads/ is removed.
       try { MEDIA.removeUser(u.id); } catch (e) { log.error('media: could not remove uploads of', u.id, e.message); }
       saveDb();
-      // Logged with the name, because the id is about to mean nothing to anyone reading this back.
-      audit(req, 'admin.user.delete', { user: admin, msg: name });
+      audit(req, 'admin.user.delete', { user: admin, targetId: u.id });
       json(res, 200, { ok: true, id: u.id });
     },
 

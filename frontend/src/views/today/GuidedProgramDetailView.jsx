@@ -282,7 +282,7 @@ export default function GuidedProgramDetailView({ collectionId }) {
               <div className="guided-safety-body">
                 <p>این جلسه برای حرکت ملایم در گرفتگی عمومی کمر است و نسخهٔ درمانی نیست. اگر بیماری تشخیص‌داده‌شدهٔ کمر یا جراحی اخیر داری، با نظر متخصص تمرین کن. ضعف یا بی‌حسی هر دو پا، بی‌حسی ناحیهٔ تناسلی یا تغییر کنترل ادرار و مدفوع نیاز به ارزیابی فوری پزشکی دارد.</p>
                 <p>کشش‌ها را بدون فشار، ۲۰ تا ۳۰ ثانیه نگه‌دار؛ باقی زمان هر بخش را رها کن و نفس بکش. در استراحت پایانی هر دور، در وضعیت راحت بمان.</p>
-                <a href="https://www.nhsinform.scot/illnesses-and-conditions/muscle-bone-and-joints/neck-and-back-problems-and-conditions/exercises-for-back-pain/" target="_blank" rel="noreferrer">
+                <a href="https://www.nhsinform.scot/illnesses-and-conditions/muscle-bone-and-joints/neck-and-back-problems-and-conditions/exercises-for-back-pain/" target="_blank" rel="noopener noreferrer">
                   راهنمای حرکات کمر · NHS inform
                 </a>
               </div>

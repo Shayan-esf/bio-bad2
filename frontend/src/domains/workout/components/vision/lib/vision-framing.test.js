@@ -1,8 +1,12 @@
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { DEFAULT_RULES, PUSH_UP_RULE, TIMED_RULES } from '@domains/workout/lib/vision/rules.js';
+import { _setLangState } from '@shared/lib/i18n/i18n-core.js';
+import faDict from '@data/i18n/locales/fa.js';
 import { getVisionFraming } from './vision-framing.js';
 
 describe('getVisionFraming', () => {
+  beforeAll(() => { _setLangState('fa', faDict); });
+  afterAll(() => { _setLangState('en', {}); });
   it('focuses on arms only for bicep curl and emits practical target/tempo chips', () => {
     const framing = getVisionFraming(DEFAULT_RULES.bicep_curl, ['biceps']);
     expect(framing.scope).toBe('arms');

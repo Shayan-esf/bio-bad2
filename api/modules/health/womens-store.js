@@ -361,6 +361,11 @@ export function recordNudge(uid, { to, message }) {
   return saveWomensStore(uid, updated);
 }
 
+/** Remove the profile document on permanent account deletion. */
+export function removeWomensStore(uid) {
+  return womensStore.remove(uid, { strict: true });
+}
+
 export function resetWomensStore(uid) {
   const def = DEFAULT_WOMENS_DOC(uid);
   return saveWomensStore(uid, def);

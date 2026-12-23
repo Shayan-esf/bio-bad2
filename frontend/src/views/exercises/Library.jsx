@@ -180,9 +180,10 @@ export default function ExercisesView() {
     activeCats.length +
     (advancedFilters.onlyAvailableEq ? 1 : 0)
 
-  const openFilters = () => {
+  const openFilters = (opts = {}) => {
     openExerciseFilterSheet({
       S,
+      onlyEquipment: !!opts?.onlyEquipment,
       initialFilters: {
         eqs: activeEqs,
         bps: activeBps,
@@ -292,6 +293,8 @@ export default function ExercisesView() {
         onMore={() => setShown(s => s + 40)}
         similar={similar}
         q={q}
+        onlyFavs={onlyFavs}
+        onClearFavs={() => { setOnlyFavs(false); setShown(40) }}
       />
     </div>
   )

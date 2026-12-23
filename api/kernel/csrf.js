@@ -19,6 +19,7 @@ const CSRF_EXEMPT = new Set([
   'POST /api/login/options', 'POST /api/login/verify',
   'POST /api/pair/redeem', 'POST /api/login/password/mobile',
   'POST /api/client/attest',
+  'POST /api/analytics/{path}',
 ])
 
 const originsMatch = (a, b) => a.replace(/\/+$/, '') === b.replace(/\/+$/, '')

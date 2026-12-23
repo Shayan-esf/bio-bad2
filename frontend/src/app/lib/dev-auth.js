@@ -3,7 +3,6 @@
 
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
-import { askAddDeviceData } from '../sheets.jsx'
 
 export const LOCAL_ADMIN_USER = {
   id: 'usr_admin',
@@ -49,6 +48,7 @@ export async function loginAsLocalAdmin(onSuccess) {
   st.setUser(LOCAL_ADMIN_USER, { adopt: true })
   if (onSuccess) onSuccess()
   try {
+    const { askAddDeviceData } = await import('@domains/auth/index.js')
     await st.adoptProfile(askAddDeviceData)
   } catch {}
   useUI.getState().toast('ورود به حساب مدیر لوکال‌هاست با موفقیت انجام شد (شایان - مدیر)')

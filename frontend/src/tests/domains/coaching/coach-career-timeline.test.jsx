@@ -1,8 +1,13 @@
-import { describe, it, expect } from 'vitest'
+// @vitest-environment happy-dom
+import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 import React from 'react'
 import { renderToString } from 'react-dom/server'
+import { setLang } from '@shared/lib/i18n/i18n.js'
 import { normalizeCareerTimeline } from '@domains/coaching/lib/coach-career.js'
 import { CoachCareerTimeline } from '@domains/coaching/features/profile/sections/CoachCareerTimeline.jsx'
+
+beforeEach(() => { setLang('fa') })
+afterEach(() => { setLang('en') })
 
 describe('coach-career lib (normalizeCareerTimeline)', () => {
   it('normalizes custom career timeline items', () => {

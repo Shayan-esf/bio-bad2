@@ -29,6 +29,15 @@ export function evaluateResponseQuality(parsedExercises = [], userProfile = {}) 
   };
 }
 
+export function evaluateNumericGrounding(replyText, allowedNumbers = []) {
+  const allowed = new Set((allowedNumbers || []).filter(Number.isFinite).map(n => String(Math.round(n))));
+  if (!allowed.size) return { grounded: true, unverified: [] };
+  const norm = String(replyText || '').replace(/[۰-۹٠-٩]/g, d => String('۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩'.indexOf(d) % 10));
+  const matches = norm.match(/\b\d{2,5}\b/g) || [];
+  const unverified = [...new Set(matches.filter(n => !allowed.has(n)))];
+  return { grounded: unverified.length === 0, unverified };
+}
+
 /**
  * Builds a fast reflexion turn to send back to the LLM for self-correction
  */

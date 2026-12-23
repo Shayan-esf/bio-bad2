@@ -25,19 +25,23 @@ vi.mock('@store/core/useStore.js', () => {
 })
 
 const mounted = []
-function render(props = {}) {
+async function render(props = {}) {
   const host = document.createElement('div')
   document.body.appendChild(host)
   const root = createRoot(host)
   mounted.push(root)
-  act(() => root.render(<MuscleExplorer {...props} />))
+  await act(async () => { root.render(<MuscleExplorer {...props} />) })
+  await vi.waitFor(() => {
+    if (!host.querySelector('[role="button"][aria-label="Chest"]')) throw new Error('waiting for BodyMap')
+  })
   return host
 }
 const chipByText = (host, text) =>
   [...host.querySelectorAll('.chips .chip')].find(b => b.textContent.trim() === text)
-const muscleChip = (host, label) =>
-  [...host.querySelectorAll('.chips .chip')].find(b => b.textContent.startsWith(label))
-const isOn = el => el.className.split(/\s+/).includes('on')
+const pickMuscle = (host, label) => {
+  const el = host.querySelector(`[role="button"][aria-label="${label}"]`)
+  el.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+}
 
 beforeEach(() => {
   mocks.S = {
@@ -48,43 +52,41 @@ beforeEach(() => {
 })
 afterEach(() => { act(() => { mounted.splice(0).forEach(root => root.unmount()) }) })
 
-describe('MuscleExplorer equipment chips filter directly without redundant body-part chips', () => {
-  it('does not render body-part chips and filters directly by equipment', () => {
-    const host = render()
-    act(() => { muscleChip(host, 'Biceps').click() })
+describe('MuscleExplorer opens the dedicated equipment modal without chip rows', () => {
+  it('renders the Equipment button instead of body-part or equipment chip rows', async () => {
+    const host = await render()
+    expect(host.querySelector('.chips')).toBeNull()
+    act(() => { pickMuscle(host, 'Biceps') })
 
-    // Body part chips (e.g. "lower arms", "upper arms", "chest") must not exist
+    // Muscle chips, body part chips and inline equipment chips must not exist
+    expect(host.querySelectorAll('.chips .chip').length).toBe(0)
     expect(chipByText(host, 'lower arms')).toBeFalsy()
     expect(chipByText(host, 'upper arms')).toBeFalsy()
+    expect(chipByText(host, 'Any equipment')).toBeFalsy()
+    expect(chipByText(host, 'dumbbell')).toBeFalsy()
 
-    // Equipment chips should be directly offered
-    const dumbbell = chipByText(host, 'dumbbell')
-    expect(dumbbell, 'dumbbell chip should be offered directly').toBeTruthy()
-    act(() => { dumbbell.click() })
-    expect(isOn(chipByText(host, 'dumbbell'))).toBe(true)
-    expect(isOn(chipByText(host, 'Any equipment'))).toBe(false)
-
-    // "Any equipment" resets the filter
-    act(() => { chipByText(host, 'Any equipment').click() })
-    expect(isOn(chipByText(host, 'Any equipment'))).toBe(true)
-    expect(isOn(chipByText(host, 'dumbbell'))).toBe(false)
+    const eqBtn = [...host.querySelectorAll('button')].find(b => b.textContent.trim() === 'Equipment')
+    expect(eqBtn, 'Equipment modal trigger button should be rendered').toBeTruthy()
   })
 })
 
 describe('MuscleExplorer muscle priority', () => {
   // The chest map counts a triceps dip because the chest assists it. Listing it among the
   // presses read as "chest is not the priority of these exercises" — so assists go last.
-  it('lists every lift built for the muscle before the ones where it only assists', () => {
-    const host = render()
-    act(() => { muscleChip(host, 'Chest').click() })
-    const machine = chipByText(host, 'leverage machine')
-    expect(machine, 'machine chip should be offered').toBeTruthy()
-    act(() => { machine.click() })
-    const labels = [...host.querySelectorAll('.list .item .ss')]
+  it('lists every lift built for the muscle before the ones where it only assists', async () => {
+    const host = await render()
+    act(() => { pickMuscle(host, 'Chest') })
+    const allLabels = [...host.querySelectorAll('.list .item .ss')]
       .map(el => el.textContent.split('·')[0].trim())
-    expect(labels).toContain('Primary target')
-    expect(labels).toContain('Also trains')
-    expect(labels.lastIndexOf('Primary target')).toBeLessThan(labels.indexOf('Also trains'))
+    expect(allLabels).toContain('Primary target')
+
+    const assistTab = [...host.querySelectorAll('[role="tab"]')].find(b => b.textContent.includes('Also trains'))
+    expect(assistTab, 'Also trains tab should be available').toBeTruthy()
+    act(() => { assistTab.click() })
+    const assistLabels = [...host.querySelectorAll('.list .item .ss')]
+      .map(el => el.textContent.split('·')[0].trim())
+    expect(assistLabels.length).toBeGreaterThan(0)
+    expect(assistLabels.every(l => l === 'Also trains')).toBe(true)
   })
 })
 
@@ -93,9 +95,9 @@ describe('MuscleExplorer search: the × and live count the Library has (#338)', 
     Object.getOwnPropertyDescriptor(el.constructor.prototype, 'value').set.call(el, value)
     el.dispatchEvent(new Event('input', { bubbles: true }))
   }
-  it('shows a count while narrowed and a × that empties only the text', () => {
-    const host = render()
-    act(() => { muscleChip(host, 'Biceps').click() })
+  it('shows a count while narrowed and a × that empties only the text', async () => {
+    const host = await render()
+    act(() => { pickMuscle(host, 'Biceps') })
     const input = host.querySelector('.search input')
     const count = () => host.querySelector('.search .search-count')
     const clear = () => host.querySelector('.search .clear')
@@ -110,11 +112,5 @@ describe('MuscleExplorer search: the × and live count the Library has (#338)', 
     expect(input.value).toBe('')
     expect(clear()).toBeNull()
     expect(count()).toBeNull()
-    const dumbbell = chipByText(host, 'dumbbell')
-    if (dumbbell) {
-      act(() => { dumbbell.click() })
-      expect(count()).toBeTruthy()
-      expect(clear()).toBeNull()
-    }
   })
 })

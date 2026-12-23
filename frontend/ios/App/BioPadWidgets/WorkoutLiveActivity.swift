@@ -17,7 +17,7 @@ struct WorkoutLiveActivity: Widget {
                         .font(.headline.bold())
                         .lineLimit(1)
                     Spacer()
-                    if let restEnd = context.state.restEnd, !context.state.paused {
+                    if let restEnd = context.state.restEnd, !context.state.paused, restEnd > Date() {
                         Text(timerInterval: Date()...restEnd, countsDown: true)
                             .font(.headline.monospacedDigit().bold())
                             .foregroundColor(accent)
@@ -51,7 +51,7 @@ struct WorkoutLiveActivity: Widget {
                         .lineLimit(1)
                 }
                 DynamicIslandExpandedRegion(.trailing) {
-                    if let restEnd = context.state.restEnd, !context.state.paused {
+                    if let restEnd = context.state.restEnd, !context.state.paused, restEnd > Date() {
                         Text(timerInterval: Date()...restEnd, countsDown: true)
                             .font(.subheadline.monospacedDigit().bold())
                             .foregroundColor(accent)
@@ -74,7 +74,7 @@ struct WorkoutLiveActivity: Widget {
                 Image(systemName: "dumbbell.fill")
                     .foregroundColor(accent)
             } compactTrailing: {
-                if let restEnd = context.state.restEnd, !context.state.paused {
+                if let restEnd = context.state.restEnd, !context.state.paused, restEnd > Date() {
                     Text(timerInterval: Date()...restEnd, countsDown: true)
                         .font(.caption2.monospacedDigit().bold())
                         .foregroundColor(accent)

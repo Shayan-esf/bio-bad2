@@ -172,7 +172,7 @@ export function buildStaminaReport({ store = null, state = null, date = localDat
       : (loadDaysWithData >= 3 ? avgOf(trackedDays.filter(d => d.hasActivity).map(d => d.load)) : null));
   const acuteLoad = acuteRaw != null ? Math.round(acuteRaw) : null;
   const chronicLoad = chronicLoadRaw != null && chronicLoadRaw > 0 ? Math.round(chronicLoadRaw) : null;
-  const acwrRaw = acuteRaw != null && chronicLoadRaw != null && chronicLoadRaw >= 10 ? acuteRaw / chronicLoadRaw : null;
+  const acwrRaw = acuteRaw != null && chronicLoadRaw != null && chronicLoadRaw >= 4 ? acuteRaw / chronicLoadRaw : null;
   const acwr = acwrRaw != null ? round1(acwrRaw) : null;
   const loadState = evaluateLoadStatus(acwrRaw);
 

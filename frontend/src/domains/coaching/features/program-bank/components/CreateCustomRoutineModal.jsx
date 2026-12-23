@@ -1,22 +1,17 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
-import { EXIDX, gifSrc, imgSrc, isVideoSrc, figureOf } from '@domains/exercises/lib/exercises.js'
+import { EXIDX } from '@domains/exercises/lib/exercises.js'
 import { exerciseNameFor } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { WorkoutSetSchemePicker } from '@domains/workout/index.js'
-import { Thumb } from '@domains/media/index.js'
-import { ExerciseDetail } from '@domains/exercises/index.js'
-import { useStore } from '@store/core/useStore.js'
-import { ensureTrainerState, setTrainerExerciseAlias, getTrainerExerciseAlias } from '../../../lib/trainer/trainer.js'
 import BankOverlay from './BankOverlay.jsx'
 import BankExercisePickerModal from './BankExercisePickerModal.jsx'
-import { CATEGORIES, createDraft, blankDay, cloneDays, ExerciseGifThumb } from './ExerciseGifThumb.jsx'
+import { ExerciseGifThumb } from './ExerciseGifThumb.jsx'
 import { RoutineExerciseDetailOverlay, RoutineModalFooter } from './RoutineModalChrome.jsx'
 import { RoutineDayEmptyState, RoutineExerciseTitleAndControls } from './RoutineExerciseCardParts.jsx'
+import { RoutineMetaSection } from './RoutineMetaSection.jsx'
+import { useCustomRoutineForm } from './useCustomRoutineForm.js'
 
 const fa = toPersianDigits
-
-// ExerciseGifThumb, CATEGORIES, createDraft, blankDay, and cloneDays live in ./ExerciseGifThumb.jsx.
 
 /* The designer is a page, not a dialog: it takes the whole viewport on every size so the day
  * tabs, the exercise search and the per-set controls have room on a phone keyboard-up screen.
@@ -30,231 +25,16 @@ export default function CreateCustomRoutineModal({
   initialRoutine = null,
   starterSplits = [],
 }) {
-  const [draft, setDraft] = useState(createDraft)
-  const [activeDayIdx, setActiveDayIdx] = useState(0)
-  const [searchExQuery, setSearchExQuery] = useState('')
-  const [isExercisePickerOpen, setIsExercisePickerOpen] = useState(false)
-  const [error, setError] = useState('')
-  const [detailExercise, setDetailExercise] = useState(null)
-  const [editingExKey, setEditingExKey] = useState(null)
-  const [editingName, setEditingName] = useState('')
-  const trainer = useStore(s => s?.S?.trainer)
-
-  const isEdit = Boolean(initialRoutine?.id)
-
-  useEffect(() => {
-    if (!isOpen) return
-    setDraft(
-      initialRoutine
-        ? {
-            title: initialRoutine.title || '',
-            desc: initialRoutine.desc || '',
-            category: initialRoutine.category || 'splits',
-            days: cloneDays(initialRoutine.days || initialRoutine.workoutDays),
-          }
-        : createDraft()
-    )
-    setActiveDayIdx(0)
-    setSearchExQuery('')
-    setError('')
-  }, [isOpen, initialRoutine])
-
-  const days = draft.days
-  const currentDay = days[Math.min(activeDayIdx, days.length - 1)]
-  const currentDayIdx = days.indexOf(currentDay)
-  const totalExercises = days.reduce((sum, day) => sum + day.exercises.length, 0)
-
-  const exerciseSearchResults = useMemo(() => {
-    const q = searchExQuery.trim().toLowerCase()
-    if (q.length < 2) return []
-    return Object.keys(EXIDX)
-      .filter(id => {
-        const item = EXIDX[id]
-        if (!item) return false
-        const nameFa = exerciseNameFor(item)?.toLowerCase() || ''
-        const nameEn = (item.n || '').toLowerCase()
-        return nameFa.includes(q) || nameEn.includes(q)
-      })
-      .slice(0, 8)
-  }, [searchExQuery])
-
-  const patchDay = (index, patch) =>
-    setDraft(current => ({
-      ...current,
-      days: current.days.map((day, i) => (i === index ? { ...day, ...patch } : day)),
-    }))
-
-  const patchExercise = (dayIndex, exIndex, patch) =>
-    setDraft(current => ({
-      ...current,
-      days: current.days.map((day, i) =>
-        i === dayIndex
-          ? { ...day, exercises: day.exercises.map((ex, j) => (j === exIndex ? { ...ex, ...patch } : ex)) }
-          : day
-      ),
-    }))
-
-  const handleAddDay = () => {
-    setDraft(current => ({ ...current, days: [...current.days, blankDay(current.days.length + 1)] }))
-    setActiveDayIdx(days.length)
-    setSearchExQuery('')
-  }
-
-  const handleRemoveDay = index => {
-    if (days.length <= 1) return
-    setDraft(current => ({ ...current, days: current.days.filter((_, i) => i !== index) }))
-    setActiveDayIdx(Math.max(0, index - 1))
-  }
-
-  const handleMoveDay = dir => {
-    const target = currentDayIdx + dir
-    if (target < 0 || target >= days.length) return
-    setDraft(current => {
-      const next = [...current.days]
-      ;[next[currentDayIdx], next[target]] = [next[target], next[currentDayIdx]]
-      return { ...current, days: next }
-    })
-    setActiveDayIdx(target)
-  }
-
-  const handleDuplicateDay = () => {
-    if (!currentDay) return
-    const copy = JSON.parse(JSON.stringify(currentDay))
-    copy.dayId = `day_${Date.now()}_copy`
-    copy.title = `${currentDay.title || `روز ${fa(currentDayIdx + 1)}`} (کپی)`
-    setDraft(current => {
-      const next = [...current.days]
-      next.splice(currentDayIdx + 1, 0, copy)
-      return { ...current, days: next }
-    })
-    setActiveDayIdx(currentDayIdx + 1)
-    setSearchExQuery('')
-  }
-
-  const handleLoadTemplate = splitId => {
-    const split = starterSplits.find(item => item.id === splitId)
-    if (!split || !split.days?.length) return
-    setDraft(current => ({
-      ...current,
-      title: current.title.trim() ? current.title : split.title,
-      desc: current.desc.trim() ? current.desc : split.desc || '',
-      category: 'splits',
-      days: cloneDays(split.days),
-    }))
-    setActiveDayIdx(0)
-    setSearchExQuery('')
-    setError('')
-  }
-
-  const handleAddExercise = exerciseId => {
-    const catalogItem = EXIDX[exerciseId]
-    if (!catalogItem || !currentDay) return
-    const coachAlias = getTrainerExerciseAlias(trainer, exerciseId)
-    const exName = coachAlias || exerciseNameFor(catalogItem)
-    const newExercise = {
-      id: exerciseId,
-      name: exName,
-      customName: coachAlias || undefined,
-      sets: 3,
-      reps: '10-12',
-      rpe: '8',
-      restSec: 60,
-      load: '',
-      setType: 'normal',
-      cue: catalogItem.instructions?.[0] || 'دامنه کامل حرکتی',
-    }
-    patchDay(currentDayIdx, { exercises: [...currentDay.exercises, newExercise] })
-    setSearchExQuery('')
-  }
-
-  const handleStartEditExerciseName = (exIndex, currentName) => {
-    setEditingExKey(exIndex)
-    setEditingName(currentName || '')
-  }
-
-  const handleSaveExerciseName = exIndex => {
-    const trimmed = (editingName || '').trim()
-    if (!trimmed || !currentDay) {
-      setEditingExKey(null)
-      return
-    }
-    const next = [...currentDay.exercises]
-    const currentEx = next[exIndex]
-    if (!currentEx) return
-    next[exIndex] = {
-      ...currentEx,
-      name: trimmed,
-      customName: trimmed,
-    }
-    patchDay(currentDayIdx, { exercises: next })
-    setEditingExKey(null)
-
-    useStore.getState().update?.(draft => {
-      ensureTrainerState(draft)
-      setTrainerExerciseAlias(draft.trainer, currentEx.id, trimmed)
-    })
-  }
-
-  const handleResetExerciseName = exIndex => {
-    if (!currentDay) return
-    const next = [...currentDay.exercises]
-    const currentEx = next[exIndex]
-    if (!currentEx) return
-    const catItem = EXIDX[currentEx.id]
-    const defaultName = catItem ? exerciseNameFor(catItem) : currentEx.name
-    next[exIndex] = {
-      ...currentEx,
-      name: defaultName,
-      customName: undefined,
-    }
-    patchDay(currentDayIdx, { exercises: next })
-    setEditingExKey(null)
-
-    useStore.getState().update?.(draft => {
-      ensureTrainerState(draft)
-      setTrainerExerciseAlias(draft.trainer, currentEx.id, null)
-    })
-  }
-
-  const handleRemoveExercise = exIndex => {
-    if (!currentDay) return
-    patchDay(currentDayIdx, {
-      exercises: currentDay.exercises.filter((_, i) => i !== exIndex),
-    })
-  }
-
-  const handleMoveExercise = (exIndex, dir) => {
-    if (!currentDay) return
-    const target = exIndex + dir
-    if (target < 0 || target >= currentDay.exercises.length) return
-    const next = [...currentDay.exercises]
-    ;[next[exIndex], next[target]] = [next[target], next[exIndex]]
-    patchDay(currentDayIdx, { exercises: next })
-  }
-
-  const handleSubmit = event => {
-    event.preventDefault()
-    const title = draft.title.trim()
-    if (!title) {
-      setError('نام برنامه را وارد کنید تا در بانک ذخیره شود.')
-      return
-    }
-    if (totalExercises === 0) {
-      setError('حداقل یک حرکت به روزهای تمرینی اضافه کنید.')
-      return
-    }
-
-    onSaveRoutine?.({
-      ...(isEdit ? { id: initialRoutine.id } : {}),
-      title,
-      desc: draft.desc.trim() || 'الگوی تمرینی سفارشی مربی',
-      category: draft.category,
-      isCustom: true,
-      createdAt: new Date().toISOString(),
-      days,
-    })
-    onClose?.()
-  }
+  const {
+    draft, setDraft, activeDayIdx, setActiveDayIdx,
+    searchExQuery, setSearchExQuery, isExercisePickerOpen, setIsExercisePickerOpen,
+    error, setError, detailExercise, setDetailExercise,
+    editingExKey, setEditingExKey, editingName, setEditingName,
+    isEdit, days, currentDay, currentDayIdx, totalExercises, exerciseSearchResults,
+    patchDay, patchExercise, handleAddDay, handleRemoveDay, handleMoveDay, handleDuplicateDay,
+    handleLoadTemplate, handleAddExercise, handleStartEditExerciseName, handleSaveExerciseName,
+    handleResetExerciseName, handleRemoveExercise, handleMoveExercise, handleSubmit,
+  } = useCustomRoutineForm({ isOpen, initialRoutine, starterSplits, onSaveRoutine, onClose })
 
   return (
     <BankOverlay open={isOpen} onClose={onClose} label={isEdit ? 'ویرایش روتین تمرینی' : 'طراحی روتین تمرینی جدید'} full>
@@ -285,96 +65,14 @@ export default function CreateCustomRoutineModal({
 
         <div className="bank-scroll-y min-h-0 flex-1 overflow-y-auto overscroll-contain">
           <div className="mx-auto w-full max-w-3xl space-y-4 px-4 py-4 sm:px-6 sm:py-6">
-            <section className="bank-rise space-y-3 rounded-3xl border border-[var(--sep)] bg-[var(--surface)] p-4 shadow-sm">
-              <div className="flex items-center gap-2 text-xs font-black text-[var(--label)]">
-                <span className="grid h-7 w-7 place-items-center rounded-xl bg-amber-500/12 text-amber-600 dark:text-amber-400">
-                  <Icon name="bookmark" size={14} />
-                </span>
-                <span>شناسنامه برنامه</span>
-              </div>
-
-              <div className="space-y-3">
-                <div>
-                  <label htmlFor="routine-title" className="mb-1 block text-[11px] font-bold text-[var(--label-2)]">
-                    نام برنامه / اسپلیت *
-                  </label>
-                  <input
-                    id="routine-title"
-                    type="text"
-                    value={draft.title}
-                    onChange={event => {
-                      setDraft(current => ({ ...current, title: event.target.value }))
-                      setError('')
-                    }}
-                    placeholder="مثال: اسپلیت ۴ روزه هایپرتروفی مربی (Upper/Lower)"
-                    className="h-11 w-full rounded-2xl border border-[var(--sep)] bg-[var(--surface-2)] px-3 text-[13px] font-bold text-[var(--label)] outline-none transition-colors placeholder:font-medium placeholder:text-[var(--label-3)] focus:border-amber-500"
-                  />
-                </div>
-
-                <div>
-                  <span className="mb-1.5 block text-[11px] font-bold text-[var(--label-2)]">دسته‌بندی</span>
-                  <div className="bank-scroll-x flex gap-1.5 overflow-x-auto pb-1">
-                    {CATEGORIES.map(category => {
-                      const isActive = draft.category === category.id
-                      return (
-                        <button
-                          key={category.id}
-                          type="button"
-                          onClick={() => setDraft(current => ({ ...current, category: category.id }))}
-                          aria-pressed={isActive}
-                          className={`bank-lift h-9 shrink-0 rounded-xl px-3 text-[11px] font-bold ${
-                            isActive
-                              ? 'bg-amber-600 text-white shadow-sm shadow-amber-600/25'
-                              : 'border border-[var(--sep)] bg-[var(--surface-2)] text-[var(--label-2)]'
-                          }`}
-                        >
-                          {category.label}
-                        </button>
-                      )
-                    })}
-                  </div>
-                </div>
-
-                <div>
-                  <label htmlFor="routine-desc" className="mb-1 block text-[11px] font-bold text-[var(--label-2)]">
-                    توضیحات و اهداف روتین
-                  </label>
-                  <input
-                    id="routine-desc"
-                    type="text"
-                    value={draft.desc}
-                    onChange={event => setDraft(current => ({ ...current, desc: event.target.value }))}
-                    placeholder="توضیح کوتاه پیرامون متدولوژی، سیستم تمرینی و سطح ورزشکار..."
-                    className="h-11 w-full rounded-2xl border border-[var(--sep)] bg-[var(--surface-2)] px-3 text-xs text-[var(--label)] outline-none transition-colors placeholder:text-[var(--label-3)] focus:border-amber-500"
-                  />
-                </div>
-
-                {!isEdit && starterSplits.length > 0 && (
-                  <div className="rounded-2xl border border-dashed border-amber-500/35 bg-amber-500/5 p-3">
-                    <label htmlFor="starter-template" className="mb-1.5 flex items-center gap-1.5 text-[11px] font-black text-amber-700 dark:text-amber-300">
-                      <Icon name="bolt" size={13} />
-                      <span>شروع سریع از اسپلیت پایه</span>
-                    </label>
-                    <select
-                      id="starter-template"
-                      value=""
-                      onChange={event => handleLoadTemplate(event.target.value)}
-                      className="h-10 w-full rounded-xl border border-[var(--sep)] bg-[var(--surface)] px-2.5 text-[11px] font-bold text-[var(--label-2)] outline-none focus:border-amber-500"
-                    >
-                      <option value="">یک اسپلیت آماده را به‌عنوان پیش‌نویس بارگذاری کنید…</option>
-                      {starterSplits.map(split => (
-                        <option key={split.id} value={split.id}>
-                          {split.title}
-                        </option>
-                      ))}
-                    </select>
-                    <p className="m-0 mt-1.5 text-[10px] leading-4 text-[var(--label-3)]">
-                      روزها و حرکات اسپلیت انتخابی در پیش‌نویس کپی می‌شود؛ سپس آزادانه ویرایش کنید.
-                    </p>
-                  </div>
-                )}
-              </div>
-            </section>
+            <RoutineMetaSection
+              draft={draft}
+              setDraft={setDraft}
+              setError={setError}
+              isEdit={isEdit}
+              starterSplits={starterSplits}
+              onLoadTemplate={handleLoadTemplate}
+            />
 
             <section className="bank-rise space-y-3" style={{ animationDelay: '70ms' }}>
               <div className="flex items-center justify-between gap-2">

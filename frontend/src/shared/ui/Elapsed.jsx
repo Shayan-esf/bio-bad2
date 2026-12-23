@@ -12,8 +12,30 @@ export default function Elapsed({ start, end, showHours = false, warningAfterSec
     }
     tick()
     if (end != null) return
-    const interval = setInterval(tick, 1000)
-    return () => clearInterval(interval)
+    let interval = null
+    const start = () => {
+      if (interval || document.hidden) return
+      interval = setInterval(tick, 1000)
+    }
+    const stop = () => {
+      if (!interval) return
+      clearInterval(interval)
+      interval = null
+    }
+    const onVisibility = () => {
+      if (document.hidden) {
+        stop()
+      } else {
+        tick()
+        start()
+      }
+    }
+    start()
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => {
+      stop()
+      document.removeEventListener('visibilitychange', onVisibility)
+    }
   }, [start, end])
   const minutes = Math.floor(seconds / 60)
   const suffix = String(seconds % 60).padStart(2, '0')

@@ -147,6 +147,7 @@ const TAGS = {
   content: { title: 'Content', side: 'Articles, changelog, banners' },
   billing: { title: 'Billing', side: 'Coupons & subscriptions' },
   catalogue: { title: 'Catalogue', side: 'Exercises & seeded routines' },
+  workouts: { title: 'Workouts', side: 'Recovery & progression analysis' },
   telegram: { title: 'Telegram', side: 'The athlete bot&rsquo;s mirror' },
 }
 

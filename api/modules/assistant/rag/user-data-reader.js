@@ -158,7 +158,7 @@ function summarizeTrainingTrends(state, today) {
 
   if (workouts.length > 0 && Number.isFinite(todayMs)) {
     const dates = workouts
-      .map(w => w?.date || (w?.ts ? new Date(w.ts).toISOString().slice(0, 10) : null))
+      .map(w => w?.d || w?.date || (w?.start ? new Date(w.start).toISOString().slice(0, 10) : null) || (w?.ts ? new Date(w.ts).toISOString().slice(0, 10) : null))
       .filter(Boolean)
       .map(d => Date.parse(`${String(d).slice(0, 10)}T12:00:00Z`))
       .filter(Number.isFinite)
@@ -218,7 +218,9 @@ export function extractFullUserRagProfile(uid, clientContext = null, { readHealt
     const ym = String(bDate).match(/^(\d{4})/);
     if (ym) {
       const y = parseInt(ym[1], 10);
-      calculatedAge = y > 1300 && y < 1450 ? 1403 - y : 2026 - y;
+      const currentGregorian = Number(today.slice(0, 4)) || new Date().getUTCFullYear();
+      const currentJalali = currentGregorian - 621;
+      calculatedAge = y > 1300 && y < 1450 ? currentJalali - y : currentGregorian - y;
     }
   }
   const ageDisplay = calculatedAge ? `${calculatedAge} سال` : 'ثبت نشده';
@@ -303,6 +305,11 @@ export function extractFullUserRagProfile(uid, clientContext = null, { readHealt
 
   const textChunk = sections.join('\n\n').trim();
 
+  const rawInjuries = clientUp?.injuries || profile?.injuries || [];
+  const activeInjuries = Array.isArray(rawInjuries)
+    ? rawInjuries.filter(id => id && id !== 'none')
+    : [];
+
   return {
     hasData: true,
     textChunk,
@@ -314,6 +321,7 @@ export function extractFullUserRagProfile(uid, clientContext = null, { readHealt
       hrv: clientContext?.hrv ?? null,
       stress: clientContext?.stress ?? null,
       mood: clientContext?.mood ?? null,
+      injuries: activeInjuries,
       workoutsCount: (state?.workouts || []).length,
       routinesCount: (state?.routines || []).length,
       daysSinceLastWorkout: trends.daysSinceLastWorkout

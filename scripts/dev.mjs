@@ -45,9 +45,11 @@ console.log('\x1b[36m>>> اجرای همزمان API و Frontend...\x1b[0m\n');
 
 // 1. API Backend (Node watch)
 const ddinterDir = resolve(rootDir, 'data', 'ddinter');
-const apiEnv = !process.env.DDINTER_CSV_DIR && existsSync(ddinterDir)
-  ? { ...process.env, DDINTER_CSV_DIR: ddinterDir }
-  : process.env;
+const apiEnv = {
+  ...process.env,
+  ...(process.env.PASSWORD_LOGIN == null ? { PASSWORD_LOGIN: '1' } : {}),
+  ...(!process.env.DDINTER_CSV_DIR && existsSync(ddinterDir) ? { DDINTER_CSV_DIR: ddinterDir } : {}),
+};
 startProcess('API', nodeCmd, ['--watch', 'server.js'], resolve(rootDir, 'api'), '\x1b[33m', apiEnv);
 
 // 2. Frontend (Vite dev)

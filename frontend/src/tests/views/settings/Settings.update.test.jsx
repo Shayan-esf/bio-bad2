@@ -52,6 +52,7 @@ vi.mock('../../../app/lib/mobile.js', () => ({
 }))
 vi.mock('../../../app/lib/update.js', () => ({
   checkForUpdate: (...a) => mocks.checkForUpdate(...a),
+  checkServerUpdate: vi.fn(() => Promise.resolve(null)),
   downloadAndInstall: vi.fn(),
 }))
 vi.mock('../../../views/auth/MobileOnboarding.jsx', () => ({ ConnectSheet: () => null }))

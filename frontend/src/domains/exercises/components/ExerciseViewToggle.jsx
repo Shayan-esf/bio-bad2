@@ -1,6 +1,6 @@
 import { useStore } from '@store/core/useStore.js'
 import { t } from '@shared/lib/i18n/i18n.js'
-import Icon from '@shared/ui/Icon.jsx'
+import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
 
 export default function ExerciseViewToggle({ className = '' }) {
   const cards = useStore(s => s.S.exerciseView === 'cards')
@@ -13,7 +13,7 @@ export default function ExerciseViewToggle({ className = '' }) {
       aria-pressed={cards}
       onClick={() => update(s => { s.exerciseView = cards ? 'list' : 'cards' })}
     >
-      <Icon name="grid" />
+      <IllustratedIcon name="gridBlue" size={22} />
     </button>
   )
 }

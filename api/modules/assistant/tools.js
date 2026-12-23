@@ -7,6 +7,7 @@ import { LIBRARY, LIB_BY_ID, libraryHas, libraryName } from '../exercises/librar
 import { searchExercises, getSmartSubstitutions } from './rag/knowledge-retriever.js';
 import { resolveToCatalogueId, checkInjuryContraindication } from './rag/guardrails.js';
 import { extractFullUserRagProfile } from './rag/user-data-reader.js';
+import { generateStructuredReport } from './reports/report-engine.js';
 
 /**
  * Standard OpenAI / Gemini function-calling JSON schemas
@@ -61,6 +62,24 @@ export const ASSISTANT_TOOL_SCHEMAS = [
         uid: { type: 'string', description: 'شناسه اختیاری کاربر' }
       }
     }
+  },
+  {
+    name: 'generate_structured_report',
+    description: 'تولید گزارش ساختاریافته و مستند (بدون عددسازی) شامل KPI، مقایسه، شکاف داده و مراحل اقدام بعدی بر اساس داده‌های واقعی کاربر.',
+    parameters: {
+      type: 'object',
+      properties: {
+        reportType: {
+          type: 'string',
+          enum: ['weekly-training', 'energy-nutrition', 'sleep-recovery', 'progress-summary', 'today-brief'],
+          description: 'نوع گزارش درخواستی'
+        },
+        periodDays: {
+          type: 'number',
+          description: 'بازه زمانی گزارش به روز (پیش‌فرض ۷)'
+        }
+      }
+    }
   }
 ];
 
@@ -107,6 +126,7 @@ export async function executeTool(name, args = {}, context = {}) {
       const limit = Math.min(Math.max(Number(args.limit) || 5, 1), 10);
       const results = searchExercises(q, {
         limit,
+        bodyPart: args.bodyPart,
         equipment: args.equipment
       });
 
@@ -171,10 +191,12 @@ export async function executeTool(name, args = {}, context = {}) {
         }
       }
 
-      return {
+      result = {
         originalExercise: { id, name: libraryName(id) || resolved.name },
         substitutions: list.slice(0, 4)
       };
+      setCachedToolResult(name, args, result);
+      return result;
     }
 
     case 'calculate_1rm_and_overload': {
@@ -190,7 +212,7 @@ export async function executeTool(name, args = {}, context = {}) {
       const targetWeightFor8Reps = Math.round(oneRm / (1 + (8 + targetRir) / 30) * 2) / 2;
       const progressiveOverloadNextStep = Math.round((w * 1.025) * 2) / 2;
 
-      return {
+      result = {
         inputWeightKg: w,
         inputReps: r,
         estimated1RmKg: oneRm,
@@ -202,6 +224,8 @@ export async function executeTool(name, args = {}, context = {}) {
         },
         rule: 'قاعده پیشرفت دوگانه: ابتدا رسیدن به سقف تکرار در تمامی ست‌ها، سپس افزایش ۲.۵٪ وزنه.'
       };
+      setCachedToolResult(name, args, result);
+      return result;
     }
 
     case 'get_biometric_recovery_status': {
@@ -214,9 +238,18 @@ export async function executeTool(name, args = {}, context = {}) {
         sleepDebtMinutes: raw.sleepDebtMinutes ?? null,
         caffeineMg: raw.caffeineMg ?? null,
         restingHr: raw.restingHr ?? null,
-        injuries: raw.injuries || ['none'],
+        injuries: raw.injuries || [],
         summary: profile.textChunk.slice(0, 400)
       };
+    }
+
+    case 'generate_structured_report': {
+      return generateStructuredReport({
+        uid,
+        clientContext,
+        reportType: args.reportType || null,
+        periodDays: args.periodDays || null
+      });
     }
 
     default:

@@ -200,6 +200,10 @@ tags:
     description: >-
       The exercise and routine catalogue a client reads: seeded routines, exercise media and
       the per-user custom entries the catalogue screen merges.
+  - name: workouts
+    description: >-
+      Server-computed workout recovery, fatigue and progression recommendations derived from
+      the authenticated user's logged sessions.
   - name: telegram
     description: >-
       The Telegram athlete bot's mirror (telegram-bot/). This instance pushes a summary snapshot
@@ -11938,6 +11942,15 @@ paths:
         '401': { description: Sign-in required }
         '403': { description: Impersonation session }
   /api/medications/intake:
+    get:
+      tags: [health]
+      operationId: getMedicationIntake
+      summary: Get medication intake log for the signed-in user
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: Not signed in
     put:
       operationId: setMedicationIntake
       summary: Record or clear a medication intake on a selected date
@@ -15298,6 +15311,35 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/AssistantFailure' }
 
+  /api/assistant/memory:
+    get:
+      tags: [assistant]
+      operationId: getAssistantMemory
+      summary: Read durable user preferences and constraints stored for the assistant
+      responses:
+        '200':
+          description: User assistant memory document
+        '401':
+          description: Authentication required
+    put:
+      tags: [assistant]
+      operationId: updateAssistantMemory
+      summary: Update allowlisted durable user preferences for the assistant
+      responses:
+        '200':
+          description: Updated user assistant memory document
+        '401':
+          description: Authentication required
+    delete:
+      tags: [assistant]
+      operationId: deleteAssistantMemory
+      summary: Clear durable user preferences stored for the assistant
+      responses:
+        '200':
+          description: Cleared user assistant memory document
+        '401':
+          description: Authentication required
+
   /api/assistant/history:
     get:
       tags: [assistant]
@@ -16559,6 +16601,15 @@ paths:
           description: OK
 
   /api/coach/shop/products:
+    get:
+      tags: [catalogue]
+      operationId: listCoachShopProducts
+      summary: List products owned by the signed-in coach
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: Not signed in
     post:
       tags: [catalogue]
       operationId: coachShopCreateProduct
@@ -16603,6 +16654,766 @@ paths:
       responses:
         '200':
           description: OK
+  /api/admin/coach-packages:
+    get:
+      tags: [admin]
+      operationId: getAdminCoachPackages
+      summary: Get coach package tiers and billing configuration
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: Not signed in
+        '403':
+          description: Admin access required
+  /api/admin/coach-packages/bank-info:
+    post:
+      tags: [admin]
+      operationId: updateAdminCoachPackageBankInfo
+      summary: Update bank account details for coach package payments
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: Not signed in
+        '403':
+          description: Admin access required
+  /api/admin/coach-packages/save:
+    post:
+      tags: [admin]
+      operationId: saveAdminCoachPackages
+      summary: Save coach package configuration and quotas
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: Not signed in
+        '403':
+          description: Admin access required
+  /api/admin/coach-subscriptions/requests:
+    get:
+      tags: [admin]
+      operationId: listAdminCoachSubscriptionRequests
+      summary: List pending and reviewed coach PRO subscription requests
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: Not signed in
+        '403':
+          description: Admin access required
+  /api/admin/coach-subscriptions/review:
+    post:
+      tags: [admin]
+      operationId: reviewAdminCoachSubscriptionRequest
+      summary: Approve or reject a coach PRO subscription request
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: Not signed in
+        '403':
+          description: Admin access required
+  /api/admin/coach/subscription:
+    post:
+      tags: [admin]
+      operationId: setAdminCoachSubscription
+      summary: Assign or update a coach subscription tier directly
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: Not signed in
+        '403':
+          description: Admin access required
+  /api/admin/coaches/features:
+    post:
+      tags: [admin]
+      operationId: updateAdminCoachFeatures
+      summary: Update enabled feature packs for a coach
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: Not signed in
+        '403':
+          description: Admin access required
+  /api/admin/coaches/toggle-solar:
+    post:
+      tags: [admin]
+      operationId: toggleAdminCoachSolar
+      summary: Enable or disable the solar service for a coach
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: Not signed in
+        '403':
+          description: Admin access required
+  /api/admin/security/anti-crawl:
+    get:
+      tags: [admin]
+      operationId: getAdminAntiCrawlStatus
+      summary: Read anti-crawl security metrics and active blocks
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: Not signed in
+        '403':
+          description: Admin access required
+  /api/admin/shop/coupons:
+    get:
+      tags: [billing]
+      operationId: listAdminShopCoupons
+      summary: List all shop discount coupons
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: Not signed in
+        '403':
+          description: Admin access required
+    post:
+      tags: [billing]
+      operationId: upsertAdminShopCoupon
+      summary: Create or update a shop discount coupon
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: Not signed in
+        '403':
+          description: Admin access required
+  /api/admin/shop/coupons/{code}:
+    delete:
+      tags: [billing]
+      operationId: deleteAdminShopCoupon
+      summary: Delete a shop discount coupon by code
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: Not signed in
+        '403':
+          description: Admin access required
+  /api/admin/subscription-receipts:
+    get:
+      tags: [billing]
+      operationId: listAdminSubscriptionReceipts
+      summary: List submitted user subscription payment receipts
+      parameters:
+        - { name: status, in: query, schema: { type: string, enum: [pending, approved, rejected] } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 100 } }
+        - { name: offset, in: query, schema: { type: integer, minimum: 0 } }
+        - { name: after, in: query, description: Receipt ID preceding this page. Omit offset when using a cursor., schema: { type: string, maxLength: 100 } }
+        - { name: view, in: query, description: List omits image data. Counts omits all rows., schema: { type: string, enum: [full, list, counts] } }
+        - { name: id, in: query, schema: { type: string, maxLength: 100 } }
+        - { name: q, in: query, schema: { type: string, maxLength: 100 } }
+      responses:
+        '200':
+          description: Filtered page with global status counters
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  receipts: { type: array, items: { type: object } }
+                  counts: { type: object, additionalProperties: { type: integer } }
+                  total: { type: integer }
+                  offset: { type: integer }
+                  limit: { type: integer }
+                  hasMore: { type: boolean }
+        '400':
+          description: Invalid receipt filter or cursor
+        '401':
+          description: Not signed in
+        '403':
+          description: Admin access required
+  /api/admin/subscription-receipts/review:
+    post:
+      tags: [billing]
+      operationId: reviewAdminSubscriptionReceipt
+      summary: Approve or reject a user subscription payment receipt
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [receiptId, action]
+              properties:
+                receiptId: { type: string, maxLength: 100 }
+                action: { type: string, enum: [approve, reject] }
+                rejectReason: { type: string, maxLength: 300 }
+                rejectReasonCode: { type: string, maxLength: 64 }
+                confirmAmountMismatch: { type: boolean, description: Explicit acknowledgement of a difference from the server quote }
+      responses:
+        '200':
+          description: Review committed or already applied
+        '400':
+          description: Invalid decision
+        '404':
+          description: Unknown receipt
+        '409':
+          description: Conflicting decision or amount mismatch awaiting confirmation
+        '401':
+          description: Not signed in
+        '403':
+          description: Admin access required
+  /api/admin/user/backup/export:
+    get:
+      tags: [admin]
+      operationId: exportAdminUserBackup
+      summary: Export a single user backup archive
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: Not signed in
+        '403':
+          description: Admin access required
+  /api/admin/user/backup/import:
+    post:
+      tags: [admin]
+      operationId: importAdminUserBackup
+      summary: Import a single user backup archive
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: Not signed in
+        '403':
+          description: Admin access required
+  /api/assistant/feedback:
+    get:
+      tags: [assistant]
+      operationId: listAssistantFeedback
+      summary: List assistant message feedback entries
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: Not signed in
+    post:
+      tags: [assistant]
+      operationId: submitAssistantFeedback
+      summary: Submit feedback rating for an assistant response
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: Not signed in
+  /api/checkins/solar-program:
+    post:
+      tags: [checkin]
+      operationId: assignTraineeSolarProgram
+      summary: Assign or update a trainee solar session program
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: Not signed in
+  /api/analytics/{path}:
+    get:
+      tags: [meta]
+      operationId: proxyAnalyticsGet
+      summary: Reverse-proxy PostHog GET requests (assets and remote config)
+      parameters:
+        - name: path
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Proxied upstream response
+        '400':
+          description: Unsupported or invalid analytics path
+        '404':
+          description: PostHog analytics is not configured on this instance
+        '502':
+          description: Upstream PostHog host unavailable
+    post:
+      tags: [meta]
+      operationId: proxyAnalyticsPost
+      summary: Reverse-proxy PostHog POST requests (events, flags, and session replay)
+      parameters:
+        - name: path
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Proxied upstream response
+        '400':
+          description: Unsupported or invalid analytics path
+        '404':
+          description: PostHog analytics is not configured on this instance
+        '413':
+          description: Analytics payload too large
+        '502':
+          description: Upstream PostHog host unavailable
+  /api/client/attest:
+    post:
+      tags: [meta]
+      operationId: submitClientAttestation
+      summary: Submit a client anti-crawl attestation response
+      responses:
+        '200':
+          description: OK
+  /api/client/challenge:
+    get:
+      tags: [meta]
+      operationId: getClientChallenge
+      summary: Request a client anti-crawl attestation challenge
+      responses:
+        '200':
+          description: OK
+  /api/coach/my-subscription:
+    get:
+      tags: [coaching]
+      operationId: getCoachMySubscription
+      summary: Get the signed-in coach subscription status and quota usage
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: Not signed in
+  /api/coach/package-config:
+    get:
+      tags: [coaching]
+      operationId: getCoachPackageConfig
+      summary: Read public coach package tiers and payment instructions
+      responses:
+        '200':
+          description: OK
+  /api/coach/send-plan/charge:
+    post:
+      tags: [coaching]
+      operationId: chargeCoachSendPlan
+      summary: Validate and record plan-send quota or charge for a coach
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: Not signed in
+  /api/coach/shop/coupons:
+    get:
+      tags: [billing]
+      operationId: listCoachShopCoupons
+      summary: List discount coupons created by the signed-in coach
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: Not signed in
+    post:
+      tags: [billing]
+      operationId: upsertCoachShopCoupon
+      summary: Create or update a coach shop discount coupon
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: Not signed in
+  /api/coach/shop/coupons/{code}:
+    delete:
+      tags: [billing]
+      operationId: deleteCoachShopCoupon
+      summary: Delete a coach shop discount coupon by code
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: Not signed in
+  /api/coach/shop/prescriptions:
+    post:
+      tags: [coaching]
+      operationId: createCoachShopPrescription
+      summary: Prescribe shop supplement products to a trainee
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: Not signed in
+  /api/coach/solar-overview:
+    get:
+      tags: [coaching]
+      operationId: getCoachSolarOverview
+      summary: Get solar logs and assigned programs for a coach roster
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: Not signed in
+        '403':
+          description: Access denied
+  /api/coach/solar/block:
+    post:
+      tags: [coaching]
+      operationId: createCoachSolarBlock
+      summary: Block a time slot on a coach solar schedule
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: Not signed in
+  /api/coach/solar/book-appointment:
+    post:
+      tags: [coaching]
+      operationId: bookCoachSolarAppointment
+      summary: Book a single solar appointment for a trainee
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: Not signed in
+  /api/coach/solar/book-series:
+    post:
+      tags: [coaching]
+      operationId: bookCoachSolarSeries
+      summary: Book a recurring series of solar appointments
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: Not signed in
+  /api/coach/solar/business:
+    get:
+      tags: [coaching]
+      operationId: getCoachSolarBusiness
+      summary: Get coach solar business summary and package sales metrics
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: Not signed in
+  /api/coach/solar/cancel-appointment:
+    post:
+      tags: [coaching]
+      operationId: cancelCoachSolarAppointment
+      summary: Cancel a scheduled solar appointment
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: Not signed in
+  /api/coach/solar/checkin-appointment:
+    post:
+      tags: [coaching]
+      operationId: checkinCoachSolarAppointment
+      summary: Mark a solar appointment as attended
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: Not signed in
+  /api/coach/solar/direct-punch:
+    post:
+      tags: [coaching]
+      operationId: directPunchCoachSolarSession
+      summary: Deduct a solar session directly without prior booking
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: Not signed in
+  /api/coach/solar/remove-block:
+    post:
+      tags: [coaching]
+      operationId: removeCoachSolarBlock
+      summary: Remove a blocked time slot from a coach solar schedule
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: Not signed in
+  /api/coach/solar/schedule:
+    get:
+      tags: [coaching]
+      operationId: getCoachSolarSchedule
+      summary: Get coach solar working hours, devices, and blocked slots
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: Not signed in
+  /api/coach/solar/sell-package:
+    post:
+      tags: [coaching]
+      operationId: sellCoachSolarPackage
+      summary: Sell a solar session package to a trainee
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: Not signed in
+  /api/coach/solar/settings:
+    post:
+      tags: [coaching]
+      operationId: updateCoachSolarSettings
+      summary: Update coach solar device and schedule settings
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: Not signed in
+  /api/coach/solar/timesheet:
+    get:
+      tags: [coaching]
+      operationId: getCoachSolarTimesheet
+      summary: Get scheduled solar appointments for a given date
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: Not signed in
+  /api/coach/subscription/cancel-request:
+    post:
+      tags: [billing]
+      operationId: cancelCoachSubscriptionRequest
+      summary: Cancel a pending coach PRO subscription upgrade request
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: Not signed in
+  /api/coach/subscription/my-request:
+    get:
+      tags: [billing]
+      operationId: getCoachMySubscriptionRequest
+      summary: Get the signed-in coach latest subscription upgrade request
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: Not signed in
+  /api/coach/subscription/request-pro:
+    post:
+      tags: [billing]
+      operationId: requestCoachProSubscription
+      summary: Submit a manual payment receipt to request coach PRO
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: Not signed in
+  /api/coach/subscription/upgrade:
+    post:
+      tags: [billing]
+      operationId: upgradeCoachSubscription
+      summary: Upgrade coach subscription tier
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: Not signed in
+  /api/shop/coupons/validate:
+    post:
+      tags: [billing]
+      operationId: validateShopCoupon
+      summary: Validate a shop discount coupon against a cart total
+      responses:
+        '200':
+          description: OK
+  /api/shop/prescriptions/dismiss:
+    post:
+      tags: [coaching]
+      operationId: dismissShopPrescription
+      summary: Dismiss a coach-prescribed shop item recommendation
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: Not signed in
+  /api/shop/prescriptions/trainee:
+    get:
+      tags: [coaching]
+      operationId: listTraineeShopPrescriptions
+      summary: List shop product prescriptions assigned to the signed-in trainee
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: Not signed in
+  /api/subscription/receipt-request:
+    post:
+      tags: [billing]
+      operationId: submitSubscriptionReceiptRequest
+      summary: Submit a payment receipt to activate a user subscription plan
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: Not signed in
+  /api/subscription/receipt-request/my:
+    get:
+      tags: [billing]
+      operationId: getMySubscriptionReceiptRequest
+      summary: Get the signed-in user latest subscription receipt request
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: Not signed in
+  /api/workouts/burn/activity:
+    post:
+      tags: [health]
+      operationId: estimateActivityBurn
+      summary: Estimate calories burned for a single activity entry
+      responses:
+        '200':
+          description: OK
+  /api/workouts/burn/estimate:
+    post:
+      tags: [health]
+      operationId: estimateWorkoutBurn
+      summary: Estimate calories burned for a workout session
+      responses:
+        '200':
+          description: OK
+  /api/workouts/burn/estimate-batch:
+    post:
+      tags: [health]
+      operationId: estimateWorkoutBurnBatch
+      summary: Estimate calories burned for a batch of workout sessions
+      responses:
+        '200':
+          description: OK
+  /api/workouts/mets:
+    get:
+      tags: [health]
+      operationId: listWorkoutMets
+      summary: Search and list MET values for exercises and activities
+      responses:
+        '200':
+          description: OK
+  /api/workouts/mets/categories:
+    get:
+      tags: [health]
+      operationId: listWorkoutMetCategories
+      summary: List activity MET categories
+      responses:
+        '200':
+          description: OK
+  /api/workouts/mets/{id}:
+    get:
+      tags: [health]
+      operationId: getWorkoutMetById
+      summary: Get a single MET activity record by identifier
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+  /api/badges:
+    get:
+      tags: [challenges]
+      operationId: getUserBadges
+      summary: Evaluate and return server-authoritative badges for the signed-in user
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: Not signed in
+  /api/goals/summary:
+    get:
+      tags: [health]
+      operationId: getGoalsSummary
+      summary: Compute server-authoritative goals progress, milestones, and hydration target
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: Not signed in
+  /api/goals/hydration-target:
+    get:
+      tags: [health]
+      operationId: getHydrationTarget
+      summary: Compute server-authoritative daily hydration target (ml) with breakdown
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: Not signed in
+  /api/health-metrics/sleep/analytics:
+    get:
+      tags: [health]
+      operationId: getSleepAnalytics
+      summary: Compute server-authoritative sleep duration, debt, consistency and quality analytics
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: Not signed in
+  /api/health-metrics/womens/analytics:
+    get:
+      tags: [health]
+      operationId: getWomensCycleAnalytics
+      summary: Compute server-authoritative menstrual cycle phase, predictions and symptom counts
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: Not signed in
+  /api/diet/tools/tdee:
+    post:
+      tags: [health]
+      operationId: calculateDietTdee
+      summary: Compute server-authoritative BMR, TDEE, target calories and macro split
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: Not signed in
+  /api/solar/summary:
+    get:
+      tags: [health]
+      operationId: getSolarSummary
+      summary: Compute server-authoritative solar session statistics and recommendation
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: Not signed in
+  /api/workouts/recovery:
+    get:
+      tags: [workouts]
+      operationId: getWorkoutRecovery
+      summary: Compute server-authoritative per-muscle fatigue and recovery percentages
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: Not signed in
+  /api/workouts/progression:
+    get:
+      tags: [workouts]
+      operationId: getWorkoutProgression
+      summary: Compute server-authoritative estimated 1RM and progressive overload hints
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: Not signed in
 components:
   securitySchemes:
     cookieAuth:

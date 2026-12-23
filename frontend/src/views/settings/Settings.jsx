@@ -100,7 +100,9 @@ export default function Settings({ page = null, find = null, via = null }) {
   const passkeys = usePasskeys(!!user && !MOBILE && !DEMO && (page === 'account'))
   const [credsV, setCredsV] = useState(0)
   const credsChanged = () => { passkeys.load(); setCredsV(v => v + 1) }
-  const { update, setUnit, resetDemo } = useStore()
+  const update = useStore(s => s.update)
+  const setUnit = useStore(s => s.setUnit)
+  const resetDemo = useStore(s => s.resetDemo)
   const toast = useUI(s => s.toast)
   const body = useRef(null)
   const wakeOK = wakeLockSupported()

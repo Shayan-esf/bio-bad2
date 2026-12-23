@@ -27,6 +27,8 @@ function applyEnvText(env, content, override) {
 function readEnvFrom(env, candidates, override) {
   try {
     for (const envFile of candidates) {
+      // Test subprocesses must never inherit the checkout's provider credentials from .env.
+      if (env === process.env && env.NODE_TEST_CONTEXT && path.basename(envFile) === '.env') continue
       if (fs.existsSync(envFile)) {
         applyEnvText(env, fs.readFileSync(envFile, 'utf8'), override)
         return true
@@ -142,8 +144,7 @@ export function ensureDirs(config) {
  *
  * `loadConfig` is what the boot reads once and hands to the wiring. These are for the code that
  * cannot be wired — a store that names its folder at import, a CLI that reads its mode when it
- * runs — and until now each of them reached for `process.env` itself, so the same variable name was
- * written down in twenty-six files with twenty-six spellings of the same default.
+ * runs. Keep their defaults here.
  *
  * Every one of them reads the variable when it is called, which is when the caller read it before:
  * nothing here caches, so a test that sets `FIXTURE_MODE` and a route that answers `/api/version`

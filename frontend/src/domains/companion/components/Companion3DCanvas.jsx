@@ -70,6 +70,38 @@ export default function Companion3DCanvas({
     let renderer = null
     let scene = null
     let camera = null
+    let ro = null
+    let io = null
+    let inView = true
+    let loopRunning = false
+    let startTime = 0
+    let lastRenderTime = 0
+    let animateFn = null
+
+    const shouldRun = () => isMounted && inView && (typeof document === 'undefined' || !document.hidden)
+
+    const startLoop = () => {
+      if (loopRunning || !animateFn || !shouldRun()) return
+      loopRunning = true
+      animFrameRef.current = requestAnimationFrame(animateFn)
+    }
+
+    const stopLoop = () => {
+      loopRunning = false
+      if (animFrameRef.current) {
+        cancelAnimationFrame(animFrameRef.current)
+        animFrameRef.current = null
+      }
+    }
+
+    const onVisibility = () => {
+      if (shouldRun()) startLoop()
+      else stopLoop()
+    }
+
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', onVisibility)
+    }
 
     getThree().then((THREE) => {
       if (!isMounted) return
@@ -107,9 +139,19 @@ export default function Companion3DCanvas({
       accessoriesRef.current = accessories
       placardRef.current = placardTexture
 
-      // Animation Loop
-      let startTime = performance.now()
-      const animate = (time) => {
+      // Animation Loop (capped to ~30fps to save mobile GPU/battery)
+      startTime = performance.now()
+      lastRenderTime = 0
+      animateFn = (time) => {
+        if (!shouldRun()) {
+          loopRunning = false
+          animFrameRef.current = null
+          return
+        }
+        animFrameRef.current = requestAnimationFrame(animateFn)
+        if (lastRenderTime && time - lastRenderTime < 32) return
+        lastRenderTime = time
+
         const elapsed = (time - startTime) * 0.001
 
         if (charGroup) {
@@ -123,12 +165,23 @@ export default function Companion3DCanvas({
         }
 
         renderer.render(scene, camera)
-        animFrameRef.current = requestAnimationFrame(animate)
       }
-      animFrameRef.current = requestAnimationFrame(animate)
 
-      // Resize observer
-      const ro = new ResizeObserver((entries) => {
+      if (typeof IntersectionObserver !== 'undefined') {
+        io = new IntersectionObserver((entries) => {
+          inView = entries.some((entry) => entry.isIntersecting)
+          if (shouldRun()) startLoop()
+          else stopLoop()
+        }, { threshold: 0.05 })
+        io.observe(container)
+      }
+
+      // Render one initial frame immediately, then run loop only while visible.
+      renderer.render(scene, camera)
+      startLoop()
+
+      // Resize observer (properly tracked for unmount cleanup)
+      ro = new ResizeObserver((entries) => {
         for (const entry of entries) {
           const nw = entry.contentRect.width
           const nh = entry.contentRect.height
@@ -140,11 +193,6 @@ export default function Companion3DCanvas({
         }
       })
       ro.observe(container)
-
-      // Resolved by the promise, not collected by React — kept as-is.
-      return () => {
-        ro.disconnect()
-      }
     })
 
     // Pointer tracking handlers
@@ -176,7 +224,12 @@ export default function Companion3DCanvas({
 
     return () => {
       isMounted = false
-      if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current)
+      stopLoop()
+      if (typeof document !== 'undefined') {
+        document.removeEventListener('visibilitychange', onVisibility)
+      }
+      if (ro) ro.disconnect()
+      if (io) io.disconnect()
       if (el) {
         el.removeEventListener('pointermove', handlePointerMove)
         el.removeEventListener('pointerleave', handlePointerLeave)

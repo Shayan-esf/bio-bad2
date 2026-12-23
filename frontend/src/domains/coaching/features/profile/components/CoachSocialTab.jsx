@@ -150,7 +150,7 @@ export default function CoachSocialTab({
               <a
                 href={`https://instagram.com/${cleanIg}`}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="text-pink-500 hover:underline flex items-center gap-0.5"
               >
                 <Icon name="arrowUpRight" size={10} />
@@ -190,7 +190,7 @@ export default function CoachSocialTab({
               <a
                 href={`https://t.me/${cleanTg}`}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="text-sky-500 hover:underline flex items-center gap-0.5"
               >
                 <Icon name="arrowUpRight" size={10} />
@@ -230,7 +230,7 @@ export default function CoachSocialTab({
               <a
                 href={`https://wa.me/${waTargetPhone}`}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="text-emerald-500 hover:underline flex items-center gap-0.5"
               >
                 <Icon name="arrowUpRight" size={10} />
@@ -270,7 +270,7 @@ export default function CoachSocialTab({
               <a
                 href={`https://ble.ir/${cleanBl}`}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="text-teal-500 hover:underline flex items-center gap-0.5"
               >
                 <Icon name="arrowUpRight" size={10} />
@@ -310,7 +310,7 @@ export default function CoachSocialTab({
               <a
                 href={`https://tiktok.com/@${cleanTt}`}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="text-purple-500 hover:underline flex items-center gap-0.5"
               >
                 <Icon name="arrowUpRight" size={10} />

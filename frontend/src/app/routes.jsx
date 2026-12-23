@@ -1,19 +1,15 @@
 import { Suspense, lazy } from 'react'
 import { Routes, Route, Navigate, useNavigate } from 'react-router-dom'
 import { useStore } from '@store/core/useStore.js'
-// Concrete files, not the view barrels: a barrel re-exports its sibling pages too, which would
-// pull every route in it back into the entry chunk.
-import Home from '@views/today/Home.jsx'
-import Plan from '@views/plan/Plan.jsx'
-import Workout from '@views/workout/Workout.jsx'
-import Stats from '@views/progress/Stats.jsx'
-import Library from '@views/exercises/Library.jsx'
-import HealthView from '@views/health/HealthView.jsx'
-
-// The screens a bottom tab lands on stay in the entry chunk; every other route is its own chunk,
-// fetched on the first navigation to it.
+// Route screens load independently from the sign-in and navigation shell.
 const lazyDefault = p => lazy(() => p())
 const lazyNamed = (name, p) => lazy(() => p().then(m => ({ default: m[name] })))
+const Home = lazyDefault(() => import('@views/today/Home.jsx'))
+const Plan = lazyDefault(() => import('@views/plan/Plan.jsx'))
+const Workout = lazyDefault(() => import('@views/workout/Workout.jsx'))
+const Stats = lazyDefault(() => import('@views/progress/Stats.jsx'))
+const Library = lazyDefault(() => import('@views/exercises/Library.jsx'))
+const HealthView = lazyDefault(() => import('@views/health/HealthView.jsx'))
 
 const OnboardingQuestionnaireView = lazyDefault(() => import('@views/auth/OnboardingQuestionnaireView.jsx'))
 const IntroOnboardingView = lazyDefault(() => import('@views/auth/IntroOnboardingView.jsx'))
@@ -98,7 +94,7 @@ export default function AppRoutes() {
   const goHome = () => navigate('/home')
   const checkIn = useStore(s => s.checkIn)
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<div role="status" aria-busy="true" className="muted" style={{ padding: 24 }}>…</div>}>
       <Routes>
         <Route path="/" element={<Navigate to="/home" replace />} />
         <Route path="/welcome" element={<IntroOnboardingView />} />

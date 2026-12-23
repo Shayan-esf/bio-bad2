@@ -37,8 +37,30 @@ export default function FastingControlCard({ S, className = '' }) {
 
   useEffect(() => {
     if (!running) return
-    const timer = setInterval(() => setNow(Date.now()), 1000)
-    return () => clearInterval(timer)
+    let timer = null
+    const start = () => {
+      if (timer || document.hidden) return
+      timer = setInterval(() => setNow(Date.now()), 1000)
+    }
+    const stop = () => {
+      if (!timer) return
+      clearInterval(timer)
+      timer = null
+    }
+    const onVisibility = () => {
+      if (document.hidden) {
+        stop()
+      } else {
+        setNow(Date.now())
+        start()
+      }
+    }
+    start()
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => {
+      stop()
+      document.removeEventListener('visibilitychange', onVisibility)
+    }
   }, [running])
 
   const status = w?.status

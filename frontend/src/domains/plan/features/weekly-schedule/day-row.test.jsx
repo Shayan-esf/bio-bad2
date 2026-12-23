@@ -18,16 +18,20 @@ vi.mock('../../components/RoutinePreviewDrawer.jsx', () => ({
   default: () => <div data-testid="routine-preview" />,
 }))
 
-vi.mock('@shared/lib/i18n/i18n.js', () => ({
-  t: (k, ...args) => {
-    let out = k
-    args.forEach((a, i) => { out = out.replace(`{${i}}`, String(a)) })
-    return out
-  },
-  tn: (one, many, n) => (n === 1 ? one : many).replace('{0}', String(n)),
-  baseLang: () => 'en',
-  getLang: () => 'en',
-}))
+vi.mock('@shared/lib/i18n/i18n.js', async importOriginal => {
+  const actual = await importOriginal()
+  return {
+    ...actual,
+    t: (k, ...args) => {
+      let out = k
+      args.forEach((a, i) => { out = out.replace(`{${i}}`, String(a)) })
+      return out
+    },
+    tn: (one, many, n) => (n === 1 ? one : many).replace('{0}', String(n)),
+    baseLang: () => 'en',
+    getLang: () => 'en',
+  }
+})
 
 let host, root
 
@@ -148,7 +152,7 @@ describe('WeeklyScheduleSection — semantic day card colors', () => {
     const mon = host.querySelector('.plan-day[data-day="1"]')
     const tue = host.querySelector('.plan-day[data-day="2"]')
     expect(tue.getAttribute('data-status')).toBe('substituted')
-    expect(tue.innerHTML).toContain('from-purple-600')
+    expect(tue.innerHTML).toContain('data-tone="purple"')
     expect(tue.textContent).toContain('Replaced on')
     expect(mon.getAttribute('data-status')).not.toBe('substituted')
     expect(mon.innerHTML).not.toContain('from-purple-600')

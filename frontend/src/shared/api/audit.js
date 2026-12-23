@@ -63,12 +63,15 @@ const LABELS = {
   // FIRST_USER_ADMIN=1: the first profile on a fresh instance is made admin as it signs up.
   'admin.first-user': 'Became admin as the first profile',
   'admin.denied': 'Blocked from the admin dashboard',
+  'admin.permission.denied': 'Blocked due to insufficient admin permissions',
   'admin.impersonate.start': 'ورود به حساب کاربر (Ghost Mode)',
   'admin.impersonate.end': 'خروج از حساب کاربر (Ghost Mode)',
   'admin.impersonate.view': 'مشاهده اطلاعات در حالت Ghost Mode',
   'admin.impersonate.blocked': 'مسدودسازی تغییر داده در حالت Ghost Mode (فقط خواندنی)',
+  'admin.impersonate.denied': 'مسدودسازی دسترسی به حالت Ghost Mode',
   'admin.user.badge.assign': 'اعطای نشان و بج اختصاصی به کاربر',
   'admin.user.badge.remove': 'حذف نشان اختصاصی کاربر',
+  'admin.coach.save': 'ذخیره اطلاعات مربی',
   // Photos and videos of custom exercises: "Reset everything" clearing a profile's files, and the
   // upload or clean-up throttle pausing a profile (`msg` says which).
   'media.sweep': 'Cleared unused photos and videos',
@@ -95,6 +98,7 @@ const REASONS = {
   'unknown-name': 'no profile with a password has that name',
   'unknown-email': 'no profile with a password has that e-mail',
   'email-taken': 'another profile already uses that e-mail',
+  'phone-taken': 'another profile already uses that phone number',
   'step-up-failed': 'the passkey confirming the change was rejected',
   'reset-invalid': 'wrong or expired reset code',
   'link-invalid': 'wrong, used or expired device code',
@@ -106,7 +110,8 @@ const REASONS = {
   'email': 'e-mail addresses already in use',
   // What a `media.throttled` pause was for.
   'upload': 'photo and video uploads',
-  'sweep': 'clearing unused photos and videos'
+  'sweep': 'clearing unused photos and videos',
+  'mobile': 'paired mobile app device'
 }
 export const auditReason = msg => REASONS[msg] || (msg ? String(msg) : '')
 

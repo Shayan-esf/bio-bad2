@@ -9,6 +9,7 @@ import { t, getLang, baseLang } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { CardHeader } from '@shared/ui'
 import Icon from '@shared/ui/Icon.jsx'
+import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
 import { Segmented } from '@shared/ui/controls.jsx'
 import Heatmap from '@shared/ui/charts/Heatmap.jsx'
 import ActivityStatsDetailModal from '../../dialogs/ActivityStatsDetailModal.jsx'
@@ -149,7 +150,6 @@ export default function ActivityHeatmapCard({ S, nav, workouts, monthW, bwDelta3
           {/* Consistency Footer: Streak & History */}
           <div className="mt-3.5 flex items-center justify-between gap-3 border-t border-[color-mix(in_srgb,var(--sep)_45%,transparent)] pt-2.5 text-xs font-semibold text-[var(--label-2)]">
             <div className="flex items-center gap-1.5 tabular-nums">
-              <Icon name="flame" size={14} className="shrink-0 text-current" />
               <span>
                 {isFa ? `${num(streak)} هفته پیوسته` : `${streak}-week streak`}
               </span>
@@ -187,16 +187,10 @@ export default function ActivityHeatmapCard({ S, nav, workouts, monthW, bwDelta3
         </div>
 
         <div className="card-spec-insight !flex !items-center !gap-2.5 !rounded-xl !border-0 !bg-[var(--surface-2)] !px-3 !py-2.5">
-          <Icon
+          <IllustratedIcon
             name={consistencyInsight.icon}
-            size={16}
-            className={`shrink-0 !m-0 ${
-              consistencyInsight.tone === 'emerald'
-                ? '!text-emerald-600 dark:!text-emerald-400'
-                : consistencyInsight.tone === 'blue'
-                  ? '!text-blue-600 dark:!text-blue-400'
-                  : '!text-amber-500 dark:!text-amber-400'
-            }`}
+            size={20}
+            className="shrink-0 !m-0"
           />
           <p className="m-0 min-w-0 flex-1 text-[11.5px] leading-5 text-[var(--label-2)]">
             {consistencyInsight.parts.map((part, idx) =>

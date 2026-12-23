@@ -1,15 +1,17 @@
 /* Admin -> subscriptions: plans, subscription history, per-user subscription grants, and sales analytics.
    Moved out of server.js unchanged; the dependency bag is assembled by the entry point. */
 
-import { ensureCoachAccountProfile } from '../coach/account-profile.js';
+import crypto from 'node:crypto';
+import { receiptPage } from './receipt-page.js';
+import { buildSalesAnalyticsPayload } from './subscriptions-analytics.js';
 
 export function adminSubscriptionsRoutes({
-  atomicWrite, audit, db, json, readBody,
+  atomicWrite, audit, billingService, db, ensureCoachAccountProfile = () => null, json, readBody,
   readState, requireAdmin, saveDb, stateFile, invalidateStateCache
 }) {
   return {
     'GET /api/admin/subscriptions/history': async (req, res) => {
-      if (!requireAdmin(req, res)) return;
+      if (!requireAdmin(req, res, 'subscriptions', 'view')) return;
       db.coachRequests = db.coachRequests || [];
   
       const history = db.coachRequests.map(r => {
@@ -39,7 +41,7 @@ export function adminSubscriptionsRoutes({
     },
 
     'POST /api/admin/user/subscription': async (req, res) => {
-      const admin = requireAdmin(req, res); if (!admin) return;
+      const admin = requireAdmin(req, res, 'subscriptions', 'edit'); if (!admin) return;
       const body = await readBody(req);
       const u = db.users.find(x => x.id === body.id);
       if (!u) return json(res, 404, { error: 'کاربر یافت نشد' });
@@ -83,310 +85,91 @@ export function adminSubscriptionsRoutes({
     },
 
     'GET /api/admin/subscriptions': async (req, res) => {
-      if (!requireAdmin(req, res)) return;
+      if (!requireAdmin(req, res, 'subscriptions', 'view')) return;
       json(res, 200, { config: db.subscriptions || null });
     },
 
     'POST /api/admin/subscriptions/save': async (req, res) => {
-      const admin = requireAdmin(req, res); if (!admin) return;
+      const admin = requireAdmin(req, res, 'subscriptions', 'edit'); if (!admin) return;
       const body = await readBody(req);
-      db.subscriptions = body.config || null;
+      if (body.config != null && (typeof body.config !== 'object' || Array.isArray(body.config))) {
+        return json(res, 400, { error: 'invalid_config' });
+      }
+      db.subscriptions = body.config ? { ...body.config, version: crypto.randomUUID(), updatedAt: new Date().toISOString() } : null;
       saveDb();
       audit(req, 'admin.subscriptions.save', { user: admin, msg: 'updated subscription tiers and coupons' });
       json(res, 200, { ok: true, config: db.subscriptions });
     },
 
     'GET /api/admin/sales-analytics': async (req, res) => {
-      if (!requireAdmin(req, res)) return;
-  
-      db.coachRequests = db.coachRequests || [];
-      db.feedbacks = db.feedbacks || [
-        {
-          id: 'fb_1',
-          traineeName: 'امیرحسین رضایی',
-          coachName: 'استاد علی امینی',
-          rating: 5,
-          date: '۱۴۰۴/۱۱/۰۲',
-          packageTitle: 'پکیج ماهانه برنامه تمرینی و تغذیه',
-          comment: 'برنامه تمرینی و ماکروشماری فوق‌العاده دقیق بود. توی یک ماه ۴ کیلوگرم کاهش چربی داشتم بدون افت عضلانی.',
-        },
-        {
-          id: 'fb_2',
-          traineeName: 'مریم صادقی',
-          coachName: 'سارا احمدی',
-          rating: 5,
-          date: '۱۴۰۴/۱۰/۲۸',
-          packageTitle: 'کوچینگ VIP تمام‌عیار',
-          comment: 'خانم احمدی هر روز فرم حرکات من رو بررسی می‌کردن و درد گودی کمرم کاملاً برطرف شد. بهترین تجربه مربیگری من بود.',
-        },
-        {
-          id: 'fb_3',
-          traineeName: 'پویا مرادی',
-          coachName: 'رضا کمالی',
-          rating: 4,
-          date: '۱۴۰۴/۱۰/۱۸',
-          packageTitle: 'دوره کات مسابقه‌ای',
-          comment: 'برنامه اسپلیت پرفشار و حرفه‌ای بود. سیستم تغذیه مسابقه‌ای دقیق چیده شده بود و از نتایج کاملاً راضیم.',
-        },
-        {
-          id: 'fb_4',
-          traineeName: 'مهرداد کاظمی',
-          coachName: 'استاد علی امینی',
-          rating: 5,
-          date: '۱۴۰۴/۱۰/۰۵',
-          packageTitle: 'هایپرتروفی پیشرفته',
-          comment: 'افزایش چشمگیر رکوردهای حرکات چندمفصلی. اصلاح هفتگی برنامه باعث شد از استپ عضلانی به سرعت خارج بشم.',
-        },
-        {
-          id: 'fb_5',
-          traineeName: 'فرزاد کریمی',
-          coachName: 'رضا کمالی',
-          rating: 4,
-          date: '۱۴۰۴/۰۹/۲۴',
-          packageTitle: 'دوره حجم و کات',
-          comment: 'جدول زمان‌بندی مکمل‌های مجاز علمی بود و سطح توان من در جلسات تمرینی به شکل محسوسی بالا رفت.',
-        },
-      ];
-  
-      // Top Renewed Trainees
-      const topRenewedTrainees = [
-        {
-          id: 'tr_renew_1',
-          name: 'امیرحسین رضایی',
-          phone: '۰۹۱۲۴۴۵۵۶۶۷',
-          coachName: 'استاد علی امینی',
-          renewalsCount: 5,
-          totalSpent: 6800000,
-          lastPackage: 'پکیج ماهانه برنامه تمرینی و تغذیه',
-          loyaltyTier: 'gold',
-          lastRenewalDate: '۱۴۰۴/۱۱/۰۱',
-        },
-        {
-          id: 'tr_renew_2',
-          name: 'مریم صادقی',
-          phone: '۰۹۳۵۲۲۳۳۴۴۵',
-          coachName: 'سارا احمدی',
-          renewalsCount: 4,
-          totalSpent: 9600000,
-          lastPackage: 'کوچینگ VIP تمام‌عیار بیوپاد',
-          loyaltyTier: 'gold',
-          lastRenewalDate: '۱۴۰۴/۱۰/۲۰',
-        },
-        {
-          id: 'tr_renew_3',
-          name: 'پویا مرادی',
-          phone: '۰۹۱۸۱۱۱۲۲۳۳',
-          coachName: 'رضا کمالی',
-          renewalsCount: 3,
-          totalSpent: 4250000,
-          lastPackage: 'دوره ماهانه کات و هایپرتروفی مسابقه‌ای',
-          loyaltyTier: 'silver',
-          lastRenewalDate: '۱۴۰۴/۱۰/۱۵',
-        },
-        {
-          id: 'tr_renew_4',
-          name: 'مهرداد کاظمی',
-          phone: '۰۹۱۹۳۳۳۴۴۵۵',
-          coachName: 'استاد علی امینی',
-          renewalsCount: 3,
-          totalSpent: 3900000,
-          lastPackage: 'پکیج ماهانه هایپرتروفی پیشرفته',
-          loyaltyTier: 'silver',
-          lastRenewalDate: '۱۴۰۴/۰۹/۲۸',
-        },
-        {
-          id: 'tr_renew_5',
-          name: 'ندا قاسمی',
-          phone: '۰۹۳۰۵۵۵۶۶۷۷',
-          coachName: 'سارا احمدی',
-          renewalsCount: 2,
-          totalSpent: 2400000,
-          lastPackage: 'پکیج ماهانه فانکشنال و تناسب اندام بانوان',
-          loyaltyTier: 'bronze',
-          lastRenewalDate: '۱۴۰۴/۰۹/۱۰',
-        },
-      ];
-  
-      // Non-Renewed Trainees (Churned or Expired without renewal)
-      const nonRenewedTrainees = [
-        {
-          id: 'tr_churn_1',
-          name: 'کاوه راد',
-          phone: '۰۹۱۲۱۱۱۳۳۵۵',
-          coachName: 'استاد علی امینی',
-          lastPackage: 'پکیج ماهانه برنامه تمرینی و تغذیه',
-          expiryDate: '۱۴۰۴/۱۰/۱۵',
-          expiredDaysAgo: 16,
-          lastReminderSentAt: null,
-        },
-        {
-          id: 'tr_churn_2',
-          name: 'زهرا تهرانی',
-          phone: '۰۹۳۵۸۸۸۹۹۲۲',
-          coachName: 'سارا احمدی',
-          lastPackage: 'پکیج ماهانه فانکشنال بانوان',
-          expiryDate: '۱۴۰۴/۱۰/۰۸',
-          expiredDaysAgo: 23,
-          lastReminderSentAt: '۱۴۰۴/۱۰/۲۵',
-        },
-        {
-          id: 'tr_churn_3',
-          name: 'فرزاد کریمی',
-          phone: '۰۹۱۹۷۷۷۴۴۱۱',
-          coachName: 'رضا کمالی',
-          lastPackage: 'دوره ماهانه کات و فیگورینگ',
-          expiryDate: '۱۴۰۴/۱۰/۲۴',
-          expiredDaysAgo: 7,
-          lastReminderSentAt: null,
-        },
-        {
-          id: 'tr_churn_4',
-          name: 'المیرا رستمی',
-          phone: '۰۹۱۲۳۳۳۲۲۱۱',
-          coachName: 'سارا احمدی',
-          lastPackage: 'جلسه اختصاصی حرکات اصلاحی و پیلاتس',
-          expiryDate: '۱۴۰۴/۰۹/۲۸',
-          expiredDaysAgo: 33,
-          lastReminderSentAt: null,
-        },
-        {
-          id: 'tr_churn_5',
-          name: 'علیرضا شایسته',
-          phone: '۰۹۱۷۶۶۶۵۵۴۴',
-          coachName: 'استاد علی امینی',
-          lastPackage: 'پکیج ماهانه هایپرتروفی پیشرفته',
-          expiryDate: '۱۴۰۴/۱۰/۲۶',
-          expiredDaysAgo: 5,
-          lastReminderSentAt: null,
-        },
-      ];
-  
-      // Aggregate Sales Summary
-      const salesSummary = {
-        totalRevenue: 28450000,
-        totalOrders: 24,
-        averageOrderValue: 1185000,
-        monthlyGrowthRate: '+18.5%',
-        packageBreakdown: [
-          { title: 'پکیج ماهانه برنامه تمرینی و تغذیه', count: 14, revenue: 16800000, pct: 59 },
-          { title: 'کوچینگ VIP تمام‌عیار بیوپاد', count: 5, revenue: 12000000, pct: 42 },
-          { title: 'جلسات تمرینی خصوصی (آنلاین/حضوری)', count: 5, revenue: 1750000, pct: 6 },
-        ],
-        topCoaches: [
-          { name: 'استاد علی امینی', salesCount: 11, revenue: 14200000, activeTrainees: 18 },
-          { name: 'سارا احمدی', salesCount: 8, revenue: 9800000, activeTrainees: 14 },
-          { name: 'رضا کمالی', salesCount: 5, revenue: 4450000, activeTrainees: 12 },
-        ],
-      };
-  
-      json(res, 200, {
-        salesSummary,
-        topRenewedTrainees,
-        nonRenewedTrainees,
-        feedbacks: db.feedbacks,
-      });
+      if (!requireAdmin(req, res, 'analytics', 'view')) return;
+      json(res, 200, buildSalesAnalyticsPayload(db));
     },
 
     'GET /api/admin/subscription-receipts': async (req, res) => {
-      if (!requireAdmin(req, res)) return;
-      db.subscriptionReceipts = db.subscriptionReceipts || [];
-      json(res, 200, { ok: true, receipts: db.subscriptionReceipts });
+      if (!requireAdmin(req, res, 'subscriptions', 'view')) return;
+      const params = new URL(req.url, 'http://localhost').searchParams;
+      const page = receiptPage(db.subscriptionReceipts || [], params);
+      if (!page) return json(res, 400, { error: 'invalid_receipt_query' });
+      json(res, 200, page);
     },
 
     'POST /api/admin/subscription-receipts/review': async (req, res) => {
-      const admin = requireAdmin(req, res);
+      const admin = requireAdmin(req, res, 'subscriptions', 'edit');
       if (!admin) return;
       const body = await readBody(req);
-      const { receiptId, action, rejectReason } = body;
-      db.subscriptionReceipts = db.subscriptionReceipts || [];
-      const receipt = db.subscriptionReceipts.find(r => r.id === receiptId);
-      if (!receipt) return json(res, 404, { ok: false, error: 'رسید یافت نشد' });
+      const { receiptId, action, rejectReason, rejectReasonCode, confirmAmountMismatch } = body || {};
+      if (typeof receiptId !== 'string' || !receiptId || receiptId.length > 100 ||
+          !['approve', 'reject'].includes(action) ||
+          (rejectReason != null && (typeof rejectReason !== 'string' || rejectReason.length > 300)) ||
+          (rejectReasonCode != null && (typeof rejectReasonCode !== 'string' || rejectReasonCode.length > 64)) ||
+          (confirmAmountMismatch != null && typeof confirmAmountMismatch !== 'boolean')) {
+        return json(res, 400, { error: 'invalid_receipt_decision' });
+      }
 
-      if (action === 'approve') {
-        const cycle = receipt.cycle || 'monthly';
-        const days = cycle === 'halfYear' ? 180 : 30;
-        const normalizedTier = receipt.tier || 'plus';
+      if (!billingService) {
+        return json(res, 500, { ok: false, error: 'سرویس بررسی رسید در دسترس نیست' });
+      }
 
-        try {
-          const uState = readState(receipt.userId) || { unit: 'kg' };
-          uState.subscription = {
-            ...(uState.subscription || {}),
-            tier: normalizedTier,
-            cycle,
-            daysLeft: (uState.subscription?.daysLeft || 0) + days,
-            periodDays: days,
-            status: 'active',
-            autoRenew: false,
-            updatedByAdmin: admin.name,
-            updatedAt: new Date().toISOString(),
-          };
+      const result = billingService.reviewReceipt({
+        receiptId,
+        action,
+        rejectReason,
+        rejectReasonCode,
+        confirmAmountMismatch: body.confirmAmountMismatch === true,
+        admin,
+      });
 
-          const invoice = {
-            id: 'inv_' + Date.now().toString().slice(-4),
-            title: `اشتراک ${normalizedTier === 'premium' ? 'پریمیوم' : 'پلاس'} (${cycle === 'halfYear' ? '۶ ماهه' : 'ماهانه'}) - تایید فیش`,
-            date: new Date().toISOString().slice(0, 10),
-            amount: receipt.amount,
-            status: 'paid',
-            refId: receipt.refNumber,
-          };
-          uState.subscription.invoices = [
-            invoice,
-            ...(uState.subscription.invoices || []).filter(i => i.id !== receipt.id && i.refId !== receipt.refNumber)
-          ];
-          delete uState.subscription.pendingReceipt;
+      if (!result.ok) {
+        return json(res, result.status || 400, {
+          ok: false,
+          error: result.error,
+          ...(result.currentStatus ? { currentStatus: result.currentStatus } : {}),
+        });
+      }
 
-          uState._rev = (uState._rev || 0) + 1;
-          atomicWrite(stateFile(receipt.userId), JSON.stringify(uState));
-        } catch (err) {
-          // If user state file not found or mock, continue
+      if (!result.idempotent) {
+        if (result.decisionStatus === 'approved') {
+          audit(req, 'admin.subscription_receipt.approved', {
+            user: admin,
+            targetId: result.receipt.userId,
+            msg: `receipt=${result.receipt.id}, tier=${result.tier}, days=${result.durationDays}, inv=${result.invoiceId}`,
+          });
+        } else {
+          audit(req, 'admin.subscription_receipt.rejected', {
+            user: admin,
+            targetId: result.receipt.userId,
+            msg: `receipt=${result.receipt.id}, reasonCode=${result.reasonCode}`,
+          });
         }
-
-        receipt.status = 'approved';
-        receipt.reviewedAt = new Date().toISOString();
-        receipt.reviewedBy = admin.name;
-        saveDb();
-
-        audit(req, 'admin.subscription_receipt.approved', {
-          user: admin,
-          targetId: receipt.userId,
-          msg: `receipt=${receipt.id}, tier=${normalizedTier}, days=${days}`
-        });
-
-        return json(res, 200, { ok: true, status: 'approved', receipt });
       }
 
-      if (action === 'reject') {
-        receipt.status = 'rejected';
-        receipt.rejectReason = String(rejectReason || 'عدم تطابق فیش با مبلغ یا عدم احراز واریز').trim();
-        receipt.reviewedAt = new Date().toISOString();
-        receipt.reviewedBy = admin.name;
-        saveDb();
-
-        try {
-          const uState = readState(receipt.userId);
-          if (uState?.subscription) {
-            if (uState.subscription.invoices) {
-              const inv = uState.subscription.invoices.find(i => i.id === receipt.id || i.refId === receipt.refNumber);
-              if (inv) inv.status = 'rejected';
-            }
-            if (uState.subscription.pendingReceipt?.id === receipt.id) {
-              uState.subscription.pendingReceipt.status = 'rejected';
-            }
-            uState._rev = (uState._rev || 0) + 1;
-            atomicWrite(stateFile(receipt.userId), JSON.stringify(uState));
-          }
-        } catch {}
-
-        audit(req, 'admin.subscription_receipt.rejected', {
-          user: admin,
-          targetId: receipt.userId,
-          msg: `receipt=${receipt.id}, reason=${receipt.rejectReason}`
-        });
-
-        return json(res, 200, { ok: true, status: 'rejected', receipt });
-      }
-
-      return json(res, 400, { ok: false, error: 'عملیات نامعتبر است' });
+      return json(res, 200, {
+        ok: true,
+        status: result.decisionStatus,
+        idempotent: Boolean(result.idempotent),
+        receipt: result.receipt,
+      });
     },
 
   };

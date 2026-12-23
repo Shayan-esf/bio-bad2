@@ -427,7 +427,7 @@ export default function CoachProfileInfoTab({
                 <a
                   href={`https://instagram.com/${cleanIg}`}
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   className="text-[9.5px] text-pink-500 hover:underline flex items-center gap-0.5"
                 >
                   <Icon name="arrowUpRight" size={9} />
@@ -456,7 +456,7 @@ export default function CoachProfileInfoTab({
                 <a
                   href={`https://t.me/${cleanTg}`}
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   className="text-[9.5px] text-sky-500 hover:underline flex items-center gap-0.5"
                 >
                   <Icon name="arrowUpRight" size={9} />
@@ -485,7 +485,7 @@ export default function CoachProfileInfoTab({
                 <a
                   href={`https://wa.me/${waTargetPhone}`}
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   className="text-[9.5px] text-emerald-500 hover:underline flex items-center gap-0.5"
                 >
                   <Icon name="arrowUpRight" size={9} />
@@ -514,7 +514,7 @@ export default function CoachProfileInfoTab({
                 <a
                   href={`https://ble.ir/${cleanBl}`}
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   className="text-[9.5px] text-teal-500 hover:underline flex items-center gap-0.5"
                 >
                   <Icon name="arrowUpRight" size={9} />

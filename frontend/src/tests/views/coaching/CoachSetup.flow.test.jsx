@@ -47,7 +47,7 @@ vi.mock('../../../store/ui/useUI.js', () => {
 })
 vi.mock('react-router-dom', () => ({ useNavigate: () => mocks.nav }))
 // A getter, so one test can be the web build and the rest the phone.
-vi.mock('../../../app/lib/mobile.js', () => ({ get MOBILE() { return mocks.mobile } }))
+vi.mock('../../../app/lib/mobile.js', () => ({ get MOBILE() { return mocks.mobile }, SERVER_URL: '' }))
 vi.mock('../../../domains/coaching/lib/coach/coach-secrets.js', () => ({
   getApiKey: vi.fn(() => Promise.resolve(null)),
   setApiKey: vi.fn(() => Promise.resolve()),
@@ -155,7 +155,7 @@ describe('CoachSetup — "use my self-hosted openGym"', () => {
 
   it('Back returns to Settings', async () => {
     await mount()
-    await click(host.querySelector('.hdr .iconbtn'))
+    await click(host.querySelector('.hdr .iconbtn') || host.querySelector('button[aria-label="Back"]'))
     expect(mocks.nav).toHaveBeenCalledWith('/settings')
   })
 })

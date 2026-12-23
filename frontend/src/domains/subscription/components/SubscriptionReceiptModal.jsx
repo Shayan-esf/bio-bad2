@@ -173,16 +173,15 @@ export default function SubscriptionReceiptModal({
     setReceiptImage(dataUrl)
   }
 
-  // Instant 100% gift card activation without a receipt
+  // Instant 100% gift card activation without a receipt.
+  // The server must accept the coupon before the client reflects the active subscription.
   const handleInstantActivate100 = async () => {
     setIsSubmitting(true)
     try {
-      try {
-        await api('/api/coupons/redeem', {
-          method: 'POST',
-          body: JSON.stringify({ code: appliedCoupon.code, amount: 0 }),
-        })
-      } catch {}
+      await api('/api/coupons/redeem', {
+        method: 'POST',
+        body: JSON.stringify({ code: appliedCoupon.code, amount: 0 }),
+      })
 
       const durationDays = selectedCycle === 'halfYear' ? 180 : 30
       update(draft => {

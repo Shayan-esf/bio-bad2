@@ -5,18 +5,16 @@
  * sessions" is one file read, not eleven. user-data-reader.js decides the order and the shape.
  */
 
-import fs from 'node:fs';
-import path from 'node:path';
 import { dataDir } from '../../../kernel/config.js';
-import { log } from '../../../kernel/log.js';
+import { createStateStore } from '../../../store/state.js';
 import { selectDays } from './analysis-data.js';
 
 const DATA = dataDir();
+const stateStore = createStateStore({ dataDir: DATA });
 
 export function stateFileFor(uid) {
   if (!uid) return null;
-  const safeUid = String(uid).replace(/[^a-zA-Z0-9_-]/g, '');
-  return path.join(DATA, `state-${safeUid}.json`);
+  return stateStore.file(uid);
 }
 
 /**
@@ -24,15 +22,8 @@ export function stateFileFor(uid) {
  */
 export function loadUserState(uid, fallbackState = null) {
   if (!uid) return fallbackState;
-  try {
-    const file = stateFileFor(uid);
-    if (file && fs.existsSync(file)) {
-      return JSON.parse(fs.readFileSync(file, 'utf8'));
-    }
-  } catch (err) {
-    log.warn(`[rag-reader] Failed to read state file for ${uid}:`, err.message);
-  }
-  return fallbackState;
+  const loaded = stateStore.read(uid);
+  return loaded == null ? fallbackState : loaded;
 }
 
 /**

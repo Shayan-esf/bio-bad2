@@ -4,6 +4,7 @@ import { useUI } from '@store/ui/useUI.js'
 import Icon from '@shared/ui/Icon.jsx'
 import { MedallionDisc } from './MedallionDisc.jsx'
 import BadgeDetailSheet from './BadgeDetailSheet.jsx'
+import { useServerBadges, mergeServerBadges } from '../lib/badges-api.js'
 
 /**
  * AchievementBadgesCard
@@ -26,10 +27,14 @@ export default function AchievementBadgesCard({
   titleClassName = '',
 }) {
   const openSheet = useUI(s => s.openSheet)
+  const serverBadges = useServerBadges()
   const [scopeIndex, setScopeIndex] = useState(0)
 
   const activeScope = scopes[scopeIndex] || scopes[0] || { label: '', badges: [] }
-  const badges = activeScope.badges || []
+  const badges = useMemo(
+    () => mergeServerBadges(activeScope.badges || [], serverBadges),
+    [activeScope.badges, serverBadges],
+  )
   const earnedCount = badges.filter(b => b.earned).length
   const totalCount = badges.length
 

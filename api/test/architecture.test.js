@@ -34,20 +34,12 @@ const FS_ALLOWLIST = new Map([
   ['modules/calories/csv-parse.js', { readOnly: true, why: 'the packaged CSVs shipped in the image beside the code that parses them — rule 1' }],
   ['modules/coach/adapters/claude.js', { readOnly: true, why: 'reads its own package.json for the CLI version — rule 1' }],
   ['modules/coach/adapters/spawn.js', { readOnly: true, why: 'reads /etc/passwd for the uid the runtime drops to — the system, not instance state' }],
-  ['modules/diet/templates-store.js', { readOnly: true, why: 'existsSync in the seed-on-first-read branch; the bytes go through store/document.js' }],
-  ['modules/supplements/stacks-store.js', { readOnly: true, why: 'existsSync in the seed-on-first-read branch; the bytes go through store/document.js' }],
-  ['modules/coach/handle.js', { readOnly: true, why: 'reads DATA/secret, the boot key — the same read kernel/boot-secrets.js wraps, and one a later pass can fold' }],
-  ['modules/assistant/rag/reader-state.js', { readOnly: true, why: 'reads a state file handed to it by path — store/state.js is where that read would move' }],
-  ['modules/health/store.js', { readOnly: false, why: 'the privacy erase answers (un)purged from existsSync + unlinkSync — the documented exception' }],
   ['modules/vision/store.js', { readOnly: false, why: 'the same erase, clearing one profile\'s vision history' }],
   ['modules/coach/config.js', { readOnly: false, why: 'the per-profile credential erase answers true/false, and the DATA/secret read sits beside it' }],
-  ['modules/coach/jobs.js', { readOnly: true, why: 'the queue reads state files and sweeps its own records at boot; the sandbox writes moved to sandbox.js' }],
   ['modules/coach/sandbox.js', { readOnly: false, why: 'the Coach sandbox — mkdtemp/chmod/chown/rm in the OS temp dir, one directory per spawned job' }],
-  ['modules/calories/routes.js', { readOnly: false, why: 'reads the packaged food files and appends to the crowdsourced barcode one beside them; the append goes through durable.js, so only the folder creation is still its own' }],
   ['modules/medication/ddinter.js', { readOnly: true, why: 'streams the packaged read-only DDInter CSV interaction dataset — rule 1' }],
   ['modules/push/fcm.js', { readOnly: true, why: 'reads the operator-configured FCM service-account JSON file once at startup — rule 1' }],
   ['modules/recipes/index.js', { readOnly: true, why: 'reads the packaged read-only recipe catalog and steps CSV/JSON — rule 1' }],
-  ['modules/strava/routes.js', { readOnly: false, why: 'per-user AES-256-GCM encrypted OAuth token store (mode 0o600 via atomicWrite) — candidate to move behind store/document.js' }],
   ['modules/workouts/mets-engine.js', { readOnly: true, why: 'reads the packaged read-only MET compendium file — rule 1' }],
 ])
 
@@ -99,17 +91,13 @@ test('route modules never import server.js — the entry point wires modules, no
 const SHARED_ASSETS = new Map([
   ['modules/exercises/library.js', 'the exercise catalogue — generated from the frontend dataset, read-only, and the Coach, the assistant and the exercises routes all speak the same exercise ids'],
   ['modules/video-courses/lib.js', 'the course record shape and its redaction — the member catalog, the coach studio and the admin console must agree on it, or one of them leaks a paid video URL'],
-  ['modules/coach/account-profile.js', 'shared coach account profile projection used by account and admin/subscriptions — candidate for routeDeps injection'],
   ['modules/push/policy.js', 'shared push notification policy constants used by content and admin/content'],
   ['modules/sales/ledger.js', 'shared sales ledger reader used by admin sales-sources'],
-  ['modules/strava/routes.js', 'removeStravaConnection helper called during admin user purge — candidate for routeDeps injection'],
-  ['modules/medication/intake-store.js', 'medication intake purge helper called during admin user purge — candidate for routeDeps injection'],
   ['modules/recipes/index.js', 'recipe search/lookup used by assistant local nutrition intents'],
   ['modules/recipes/engine.js', 'recipe calculation engine shared with calories csv-parse'],
   ['modules/workouts/mets-engine.js', 'MET lookup engine used by assistant RAG user-data-reader'],
   ['modules/calories/csv-parse.js', 'shared food CSV parser used by recipes module'],
   ['modules/calories/food-index.js', 'shared food index used by recipes and workouts mets-engine'],
-  ['modules/membership/store.js', 'membership store reader used by push engine — candidate for routeDeps injection'],
 ])
 
 test('a feature never imports a sibling feature — the entry point is the only place they meet', { skip: WHEN_MODULES_EXIST }, () => {
@@ -214,7 +202,7 @@ test('a module writes through kernel/log.js, not the console — and the ratchet
    feature folder, and the file stops being readable as the list of what the instance is made of.
    The number is the budget ARCHITECTURE.md states, measured on 2026-11-02, and — like the size
    ratchet — a file that comes down may be lowered here but never raised. */
-const SERVER_BUDGET = 250
+const SERVER_BUDGET = 220
 
 test('server.js stays a bootstrap — the budget is its own line count, and it only comes down', () => {
   const src = fs.readFileSync(path.join(API, 'server.js'), 'utf8')

@@ -1,5 +1,5 @@
 import { useStore } from '@store/core/useStore.js'
-import { hasPlusOrProSubscription } from '@domains/subscription/index.js'
+import { hasPlusOrProSubscription } from '@domains/subscription/lib/subscription.js'
 
 /**
  * Returns true if the current user can view articles and educational blogs

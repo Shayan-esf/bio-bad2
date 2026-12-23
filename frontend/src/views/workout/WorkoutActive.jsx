@@ -38,7 +38,12 @@ export function ActiveWorkout() {
   const nav = useNavigate()
   const S = useStore(s => s.S)
   const update = useStore(s => s.update)
-  const { startRest: liveRest, addRest, stopRest, stopWork, work, timer } = useUI()
+  const liveRest = useUI(s => s.startRest)
+  const addRest = useUI(s => s.addRest)
+  const stopRest = useUI(s => s.stopRest)
+  const stopWork = useUI(s => s.stopWork)
+  const work = useUI(s => s.work)
+  const timer = useUI(s => s.timer)
   const A = S.active
   const editing = !!A.editingWorkoutId
   const completedAt = completedWorkoutAt(A)

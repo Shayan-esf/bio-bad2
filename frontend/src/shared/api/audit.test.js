@@ -1,13 +1,24 @@
 import { describe, it, expect } from 'vitest'
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { auditCat, auditLabel, auditReason, auditLine, auditAct, fmtWhen } from './audit.js'
 
-// Every event name and reason code the server can emit, read off api/server.js itself rather
-// than kept as a second list here: the hand-kept copy silently missed the three pairing events
-// for several releases, and the dashboard printed 'auth.pair.create' at the operator (QA C18).
-// If a new one is added there without a label here, the first test fails rather than the
-// dashboard quietly printing a dotted identifier at a person.
-const SERVER = readFileSync(new URL('../../../../api/server.js', import.meta.url), 'utf8')
+// Every event name and reason code the server can emit, read off api/server.js, api/kernel/,
+// and api/modules/ itself so refactored routes stay covered.
+function readTree(dir) {
+  let out = ''
+  for (const ent of readdirSync(dir, { withFileTypes: true })) {
+    const p = join(dir, ent.name)
+    if (ent.isDirectory()) out += readTree(p)
+    else if (/\.m?js$/.test(ent.name)) out += '\n' + readFileSync(p, 'utf8')
+  }
+  return out
+}
+const API_DIR = fileURLToPath(new URL('../../../../api/', import.meta.url))
+const SERVER = readFileSync(join(API_DIR, 'server.js'), 'utf8')
+  + readTree(join(API_DIR, 'kernel'))
+  + readTree(join(API_DIR, 'modules'))
 // Every quoted auth./admin./media. name, not only `audit(req, '…'`: a name with a hyphen
 // ('admin.first-user') or one picked by a ternary slipped past that pattern and reached the
 // dashboard raw.
@@ -19,7 +30,7 @@ describe('auditLabel', () => {
     expect(EVENTS).toContain('admin.first-user')
     for (const ev of EVENTS) {
       expect(auditLabel(ev), ev).not.toBe(ev)
-      expect(auditLabel(ev)).toMatch(/^[A-Z]/)
+      expect(auditLabel(ev)).toMatch(/^[A-Z\u0600-\u06FF]/)
     }
   })
 

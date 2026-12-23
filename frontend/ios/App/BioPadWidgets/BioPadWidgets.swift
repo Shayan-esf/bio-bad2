@@ -88,7 +88,7 @@ struct BioPadImageWidgetView: View {
                 }
             }
         }
-        .containerBackground(for: .widget) {
+        .widgetContainerBackground {
             if ["today", "water", "fasting", "kcal", "meals"].contains(entry.key), img != nil {
                 Color.clear
             } else if entry.glass {
@@ -97,6 +97,17 @@ struct BioPadImageWidgetView: View {
             } else {
                 scheme == .dark ? Color(red: 0.08, green: 0.09, blue: 0.13) : Color(red: 0.96, green: 0.97, blue: 0.98)
             }
+        }
+    }
+}
+
+private extension View {
+    @ViewBuilder
+    func widgetContainerBackground<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+        if #available(iOS 17.0, *) {
+            containerBackground(for: .widget, content: content)
+        } else {
+            background(content())
         }
     }
 }

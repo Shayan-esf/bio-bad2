@@ -8,7 +8,7 @@ import { applyBackupImport, collectBackupDataFiles, collectBackupMedia, exportBa
 
 export function adminOperationsRoutes({
   DATA, INVITE_ONLY, MEDIA, audit, auditKeep,
-  auditLines, auditLog, atomicWrite, db, dbStore, fs, invalidateStateCache,
+  auditLines, auditLog, atomicWrite, db, dbStore, fs, invalidateHealthCache, invalidateStateCache,
   json, path, readBody, readState, requireAdmin,
   saveDb, stateFile, assistantCircuitBreaker
 }) {
@@ -49,7 +49,7 @@ export function adminOperationsRoutes({
     'GET /api/admin/backup/export': async (req, res) => {
       const admin = requireAdmin(req, res, 'backup', 'view'); if (!admin) return;
       const dataStr = JSON.stringify(exportBackup(db, readState, admin,
-        collectBackupMedia(fs, path, DATA), collectBackupDataFiles(fs, path, DATA)));
+        collectBackupMedia(fs, path, DATA), collectBackupDataFiles(fs, path, DATA, new Set(db.users.map(user => user.id)))));
       res.writeHead(200, {
         'Content-Type': 'application/json',
         'Content-Disposition': `attachment; filename="biopod-backup-${Date.now()}.json"`,
@@ -71,6 +71,7 @@ export function adminOperationsRoutes({
       if (!plan) return json(res, 400, { error: 'Invalid or unsupported BioPad backup.' });
       if (mode === 'restore') {
         applyBackupImport(plan, { db, fs, path, DATA, dbStore, atomicWrite, stateFile, invalidateStateCache });
+        invalidateHealthCache?.();
         audit(req, 'admin.backup.import', { user: admin, msg: `users=${plan.summary.users}, states=${plan.summary.states}` });
       }
       json(res, 200, { ok: true, ...plan.summary });

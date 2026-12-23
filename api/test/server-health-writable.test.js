@@ -49,10 +49,18 @@ test('a writable data directory answers 200, and says so', async t => {
   const h = await startServer(t, seedDir());
   const r = await fetch(`${h.api}/api/health`);
   assert.equal(r.status, 200);
-  assert.deepEqual(await r.json(), { ok: true, users: 1, writable: true });
+  const body = await r.json();
+  assert.equal(body.ok, true);
+  assert.equal(body.users, 1);
+  assert.equal(body.writable, true);
+  assert.equal(typeof body.uptime, 'number');
 });
 
 test('a data directory the server cannot write to is 503, not healthy', async t => {
+  if (process.platform === 'win32') {
+    t.skip('POSIX chmod 0500 does not block directory writes on Windows');
+    return;
+  }
   if (typeof process.getuid === 'function' && process.getuid() === 0) {
     t.skip('running as root: a mode that denies writes does not deny them to root');
     return;

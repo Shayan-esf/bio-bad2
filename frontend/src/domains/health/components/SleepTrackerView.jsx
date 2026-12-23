@@ -32,6 +32,7 @@ import SleepShareDialog from './SleepShareDialog.jsx'
 import SleepInfoDialog from './SleepInfoDialog.jsx'
 import SleepBlogCard from './SleepBlogCard.jsx'
 import RecoveryPeerNormsCard from '../features/sleep-details/RecoveryPeerNormsCard.jsx'
+import { useServerSleepAnalytics } from '../platform/health-analytics-api.js'
 import FeatureUnlockGate from '@shared/ui/FeatureUnlockGate.jsx'
 import { withProfileUpdated } from '@shared/lib/profile/profile-model.js'
 
@@ -54,10 +55,23 @@ export default function SleepTrackerView() {
     [sleepEntry, needInfo.needMinutes]
   )
 
-  const consistency = useMemo(
+  const targetHours = Math.max(4, Math.min(12, Math.round((needInfo.needMinutes || 480) / 60)))
+  const serverSleepAnalytics = useServerSleepAnalytics({ days: 7, targetHours })
+
+  const localConsistency = useMemo(
     () => calculateSleepConsistency(S, currentIso, 7),
     [S, currentIso]
   )
+  const consistency = useMemo(() => {
+    if (!serverSleepAnalytics?.hasData) return localConsistency
+    if (typeof localConsistency === 'object' && localConsistency !== null) {
+      return { ...localConsistency, score: serverSleepAnalytics.consistencyScore }
+    }
+    return serverSleepAnalytics.consistencyScore
+  }, [localConsistency, serverSleepAnalytics])
+  const debtMinutes = serverSleepAnalytics?.hasData
+    ? serverSleepAnalytics.sleepDebtMinutes
+    : (needInfo.debtMinutes || 0)
 
   const sleepBadgeScopes = useMemo(
     () => evaluateSleepBadges(S, currentIso),
@@ -388,7 +402,7 @@ export default function SleepTrackerView() {
         qualityLabel={evalScore.labelFa || 'مطلوب'}
         bedTime={sleepEntry.bedTime || '۲۳:۳۰'}
         wakeTime={sleepEntry.wakeTime || '۰۷:۰۰'}
-        debtMinutes={needInfo.debtMinutes || 0}
+        debtMinutes={debtMinutes}
         consistency={consistency}
         onCopySuccess={msg => toast?.(msg)}
       />

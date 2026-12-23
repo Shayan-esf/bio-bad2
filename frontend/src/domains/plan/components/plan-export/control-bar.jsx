@@ -1,22 +1,49 @@
 import Icon from '@shared/ui/Icon.jsx'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 
-export function renderControlBar({ handlePrint, onClose, setShowConfigPanel, showConfigPanel }) {
-  const iconButton = 'grid size-11 shrink-0 place-items-center rounded-lg text-[var(--label-2)] hover:bg-[var(--surface-2)] hover:text-[var(--label)]'
+const DENSITY_LABELS = {
+  compact: 'فشرده',
+  standard: 'استاندارد',
+  spacious: 'درشت',
+}
 
+export function renderControlBar({
+  density,
+  effectiveRoutinesCount,
+  handlePrint,
+  onClose,
+}) {
   return (
-    <header className="shrink-0 border-b border-[var(--sep)] bg-[var(--surface)] px-2.5 py-1 print:hidden">
-      <div className="mx-auto flex max-w-[60rem] items-center gap-1">
-        <button type="button" className={iconButton} onClick={onClose} aria-label="بستن">
+    <header className="plan-export-toolbar print:hidden">
+      <div className="plan-export-toolbar-inner">
+        <button
+          type="button"
+          className="plan-export-icon-btn"
+          onClick={onClose}
+          aria-label="بستن"
+          title="بستن (Esc)"
+        >
           <Icon name="x" size={18} />
         </button>
-        <h3 id="plan-export-title" className="m-0 min-w-0 flex-1 truncate text-sm font-bold">خروجی برنامه</h3>
-        <button type="button" className="plan-export-settings-button inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-bold" aria-label="شخصی‌سازی سند" aria-expanded={showConfigPanel} aria-controls={showConfigPanel ? 'plan-export-settings' : undefined} onClick={() => setShowConfigPanel(prev => !prev)}>
-          <Icon name="adjustments" size={17} />
-          <span>تنظیمات</span>
-        </button>
-        <button type="button" className="plan-export-pdf-button inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg px-3 text-xs font-bold" aria-label="چاپ / دانلود PDF" onClick={handlePrint}>
+
+        <div className="min-w-0 flex-1">
+          <h3 id="plan-export-title" className="m-0 truncate text-sm font-black leading-tight text-[var(--label)]">
+            خروجی برنامه
+          </h3>
+          <p className="m-0 truncate text-[11px] font-medium text-[var(--label-2)]">
+            {effectiveRoutinesCount > 0 ? `${toPersianDigits(effectiveRoutinesCount)} جلسه تمرینی · ` : ''}
+            صفحه‌بندی {DENSITY_LABELS[density] || 'استاندارد'} · A4
+          </p>
+        </div>
+
+        <button
+          type="button"
+          className="plan-export-pdf-button"
+          aria-label="چاپ / دانلود PDF"
+          onClick={handlePrint}
+        >
           <Icon name="printer" size={16} />
-          <span dir="ltr">PDF</span>
+          <span>چاپ / PDF</span>
         </button>
       </div>
     </header>

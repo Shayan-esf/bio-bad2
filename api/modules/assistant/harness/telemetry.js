@@ -3,6 +3,15 @@
  * cache hit rate, and provider error stats across a rolling circular buffer.
  */
 
+function estimateTokens(value) {
+  if (typeof value === 'number') return Math.round(value / 2.5);
+  const text = String(value || '');
+  if (!text) return 0;
+  const nonAscii = (text.match(/[^\x00-\x7F]/g) || []).length;
+  const ascii = text.length - nonAscii;
+  return Math.ceil(nonAscii / 1.8 + ascii / 4);
+}
+
 export class AssistantTelemetry {
   constructor(options = {}) {
     this.bufferSize = options.bufferSize || 100;
@@ -26,8 +35,10 @@ export class AssistantTelemetry {
       modelId: event.modelId || null,
       totalLatencyMs: Math.round(event.totalLatencyMs || 0),
       ttftMs: event.ttftMs ? Math.round(event.ttftMs) : null,
-      tokensInEst: Math.round((event.promptLength || 0) / 4),
-      tokensOutEst: Math.round((event.replyLength || 0) / 4),
+      tokensInEst: event.promptText !== undefined ? estimateTokens(event.promptText) : estimateTokens(event.promptLength || 0),
+      tokensOutEst: event.replyText !== undefined ? estimateTokens(event.replyText) : estimateTokens(event.replyLength || 0),
+      toolCalls: Number(event.toolCalls) || 0,
+      stageTimings: event.stageTimings && typeof event.stageTimings === 'object' ? event.stageTimings : null,
       cacheHit: !!event.cacheHit,
       shieldBlocked: !!event.shieldBlocked,
       reflexionTriggered: !!event.reflexionTriggered,

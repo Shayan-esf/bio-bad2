@@ -1,14 +1,22 @@
 /* Persistent storage for vision telemetry, set logs, and motion tracking sessions. */
 
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import { createDocumentStore } from '../../store/document.js';
 import { dataDir } from '../../kernel/config.js';
 import { log } from '../../kernel/log.js';
 
 const DATA = dataDir();
+const MAX_ACTIVE_SESSIONS = 500;
+const MAX_REPS_PER_SESSION = 200;
 
-// Active in-memory tracking sessions keyed by sessionToken
+// Bounded in-memory tracking sessions keyed by cryptographic sessionToken
 const activeVisionSessions = new Map();
+
+export function getVisionSession(sessionToken) {
+  if (!sessionToken || typeof sessionToken !== 'string') return null;
+  return activeVisionSessions.get(sessionToken) || null;
+}
 
 // Clean up stale sessions older than 2 hours
 function cleanupStaleSessions() {
@@ -37,10 +45,15 @@ const telemetryFileFor = telemetry.fileFor;
  */
 export function startVisionSession(uid, data = {}) {
   cleanupStaleSessions();
-  const sessionToken = 'vses_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+  while (activeVisionSessions.size >= MAX_ACTIVE_SESSIONS) {
+    const oldest = activeVisionSessions.keys().next().value;
+    if (!oldest) break;
+    activeVisionSessions.delete(oldest);
+  }
+  const sessionToken = 'vses_' + crypto.randomBytes(16).toString('hex');
   const session = {
     sessionToken,
-    userId: uid || 'guest',
+    userId: String(uid || ''),
     workoutSessionId: data.workoutSessionId || data.workoutId || null,
     setIndex: Number.isInteger(data.setIndex) ? data.setIndex : 0,
     plannedExercise: data.plannedExercise || null,
@@ -73,7 +86,7 @@ export function recordVisionRep(sessionToken, repData = {}) {
     timestamp: repData.timestamp || new Date().toISOString(),
   };
 
-  if (session) {
+  if (session && session.reps.length < MAX_REPS_PER_SESSION) {
     session.reps.push(repEntry);
   }
   return repEntry;
@@ -138,7 +151,7 @@ export function saveVisionSessionLog(uid, sessionEntry) {
   const history = loadUserVisionHistory(uid);
 
   const entry = {
-    id: sessionEntry.id || ('vlog_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6)),
+    id: sessionEntry.id || ('vlog_' + crypto.randomBytes(8).toString('hex')),
     timestamp: sessionEntry.timestamp || new Date().toISOString(),
     workoutId: sessionEntry.workoutId || null,
     exerciseId: sessionEntry.exerciseId,

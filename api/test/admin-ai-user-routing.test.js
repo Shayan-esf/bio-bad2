@@ -150,17 +150,17 @@ test('admin AI user routing: Gonka provider, tier mapping and special user quota
       readState: () => ({ subscription: { tier: 'basic', status: 'free' } })
     });
 
-    const req1 = { url: '/api/assistant/chat', method: 'POST', _body: { message: 'پیام ۱' } };
+    const req1 = { url: '/api/assistant/chat', method: 'POST', _body: { message: 'برنامه تمرین سینه بده' } };
     const res1 = {};
     await routesRegular['POST /api/assistant/chat'](req1, res1);
     assert.equal(res1.status, 200);
 
-    const req2 = { url: '/api/assistant/chat', method: 'POST', _body: { message: 'پیام ۲' } };
+    const req2 = { url: '/api/assistant/chat', method: 'POST', _body: { message: 'برنامه تمرین پا بده' } };
     const res2 = {};
     await routesRegular['POST /api/assistant/chat'](req2, res2);
     assert.equal(res2.status, 200);
 
-    const req3 = { url: '/api/assistant/chat', method: 'POST', _body: { message: 'پیام ۳' } };
+    const req3 = { url: '/api/assistant/chat', method: 'POST', _body: { message: 'برنامه تمرین پشت بده' } };
     const res3 = {};
     await routesRegular['POST /api/assistant/chat'](req3, res3);
     assert.equal(res3.status, 429); // Exceeded basic limit 2

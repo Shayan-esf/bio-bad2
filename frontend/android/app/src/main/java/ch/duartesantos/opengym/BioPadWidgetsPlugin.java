@@ -57,6 +57,30 @@ public class BioPadWidgetsPlugin extends Plugin {
     }
 
     @PluginMethod
+    public void getActiveWidgets(PluginCall call) {
+        Context ctx = getContext();
+        JSArray active = new JSArray();
+        if (ctx != null) {
+            AppWidgetManager mgr = AppWidgetManager.getInstance(ctx);
+            if (mgr != null) {
+                String[] ids = new String[] {
+                    "fasting", "meals", "today", "week", "stats",
+                    "heatmap", "body", "muscles", "water", "protein", "kcal"
+                };
+                for (String id : ids) {
+                    int[] placed = mgr.getAppWidgetIds(new ComponentName(ctx, providerClassFor(id)));
+                    if (placed != null && placed.length > 0) {
+                        active.put(id);
+                    }
+                }
+            }
+        }
+        JSObject res = new JSObject();
+        res.put("widgets", active);
+        call.resolve(res);
+    }
+
+    @PluginMethod
     public void canPin(PluginCall call) {
         Context ctx = getContext();
         boolean supported = false;

@@ -4,6 +4,7 @@ import { accountRoutes } from '../modules/account/routes.js';
 import { adminSubscriptionsRoutes } from '../modules/admin/subscriptions.js';
 import { coachingRoutes } from '../modules/coaching/routes.js';
 import { syncRoutes } from '../modules/sync/routes.js';
+import { ensureCoachAccountProfile } from '../modules/coach/account-profile.js';
 import { createIdentity } from '../kernel/identity.js';
 
 const json = (res, status, body) => Object.assign(res, { status, body });
@@ -19,7 +20,7 @@ test('admin coach assignment creates one private panel and updates an existing s
   const other = { id: 'other', name: 'Other' };
   const db = { users: [member, other], coaches: [] };
   const assign = adminSubscriptionsRoutes({
-    db, json, requireAdmin: () => ({ name: 'Admin' }),
+    db, json, ensureCoachAccountProfile, requireAdmin: () => ({ name: 'Admin' }),
     readBody: async () => ({ id: member.id, tier: 'basic', role: 'coach' }),
     audit() {}, atomicWrite() {}, readState: () => null, saveDb() {}, stateFile() {},
   })['POST /api/admin/user/subscription'];
@@ -48,7 +49,7 @@ test('an already assigned coach recovers the linked profile when opening the app
   const db = { coaches: [{ id: 'existing', userId: member.id, status: 'verified' }] };
   let saves = 0;
   const me = accountRoutes({
-    db, json, publicUser, saveDb: () => { saves++; }, sessionOf: () => ({ user: member }),
+    db, json, ensureCoachAccountProfile, publicUser, saveDb: () => { saves++; }, sessionOf: () => ({ user: member }),
   })['GET /api/me'];
   assert.equal((await call(me)).body.user.coachId, 'existing');
   assert.equal((await call(me)).body.user.coachId, 'existing');

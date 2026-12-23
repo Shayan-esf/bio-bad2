@@ -10,8 +10,33 @@ import {
   saveSolarProgram
 } from './store.js';
 import { log } from '../../kernel/log.js';
+import { canAccessAthlete, canCoachManageAthlete } from '../../kernel/access.js';
 
-export function checkinRoutes({ json, readBody, readSession }) {
+function pickCheckinFields(body, targetUid, user) {
+  return {
+    userId: targetUid,
+    userName: user.name || 'ورزشکار',
+    coachId: typeof body.coachId === 'string' ? body.coachId : '',
+    coachName: typeof body.coachName === 'string' ? body.coachName : '',
+    weekNumber: body.weekNumber,
+    fastingWeightKg: body.fastingWeightKg,
+    waistCircumferenceCm: body.waistCircumferenceCm,
+    avgSleepHours: body.avgSleepHours,
+    sleepQuality: body.sleepQuality,
+    energyLevel: body.energyLevel,
+    stressLevel: body.stressLevel,
+    waterLiters: body.waterLiters,
+    dietAdherencePct: body.dietAdherencePct,
+    workoutAdherencePct: body.workoutAdherencePct,
+    supplementAdherencePct: body.supplementAdherencePct,
+    jointPain: Array.isArray(body.jointPain) ? body.jointPain : [],
+    photos: body.photos && typeof body.photos === 'object' ? body.photos : undefined,
+    traineeNotes: typeof body.traineeNotes === 'string' ? body.traineeNotes : '',
+    tasksCompleted: Array.isArray(body.tasksCompleted) ? body.tasksCompleted : [],
+  };
+}
+
+export function checkinRoutes({ db, json, readBody, readSession }) {
   return {
     // GET /api/checkins: Fetch checkins for user or specific trainee
     'GET /api/checkins': async (req, res) => {
@@ -23,6 +48,10 @@ export function checkinRoutes({ json, readBody, readSession }) {
         const targetTraineeId = urlObj.searchParams.get('traineeId');
         const uid = targetTraineeId ? String(targetTraineeId) : user.id;
 
+        if (!canAccessAthlete(db, user, uid)) {
+          return json(res, 403, { ok: false, error: 'forbidden' });
+        }
+
         const doc = loadCheckinStore(uid);
         return json(res, 200, {
           ok: true,
@@ -33,7 +62,7 @@ export function checkinRoutes({ json, readBody, readSession }) {
         });
       } catch (err) {
         log.error('[checkin-routes] GET error:', err);
-        return json(res, 500, { ok: false, error: err.message || 'Error fetching checkins' });
+        return json(res, 500, { ok: false, error: 'Error fetching checkins' });
       }
     },
 
@@ -49,15 +78,15 @@ export function checkinRoutes({ json, readBody, readSession }) {
         }
 
         const targetUid = body.targetUserId ? String(body.targetUserId) : user.id;
-        const result = addCheckin(targetUid, {
-          ...body,
-          userId: targetUid,
-          userName: body.userName || user.name || 'ورزشکار',
-        });
+        if (!canAccessAthlete(db, user, targetUid)) {
+          return json(res, 403, { ok: false, error: 'forbidden' });
+        }
+
+        const result = addCheckin(targetUid, pickCheckinFields(body, targetUid, user));
         return json(res, 200, result);
       } catch (err) {
         log.error('[checkin-routes] POST error:', err);
-        return json(res, 500, { ok: false, error: err.message || 'Error saving checkin' });
+        return json(res, 500, { ok: false, error: 'Error saving checkin' });
       }
     },
 
@@ -71,17 +100,21 @@ export function checkinRoutes({ json, readBody, readSession }) {
         if (!body || !body.checkinId || !body.targetUserId) {
           return json(res, 400, { ok: false, error: 'checkinId and targetUserId required' });
         }
+        const targetUid = String(body.targetUserId);
+        if (!canCoachManageAthlete(db, user, targetUid)) {
+          return json(res, 403, { ok: false, error: 'forbidden' });
+        }
 
-        const result = reviewCheckin(String(body.targetUserId), String(body.checkinId), {
+        const result = reviewCheckin(targetUid, String(body.checkinId), {
           comment: body.comment,
           planAdjustment: body.planAdjustment,
-          coachName: body.coachName || user.name || 'مربی رسمی',
+          coachName: user.name || 'مربی رسمی',
           coachId: user.id
         });
         return json(res, 200, result);
       } catch (err) {
         log.error('[checkin-routes] POST review error:', err);
-        return json(res, 500, { ok: false, error: err.message || 'Error reviewing checkin' });
+        return json(res, 500, { ok: false, error: 'Error reviewing checkin' });
       }
     },
 
@@ -95,17 +128,21 @@ export function checkinRoutes({ json, readBody, readSession }) {
         if (!body || !body.targetUserId) {
           return json(res, 400, { ok: false, error: 'targetUserId required' });
         }
+        const targetUid = String(body.targetUserId);
+        if (!canCoachManageAthlete(db, user, targetUid)) {
+          return json(res, 403, { ok: false, error: 'forbidden' });
+        }
 
-        const result = saveDirective(String(body.targetUserId), {
+        const result = saveDirective(targetUid, {
           message: body.message || '',
           requiredTasks: Array.isArray(body.requiredTasks) ? body.requiredTasks : [],
-          coachName: body.coachName || user.name || 'استاد امینی',
+          coachName: user.name || 'مربی رسمی',
           coachId: user.id
         });
         return json(res, 200, result);
       } catch (err) {
         log.error('[checkin-routes] POST directive error:', err);
-        return json(res, 500, { ok: false, error: err.message || 'Error saving directive' });
+        return json(res, 500, { ok: false, error: 'Error saving directive' });
       }
     },
 
@@ -119,8 +156,12 @@ export function checkinRoutes({ json, readBody, readSession }) {
         if (!body || !body.targetUserId) {
           return json(res, 400, { ok: false, error: 'targetUserId required' });
         }
+        const targetUid = String(body.targetUserId);
+        if (!canCoachManageAthlete(db, user, targetUid)) {
+          return json(res, 403, { ok: false, error: 'forbidden' });
+        }
 
-        const result = saveSolarProgram(String(body.targetUserId), {
+        const result = saveSolarProgram(targetUid, {
           sessionsPerWeek: body.sessionsPerWeek,
           minutesPerSession: body.minutesPerSession,
           uvMax: body.uvMax,
@@ -128,13 +169,13 @@ export function checkinRoutes({ json, readBody, readSession }) {
           packageId: body.packageId,
           prices: body.prices,
           note: body.note || '',
-          coachName: body.coachName || user.name || 'مربی',
+          coachName: user.name || 'مربی',
           coachId: user.id
         });
         return json(res, 200, result);
       } catch (err) {
         log.error('[checkin-routes] POST solar-program error:', err);
-        return json(res, 500, { ok: false, error: err.message || 'Error saving solar programme' });
+        return json(res, 500, { ok: false, error: 'Error saving solar programme' });
       }
     }
   };

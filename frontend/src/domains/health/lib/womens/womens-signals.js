@@ -8,7 +8,7 @@ import {
   UPCOMING_MILESTONES,
   calculateCyclePhase,
   womensAsset,
-} from './womens-model.js'
+} from './womens-core.js'
 
 /**
  * Local storage persistence helper for module configs

@@ -532,6 +532,7 @@ export async function streamAssistantRoute({
   context = null,
   signal = null,
   onChunk = null,
+  onStage = null,
   offlineOnly = false,
   systemPrompt = SYSTEM_PROMPT
 } = {}) {
@@ -565,7 +566,7 @@ export async function streamAssistantRoute({
     });
     if (!res.ok || !res.body) throw new Error(`Stream HTTP ${res.status}`);
 
-    const done = await readRouterSseStream(res.body, onChunk);
+    const done = await readRouterSseStream(res.body, onChunk, onStage);
 
     if (done) {
       const exercises = (done.exercises || [])
@@ -573,10 +574,18 @@ export async function streamAssistantRoute({
         .filter(Boolean);
       return {
         reply: done.reply,
+        kind: done.kind || 'answer',
+        summary: done.summary || null,
+        confidence: done.confidence || null,
+        sources: done.sources || [],
+        stages: done.stages || [],
+        blocks: done.blocks || [],
+        report: done.report || null,
         metrics: done.metrics || [],
         suggestions: done.suggestions || FALLBACK_SUGGESTIONS,
         exercises,
         action: done.action || null,
+        actions: done.actions || (done.action ? [done.action] : []),
         provider: ROUTER_MODEL_ID,
         route: 'server-stream',
         intent: intent.id,

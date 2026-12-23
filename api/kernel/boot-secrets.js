@@ -27,3 +27,8 @@ export function loadSecret(DATA) {
   if (!fs.existsSync(secretFile)) atomicWrite(secretFile, crypto.randomBytes(32).toString('hex'), 0o600);
   return fs.readFileSync(secretFile, 'utf8').trim();
 }
+
+/** Read the existing instance signing secret without creating or modifying it. */
+export function readSecret(DATA) {
+  return fs.readFileSync(path.join(DATA, 'secret'), 'utf8').trim();
+}

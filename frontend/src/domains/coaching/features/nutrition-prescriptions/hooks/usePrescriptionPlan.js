@@ -97,6 +97,31 @@ export default function usePrescriptionPlan({ selectedTrainee, onSendPlan, onUpd
   })
 
   const {
+    supplements, setSupplements,
+    isAddingSupplement, setIsAddingSupplement,
+    newSupName, setNewSupName,
+    newSupDosage, setNewSupDosage,
+    newSupTiming, setNewSupTiming,
+    isCopiedWhatsApp,
+    handleExportWhatsApp,
+    handleAddSupplement,
+    handleRemoveSupplement,
+  } = usePrescriptionSupplements({
+    initialSupplements: selectedTrainee?.nutrition?.supplements || selectedTrainee?.dietPlan?.supplements || [],
+    planTitle,
+    traineeName: selectedTrainee?.name,
+    caloriesInput,
+    proteinInput,
+    carbsInput,
+    fatsInput,
+    waterInput,
+    dietaryRestrictions,
+    generalNotes,
+    weeklyDays,
+    notifyParent: (...args) => notifyParent(...args),
+  })
+
+  const {
     coachCustomFoods,
     coachCustomRecipes,
     persistCustomFood,
@@ -472,31 +497,6 @@ export default function usePrescriptionPlan({ selectedTrainee, onSendPlan, onUpd
     })
   }
 
-  const {
-    supplements, setSupplements,
-    isAddingSupplement, setIsAddingSupplement,
-    newSupName, setNewSupName,
-    newSupDosage, setNewSupDosage,
-    newSupTiming, setNewSupTiming,
-    isCopiedWhatsApp,
-    handleExportWhatsApp,
-    handleAddSupplement,
-    handleRemoveSupplement,
-  } = usePrescriptionSupplements({
-    initialSupplements: selectedTrainee?.nutrition?.supplements || selectedTrainee?.dietPlan?.supplements || [],
-    planTitle,
-    traineeName: selectedTrainee?.name,
-    caloriesInput,
-    proteinInput,
-    carbsInput,
-    fatsInput,
-    waterInput,
-    dietaryRestrictions,
-    generalNotes,
-    weeklyDays,
-    notifyParent,
-  })
-
   // Final Action: Send and synchronize with athlete
   const handleSendAndSyncWithTrainee = () => {
     const finalPlan = buildOfficialPlan()
@@ -523,9 +523,13 @@ export default function usePrescriptionPlan({ selectedTrainee, onSendPlan, onUpd
     dietaryRestrictions,
     setDietaryRestrictions,
     caloriesInput,
+    setCaloriesInput,
     proteinInput,
+    setProteinInput,
     carbsInput,
+    setCarbsInput,
     fatsInput,
+    setFatsInput,
     waterInput,
     supplements,
     setSupplements,

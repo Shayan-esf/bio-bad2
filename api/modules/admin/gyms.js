@@ -196,8 +196,19 @@ export function adminGymsRoutes({
         return json(res, 400, { error: 'هیچ پیش‌نویسی برای تایید وجود ندارد' });
       }
   
-      // Merge changes into live gym record
-      Object.assign(gym, gym.pendingDraft.changes);
+      // Merge only allowlisted profile fields into live gym record
+      const ALLOWED_GYM_DRAFT_FIELDS = [
+        'name', 'city', 'district', 'address', 'phone', 'instagram', 'website',
+        'description', 'gender', 'coverPhoto', 'logoUrl', 'gallery', 'features',
+        'hallCapacity', 'currentAttendance', 'coachCount', 'activeClassesCount',
+        'membershipFeeMonthly', 'vipPackagePrice', 'sessions', 'coaches',
+        'closedOnWeekends', 'closedOnHolidays', 'hoursNote', 'privateBooking', 'licensed',
+      ];
+      for (const key of ALLOWED_GYM_DRAFT_FIELDS) {
+        if (Object.prototype.hasOwnProperty.call(gym.pendingDraft.changes, key)) {
+          gym[key] = gym.pendingDraft.changes[key];
+        }
+      }
       gym.approvalStatus = 'approved';
       gym.pendingDraft = null;
       gym.rejectionReason = null;

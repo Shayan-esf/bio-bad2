@@ -64,7 +64,12 @@ function sessionSetCounts(active) {
 export default function RestTimer({ inline = false }) {
   const timer = useUI(s => s.timer)
   const work = useUI(s => s.work)
-  const { addRest, stopRest, pauseRest, resumeRest, finishWorkEarly, stopWork } = useUI()
+  const addRest = useUI(s => s.addRest)
+  const stopRest = useUI(s => s.stopRest)
+  const pauseRest = useUI(s => s.pauseRest)
+  const resumeRest = useUI(s => s.resumeRest)
+  const finishWorkEarly = useUI(s => s.finishWorkEarly)
+  const stopWork = useUI(s => s.stopWork)
   const S = useStore(s => s.S)
   const on = work || timer
   const isFa = baseLang(getLang()) === 'fa'

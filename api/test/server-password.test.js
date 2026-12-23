@@ -70,8 +70,8 @@ async function startServer(t, { env = {}, users = [], creds = [], invites = [] }
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'gym-pw-'));
   fs.writeFileSync(path.join(dataDir, 'secret'), SECRET, { mode: 0o600 });
   fs.writeFileSync(path.join(dataDir, 'db.json'), JSON.stringify({ users, creds, subs: [], invites }));
-  const child = spawn(process.execPath, ['server.js'], {
-    cwd: API, stdio: ['ignore', 'pipe', 'pipe'],
+  const child = spawn(process.execPath, [path.join(API, 'server.js')], {
+    cwd: dataDir, stdio: ['ignore', 'pipe', 'pipe'],
     env: {
       ...process.env, PORT: '0', DATA_DIR: dataDir, ORIGIN, RP_ID: 'localhost',
       PASSWORD_LOGIN: '1', TRUST_PROXY: '1', INVITE_ONLY: '', ADMIN_UIDS: '', AUDIT_LOG: '1', ...env
@@ -122,7 +122,9 @@ test('signs in with the right password, case-insensitively by profile name, like
   assert.equal((await h.req('GET', '/api/config')).body.password_login, true);
   const r = await login(h, '  ANA lu ', GOOD, '198.51.100.2');
   assert.equal(r.status, 200);
-  assert.deepEqual(r.body.user, { id: 'u1', name: 'Ana Lu', admin: false });
+  assert.equal(r.body.user.id, 'u1');
+  assert.equal(r.body.user.name, 'Ana Lu');
+  assert.equal(r.body.user.admin, false);
   // Same cookie as a passkey sign-in: HttpOnly, SameSite=Lax, no Secure over plain http.
   assert.ok(r.cookie);
   const raw = r.headers.getSetCookie().find(c => c.startsWith('gymsid='));

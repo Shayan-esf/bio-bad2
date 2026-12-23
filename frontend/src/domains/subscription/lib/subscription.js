@@ -95,11 +95,9 @@ export const BILLING_CYCLES = {
   },
 }
 
-export const KNOWN_COUPONS = {
-  BIOPAD20: { code: 'BIOPAD20', discountPct: 20, description: 'کد تخفیف ۲۰٪ ویژه همراهان بیوپاد' },
-  NEWSPORT: { code: 'NEWSPORT', discountPct: 30, description: 'کد تخفیف ۳۰٪ جشنواره ورزشی' },
-  VIP50: { code: 'VIP50', discountPct: 50, description: 'کد تخفیف ۵۰٪ عضویت ویژه' },
-}
+// Authoritative coupon codes and discounts are validated exclusively on the backend
+// via POST /api/coupons/validate and POST /api/coupons/redeem.
+export const KNOWN_COUPONS = {}
 
 export const DEFAULT_PLAN_TIERS = { ...PLAN_TIERS }
 
@@ -109,17 +107,6 @@ export const DEFAULT_PLAN_TIERS = { ...PLAN_TIERS }
 export function getActivePlanTiers(S) {
   if (S?.subscriptionPlansConfig?.tiers && Object.keys(S.subscriptionPlansConfig.tiers).length > 0) {
     return S.subscriptionPlansConfig.tiers
-  }
-  if (typeof window !== 'undefined') {
-    try {
-      const stored = localStorage.getItem('biopod_admin_plan_tiers')
-      if (stored) {
-        const parsed = JSON.parse(stored)
-        if (parsed && typeof parsed === 'object' && Object.keys(parsed).length > 0) {
-          return parsed
-        }
-      }
-    } catch {}
   }
   return PLAN_TIERS
 }
@@ -131,52 +118,23 @@ export function getActiveCoupons(S) {
   if (S?.subscriptionPlansConfig?.coupons && Object.keys(S.subscriptionPlansConfig.coupons).length > 0) {
     return S.subscriptionPlansConfig.coupons
   }
-  if (typeof window !== 'undefined') {
-    try {
-      const stored = localStorage.getItem('biopod_admin_coupons')
-      if (stored) {
-        const parsed = JSON.parse(stored)
-        if (parsed && typeof parsed === 'object' && Object.keys(parsed).length > 0) {
-          return parsed
-        }
-      }
-    } catch {}
-  }
   return KNOWN_COUPONS
 }
 
 /**
- * Get active module tier assignments (merged from admin configuration or store)
+ * Get active module tier assignments from store (server-authoritative)
  */
 export function getActiveModuleTiers(S) {
   if (S?.subscriptionPlansConfig?.moduleTiers && Object.keys(S.subscriptionPlansConfig.moduleTiers).length > 0) {
     return S.subscriptionPlansConfig.moduleTiers
   }
-  if (typeof window !== 'undefined') {
-    try {
-      const stored = localStorage.getItem('biopod_admin_module_tiers')
-      if (stored) {
-        const parsed = JSON.parse(stored)
-        if (parsed && typeof parsed === 'object' && Object.keys(parsed).length > 0) {
-          return parsed
-        }
-      }
-    } catch {}
-  }
   return null
 }
 
 /**
- * Save admin subscription configuration to store and localStorage
+ * Save admin subscription configuration to store (no localStorage source of truth)
  */
 export function saveAdminSubscriptionConfig(update, { tiers, coupons, moduleTiers }) {
-  if (typeof window !== 'undefined') {
-    try {
-      if (tiers) localStorage.setItem('biopod_admin_plan_tiers', JSON.stringify(tiers))
-      if (coupons) localStorage.setItem('biopod_admin_coupons', JSON.stringify(coupons))
-      if (moduleTiers) localStorage.setItem('biopod_admin_module_tiers', JSON.stringify(moduleTiers))
-    } catch {}
-  }
   if (update) {
     update(draft => {
       if (!draft.subscriptionPlansConfig) draft.subscriptionPlansConfig = {}
@@ -191,13 +149,6 @@ export function saveAdminSubscriptionConfig(update, { tiers, coupons, moduleTier
  * Reset admin subscription configuration to system defaults
  */
 export function resetAdminSubscriptionConfig(update) {
-  if (typeof window !== 'undefined') {
-    try {
-      localStorage.removeItem('biopod_admin_plan_tiers')
-      localStorage.removeItem('biopod_admin_coupons')
-      localStorage.removeItem('biopod_admin_module_tiers')
-    } catch {}
-  }
   if (update) {
     update(draft => {
       delete draft.subscriptionPlansConfig

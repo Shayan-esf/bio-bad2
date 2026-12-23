@@ -12,13 +12,13 @@ import { useStore, hasData } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
 import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { dateLocale } from '@shared/lib/i18n/i18n-core.js'
-import { api, webauthnOK, passkeyAssertion, passwordLogin, passwordRegister, passwordResetRedeem } from '@shared/api/api.js'
-import { askAddDeviceData } from '@app/sheets.jsx'
+import { api, webauthnOK, passkeyAssertion, passwordLogin, passwordRegister, passwordResetRedeem, describeNetworkError } from '@shared/api/api.js'
+import { askAddDeviceData } from '../sheets/device-data.jsx'
 import { Row, Button } from '@shared/ui/controls.jsx'
-import { isLocalhost, loginAsLocalAdmin } from '@app/lib/dev-auth.js'
-import { checkName, checkPassword, fieldError, isPhone, normalizePhone, PASSWORD_MIN } from '@shared/lib/validation/fields.js'
-import { getSavedReferralCode, saveReferralCode } from '@domains/referral/lib/referral-model.js'import { markAppIntroPending, markFirstLoginOnboardingIfNeeded } from '../lib/first-run.js'
+import { checkName, checkPassword, fieldError, isPhone, normalizePhone, toLatinDigits, PASSWORD_MIN } from '@shared/lib/validation/fields.js'
+import { markAppIntroPending, markFirstLoginOnboardingIfNeeded } from '../lib/first-run.js'
 import { MOBILE, SERVER_URL } from '@app/lib/mobile.js'
+import Icon from '@shared/ui/Icon.jsx'
 
 // The server's floor (api/password.js MIN_LENGTH), checked here first so the common mistake is
 // answered without a round trip. The server still decides.
@@ -70,6 +70,8 @@ export function passwordError(e) {
     case 'disabled': return t('This account has been disabled.')
     case 'busy': return t('The server is busy. Try again in a moment.')
   }
+  const net = describeNetworkError(e)
+  if (net) return net
   return e?.message || t('Sign-in failed')
 }
 // A passkey prompt the person closed is their answer, not an error worth a line in red.
@@ -91,6 +93,38 @@ async function signedIn(u, close, token = null) {
 
 const field = { autoCapitalize: 'none', autoCorrect: 'off', spellCheck: false }
 const codeStyle = { letterSpacing: '.14em', fontWeight: 600, textAlign: 'center' }
+const fieldLabelClass = 'block text-start text-[12px] font-bold text-[var(--label-2)] mb-1.5'
+const sanitizePhoneInput = raw => toLatinDigits(raw).replace(/(?!^\+)[^\d]/g, '')
+
+function PasswordField({ value, onChange, placeholder, name, autoComplete, id, onKeyDown }) {
+  const [shown, setShown] = useState(false)
+  const isFa = baseLang(getLang()) === 'fa'
+  return (
+    <div className="relative">
+      <input
+        id={id}
+        className="input"
+        type={shown ? 'text' : 'password'}
+        name={name}
+        autoComplete={autoComplete}
+        placeholder={placeholder}
+        value={value}
+        onChange={onChange}
+        onKeyDown={onKeyDown}
+        style={isFa ? { paddingLeft: 44 } : { paddingRight: 44 }}
+      />
+      <button
+        type="button"
+        onClick={() => setShown(s => !s)}
+        aria-label={shown ? (isFa ? 'مخفی کردن رمز عبور' : 'Hide password') : (isFa ? 'نمایش رمز عبور' : 'Show password')}
+        className="absolute top-1/2 -translate-y-1/2 flex items-center justify-center w-9 h-9 rounded-xl text-[var(--label-3)] hover:text-[var(--label)] hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
+        style={isFa ? { left: 6 } : { right: 6 }}
+      >
+        <Icon name={shown ? 'eyeOff' : 'eye'} size={18} />
+      </button>
+    </div>
+  )
+}
 
 /* Sign in with name (or the profile's sign-in e-mail) and password, or — one tap away — redeem a reset code from the admin, which
    sets a new password and signs in. `onPasskey`, when given, offers the passkey instead. The
@@ -153,27 +187,44 @@ export function PasswordSignInSheet({ close, onPasskey, autoFocus = true }) {
       : isFa
         ? 'از نام کاربری، شماره موبایل ثبت‌شده یا ایمیل و رمز عبور خود برای ورود استفاده کنید.'
         : t('Use your profile name (or the e-mail you added to it) and your password.')}</div>
-    <form onSubmit={submit} noValidate>
+    <form onSubmit={submit} noValidate className="flex flex-col gap-3">
       {/* One field for both: the server looks an entry with an "@" up as an e-mail first. Not
           type="email", which would refuse a plain name. */}
-      <input ref={nameRef} className="input" name="username" autoComplete="username" placeholder={t("Name or e-mail")} maxLength={254}
-        value={name} onChange={e => setName(e.target.value)} {...field} />
-      <div style={{ height: 10 }} />
+      <div>
+        <label htmlFor="pw-signin-name" className={fieldLabelClass}>
+          {isFa ? 'نام کاربری، شماره موبایل یا ایمیل' : t('Name or e-mail')}
+        </label>
+        <input id="pw-signin-name" ref={nameRef} className="input" name="username" autoComplete="username" placeholder={t("Name or e-mail")} maxLength={254}
+          value={name} onChange={e => { setName(e.target.value); if (err) setErr(null) }} {...field} />
+      </div>
       {reset ? <>
-        <input className="input" name="reset-code" autoComplete="one-time-code" placeholder={t('Reset code')} maxLength={20}
-          value={code} onChange={e => setCode(e.target.value.toUpperCase())} {...field} style={codeStyle} />
-        <div style={{ height: 10 }} />
-        <input className="input" type="password" name="new-password" autoComplete="new-password" placeholder={t('New password')}
-          value={next} onChange={e => setNext(e.target.value)} />
-        <div style={{ height: 10 }} />
-        <input className="input" type="password" name="new-password-again" autoComplete="new-password" placeholder={t('Repeat the password')}
-          value={again} onChange={e => setAgain(e.target.value)} />
-        <div className="dim small" style={{ marginTop: 6 }}>{t('At least {0} characters. A few unrelated words make a good one.', MIN_PASSWORD)}</div>
-      </> : <input className="input" type="password" name="password" autoComplete="current-password" placeholder={t('Password')}
-        value={pw} onChange={e => setPw(e.target.value)} />}
-      {err && <div className="small" role="alert" style={errStyle}>{err}</div>}
-      <div style={{ height: 12 }} />
-      <Button type="submit" variant="primary" disabled={busy}>{reset ? t('Set password & sign in') : t('Sign in')}</Button>
+        <div>
+          <label htmlFor="pw-reset-code" className={fieldLabelClass}>{t('Reset code')}</label>
+          <input id="pw-reset-code" className="input" name="reset-code" autoComplete="one-time-code" placeholder={t('Reset code')} maxLength={20}
+            value={code} onChange={e => { setCode(e.target.value.toUpperCase()); if (err) setErr(null) }} {...field} style={codeStyle} />
+        </div>
+        <div>
+          <label htmlFor="pw-reset-next" className={fieldLabelClass}>{t('New password')}</label>
+          <PasswordField id="pw-reset-next" name="new-password" autoComplete="new-password" placeholder={t('New password')}
+            value={next} onChange={e => { setNext(e.target.value); if (err) setErr(null) }} />
+        </div>
+        <div>
+          <label htmlFor="pw-reset-again" className={fieldLabelClass}>{t('Repeat the password')}</label>
+          <PasswordField id="pw-reset-again" name="new-password-again" autoComplete="new-password" placeholder={t('Repeat the password')}
+            value={again} onChange={e => { setAgain(e.target.value); if (err) setErr(null) }} />
+          <div className="dim small text-start" style={{ marginTop: 6 }}>{t('At least {0} characters. A few unrelated words make a good one.', MIN_PASSWORD)}</div>
+        </div>
+      </> : (
+        <div>
+          <label htmlFor="pw-signin-password" className={fieldLabelClass}>{t('Password')}</label>
+          <PasswordField id="pw-signin-password" name="password" autoComplete="current-password" placeholder={t('Password')}
+            value={pw} onChange={e => { setPw(e.target.value); if (err) setErr(null) }} />
+        </div>
+      )}
+      {err && <div className="small rounded-xl px-3 py-2 bg-red-500/10 border border-red-500/20 text-start font-semibold" role="alert" style={{ ...errStyle, marginTop: 0 }}>{err}</div>}
+      <Button type="submit" variant="primary" disabled={busy} className="!min-h-[46px] !rounded-2xl !font-bold">
+        {busy ? (isFa ? 'در حال ورود…' : t('Signing in…')) : (reset ? t('Set password & sign in') : t('Sign in'))}
+      </Button>
     </form>
     <div style={{ height: 8 }} />
     {!(MOBILE && SERVER_URL) && <Button type="button" variant="ghost" className="dim" onClick={() => { setErr(null); setMode(reset ? 'signin' : 'reset') }}>
@@ -183,19 +234,6 @@ export function PasswordSignInSheet({ close, onPasskey, autoFocus = true }) {
       <div style={{ height: 8 }} />
       <Button type="button" icon="fingerprint" onClick={() => { close(); onPasskey() }}>{t('Sign in with passkey')}</Button>
     </>}
-    {isLocalhost() && (
-      <div style={{ marginTop: 14, paddingTop: 10, borderTop: '1px solid rgba(0,0,0,0.06)' }}>
-        <div
-          role="button"
-          tabIndex={0}
-          onClick={() => loginAsLocalAdmin(close)}
-          onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); loginAsLocalAdmin(close) } }}
-          className="p-3 rounded-2xl bg-[#0284C7]/10 hover:bg-[#0284C7]/15 border border-[#0284C7]/20 flex items-center justify-center gap-2 text-[#0284C7] font-extrabold text-[12.5px] cursor-pointer transition-all"
-        >
-          <span>⚡ ورود سریع به حساب مدیر لوکال‌هاست (شایان)</span>
-        </div>
-      </div>
-    )}
   </>
 }
 export const openPasswordSignIn = onPasskey => ui().openSheet(close => <PasswordSignInSheet close={close} onPasskey={onPasskey} />)
@@ -208,9 +246,11 @@ export function PasswordRegisterForm({ close, inviteOnly, name, setName, code, s
   const [email, setEmail] = useState('')
   const [pw, setPw] = useState('')
   const [again, setAgain] = useState('')
-  const [refCode, setRefCode] = useState(() => getSavedReferralCode())
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState(null)
+  const pwLen = length(pw)
+  const pwReady = pwLen >= MIN_PASSWORD
+  const pwMismatch = again.length > 0 && pw !== again
   const submit = async ev => {
     ev.preventDefault()
     if (busy) return
@@ -232,10 +272,9 @@ export function PasswordRegisterForm({ close, inviteOnly, name, setName, code, s
     if (bad) { setErr(bad); return }
     setBusy(true); setErr(null)
     try {
-      const cleanRef = refCode.trim().toUpperCase()
       const u = cleanPhone
-        ? await passwordRegister(n, pw, code.trim(), mail, cleanPhone, cleanRef)
-        : await passwordRegister(n, pw, code.trim(), mail, null, cleanRef)
+        ? await passwordRegister(n, pw, code.trim(), mail, cleanPhone)
+        : await passwordRegister(n, pw, code.trim(), mail)
       const st = useStore.getState()
       markAppIntroPending(u.id)
       st.setUser(u); close()
@@ -244,53 +283,61 @@ export function PasswordRegisterForm({ close, inviteOnly, name, setName, code, s
     } catch (e) { setErr(passwordError(e)) }
     finally { setBusy(false) }
   }
-  return <form onSubmit={submit} noValidate>
-    <input className="input" name="username" autoComplete="username" placeholder={t("Your name")} maxLength={40}
-      value={name} onChange={e => setName(e.target.value)} {...field} />
-    <div style={{ height: 10 }} />
-    <input className="input" type="tel" name="phone" autoComplete="tel" inputMode="tel"
-      placeholder={t("Phone number")} maxLength={20}
-      value={phone} onChange={e => setPhone(e.target.value)} {...field}
-      style={{ direction: 'ltr', textAlign: isFa ? 'right' : 'left' }} />
-    <div style={{ height: 10 }} />
-    <input className="input" type="password" name="new-password" autoComplete="new-password" placeholder={t("Password")}
-      value={pw} onChange={e => setPw(e.target.value)} />
-    <div style={{ height: 10 }} />
-    <input className="input" type="password" name="new-password-again" autoComplete="new-password" placeholder={t("Repeat the password")}
-      value={again} onChange={e => setAgain(e.target.value)} />
-    <div className="dim small" style={{ marginTop: 6 }}>{t('At least {0} characters. A few unrelated words make a good one.', MIN_PASSWORD)}</div>
-    <div style={{ height: 10 }} />
-    <input className="input" type="email" name="email" autoComplete="email" inputMode="email" placeholder={t('E-mail (optional)')} maxLength={254}
-      value={email} onChange={e => setEmail(e.target.value)} {...field} />
-    <div className="dim small" style={{ marginTop: 6 }}>{t('Lets you sign in with it instead of your name. Nothing is ever sent to it.')}</div>
-    <div style={{ height: 10 }} />
-    <input className="input" type="text" name="referral-code" placeholder={t("Referral code (optional)")} maxLength={30}
-      value={refCode} onChange={e => { const v = e.target.value.toUpperCase(); setRefCode(v); saveReferralCode(v) }} style={codeStyle} />
-    <div className="text-[11.5px] text-amber-600 dark:text-amber-400 font-medium" style={{ marginTop: 5 }}>
-      {t("Enter a referral code to get 20% off your first subscription purchase.")}
+  return <form onSubmit={submit} noValidate className="flex flex-col gap-3">
+    <div>
+      <label htmlFor="pw-reg-name" className={fieldLabelClass}>{t("Your name")}</label>
+      <input id="pw-reg-name" className="input" name="username" autoComplete="username" placeholder={t("Your name")} maxLength={40}
+        value={name} onChange={e => { setName(e.target.value); if (err) setErr(null) }} {...field} />
     </div>
-    {inviteOnly && <>
-      <div style={{ height: 10 }} />
-      <input className="input" placeholder={t('Invite code')} maxLength={40} value={code}
-        onChange={e => setCode(e.target.value.toUpperCase())} style={codeStyle} />
-      <div className="dim small" style={{ marginTop: 6 }}>{t('This app is invite-only. Enter the code you were given.')}</div>
-    </>}
-    {err && <div className="small" role="alert" style={errStyle}>{err}</div>}
-    <div style={{ height: 12 }} />
-    <Button type="submit" variant="primary" disabled={busy}>{t("Create profile")}</Button>
-    {isLocalhost() && (
-      <div style={{ marginTop: 14, paddingTop: 10, borderTop: '1px solid rgba(0,0,0,0.06)' }}>
-        <div
-          role="button"
-          tabIndex={0}
-          onClick={() => loginAsLocalAdmin(close)}
-          onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); loginAsLocalAdmin(close) } }}
-          className="p-3 rounded-2xl bg-[#0284C7]/10 hover:bg-[#0284C7]/15 border border-[#0284C7]/20 flex items-center justify-center gap-2 text-[#0284C7] font-extrabold text-[12.5px] cursor-pointer transition-all"
-        >
-          <span>⚡ ورود سریع به حساب مدیر لوکال‌هاست (شایان)</span>
-        </div>
+    <div>
+      <label htmlFor="pw-reg-phone" className={fieldLabelClass}>{t("Phone number")}</label>
+      <input id="pw-reg-phone" className="input" type="tel" name="phone" autoComplete="tel" inputMode="numeric"
+        pattern={isFa ? '09[0-9]{9}' : '\\+?[0-9]{10,15}'}
+        placeholder={t("Phone number")} maxLength={15}
+        value={phone} onChange={e => { setPhone(sanitizePhoneInput(e.target.value)); if (err) setErr(null) }} {...field}
+        style={{ direction: 'ltr', textAlign: isFa ? 'right' : 'left' }} />
+    </div>
+    <div>
+      <label htmlFor="pw-reg-pw" className={fieldLabelClass}>{t("Password")}</label>
+      <PasswordField id="pw-reg-pw" name="new-password" autoComplete="new-password" placeholder={t("Password")}
+        value={pw} onChange={e => { setPw(e.target.value); if (err) setErr(null) }} />
+    </div>
+    <div>
+      <label htmlFor="pw-reg-again" className={fieldLabelClass}>{t("Repeat the password")}</label>
+      <PasswordField id="pw-reg-again" name="new-password-again" autoComplete="new-password" placeholder={t("Repeat the password")}
+        value={again} onChange={e => { setAgain(e.target.value); if (err) setErr(null) }} />
+      <div className="flex items-center justify-between gap-2 mt-1.5 text-[11.5px]">
+        <span className={pwReady ? 'text-emerald-600 dark:text-emerald-400 font-semibold' : 'text-[var(--label-3)]'}>
+          {t('At least {0} characters. A few unrelated words make a good one.', MIN_PASSWORD)}
+        </span>
+        {pw.length > 0 && (
+          <span className={`shrink-0 font-bold tabular-nums ${pwReady ? 'text-emerald-600 dark:text-emerald-400' : 'text-[var(--label-3)]'}`} dir="ltr">
+            {pwLen}/{MIN_PASSWORD}
+          </span>
+        )}
       </div>
-    )}
+      {pwMismatch && (
+        <div className="text-[11.5px] font-semibold text-red-500 mt-1 text-start">
+          {t("The two passwords are not the same.")}
+        </div>
+      )}
+    </div>
+    <div>
+      <label htmlFor="pw-reg-email" className={fieldLabelClass}>{t('E-mail (optional)')}</label>
+      <input id="pw-reg-email" className="input" type="email" name="email" autoComplete="email" inputMode="email" placeholder={t('E-mail (optional)')} maxLength={254}
+        value={email} onChange={e => { setEmail(e.target.value); if (err) setErr(null) }} {...field} />
+      <div className="dim small text-start" style={{ marginTop: 5 }}>{t('Lets you sign in with it instead of your name. Nothing is ever sent to it.')}</div>
+    </div>
+    {inviteOnly && <div>
+      <label htmlFor="pw-reg-invite" className={fieldLabelClass}>{t('Invite code')}</label>
+      <input id="pw-reg-invite" className="input" placeholder={t('Invite code')} maxLength={40} value={code}
+        onChange={e => { setCode(e.target.value.toUpperCase()); if (err) setErr(null) }} style={codeStyle} />
+      <div className="dim small text-start" style={{ marginTop: 5 }}>{t('This app is invite-only. Enter the code you were given.')}</div>
+    </div>}
+    {err && <div className="small rounded-xl px-3 py-2 bg-red-500/10 border border-red-500/20 text-start font-semibold" role="alert" style={{ ...errStyle, marginTop: 0 }}>{err}</div>}
+    <Button type="submit" variant="primary" disabled={busy} className="!min-h-[46px] !rounded-2xl !font-bold">
+      {busy ? (isFa ? 'در حال ساخت حساب…' : t('Creating profile…')) : t("Create profile")}
+    </Button>
   </form>
 }
 

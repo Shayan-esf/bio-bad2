@@ -48,6 +48,7 @@ vi.mock('@shared/api/api.js', () => ({
   createPasskey: (...a) => mocks.createPasskey(...a),
   // PasswordAuth.jsx, for passwordError, imports these too.
   passwordLogin: vi.fn(), passwordRegister: vi.fn(), passwordResetRedeem: vi.fn(),
+  describeNetworkError: () => null,
 }))
 vi.mock('@app/lib/clipboard.js', () => ({ copyText: (...a) => mocks.copyText(...a) }))
 vi.mock('@app/sheets.jsx', () => ({ askAddDeviceData: mocks.askAddDeviceData }))

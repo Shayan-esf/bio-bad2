@@ -211,7 +211,7 @@ export function applyDeletions(S, deleted) {
 export const OWN_MERGE = new Set([
   '_ts', '_rev', '_wid', '_wids', '_unstamped', '_prior', 'active', 'unit', 'unitSet', 'resetAt', 'resetIds', 'deleted', 'edited', 'undone', 'routineOrder',
   'workouts', 'routines', 'customEx', 'equipProfiles', 'gymCards', 'bodyweight', 'measurements', 'favEx',
-  'exWeights', 'balanceOverrides', 'loadKind', 'plates', 'dbLoad', 'dumbbells', 'dayNotes', 'readiness', 'sleep', 'caffeine', 'subscription', 'profile',
+  'exWeights', 'balanceOverrides', 'loadKind', 'plates', 'dbLoad', 'dumbbells', 'dayNotes', 'readiness', 'sleep', 'caffeine', 'glp1', 'temptations', 'subscription', 'profile',
 ])
 
 // Stamped per key instead of whole: one day of the plan, one exercise's note or bar.

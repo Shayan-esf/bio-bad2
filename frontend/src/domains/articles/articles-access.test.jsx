@@ -21,10 +21,11 @@ vi.mock('@shared/api/api.js', () => ({
   api: (...args) => mockApi(...args),
 }))
 
-import TodayArticlesCard from '@domains/today/features/articles/TodayArticlesCard.jsx'
-import ReadinessBlogCard from '@domains/health/components/ReadinessBlogCard.jsx'
-import CaloriesVideoCard from '@domains/nutrition/features/calories/components/CaloriesVideoCard.jsx'
-import { ArticlesView, ArticleDetailView } from '@domains/articles/index.js'
+import { TodayArticlesCard } from '@domains/today/index.js'
+import { ReadinessBlogCard } from '@domains/health/index.js'
+import { CaloriesVideoCard } from '@domains/nutrition/index.js'
+import ArticlesView from './components/ArticlesView.jsx'
+import ArticleDetailView from './components/ArticleDetailView.jsx'
 
 let host, root
 
@@ -92,13 +93,13 @@ describe('Articles & blogs Plus/Pro gating', () => {
     mockState = { S: { subscription: { tier: 'plus' } }, user: null }
     await renderWithRouter(<TodayArticlesCard />)
     expect(mockApi).toHaveBeenCalledWith('/api/articles')
-    expect(host.textContent).toContain('Daily Knowledge & Podcasts')
+    expect(host.textContent).toContain('Articles & Podcasts')
     expect(host.textContent).toContain('سیستم خودمختار و HRV')
 
     mockApi.mockClear()
     mockState = { S: { subscription: { tier: 'premium' } }, user: null }
     await renderWithRouter(<TodayArticlesCard />)
-    expect(host.textContent).toContain('Daily Knowledge & Podcasts')
+    expect(host.textContent).toContain('Articles & Podcasts')
   })
 
   it('hides page-bottom blog cards (ReadinessBlogCard, CaloriesVideoCard) for basic users and shows for plus/pro', async () => {

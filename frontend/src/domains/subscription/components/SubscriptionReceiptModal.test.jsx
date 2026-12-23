@@ -3,19 +3,24 @@ import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import SubscriptionReceiptModal from './SubscriptionReceiptModal.jsx'
+import { getLang, setLang } from '@shared/lib/i18n/i18n.js'
 
 describe('SubscriptionReceiptModal', () => {
   let container
   let root
+  let prevLang
 
-  beforeEach(() => {
+  beforeEach(async () => {
+    prevLang = getLang()
+    await setLang('fa')
     globalThis.IS_REACT_ACT_ENVIRONMENT = true
     container = document.createElement('div')
     document.body.appendChild(container)
     root = createRoot(container)
   })
 
-  afterEach(() => {
+  afterEach(async () => {
+    await setLang(prevLang)
     act(() => {
       root.unmount()
     })

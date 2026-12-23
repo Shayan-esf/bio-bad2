@@ -9,6 +9,8 @@ import {
 } from './store.js';
 import { log } from '../../kernel/log.js';
 
+const toFa = n => String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+
 export function membershipRoutes({ json, readBody, readSession, sendPush, telegramSync }) {
   return {
     // GET /api/membership: Get current active gym membership pass (or null)
@@ -63,7 +65,7 @@ export function membershipRoutes({ json, readBody, readSession, sendPush, telegr
         });
       } catch (err) {
         log.error('[membership-routes] POST error:', err);
-        return json(res, 500, { ok: false, error: err.message || 'Error saving membership' });
+        return json(res, 500, { ok: false, error: 'Error saving membership' });
       }
     },
 
@@ -81,7 +83,7 @@ export function membershipRoutes({ json, readBody, readSession, sendPush, telegr
         });
       } catch (err) {
         log.error('[membership-routes] DELETE error:', err);
-        return json(res, 500, { ok: false, error: err.message || 'Error deleting membership' });
+        return json(res, 500, { ok: false, error: 'Error deleting membership' });
       }
     },
 
@@ -97,13 +99,13 @@ export function membershipRoutes({ json, readBody, readSession, sendPush, telegr
         const gymName = body.gymName || 'باشگاه';
 
         const sessionText = (remainingSessions !== null && remainingSessions !== undefined)
-          ? ` (${remainingSessions} جلسه باقی‌مانده)`
+          ? ` (${toFa(remainingSessions)} جلسه باقی‌مانده)`
           : '';
 
         const title = `هشدار انقضای اشتراک ${gymName}`;
         const msg = daysRemaining <= 0
           ? `اشتراک شما در ${gymName} منقضی شده است. جهت ادامه تمرینات اشتراک خود را تمدید فرمایید.`
-          : `تنها ${daysRemaining} روز از اعتبار اشتراک شما در ${gymName} باقی مانده است${sessionText}.`;
+          : `تنها ${toFa(daysRemaining)} روز از اعتبار اشتراک شما در ${gymName} باقی مانده است${sessionText}.`;
 
         if (typeof sendPush === 'function') {
           await sendPush(user.id, {
@@ -121,7 +123,7 @@ export function membershipRoutes({ json, readBody, readSession, sendPush, telegr
         });
       } catch (err) {
         log.error('[membership-routes] notify-expiry error:', err);
-        return json(res, 500, { ok: false, error: err.message || 'Error sending expiry notification' });
+        return json(res, 500, { ok: false, error: 'Error sending expiry notification' });
       }
     }
   };

@@ -9,6 +9,8 @@ import {
   deleteDietPlan
 } from './store.js';
 import { log } from '../../kernel/log.js';
+import { canAccessAthlete } from '../../kernel/access.js';
+import { calculateTdeeAndMacros, deriveAgeFromBirthDate } from './tools-lib.js';
 
 import { DEFAULT_COACH_DIET_TEMPLATE } from './template.js';
 import {
@@ -17,7 +19,7 @@ import {
   deleteDietTemplate
 } from './templates-store.js';
 
-export function dietRoutes({ json, readBody, readSession, localAdmin, requireAdmin, audit }) {
+export function dietRoutes({ db, json, readBody, readSession, localAdmin, requireAdmin, audit }) {
   return {
     // GET /api/diet/plan: Fetch current active diet plan or empty state
     'GET /api/diet/plan': async (req, res) => {
@@ -35,7 +37,7 @@ export function dietRoutes({ json, readBody, readSession, localAdmin, requireAdm
         });
       } catch (err) {
         log.error('[diet-routes] GET error:', err);
-        return json(res, 500, { ok: false, error: err.message || 'Error fetching diet plan' });
+        return json(res, 500, { ok: false, error: 'Error fetching diet plan' });
       }
     },
 
@@ -51,6 +53,9 @@ export function dietRoutes({ json, readBody, readSession, localAdmin, requireAdm
         }
 
         const targetUid = body.targetUserId ? String(body.targetUserId) : user.id;
+        if (!canAccessAthlete(db, user, targetUid)) {
+          return json(res, 403, { ok: false, error: 'forbidden' });
+        }
 
         // If body has full document structure (plans array)
         if (Array.isArray(body.plans)) {
@@ -78,7 +83,7 @@ export function dietRoutes({ json, readBody, readSession, localAdmin, requireAdm
         return json(res, 200, result);
       } catch (err) {
         log.error('[diet-routes] POST error:', err);
-        return json(res, 500, { ok: false, error: err.message || 'Error saving diet plan' });
+        return json(res, 500, { ok: false, error: 'Error saving diet plan' });
       }
     },
 
@@ -95,7 +100,7 @@ export function dietRoutes({ json, readBody, readSession, localAdmin, requireAdm
         return json(res, 200, result);
       } catch (err) {
         log.error('[diet-routes] DELETE error:', err);
-        return json(res, 500, { ok: false, error: err.message || 'Error deleting diet plan' });
+        return json(res, 500, { ok: false, error: 'Error deleting diet plan' });
       }
     },
 
@@ -105,6 +110,23 @@ export function dietRoutes({ json, readBody, readSession, localAdmin, requireAdm
         ok: true,
         template: DEFAULT_COACH_DIET_TEMPLATE
       });
+    },
+
+    // POST /api/diet/tools/tdee: Server-authoritative Mifflin-St Jeor TDEE & macro targets
+    'POST /api/diet/tools/tdee': async (req, res) => {
+      const user = readSession(req);
+      if (!user) return json(res, 401, { ok: false, error: 'not signed in' });
+      const body = (await readBody(req)) || {};
+      const age = body.age != null ? body.age : deriveAgeFromBirthDate(body.birthDate);
+      const result = calculateTdeeAndMacros({
+        weightKg: body.weightKg,
+        heightCm: body.heightCm,
+        age,
+        gender: body.gender,
+        activity: body.activity,
+        goal: body.goal,
+      });
+      return json(res, 200, { ok: true, ...result });
     },
 
     // GET /api/diet/templates: Get all published public/general system diet templates
@@ -121,7 +143,7 @@ export function dietRoutes({ json, readBody, readSession, localAdmin, requireAdm
         });
       } catch (err) {
         log.error('[diet-routes] GET templates error:', err);
-        return json(res, 500, { ok: false, error: err.message || 'Error fetching diet templates' });
+        return json(res, 500, { ok: false, error: 'Error fetching diet templates' });
       }
     },
 
@@ -138,7 +160,7 @@ export function dietRoutes({ json, readBody, readSession, localAdmin, requireAdm
         });
       } catch (err) {
         log.error('[diet-routes] GET admin templates error:', err);
-        return json(res, 500, { ok: false, error: err.message || 'Error fetching admin templates' });
+        return json(res, 500, { ok: false, error: 'Error fetching admin templates' });
       }
     },
 
@@ -162,7 +184,7 @@ export function dietRoutes({ json, readBody, readSession, localAdmin, requireAdm
         return json(res, 200, result);
       } catch (err) {
         log.error('[diet-routes] POST admin template error:', err);
-        return json(res, 500, { ok: false, error: err.message || 'Error saving diet template' });
+        return json(res, 500, { ok: false, error: 'Error saving diet template' });
       }
     },
 
@@ -180,7 +202,7 @@ export function dietRoutes({ json, readBody, readSession, localAdmin, requireAdm
         return json(res, 200, result);
       } catch (err) {
         log.error('[diet-routes] DELETE admin template error:', err);
-        return json(res, 500, { ok: false, error: err.message || 'Error deleting diet template' });
+        return json(res, 500, { ok: false, error: 'Error deleting diet template' });
       }
     }
   };

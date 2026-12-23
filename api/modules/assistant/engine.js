@@ -12,6 +12,7 @@ import { assistantScopeReply, checkSafetyAndDomain, scopedAssistantHistory } fro
 import { assistantTelemetry } from './harness/telemetry.js';
 import { generateLocalAssistantResponse } from './local/replies.js';
 import { answerTodayPlan } from './today-plan.js';
+import { generateStructuredReport, isExplicitReportRequest } from './reports/report-engine.js';
 import { getAssistantConfig, resolveSmartModelForQuery } from './provider-client.js';
 import { runProviderTurn, runThkFailoverTurn } from './provider-turn.js';
 import { log } from '../../kernel/log.js';
@@ -38,6 +39,29 @@ export async function processAssistantChat({ uid, message, history = [], context
   history = scopedAssistantHistory(history);
   const savedPlan = answerTodayPlan(message, context);
   if (savedPlan) return savedPlan;
+
+  // Deterministic server-side report engine (zero hallucinated numbers)
+  if (isExplicitReportRequest(message)) {
+    const reportEnvelope = generateStructuredReport({ uid, clientContext: context, message });
+    const totalLatencyMs = Date.now() - startTime;
+    assistantTelemetry.record({
+      provider: 'report-engine',
+      modelId: 'deterministic',
+      totalLatencyMs,
+      promptText: message,
+      replyText: reportEnvelope.report?.markdown || reportEnvelope.summary,
+      stageTimings: { reportMs: totalLatencyMs },
+      success: true
+    });
+    return {
+      ...reportEnvelope,
+      reply: reportEnvelope.report?.markdown || reportEnvelope.summary,
+      provider: 'report-engine',
+      isLiveLlm: false,
+      ragLoaded: true,
+      latencyMs: totalLatencyMs
+    };
+  }
 
   const smartRoute = resolveSmartModelForQuery(message, modelId, provider);
   const config = getAssistantConfig(smartRoute.modelId, smartRoute.provider);
@@ -93,7 +117,7 @@ export async function processAssistantChat({ uid, message, history = [], context
       log.warn(`[assistant] Primary LLM (${config.model}) error:`, err.message);
 
       // Server Tier 2 Failover: TokenHarbor DeepSeek-V3
-      const failover = await runThkFailoverTurn({ startTime, config, message, history, context, ragContext, userProfile });
+      const failover = await runThkFailoverTurn({ startTime, config, message, history, context, ragContext, userProfile, uid, readHealthStore });
       if (failover) return failover;
 
       const fallback = generateLocalAssistantResponse(message, enrichedContext);
@@ -224,7 +248,16 @@ export async function processAssistantChat({ uid, message, history = [], context
  */
 export async function* streamAssistantChat({ uid, message, history = [], context = {}, modelId = null, provider = null, isAdmin = false, signal = null, readHealthStore = null }) {
   const streamStart = Date.now();
+  yield { type: 'stage', stage: 'intent', label: 'در حال تشخیص هدف و نیاز درخواست…' };
+  if (signal?.aborted) return;
+
+  yield { type: 'stage', stage: 'context', label: 'در حال بررسی داده‌های شخصی و حافظه…' };
   const fullResult = await processAssistantChat({ uid, message, history, context, modelId, provider, isAdmin, readHealthStore });
+  if (signal?.aborted) return;
+
+  if (fullResult.report) {
+    yield { type: 'stage', stage: 'report', label: 'گزارش ساختاریافته آماده شد.' };
+  }
 
   const text = fullResult.reply || '';
   const words = fullResult.shieldBlocked ? [text] : text.split(/(\s+)/);
@@ -242,7 +275,7 @@ export async function* streamAssistantChat({ uid, message, history = [], context
       }
       yield { type: 'chunk', text: buffer };
       buffer = '';
-      if (!fullResult.shieldBlocked) await new Promise(r => setTimeout(r, 15));
+      if (!fullResult.shieldBlocked && !fullResult.report) await new Promise(r => setTimeout(r, 15));
     }
   }
 
@@ -250,10 +283,18 @@ export async function* streamAssistantChat({ uid, message, history = [], context
   yield {
     type: 'done',
     reply: fullResult.reply,
+    kind: fullResult.kind || 'answer',
+    summary: fullResult.summary || null,
+    confidence: fullResult.confidence || null,
+    sources: fullResult.sources || [],
+    stages: fullResult.stages || [],
+    blocks: fullResult.blocks || [],
+    report: fullResult.report || null,
     suggestions: fullResult.suggestions,
     exercises: fullResult.exercises,
     metrics: fullResult.metrics || [],
     action: fullResult.action || null,
+    actions: fullResult.actions || (fullResult.action ? [fullResult.action] : []),
     isUnhandled: !!fullResult.isUnhandled,
     provider: fullResult.provider,
     isLiveLlm: fullResult.isLiveLlm,

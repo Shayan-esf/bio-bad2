@@ -1,3 +1,5 @@
+import { isAdminUser, isCoachOwner, ownedCoachIds, requireAuth, requireCoachAccess } from './management-auth.js';
+
 export function coachProfileRoutes({
   atomicWrite, crypto, db, EXERCISE_MEDIA_DIR, json, normalizeCoachCertificates, normalizeCoachGallery, path, readBody, readSession, readState, saveDb, text, stateFile, invalidateStateCache,
 }) {
@@ -5,20 +7,33 @@ export function coachProfileRoutes({
     'GET /api/coach/requests': async (req, res) => {
       const url = new URL(req.url, 'http://localhost');
       const coachId = url.searchParams.get('coachId') || '';
+      const auth = requireCoachAccess(req, res, { db, json, readSession }, coachId);
+      if (!auth) return;
       db.coachRequests = db.coachRequests || [];
-      let list = db.coachRequests;
+      let list;
       if (coachId) {
-        list = list.filter(r => r.coachId === coachId);
+        list = db.coachRequests.filter(r => r.coachId === coachId);
+      } else if (auth.isAdmin) {
+        list = db.coachRequests;
+      } else {
+        const owned = ownedCoachIds(db, auth.user);
+        list = db.coachRequests.filter(r => owned.has(r.coachId));
       }
       json(res, 200, { requests: list });
     },
 
     'POST /api/coach/requests/action': async (req, res) => {
+      const user = requireAuth(req, res, readSession, json);
+      if (!user) return;
       const body = await readBody(req);
       const { requestId, action, note } = body;
       db.coachRequests = db.coachRequests || [];
       const request = db.coachRequests.find(r => r.id === requestId);
       if (!request) return json(res, 404, { error: 'Request not found' });
+      const reqCoach = (db.coaches || []).find(c => c.id === request.coachId);
+      if (!isAdminUser(user) && !isCoachOwner(user, reqCoach)) {
+        return json(res, 403, { ok: false, error: 'not your coach panel' });
+      }
 
       if (action === 'approve') {
         const coach = (db.coaches || []).find(c => c.id === request.coachId);
@@ -110,6 +125,8 @@ export function coachProfileRoutes({
     },
 
     'POST /api/coach/profile': async (req, res) => {
+      const user = requireAuth(req, res, readSession, json);
+      if (!user) return;
       const body = await readBody(req);
       const {
         coachId, name, category, location, maxCapacity, experienceYears, classesCount, tiktok,
@@ -121,6 +138,9 @@ export function coachProfileRoutes({
       db.coaches = db.coaches || [];
       const coach = db.coaches.find(c => c.id === coachId);
       if (!coach) return json(res, 404, { error: 'Coach not found' });
+      if (!isAdminUser(user) && !isCoachOwner(user, coach)) {
+        return json(res, 403, { ok: false, error: 'not your coach panel' });
+      }
       if (name !== undefined) coach.name = text(name);
       if (category !== undefined) coach.category = text(category);
       if (location !== undefined) coach.location = text(location);
@@ -181,16 +201,25 @@ export function coachProfileRoutes({
     },
 
     'POST /api/coach/profile-request': async (req, res) => {
+      const user = requireAuth(req, res, readSession, json);
+      if (!user) return;
+      const isAdmin = isAdminUser(user);
       const body = await readBody(req);
       const { coachId, changes } = body;
+      const effectiveUserId = (isAdmin && body.userId) ? body.userId : user.id;
       db.coaches = db.coaches || [];
-      let coach = db.coaches.find(c => c.id === coachId || (body.userId && c.userId === body.userId));
+      let coach = coachId
+        ? db.coaches.find(c => c.id === coachId)
+        : db.coaches.find(c => c.userId === effectiveUserId);
+      if (coach && !isAdmin && !isCoachOwner(user, coach)) {
+        return json(res, 403, { ok: false, error: 'not your coach panel' });
+      }
       if (!coach) {
-        if (!body.userId && !coachId) return json(res, 400, { error: 'شناسه مربی یا کاربر الزامی است' });
-        const id = coachId || 'c_' + (body.userId || crypto.randomBytes(4).toString('hex'));
+        if (!effectiveUserId && !coachId) return json(res, 400, { error: 'شناسه مربی یا کاربر الزامی است' });
+        const id = isAdmin && coachId ? coachId : 'c_' + (effectiveUserId || crypto.randomBytes(4).toString('hex'));
         coach = {
           id,
-          userId: body.userId,
+          userId: effectiveUserId,
           name: text(body.name || (changes && changes.name) || 'مربی جدید'),
           specialty: text((changes && changes.specialty) || 'بدنسازی و فیتنس'),
           status: 'pending',
@@ -209,8 +238,8 @@ export function coachProfileRoutes({
           updatedAt: new Date().toISOString(),
         };
         db.coaches.push(coach);
-        if (body.userId && db.users) {
-          const u = db.users.find(x => x.id === body.userId);
+        if (effectiveUserId && db.users) {
+          const u = db.users.find(x => x.id === effectiveUserId);
           if (u) {
             u.coachId = id;
             u.isCoach = true;
@@ -226,7 +255,7 @@ export function coachProfileRoutes({
       const requestRecord = {
         id: requestId,
         coachId: coach.id,
-        userId: body.userId || coach.userId || undefined,
+        userId: effectiveUserId || coach.userId || undefined,
         isApplication: isApp,
         coachName: text((changes && changes.name) || coach.name),
         coachSpecialty: text((changes && changes.specialty) || coach.specialty),
@@ -276,6 +305,8 @@ export function coachProfileRoutes({
     },
 
     'POST /api/coach/media/upload': async (req, res) => {
+      const user = requireAuth(req, res, readSession, json);
+      if (!user) return;
       const body = await readBody(req, 25 * 1024 * 1024);
       const dataUri = body.data || body.file;
       if (!dataUri || typeof dataUri !== 'string') {
@@ -319,13 +350,26 @@ export function coachProfileRoutes({
     },
 
     'GET /api/coach/profile-request': async (req, res) => {
+      const user = requireAuth(req, res, readSession, json);
+      if (!user) return;
+      const isAdmin = isAdminUser(user);
       const url = new URL(req.url, 'http://localhost');
       const coachId = url.searchParams.get('coachId') || '';
       const userId = url.searchParams.get('userId') || '';
+      const owned = isAdmin ? null : ownedCoachIds(db, user);
+      if (!isAdmin && coachId && !owned.has(coachId)) {
+        return json(res, 403, { ok: false, error: 'not your coach panel' });
+      }
+      if (!isAdmin && userId && userId !== user.id) {
+        return json(res, 403, { ok: false, error: 'not your coach panel' });
+      }
       db.coachProfileRequests = db.coachProfileRequests || [];
-      const list = coachId || userId
-        ? db.coachProfileRequests.filter(r => (coachId && r.coachId === coachId) || (userId && r.userId === userId))
-        : db.coachProfileRequests;
+      const list = db.coachProfileRequests.filter(r => {
+        if (coachId && r.coachId !== coachId) return false;
+        if (userId && r.userId !== userId) return false;
+        if (!isAdmin && !owned.has(r.coachId) && r.userId !== user.id) return false;
+        return true;
+      });
       const latest = list.slice(-1)[0] || null;
       json(res, 200, { request: latest, requests: list });
     },

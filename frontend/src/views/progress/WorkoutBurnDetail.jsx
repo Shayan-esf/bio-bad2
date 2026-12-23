@@ -1,18 +1,16 @@
 import { useMemo, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { useStore } from '@store/core/useStore.js'
 import { isLocalhost } from '@app/lib/dev-auth.js'
 import { MOBILE } from '@app/lib/mobile.js'
 import PageHeader from '@shared/ui/PageHeader.jsx'
-import CardIcon from '@shared/ui/CardIcon.jsx'
 import { WorkoutBurnSourceCard, WorkoutBurnInfoDialog } from './WorkoutBurnSourceCard.jsx'
-import WorkoutBurnDailyRows from './WorkoutBurnDailyRows.jsx'
-import Icon from '@shared/ui/Icon.jsx'
+import WorkoutBurnHero from './WorkoutBurnHero.jsx'
+import WorkoutBurnSessionsCard from './WorkoutBurnSessionsCard.jsx'
 import { ShareCardStudio, useShareCard } from '@shared/ui/share/index.js'
-import { fmtDate, fmtNum, todayISO } from '@shared/lib/i18n/format.js'
+import { fmtNum, todayISO } from '@shared/lib/i18n/format.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
-import { Flame } from '@domains/health/components/HealthScenes.jsx'
 import useEnergyWeek from '@domains/health/features/energy-details/useEnergyWeek.js'
 import '@domains/health/features/energy-details/energy-details.css'
 import {
@@ -206,134 +204,27 @@ export default function WorkoutBurnDetail() {
         </button>
       )}
 
-      {/* 1. Unified Ember Hero Card */}
-      <section className="ed-hero text-start" aria-busy={isDailyView && loading}>
-        <div className="ed-main">
-          <div className="min-w-0">
-            {isDailyView ? (
-              <>
-                <span>
-                  {mode === 'sample' ? t("Sample data") + ' · ' : ''}
-                  {activeLabel}
-                </span>
-                <strong>{loading ? '…' : fmtInt(active)}</strong>
-                <span>
-                  {loading
-                    ? t("Loading…")
-                    : active == null
-                    ? t("No activity recorded")
-                    : fmtInt(dailyPct) + t("% of ") + fmtInt(goal) + ' ' + unit}
-                </span>
-              </>
-            ) : (
-              <>
-                <span>
-                  {tr(`مجموع ${toPersianDigits(weeksCount)} هفته اخیر`, `Last ${weeksCount} weeks total`)}
-                </span>
-                <div className="flex items-baseline gap-1.5 flex-wrap">
-                  <strong>{num(analytics.totalGross)}</strong>
-                  <span>{t("kcal")}</span>
-                </div>
-                <span>
-                  {tr(
-                    `${num(analytics.totalSessions)} جلسه · ${num(analytics.totalMin)} دقیقه`,
-                    `${analytics.totalSessions} sessions · ${analytics.totalMin} min`,
-                  )}
-                </span>
-                {analytics.wowDeltaPct != null && (
-                  <div>
-                    <span
-                      className="ed-hero-badge"
-                      data-trend={analytics.wowDeltaPct >= 0 ? 'up' : 'down'}
-                    >
-                      <span aria-hidden="true">{analytics.wowDeltaPct >= 0 ? '▲' : '▼'}</span>
-                      <bdi dir="ltr">
-                        {analytics.wowDeltaPct > 0 ? `+${pctStr(analytics.wowDeltaPct)}` : pctStr(analytics.wowDeltaPct)}
-                      </bdi>
-                      <span>{t("vs last wk")}</span>
-                    </span>
-                  </div>
-                )}
-              </>
-            )}
-          </div>
-          <Flame percent={heroFlamePct} />
-        </div>
-
-        <div
-          className="ed-meter"
-          role="progressbar"
-          aria-label={isDailyView ? activeLabel : t("Net active share")}
-          aria-valuenow={isDailyView && active == null ? undefined : heroMeterPct}
-          aria-valuemin={0}
-          aria-valuemax={100}
-        >
-          <i style={{ width: `${heroMeterPct}%` }} />
-        </div>
-
-        {isDailyView && !loading && active != null && (
-          <p className="text-[#ffdfb6]">
-            {active >= goal
-              ? t("Daily goal met")
-              : fmtInt(goal - active) + t(" kcal to go")}
-          </p>
-        )}
-
-        {!isDailyView && analytics.totalGross > 0 && (
-          <p className="text-[#ffdfb6]">
-            {tr(
-              `خالص فعال: ${num(analytics.totalNet)} (${pctStr(netRatioPct)}) · پایه استراحت: ${num(analytics.totalResting)}`,
-              `Net active: ${num(analytics.totalNet)} (${pctStr(netRatioPct)}) · Resting: ${num(analytics.totalResting)}`,
-            )}
-          </p>
-        )}
-
-        {/* Unified Bottom Metrics Strip inside Hero (replaces separate KPI cards) */}
-        <div className="ed-totals">
-          {isDailyView && !loading && total != null ? (
-            <>
-              {rest != null && (
-                <span>
-                  {t("Resting")}
-                  <b>{fmtInt(rest)}</b>
-                </span>
-              )}
-              <span>
-                {t("Total burn")}
-                <b>{fmtInt(total)}</b>
-              </span>
-              {analytics.avgMet > 0 && (
-                <span>
-                  {t("Avg MET")}
-                  <b dir="ltr">{num(analytics.avgMet)}</b>
-                </span>
-              )}
-            </>
-          ) : (
-            <>
-              <span>
-                {t("Avg MET")}
-                <b dir="ltr">{analytics.avgMet > 0 ? `${num(analytics.avgMet)}` : '—'}</b>
-              </span>
-              <span>
-                {t("Avg / Sess")}
-                <b>{analytics.avgPerSession > 0 ? num(analytics.avgPerSession) : '—'}</b>
-              </span>
-              <span>
-                {t("Active")}
-                <b>{analytics.activePct > 0 ? pctStr(analytics.activePct) : '—'}</b>
-              </span>
-            </>
-          )}
-        </div>
-
-        {!isDailyView && (
-          <div className="ed-hero-insight">
-            <Icon name="sparkles" size={15} />
-            <span>{analytics.insight}</span>
-          </div>
-        )}
-      </section>
+      <WorkoutBurnHero
+        isDailyView={isDailyView}
+        loading={loading}
+        mode={mode}
+        activeLabel={activeLabel}
+        active={active}
+        rest={rest}
+        total={total}
+        goal={goal}
+        unit={unit}
+        dailyPct={dailyPct}
+        weeksCount={weeksCount}
+        analytics={analytics}
+        netRatioPct={netRatioPct}
+        heroMeterPct={heroMeterPct}
+        heroFlamePct={heroFlamePct}
+        num={num}
+        fmtInt={fmtInt}
+        pctStr={pctStr}
+        tr={tr}
+      />
 
       {/* Single Unified Timeframe Bar: 7 Days (Health) + 4w / 12w (Workout METs) */}
       <div
@@ -522,98 +413,25 @@ export default function WorkoutBurnDetail() {
         )}
       </section>
 
-      {/* 3. Unified Sessions in Period Card (7d, 4w, 12w) */}
-      <section className="ed-panel text-start">
-        <header>
-          <h2>{isDailyView ? t("Sessions in Last 7 Days") : t("Sessions in Period")}</h2>
-          <span className="ed-count-pill">
-            {periodSessions.length > 0
-              ? tr(`${num(periodSessions.length)} جلسه`, `${periodSessions.length} sessions`)
-              : isDailyView && rows.length > 0
-              ? tr(`${fmtInt(rows.length)} ثبت`, `${rows.length} logs`)
-              : t("0 sessions")}
-          </span>
-        </header>
-
-        {visibleSessions.length > 0 ? (
-          <div className="ed-sessions">
-            {visibleSessions.map(({ w, burn, day: sessionDay }, idx) => {
-              const isPeak = periodPeakId != null && w.id === periodPeakId
-              const isSelectedDay = isDailyView && sessionDay === date
-              const barPct = Math.max(8, Math.round(((burn.grossKcal || 0) / maxSessionKcal) * 100))
-              return (
-                <button
-                  key={w.id || `${sessionDay}-${idx}`}
-                  type="button"
-                  onClick={() => openReport(w)}
-                  className="ed-session"
-                  data-peak={isPeak}
-                  data-highlight={isSelectedDay}
-                >
-                  <CardIcon
-                    name={isPeak ? 'flame' : 'dumbbell'}
-                    tone={isPeak ? 'peach' : 'amber'}
-                    size="md"
-                    className="ed-session-icon"
-                    aria-hidden="true"
-                  />
-                  <div className="ed-session-body">
-                    <div className="ed-session-head">
-                      <span className="ed-session-title">
-                        {w.name || t("Workout")}
-                      </span>
-                      {isPeak && (
-                        <span className="ed-session-peak">
-                          {t("Peak")}
-                        </span>
-                      )}
-                    </div>
-                    <div className="ed-session-meta">
-                      <span>{fmtDate(sessionDay)}</span>
-                      <span>·</span>
-                      <span>{num(Math.round(burn.durationMin))} {t("min")}</span>
-                      <span className="ed-session-met" dir="ltr">
-                        {num(burn.effectiveAvgMet)} MET
-                      </span>
-                    </div>
-                    <div className="ed-session-bar" aria-hidden="true">
-                      <i style={{ width: `${barPct}%` }} />
-                    </div>
-                  </div>
-                  <div className="ed-session-kcal">
-                    <strong>
-                      {num(burn.grossKcal)}
-                      <small>{unit}</small>
-                    </strong>
-                    <span>{tr(`${num(burn.netActiveKcal)} خالص`, `${num(burn.netActiveKcal)} net`)}</span>
-                  </div>
-                  <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} size={15} className="text-[var(--label-3)] shrink-0" />
-                </button>
-              )
-            })}
-          </div>
-        ) : isDailyView && rows.length > 0 ? (
-          <WorkoutBurnDailyRows rows={rows} locale={locale} unit={unit} fmtInt={fmtInt} isFa={isFa} />
-        ) : (
-          <p>{t("No workouts logged in this timeframe.")}</p>
-        )}
-
-        {hiddenCount > 0 && (
-          <button
-            type="button"
-            onClick={() => setShowAllSessions(true)}
-            className="ed-link w-full"
-          >
-            {tr(`نمایش ${num(hiddenCount)} جلسه دیگر`, `Show ${hiddenCount} more sessions`)}
-          </button>
-        )}
-
-        {isDailyView && mode === 'live' && (
-          <Link className="ed-link" to="/history">
-            {t("Workout history")}
-          </Link>
-        )}
-      </section>
+      <WorkoutBurnSessionsCard
+        isDailyView={isDailyView}
+        mode={mode}
+        periodSessions={periodSessions}
+        visibleSessions={visibleSessions}
+        hiddenCount={hiddenCount}
+        periodPeakId={periodPeakId}
+        maxSessionKcal={maxSessionKcal}
+        date={date}
+        rows={rows}
+        locale={locale}
+        unit={unit}
+        isFa={isFa}
+        num={num}
+        fmtInt={fmtInt}
+        tr={tr}
+        openReport={openReport}
+        onShowAll={() => setShowAllSessions(true)}
+      />
 
       <WorkoutBurnSourceCard
         local={local}

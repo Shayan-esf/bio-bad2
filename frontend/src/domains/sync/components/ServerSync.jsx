@@ -11,15 +11,16 @@ import { passkeyLogin, passkeyError, webauthnOK } from '@shared/api/api.js'
 import { MOBILE, SERVER_URL, shareExport } from '@app/lib/mobile.js'
 import { syncMedia } from '../../media/lib/media-sync.js'
 import { DEMO } from '@app/lib/demo.js'
-import { askAddDeviceData, menuSheet } from '@app/sheets.jsx'
-import { passwordOn, openPasswordSignIn, ConnectSheet, CfAccessSheet } from '@domains/auth/index.js'
+import { menuSheet } from '@app/lib/base-sheets.jsx'
 import { Section, Row, Button } from '@shared/ui/controls.jsx'
 
 const ui = () => useUI.getState()
 const toast = m => ui().toast(m)
 // Whether this browser has a way to sign in at all: a passkey, or a password on an instance that
 // offers one (#118) — which is also what a browser without passkey support has left.
-const pwOn = () => passwordOn(useStore.getState?.()?.config)
+const pwOn = () => Boolean(useStore.getState?.()?.config?.password_login)
+const withAuth = action => import('@domains/auth/index.js').then(action)
+  .catch(() => toast(t('Try again')))
 const canSignIn = () => webauthnOK() || pwOn()
 
 // "gym.example.com" out of the base URL the store keeps (a subpath stays: it is part of which
@@ -121,10 +122,10 @@ export function pairAgain() {
     return
   }
   const server = useStore.getState().sync?.server || ''
-  ui().openSheet(close => <ConnectSheet close={close} initialUrl={server} again />)
+  withAuth(({ ConnectSheet }) => ui().openSheet(close => <ConnectSheet close={close} initialUrl={server} again />))
 }
 export function connectServer() {
-  ui().openSheet(close => <ConnectSheet close={close} />)
+  withAuth(({ ConnectSheet }) => ui().openSheet(close => <ConnectSheet close={close} />))
 }
 
 // A browser whose session ended, or a guest: the passkey sign-in, and the same account merges
@@ -132,7 +133,7 @@ export function connectServer() {
 // first, with the passkey one tap away on it: which of the two this account has is not
 // something this browser can know.
 export function signInAgain() {
-  if (pwOn()) { openPasswordSignIn(webauthnOK() ? passkeySignIn : undefined); return }
+  if (pwOn()) return withAuth(({ openPasswordSignIn }) => openPasswordSignIn(webauthnOK() ? passkeySignIn : undefined))
   return passkeySignIn()
 }
 export async function passkeySignIn() {
@@ -140,6 +141,7 @@ export async function passkeySignIn() {
   try {
     const u = await passkeyLogin()
     st.setUser(u, { adopt: true })
+    const { askAddDeviceData } = await import('@domains/auth/index.js')
     await st.adoptProfile(askAddDeviceData)
     toast(t('Welcome back, {0}', u.name))
   } catch (e) { if (e.name !== 'NotAllowedError' && e.name !== 'AbortError') toast(passkeyError(e, t('Sign-in failed'))) }
@@ -275,7 +277,7 @@ export function ServerSyncSection({ children }) {
     <Row icon={view.icon} iconTint={TINT[view.tone]} title={view.line} subtitle={sub} className="sync-status" />
     <Row icon="reset" iconTint="var(--acc)" title={busy ? t('Syncing…') : t('Sync now')} onClick={now} />
     {MOBILE && <Row icon="key" iconTint="var(--orange)" title={t('Cloudflare Access')} accessory="chevron"
-      onClick={() => ui().openSheet(close => <CfAccessSheet close={close} server={sync.server || ''} />)} />}
+      onClick={() => withAuth(({ CfAccessSheet }) => ui().openSheet(close => <CfAccessSheet close={close} server={sync.server || ''} />))} />}
     {sync.status === 'auth' && (MOBILE
       ? <Row icon={SERVER_URL ? 'key' : 'qr'} iconTint="var(--indigo)" title={SERVER_URL ? t('Sign in again') : t('Pair again')} subtitle={SERVER_URL ? t('Your changes are kept here until you sign in to this BioPad server again.') : t('Your changes are kept here, and merged into your account once it is paired again.')} accessory="chevron" onClick={pairAgain} />
       : canSignIn() && <Row icon={pwOn() ? 'person' : 'fingerprint'} iconTint="var(--blue)" title={pwOn() ? t('Sign in') : t('Sign in with passkey')} subtitle={t('Your changes are kept here, and merged into your account once you are signed in again.')} accessory="chevron" onClick={signInAgain} />)}

@@ -7,7 +7,7 @@ import Icon from '@shared/ui/Icon.jsx'
 const toFa = (n, pad = 2) => String(n).padStart(pad, '0').replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d])
 
 export default function CalorieCounterModal({ close }) {
-  const { toast } = useUI()
+  const toast = useUI(s => s.toast)
 
   // Target time: initialize from persistent storage or 33 days 23 hrs 59 min 58 sec
   const [target] = useState(() => {

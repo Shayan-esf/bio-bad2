@@ -4,7 +4,6 @@
  * file is only the door to DATA_DIR/diet-templates.json.
  */
 
-import fs from 'node:fs';
 import { createDocumentStore } from '../../store/document.js';
 import { dataDir } from '../../kernel/config.js';
 import { DEFAULT_SYSTEM_DIET_TEMPLATES } from '../../store/diet-template-seeds.js';
@@ -25,10 +24,8 @@ const templates = createDocumentStore({
   shape: (value, uid, updatedAt) =>
     Array.isArray(value) && (value.length > 0 || updatedAt !== null) ? value : DEFAULT_SYSTEM_DIET_TEMPLATES
 });
-const TEMPLATES_FILE = templates.fileFor(null);
-
 export function loadDietTemplates() {
-  if (!fs.existsSync(TEMPLATES_FILE)) {
+  if (!templates.exists(null)) {
     try {
       templates.save(null, DEFAULT_SYSTEM_DIET_TEMPLATES);
     } catch (e) {

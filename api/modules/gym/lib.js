@@ -1,6 +1,38 @@
 /* Gym: the normalisation the gym routes and the admin gym tabs share, and the manager's own
    gym lookup. Moved out of server.js unchanged; the entry point hands the result to both. */
 
+export const ALLOWED_GYM_SERVICES = new Set([
+  'smartGate', 'smartLockers', 'digitalCard', 'healthyBuffet', 'hallTelemetry'
+]);
+const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
+export function pickSafeConfig(config) {
+  if (!config || typeof config !== 'object' || Array.isArray(config)) return {};
+  const out = {};
+  for (const [k, v] of Object.entries(config)) {
+    if (FORBIDDEN_KEYS.has(k)) continue;
+    if (v === null || typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean') {
+      out[k] = typeof v === 'string' ? v.slice(0, 200) : v;
+    }
+  }
+  return out;
+}
+
+export function pickClassItem(item) {
+  if (!item || typeof item !== 'object') return {};
+  const out = {};
+  const textKeys = ['title', 'coachName', 'gender', 'level', 'startTime', 'endTime', 'room', 'status'];
+  for (const k of textKeys) {
+    if (item[k] !== undefined) out[k] = String(item[k]).trim().slice(0, 120);
+  }
+  if (Array.isArray(item.days)) out.days = item.days.map(d => String(d).trim().slice(0, 20)).filter(Boolean).slice(0, 7);
+  if (Array.isArray(item.daysIdx)) out.daysIdx = item.daysIdx.map(n => Number(n)).filter(n => Number.isInteger(n) && n >= 0 && n <= 6).slice(0, 7);
+  for (const k of ['capacity', 'enrolledCount', 'feeMonthly']) {
+    if (item[k] !== undefined && Number.isFinite(Number(item[k]))) out[k] = Math.max(0, Math.round(Number(item[k])));
+  }
+  return out;
+}
+
 export function createGymHelpers({
   db, isAdmin, json, readSession, localAdmin, record
 }) {

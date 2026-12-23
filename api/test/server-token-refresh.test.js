@@ -76,7 +76,10 @@ test('a bearer token past half its lifetime gets a fresh one from /api/me; a you
 
   // Eight of ten days left: not yet.
   const young = await me(bearer(mint('u_phone', { daysLeft: 8 })));
-  assert.deepEqual(Object.keys(await young.json()), ['user']);
+  const youngBody = await young.json();
+  assert.equal(youngBody.user.id, 'u_phone');
+  assert.equal(youngBody.token, undefined);
+  assert.equal(youngBody.isGhost, false);
 
   // A browser's cookie is renewed by signing in, not here.
   const cookie = await me({ Cookie: `gymsid=${mint('u_phone', { daysLeft: 1 })}` });

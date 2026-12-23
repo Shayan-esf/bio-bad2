@@ -99,7 +99,17 @@ export function createStateStore({ dataDir }) {
     return S
   }
 
+  function listIds() {
+    try {
+      return fs.readdirSync(dataDir)
+        .filter(f => /^state-[a-zA-Z0-9_-]+\.json$/.test(f))
+        .map(f => f.slice(6, -5))
+    } catch {
+      return []
+    }
+  }
+
   function invalidate(uid) { drop(uid) }
 
-  return { file, read, readStrict, readCached, invalidate }
+  return { file, read, readStrict, readCached, listIds, invalidate }
 }

@@ -212,9 +212,13 @@ export function answerWorkoutShortcut(message, state, active = state?.active, hi
       }
     })
     const loggedCount = historyItems.filter(item => item.sets.length > 0).length
+    const summaryRows = historyItems.map(item =>
+      item.sets.length
+        ? `• ${item.name} · ${item.sets.join('، ')}`
+        : `• ${item.name} · ست کاری ثبت‌شده‌ای در سابقه پیدا نشد.`)
     return {
       ...result,
-      reply: 'آخرین ست‌های کاری حرکات برنامهٔ امروز',
+      reply: `آخرین ست‌های کاری حرکات برنامهٔ امروز\n${summaryRows.join('\n')}`,
       metrics: [
         { label: 'حرکت‌های برنامه', value: String(historyItems.length) },
         { label: 'دارای سابقه', value: String(loggedCount) },

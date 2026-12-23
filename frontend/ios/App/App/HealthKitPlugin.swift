@@ -5,7 +5,10 @@ import UIKit
 
 class BioPadBridgeViewController: CAPBridgeViewController {
     override func capacitorDidLoad() {
+        bridge?.registerPluginInstance(PrintPlugin())
         bridge?.registerPluginInstance(HealthKitPlugin())
+        bridge?.registerPluginInstance(BioPadWidgetsPlugin())
+        bridge?.registerPluginInstance(LiveActivityPlugin())
     }
 }
 

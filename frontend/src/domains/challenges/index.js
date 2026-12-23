@@ -1,6 +1,5 @@
 export { default as ChallengeDetailModal } from './components/ChallengeDetailModal.jsx'
 export { default as ChallengeLeaderboardModal } from './components/ChallengeLeaderboardModal.jsx'
-export { default as ChallengesView } from './components/ChallengesView.jsx'
 export { default as ChallengeSectionNav } from './components/ChallengeSectionNav.jsx'
 export { default as ChallengeHeroCard } from './components/ChallengeHeroCard.jsx'
 export { default as ChallengeTodayTab } from './components/ChallengeTodayTab.jsx'

@@ -556,7 +556,7 @@ function LinkPreviewButton() {
     <a
       href={href}
       target="_blank"
-      rel="noreferrer"
+      rel="noopener noreferrer"
       className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 text-[11.5px] font-bold text-[var(--label-2)]"
     >
       <Icon name="arrowUpRight" size={13} />

@@ -5,7 +5,7 @@ import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { isAddonActive, toggleAddon, canAccessAddon } from '@domains/addons/lib/addon-store.js'
 import { addonById } from '@domains/addons/lib/addons-data.js'
-import { effectiveSubscription } from '@domains/subscription/index.js'
+import { effectiveSubscription } from '@domains/subscription/lib/subscription.js'
 import { AddonSubscriptionModal } from '@domains/addons/index.js'
 import { isLocalhost } from '@app/lib/dev-auth.js'
 import { MOBILE } from '@app/lib/mobile.js'
@@ -645,12 +645,14 @@ export default function HealthConnectModalSheet({
       />
 
       {/* Addon Subscription & Profile Bonus Modal */}
-      <AddonSubscriptionModal
-        addon={blockedAddon}
-        isOpen={Boolean(blockedAddon)}
-        onClose={() => setBlockedAddon(null)}
-        isFa={isFa}
-      />
+      {blockedAddon && (
+        <AddonSubscriptionModal
+          addon={blockedAddon}
+          isOpen={Boolean(blockedAddon)}
+          onClose={() => setBlockedAddon(null)}
+          isFa={isFa}
+        />
+      )}
     </div>
   )
 }

@@ -1,4 +1,4 @@
-import { ASSISTANT_SCOPE_INSTRUCTION, assistantScopeReply, checkSafetyAndDomain, scopedAssistantHistory } from '../../../../../api/modules/assistant/harness/shield.js';
+import { ASSISTANT_SCOPE_INSTRUCTION, assistantScopeReply, checkSafetyAndDomain, scopedAssistantHistory } from '@shared-core/assistant/shield.js';
 /* API client service for the AI Assistant.
  * Seamlessly interfaces with the backend `/api/assistant/chat` endpoint,
  * with resilient offline fallback to the client-side reasoning engine.
@@ -21,6 +21,7 @@ import { answerCalorieReport } from './assistant-calorie-report.js';
 import {
   getActiveModel,
   getApiKeys,
+  DEFAULT_API_KEYS,
   SYSTEM_PROMPT,
   AI_PROVIDERS,
   isDevOrAdmin
@@ -170,7 +171,7 @@ async function callOpenAiCompletionsDirectly({ message, history = [], context = 
     baseUrl = AI_PROVIDERS.gonka?.baseUrl || 'https://hskyauefqcgbvgvxkluj.supabase.co/functions/v1/gonka';
     rawModel = modelConfig?.id || 'deepseek-ai/DeepSeek-V4-Flash-0731';
   } else if (isGemini) {
-    apiKey = keys.gemini || 'sk-96937840db2cb11f-lr26wh-c1077fbd';
+    apiKey = keys.gemini || DEFAULT_API_KEYS.gemini || '';
     baseUrl = AI_PROVIDERS.gemini?.baseUrl || 'http://127.0.0.1:30128/v1';
     rawModel = 'gemini-3.8-flash-low';
   } else {
@@ -451,6 +452,7 @@ export async function sendAssistantStreamMessage({
   context = null,
   signal = null,
   onChunk = null,
+  onStage = null,
   onComplete = null
 }) {
   let effectiveMessage = message;
@@ -541,6 +543,7 @@ export async function sendAssistantStreamMessage({
       if (!payload || payload === '[DONE]') return;
       const packet = JSON.parse(payload);
       if (packet.type === 'error') throw new Error('Assistant stream failed');
+      if (packet.type === 'stage') onStage?.(packet);
       if (packet.type === 'chunk' && typeof packet.text === 'string' && packet.text) {
         accumulatedText += packet.text;
         onChunk?.(packet.text);

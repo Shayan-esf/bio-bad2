@@ -452,6 +452,10 @@ export function useAiAssistant() {
         activeWorkout,
         S,
         signal: turn.controller.signal,
+        onStage: stagePacket => {
+          if (activeTurnRef.current !== turn || !stagePacket?.label) return
+          setMessages([...history, { ...turn.answer, content: turn.content, stageLabel: stagePacket.label, status: 'streaming' }])
+        },
         onChunk: chunk => {
           if (activeTurnRef.current !== turn) return
           turn.content += chunk

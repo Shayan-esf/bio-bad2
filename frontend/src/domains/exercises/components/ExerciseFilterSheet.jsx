@@ -1,12 +1,16 @@
 import { useMemo, useState } from 'react'
-import { t, tn } from '@shared/lib/i18n/i18n.js'
+import { t, tn, getLang } from '@shared/lib/i18n/i18n.js'
 import { BODYPARTS, CATEGORIES, EXDB, allExercises, equipmentOf, categoriesOf } from '../lib/exercises.js'
-import { ALL_EQUIPMENT, activeProfile, exAvailable, profileEquipment, eqAvailable, equipmentIcon } from '../lib/equipment.js'
+import { ALL_EQUIPMENT, ACC_V, activeProfile, exAvailable, profileEquipment, eqAvailable, equipmentIcon } from '../lib/equipment.js'
+import { groupEquipment } from '../lib/equipment-groups.js'
 import { fmtNum } from '@shared/lib/i18n/format.js'
 import { useUI } from '@store/ui/useUI.js'
 import { useStore } from '@store/core/useStore.js'
 import Icon from '@shared/ui/Icon.jsx'
+import EquipmentArtwork from './EquipmentArtwork.jsx'
+import FilterChoiceGroups, { BODY_GROUPS, CATEGORY_GROUPS } from './FilterChoiceGroups.jsx'
 import { Button } from '@shared/ui/controls.jsx'
+import './exercise-filter-sheet.css'
 
 export { equipmentIcon }
 
@@ -26,6 +30,7 @@ export function bodyPartIcon(bp) {
 export default function ExerciseFilterSheet({
   S,
   initialFilters = {},
+  onlyEquipment = false,
   onApply,
   close
 }) {
@@ -41,6 +46,9 @@ export default function ExerciseFilterSheet({
     return new Set()
   })
   const profile = activeProfile(safeS)
+  const [profileEqList, setProfileEqList] = useState(() => (profile ? profileEquipment(profile) : []))
+  const [initialProfileEqSet] = useState(() => new Set(profile ? profileEquipment(profile) : []))
+  const profileEqSet = useMemo(() => new Set(profileEqList), [profileEqList])
   const [onlyAvailableEq, setOnlyAvailableEq] = useState(() => {
     if (initialFilters.onlyAvailableEq !== undefined) return !!initialFilters.onlyAvailableEq
     return !!profile
@@ -78,7 +86,7 @@ export default function ExerciseFilterSheet({
   const resultCount = useMemo(() => {
     let list = allList
     if (onlyAvailableEq && profile) {
-      list = list.filter(e => exAvailable(S, e))
+      list = list.filter(e => eqAvailable(profileEqList, e))
     }
     if (selectedBps.size > 0) {
       list = list.filter(e => e.bp && selectedBps.has(e.bp))
@@ -90,9 +98,31 @@ export default function ExerciseFilterSheet({
       list = list.filter(e => e.eq && selectedEqs.has(e.eq))
     }
     return list.length
-  }, [allList, onlyAvailableEq, profile, S, selectedBps, selectedCats, selectedEqs])
+  }, [allList, onlyAvailableEq, profile, profileEqList, selectedBps, selectedCats, selectedEqs])
 
   const toggleEq = eq => {
+    if (onlyAvailableEq && profile) {
+      setProfileEqList(prev => {
+        const nextSet = new Set(prev)
+        if (nextSet.has(eq)) nextSet.delete(eq)
+        else nextSet.add(eq)
+        const nextList = Array.from(nextSet)
+        const update = useStore.getState().update
+        if (typeof update === 'function') {
+          update(s => {
+            s.equipProfiles = s.equipProfiles || []
+            const target = s.equipProfiles.find(x => x.id === profile.id)
+            if (target) {
+              target.equipment = nextList
+              target.accV = ACC_V
+              target.configured = true
+            }
+          })
+        }
+        return nextList
+      })
+      return
+    }
     setSelectedEqs(prev => {
       const next = new Set(prev)
       if (next.has(eq)) next.delete(eq)
@@ -121,8 +151,10 @@ export default function ExerciseFilterSheet({
 
   const resetAll = () => {
     setSelectedEqs(new Set())
-    setSelectedBps(new Set())
-    setSelectedCats(new Set())
+    if (!onlyEquipment) {
+      setSelectedBps(new Set())
+      setSelectedCats(new Set())
+    }
     setOnlyAvailableEq(false)
   }
 
@@ -136,15 +168,31 @@ export default function ExerciseFilterSheet({
     close()
   }
 
-  // Filter equipment by search term
-  const filteredEqs = useMemo(() => {
+  // Filter equipment by search term, then group with active profile equipment first when enabled
+  const isFa = getLang() === 'fa'
+  const groupedEqs = useMemo(() => {
     const q = eqSearch.trim().toLowerCase()
-    return ALL_EQUIPMENT.filter(eq => {
+    const filtered = ALL_EQUIPMENT.filter(eq => {
       if (!q) return true
       const translated = t(eq).toLowerCase()
       return eq.toLowerCase().includes(q) || translated.includes(q)
     })
-  }, [eqSearch])
+    if (onlyAvailableEq && profile && initialProfileEqSet.size > 0) {
+      const inProfile = filtered.filter(eq => initialProfileEqSet.has(eq))
+      const others = filtered.filter(eq => !initialProfileEqSet.has(eq))
+      const groups = []
+      if (inProfile.length > 0) {
+        groups.push({
+          id: 'in-profile',
+          titleFa: `موجود در «${profile.name}»`,
+          titleEn: `In "${profile.name}"`,
+          items: inProfile,
+        })
+      }
+      return [...groups, ...groupEquipment(others)]
+    }
+    return groupEquipment(filtered)
+  }, [eqSearch, onlyAvailableEq, profile, initialProfileEqSet])
 
   return (
     <div className="filter-sheet-container">
@@ -153,7 +201,7 @@ export default function ExerciseFilterSheet({
         <button className="filter-close-btn" onClick={close} aria-label={t('Close')}>
           <Icon name="xmark" />
         </button>
-        <h3 className="filter-sheet-title">{t('Filter')}</h3>
+        <h3 className="filter-sheet-title">{onlyEquipment ? t('Equipment') : t('Filter')}</h3>
         <div className="filter-header-count">
           {fmtNum(resultCount)} {t('Exercises')}
         </div>
@@ -161,14 +209,13 @@ export default function ExerciseFilterSheet({
 
       {/* Equipment Profile availability banner if profile exists */}
       {profile && (
-        <div
+        <button type="button"
           className={`filter-profile-box ${onlyAvailableEq ? 'active' : ''}`}
           onClick={() => setOnlyAvailableEq(v => !v)}
-          role="button"
-          tabIndex={0}
+          aria-pressed={onlyAvailableEq}
         >
           <div className="filter-profile-icon">
-            <Icon name="kettlebell" />
+            <img src={`${import.meta.env.BASE_URL}img/settings-3d/equipment.webp`} alt="" />
           </div>
           <div className="filter-profile-info">
             <div className="filter-profile-title">
@@ -181,33 +228,35 @@ export default function ExerciseFilterSheet({
           <div className={`filter-checkbox ${onlyAvailableEq ? 'checked' : ''}`}>
             {onlyAvailableEq && <Icon name="check" />}
           </div>
-        </div>
+        </button>
       )}
 
       {/* Segmented dimension tabs */}
-      <div className="filter-dim-tabs">
-        <button
-          className={`filter-dim-tab ${tab === 'eq' ? 'on' : ''}`}
-          onClick={() => setTab('eq')}
-        >
-          {t('Equipment')}
-          {selectedEqs.size > 0 && <span className="filter-tab-badge">{fmtNum(selectedEqs.size)}</span>}
-        </button>
-        <button
-          className={`filter-dim-tab ${tab === 'bp' ? 'on' : ''}`}
-          onClick={() => setTab('bp')}
-        >
-          {t('By muscle')}
-          {selectedBps.size > 0 && <span className="filter-tab-badge">{fmtNum(selectedBps.size)}</span>}
-        </button>
-        <button
-          className={`filter-dim-tab ${tab === 'cat' ? 'on' : ''}`}
-          onClick={() => setTab('cat')}
-        >
-          {t('Category')}
-          {selectedCats.size > 0 && <span className="filter-tab-badge">{fmtNum(selectedCats.size)}</span>}
-        </button>
-      </div>
+      {!onlyEquipment && (
+        <div className="filter-dim-tabs">
+          <button
+            className={`filter-dim-tab ${tab === 'eq' ? 'on' : ''}`}
+            onClick={() => setTab('eq')}
+          >
+            {t('Equipment')}
+            {selectedEqs.size > 0 && <span className="filter-tab-badge">{fmtNum(selectedEqs.size)}</span>}
+          </button>
+          <button
+            className={`filter-dim-tab ${tab === 'bp' ? 'on' : ''}`}
+            onClick={() => setTab('bp')}
+          >
+            {t('Muscles')}
+            {selectedBps.size > 0 && <span className="filter-tab-badge">{fmtNum(selectedBps.size)}</span>}
+          </button>
+          <button
+            className={`filter-dim-tab ${tab === 'cat' ? 'on' : ''}`}
+            onClick={() => setTab('cat')}
+          >
+            {t('Category')}
+            {selectedCats.size > 0 && <span className="filter-tab-badge">{fmtNum(selectedCats.size)}</span>}
+          </button>
+        </div>
+      )}
 
       {/* Tab contents */}
       <div className="filter-tab-body">
@@ -217,6 +266,7 @@ export default function ExerciseFilterSheet({
             <div className="filter-search-wrap">
               <input
                 className="input filter-search-input"
+                aria-label={t('Search…')}
                 placeholder={t('Search…')}
                 value={eqSearch}
                 onChange={e => setEqSearch(e.target.value)}
@@ -229,99 +279,58 @@ export default function ExerciseFilterSheet({
             </div>
 
             <div className="filter-items-list">
-              {filteredEqs.map(eq => {
-                const isSelected = selectedEqs.has(eq)
-                const count = eqCounts[eq] || 0
-                return (
-                  <div
-                    key={eq}
-                    className={`filter-item-row ${isSelected ? 'selected' : ''}`}
-                    onClick={() => toggleEq(eq)}
-                    role="checkbox"
-                    aria-checked={isSelected}
-                    tabIndex={0}
-                  >
-                    <div className="filter-item-thumb">
-                      <Icon name={equipmentIcon(eq)} />
-                    </div>
-                    <div className="filter-item-content">
-                      <div className="filter-item-name">{t(eq)}</div>
-                      <div className="filter-item-sub capitalize">{eq}</div>
-                    </div>
-                    {count > 0 && <span className="filter-item-count">{fmtNum(count)}</span>}
-                    <div className={`filter-checkbox ${isSelected ? 'checked' : ''}`}>
-                      {isSelected && <Icon name="check" />}
-                    </div>
+              {groupedEqs.length === 0 && <p className="filter-empty">{isFa ? 'تجهیزاتی پیدا نشد.' : 'No equipment found.'}</p>}
+              {groupedEqs.map(group => (
+                <div key={group.id} className="filter-group">
+                  <div className="filter-group-header">
+                    <span className="filter-group-title">{isFa ? group.titleFa : group.titleEn}</span>
+                    <span className="filter-group-count">{fmtNum(group.items.length)}</span>
                   </div>
-                )
-              })}
+                  <div className="filter-group-items">
+                    {group.items.map(eq => {
+                      const isExplicit = selectedEqs.has(eq)
+                      const isIncludedByProfile = onlyAvailableEq && profile && selectedEqs.size === 0 && profileEqSet.has(eq)
+                      const isSelected = isExplicit || isIncludedByProfile
+                      const count = eqCounts[eq] || 0
+                      return (
+                        <button type="button"
+                          key={eq}
+                          className={`filter-item-row ${isSelected ? 'selected' : ''}`}
+                          onClick={() => toggleEq(eq)}
+                          aria-pressed={isSelected}
+                        >
+                          <div className="filter-item-thumb">
+                            <EquipmentArtwork equipment={eq} />
+                          </div>
+                          <div className="filter-item-content">
+                            <div className="filter-item-name">{t(eq)}</div>
+                            <div className="filter-item-sub capitalize">{eq}</div>
+                          </div>
+                          {count > 0 && <span className="filter-item-count">{fmtNum(count)}</span>}
+                          <div className={`filter-checkbox ${isSelected ? 'checked' : ''}`}>
+                            {isSelected && <Icon name="check" />}
+                          </div>
+                        </button>
+                      )
+                    })}
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         )}
 
-        {/* Tab 2: Body parts */}
         {tab === 'bp' && (
           <div className="filter-section">
-            <div className="filter-items-list">
-              {BODYPARTS.map(bp => {
-                const isSelected = selectedBps.has(bp)
-                const count = bpCounts[bp] || 0
-                return (
-                  <div
-                    key={bp}
-                    className={`filter-item-row ${isSelected ? 'selected' : ''}`}
-                    onClick={() => toggleBp(bp)}
-                    role="checkbox"
-                    aria-checked={isSelected}
-                    tabIndex={0}
-                  >
-                    <div className="filter-item-thumb">
-                      <Icon name={bodyPartIcon(bp)} />
-                    </div>
-                    <div className="filter-item-content">
-                      <div className="filter-item-name">{t(bp)}</div>
-                    </div>
-                    {count > 0 && <span className="filter-item-count">{fmtNum(count)}</span>}
-                    <div className={`filter-checkbox ${isSelected ? 'checked' : ''}`}>
-                      {isSelected && <Icon name="check" />}
-                    </div>
-                  </div>
-                )
-              })}
-            </div>
+            <FilterChoiceGroups values={BODYPARTS} groups={BODY_GROUPS} selected={selectedBps}
+              counts={bpCounts} onToggle={toggleBp} isFa={isFa} />
           </div>
         )}
 
-        {/* Tab 3: Categories */}
         {tab === 'cat' && (
           <div className="filter-section">
-            <div className="filter-items-list">
-              {CATEGORIES.map(cat => {
-                const isSelected = selectedCats.has(cat)
-                const count = catCounts[cat] || 0
-                return (
-                  <div
-                    key={cat}
-                    className={`filter-item-row ${isSelected ? 'selected' : ''}`}
-                    onClick={() => toggleCat(cat)}
-                    role="checkbox"
-                    aria-checked={isSelected}
-                    tabIndex={0}
-                  >
-                    <div className="filter-item-thumb">
-                      <Icon name="figureRun" />
-                    </div>
-                    <div className="filter-item-content">
-                      <div className="filter-item-name">{t(cat)}</div>
-                    </div>
-                    {count > 0 && <span className="filter-item-count">{fmtNum(count)}</span>}
-                    <div className={`filter-checkbox ${isSelected ? 'checked' : ''}`}>
-                      {isSelected && <Icon name="check" />}
-                    </div>
-                  </div>
-                )
-              })}
-            </div>
+            <FilterChoiceGroups values={CATEGORIES} groups={CATEGORY_GROUPS} selected={selectedCats}
+              counts={catCounts} onToggle={toggleCat} isFa={isFa} category />
           </div>
         )}
       </div>
@@ -342,11 +351,13 @@ export default function ExerciseFilterSheet({
 export function openExerciseFilterSheet(opts = {}) {
   const S = opts?.S || useStore.getState().S
   const initialFilters = opts?.initialFilters || {}
+  const onlyEquipment = !!opts?.onlyEquipment
   const onApply = typeof opts?.onApply === 'function' ? opts.onApply : () => {}
   return useUI.getState().openSheet(close => (
     <ExerciseFilterSheet
       S={S}
       initialFilters={initialFilters}
+      onlyEquipment={onlyEquipment}
       onApply={onApply}
       close={close}
     />

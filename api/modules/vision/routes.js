@@ -6,13 +6,30 @@ import {
   loadUserVisionHistory,
   getVisionLogsForWorkout,
   startVisionSession,
+  getVisionSession,
   recordVisionRep,
   endVisionSession,
   getVisionLogById,
 } from './store.js';
 import { computeSetAnalytics, aggregateWorkoutVisionSummary, generatePersianCoachingFeedback } from './analytics.js';
+import { canAccessAthlete } from '../../kernel/access.js';
 
-export function visionRoutes({ json, readBody, readSession, requireAdmin }) {
+function pickVisionLogFields(body) {
+  const allowed = [
+    'workoutId', 'workoutSessionId', 'exerciseId', 'exerciseName', 'rulesId',
+    'setIndex', 'targetReps', 'completedReps', 'validReps', 'partialReps',
+    'reps', 'formScore', 'averageRomPct', 'faultsDetected', 'faultCount',
+    'fatigueDetected', 'weight', 'unit', 'durationSec', 'plannedExercise',
+    'sessionToken', 'notes', 'timestamp', 'startedAt', 'endedAt',
+  ];
+  const out = {};
+  for (const key of allowed) {
+    if (Object.prototype.hasOwnProperty.call(body, key)) out[key] = body[key];
+  }
+  return out;
+}
+
+export function visionRoutes({ db, json, readBody, readSession, requireAdmin }) {
   return {
     // 1. Get all biomechanical rules (cached client-side)
     'GET /api/vision/rules': async (req, res) => {
@@ -33,7 +50,7 @@ export function visionRoutes({ json, readBody, readSession, requireAdmin }) {
         }
         json(res, 200, { ok: true, rule });
       } catch (err) {
-        json(res, 400, { ok: false, error: err.message });
+        json(res, 400, { ok: false, error: 'شناسه قانون نامعتبر است' });
       }
     },
 
@@ -59,7 +76,8 @@ export function visionRoutes({ json, readBody, readSession, requireAdmin }) {
     // 4. Save vision set/session telemetry log
     'POST /api/vision/session-log': async (req, res) => {
       const user = readSession ? readSession(req) : null;
-      const uid = user ? user.id : 'guest';
+      if (!user) return json(res, 401, { ok: false, error: 'ابتدا وارد حساب خود شوید' });
+      const uid = user.id;
       const body = await readBody(req);
 
       if (!body.exerciseId) {
@@ -67,7 +85,7 @@ export function visionRoutes({ json, readBody, readSession, requireAdmin }) {
       }
 
       // If client sent raw reps without pre-computed stats, compute here
-      let analyzedData = { ...body };
+      let analyzedData = pickVisionLogFields(body);
       if (Array.isArray(body.reps) && body.reps.length > 0 && body.formScore == null) {
         const stats = computeSetAnalytics(body.reps);
         analyzedData = { ...analyzedData, ...stats };
@@ -84,13 +102,19 @@ export function visionRoutes({ json, readBody, readSession, requireAdmin }) {
     // 5. Get vision telemetry analytics for the signed-in user or coach-viewed trainee
     'GET /api/vision/analytics': async (req, res) => {
       const user = readSession ? readSession(req) : null;
-      const uid = user ? user.id : 'guest';
+      if (!user) {
+        return json(res, 401, { ok: false, error: 'ابتدا وارد حساب خود شوید' });
+      }
+      const uid = user.id;
       const url = new URL(req.url, 'http://x');
       const workoutId = url.searchParams.get('workoutId');
       const queryUserId = url.searchParams.get('userId');
 
       let targetUid = uid;
-      if (queryUserId && (user?.admin || user?.role === 'coach' || user?.role === 'admin' || uid === queryUserId || uid === 'guest')) {
+      if (queryUserId && queryUserId !== uid) {
+        if (!canAccessAthlete(db, user, queryUserId)) {
+          return json(res, 403, { ok: false, error: 'دسترسی به آمار سایر کاربران مجاز نیست' });
+        }
         targetUid = queryUserId;
       }
 
@@ -131,7 +155,8 @@ export function visionRoutes({ json, readBody, readSession, requireAdmin }) {
     // 7. Start real-time program-constrained vision set session
     'POST /api/vision/session/start-set': async (req, res) => {
       const user = readSession ? readSession(req) : null;
-      const uid = user ? user.id : 'guest';
+      if (!user) return json(res, 401, { ok: false, error: 'ابتدا وارد حساب خود شوید' });
+      const uid = user.id;
       const body = await readBody(req);
 
       if (!body.plannedExercise && !body.exerciseId) {
@@ -149,10 +174,19 @@ export function visionRoutes({ json, readBody, readSession, requireAdmin }) {
 
     // 8. Stream single rep telemetry result into active session
     'POST /api/vision/session/rep-result': async (req, res) => {
+      const user = readSession ? readSession(req) : null;
+      if (!user) return json(res, 401, { ok: false, error: 'ابتدا وارد حساب خود شوید' });
       const body = await readBody(req);
       const token = body.sessionToken;
       if (!token) {
         return json(res, 400, { ok: false, error: 'شناسه توکن نشست (sessionToken) الزامی است' });
+      }
+      const active = getVisionSession(token);
+      if (!active) {
+        return json(res, 404, { ok: false, error: 'نشست فعال یافت نشد' });
+      }
+      if (String(active.userId) !== String(user.id)) {
+        return json(res, 403, { ok: false, error: 'دسترسی به این نشست مجاز نیست' });
       }
 
       const rep = recordVisionRep(token, body);
@@ -168,11 +202,18 @@ export function visionRoutes({ json, readBody, readSession, requireAdmin }) {
     // 9. End active vision set session and finalize quality scoring
     'POST /api/vision/session/end-set': async (req, res) => {
       const user = readSession ? readSession(req) : null;
-      const uid = user ? user.id : 'guest';
+      if (!user) return json(res, 401, { ok: false, error: 'ابتدا وارد حساب خود شوید' });
+      const uid = user.id;
       const body = await readBody(req);
       const token = body.sessionToken;
+      if (token) {
+        const active = getVisionSession(token);
+        if (active && String(active.userId) !== String(user.id)) {
+          return json(res, 403, { ok: false, error: 'دسترسی به این نشست مجاز نیست' });
+        }
+      }
 
-      let analyzedData = { ...body };
+      let analyzedData = pickVisionLogFields(body);
       if (Array.isArray(body.reps) && body.reps.length > 0 && body.formScore == null) {
         const stats = computeSetAnalytics(body.reps);
         analyzedData = { ...analyzedData, ...stats };
@@ -205,14 +246,15 @@ export function visionRoutes({ json, readBody, readSession, requireAdmin }) {
         res.setHeader('Cache-Control', 'public, max-age=300');
         json(res, 200, { ok: true, rule });
       } catch (err) {
-        json(res, 400, { ok: false, error: err.message });
+        json(res, 400, { ok: false, error: 'شناسه قانون نامعتبر است' });
       }
     },
 
     // 11. Get detailed set analytics by session/log ID
     'GET /api/vision/analytics/set/{sessionId}': async (req, res) => {
       const user = readSession ? readSession(req) : null;
-      const uid = user ? user.id : 'guest';
+      if (!user) return json(res, 401, { ok: false, error: 'ابتدا وارد حساب خود شوید' });
+      const uid = user.id;
       const url = new URL(req.url, 'http://x');
       const pathSegments = url.pathname.split('/').filter(Boolean);
       const sessionId = req.visionSessionId || pathSegments[4] || pathSegments[pathSegments.length - 1];

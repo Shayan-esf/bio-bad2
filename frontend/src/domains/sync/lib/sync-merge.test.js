@@ -113,6 +113,43 @@ describe('mergeStates', () => {
     expect(m.caffeine.logs['2026-10-16']).toEqual([{ id: 'c4', mg: 95 }])
   })
 
+  it('glp1 and temptations union logs across devices without loss', () => {
+    const s1 = base({
+      _ts: 200,
+      glp1: {
+        protocol: { drugId: 'semaglutide', currentDoseMg: 0.5 },
+        injections: [{ id: 'inj1', date: '2026-11-20', doseMg: 0.5 }],
+        symptoms: [{ date: '2026-11-20', nausea: 1 }],
+        mealLogs: [{ id: 'm1', text: 'chicken' }],
+        personalDrugNames: ['Drug A'],
+      },
+      temptations: {
+        logs: [{ id: 't1', date: '2026-11-20', itemId: 'sweets', points: 15 }],
+      },
+    })
+    const s2 = base({
+      _ts: 100,
+      glp1: {
+        protocol: { drugId: 'semaglutide', currentDoseMg: 0.25, targetWeightKg: 75 },
+        injections: [{ id: 'inj2', date: '2026-11-13', doseMg: 0.25 }],
+        symptoms: [{ date: '2026-11-19', fatigue: 2 }],
+        mealLogs: [{ id: 'm2', text: 'eggs' }],
+        personalDrugNames: ['Drug B'],
+      },
+      temptations: {
+        logs: [{ id: 't2', date: '2026-11-19', itemId: 'fast_food', points: 15 }],
+      },
+    })
+    const m = mergeStates(s1, s2)
+    expect(m.glp1.protocol.currentDoseMg).toBe(0.5)
+    expect(m.glp1.protocol.targetWeightKg).toBe(75)
+    expect(m.glp1.injections.map(x => x.id)).toEqual(['inj1', 'inj2'])
+    expect(m.glp1.symptoms.map(x => x.date)).toEqual(['2026-11-20', '2026-11-19'])
+    expect(m.glp1.mealLogs.map(x => x.id)).toEqual(['m1', 'm2'])
+    expect(m.glp1.personalDrugNames).toEqual(['Drug A', 'Drug B'])
+    expect(m.temptations.logs.map(x => x.id)).toEqual(['t1', 't2'])
+  })
+
   // A workout edited after it was logged is stamped with the time of the edit (stampWorkout).
   // Whichever copy is newer as a whole, the edited version replaces the old one by id, and the
   // old one can no longer come back over it.

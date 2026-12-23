@@ -39,15 +39,13 @@ vi.mock('@store/ui/useUI.js', () => {
   return { useUI }
 })
 vi.mock('react-router-dom', () => ({ useNavigate: () => to => mocks.navs.push(to) }))
-vi.mock('@app/lib/mobile.js', () => ({ get MOBILE() { return mocks.MOBILE } }))
+vi.mock('@app/lib/mobile.js', () => ({ SERVER_URL: '', get MOBILE() { return mocks.MOBILE } }))
 vi.mock('@app/lib/demo.js', () => ({ get DEMO() { return mocks.DEMO } }))
 vi.mock('@shared/api/api.js', () => ({ webauthnOK: () => mocks.webauthn, passkeyLogin: (...a) => mocks.passkeyLogin(...a) }))
-vi.mock('@app/sheets.jsx', () => ({ askAddDeviceData: vi.fn() }))
 // What the connect sheet was opened with is the point; its own form is tested elsewhere.
-vi.mock('@domains/auth/index.js', async importOriginal => {
-  const actual = await importOriginal()
+vi.mock('@domains/auth/index.js', () => {
   return {
-    ...actual,
+    askAddDeviceData: vi.fn(),
     ConnectSheet: props => <div className="connect" data-url={props.initialUrl ?? ''} data-again={String(!!props.again)} />,
   }
 })
@@ -175,24 +173,26 @@ describe('not connected — it says so, and what to do', () => {
     expect(text()).toBe('Your server’s address answered with something other than openGym (HTTP 200). Your changes are kept here.')
   })
 
-  it('phone refused by its server: "Pair again" opens the connect sheet with the address it had', () => {
+  it('phone refused by its server: "Pair again" opens the connect sheet with the address it had', async () => {
     mocks.MOBILE = true
     mocks.sync = sync('auth', { auth: true, pending: true, lastError: { status: 401, code: 'auth' } })
     render()
     expect(text()).toBe('Your server no longer accepts this phone. Your changes are kept here.')
     expect(label()).toBe('Pair again')
     act(() => button().click())
+    await vi.waitFor(() => expect(mocks.sheets.length).toBe(1))
     const sheet = openedConnect()
     expect(sheet.dataset.url).toBe(BASE)
     expect(sheet.dataset.again).toBe('true')
   })
 
-  it('a phone an earlier version unpaired has no address left: pairing asks for it', () => {
+  it('a phone an earlier version unpaired has no address left: pairing asks for it', async () => {
     mocks.MOBILE = true
     mocks.sync = sync('auth', { auth: true, pending: true, server: null, lastError: { status: 0, code: 'not-paired' } })
     render()
     expect(text()).toBe('This phone is no longer paired with your server. Your changes are kept here.')
     act(() => button().click())
+    await vi.waitFor(() => expect(mocks.sheets.length).toBe(1))
     expect(openedConnect().dataset.url).toBe('')
   })
 
@@ -298,14 +298,17 @@ describe('hiding the no-server line', () => {
     expect(bar()).not.toBeNull()
   })
 
-  it('hidden, a problem with a server still shows, and has no × of its own', () => {
+  it('a server problem can be dismissed for this session without changing the local preference', () => {
     mocks.S = { connLocal: false }
     for (const [st, extra] of [['offline', { pending: true }], ['error', { lastError: { status: 502 } }], ['auth', {}], ['held', {}]]) {
       mocks.sync = sync(st, extra)
       render()
       expect(bar(), st).not.toBeNull()
-      expect(close(), st).toBeNull()
+      expect(close(), st).not.toBeNull()
     }
+    act(() => close().click())
+    expect(bar()).toBeNull()
+    expect(mocks.update).not.toHaveBeenCalled()
   })
 })
 

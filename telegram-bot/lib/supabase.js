@@ -79,10 +79,46 @@ export function createStore({ url, serviceKey, createClient }) {
 
     /* ------------------------------------------------------------ analytics --------- */
 
+    /** Paginate through PostgREST ranges so reports over 1,000 rows are never silently truncated (P03). */
+    async _fetchAllPages(label, buildQuery, pageSize = 1000, maxPages = 100) {
+      const rows = []
+      for (let page = 0; page < maxPages; page++) {
+        const from = page * pageSize
+        const to = from + pageSize - 1
+        const query = buildQuery()
+        const res = typeof query.range === 'function' ? await query.range(from, to) : await query
+        fail(label, res.error)
+        const batch = res.data || []
+        rows.push(...batch)
+        if (typeof query.range !== 'function' || batch.length < pageSize) break
+      }
+      return rows
+    },
+
+    /** Minimal PII-free projection for aggregate analytics (S02: excludes phone, name, admin_role). */
+    async analyticsAthletes() {
+      return this._fetchAllPages('analyticsAthletes', () =>
+        db.from(TABLES.athletes)
+          .select('uid, gym_name, coach_name, telegram_chat_id, is_admin, unlinked_at')
+          .order('uid', { ascending: true })
+      )
+    },
+
+    /** Minimal projection for snapshot analytics (S02 + P03). */
+    async analyticsSnapshots() {
+      return this._fetchAllPages('analyticsSnapshots', () =>
+        db.from(TABLES.snapshot)
+          .select('uid, membership, updated_at')
+          .order('uid', { ascending: true })
+      )
+    },
+
     /** Headline numbers for the owner's report: totals, tiers, activity, coaches, gyms. */
     async analytics({ activeDays = 7 } = {}) {
-      const athletes = await this.allAthletes()
-      const snapshots = await this.allSnapshots()
+      const [athletes, snapshots] = await Promise.all([
+        this.analyticsAthletes(),
+        this.analyticsSnapshots(),
+      ])
       const byUid = new Map(snapshots.map(s => [s.uid, s]))
       const cutoff = new Date(Date.now() - activeDays * 86400000).toISOString()
 
@@ -93,13 +129,17 @@ export function createStore({ url, serviceKey, createClient }) {
       let expired = 0
       let expiringSoon = 0
       let unlimited = 0
+      let linkedWithCoach = 0
       const tiers = {}
       const gyms = {}
       const coaches = {}
       let active = 0
 
       for (const a of athletes) {
-        if (a.telegram_chat_id) linked++
+        if (a.telegram_chat_id) {
+          linked++
+          if (!a.unlinked_at && a.coach_name) linkedWithCoach++
+        }
         if (a.is_admin) admins++
         if (a.gym_name) gyms[a.gym_name] = (gyms[a.gym_name] || 0) + 1
         if (a.coach_name) coaches[a.coach_name] = (coaches[a.coach_name] || 0) + 1
@@ -133,7 +173,7 @@ export function createStore({ url, serviceKey, createClient }) {
         tiers,
         gyms,
         coaches,
-        coachCount: (await this.linkedAthletes()).filter(a => a.coach_name).length
+        coachCount: linkedWithCoach
       }
     },
 

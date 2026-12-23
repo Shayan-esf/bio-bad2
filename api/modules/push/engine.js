@@ -1,26 +1,24 @@
 import { createPushNetworkGuard } from './network-guard.js';
-import { userNow, minutesLate, deviceIdOf } from './schedule.js';
+import { userNow, deviceIdOf } from './schedule.js';
+import { createSendSlotPool } from './dispatch-index.js';
+import { startPushSchedulers } from './schedulers.js';
 /* Push: the VAPID identity, the endpoint guard that keeps a signed-in user from pointing this
    server at a private network, the send, the rest timers and the daily reminder tick.
    Moved out of server.js unchanged; the entry point wires it once the presence map exists. */
 import webpush from 'web-push';
-import { ipv6Groups } from '../../kernel/addresses.js';
-import { dayReminderPush, nudgePush, restTimerPush } from '../../push-messages.js';
-import { effectiveRoutineId } from '../../queue.js';
-import { excusedOn, nudgeFor, nudgeWindowOpen, toneOf } from '../../nudge.js';
+import { restTimerPush } from '../../push-messages.js';
 import { envValue, envNumber } from '../../kernel/config.js';
 import { log } from '../../kernel/log.js';
 import { atomicWrite } from '../../durable.js';
 import { createFcm } from './fcm.js';
-import { DAY, PROMOTION_INTERVAL, announcementMatches, normalizePushPreferences, quietAt } from './policy.js';
+import { DAY, PROMOTION_INTERVAL, normalizePushPreferences, quietAt } from './policy.js';
 import { createSessionTokens } from '../../kernel/session-token.js';
-import { loadMembershipStore } from '../membership/store.js';
 
 const { sessionVersion } = createSessionTokens({});
 
 export function createPushEngine({
   DATA, ORIGIN, SECURE, db, fs,
-  livePresence, path, readStateCached, saveDb
+  livePresence, path, readMembership = () => null, readStateCached, saveDb
 }) {
 
   /* ---------- push notifications (Web Push / VAPID) ---------- */
@@ -63,17 +61,10 @@ export function createPushEngine({
   // and its push messages dropped by the services for hammering them. This is the ceiling for the
   // whole instance; sends past it wait for a slot instead of racing.
   const PUSH_SEND_SLOTS = Math.max(1, envNumber('PUSH_SEND_SLOTS', 16) || 16);
-  let sendSlotsInUse = 0;
-  const sendWaiters = [];
-  function acquireSendSlot() {
-    if (sendSlotsInUse < PUSH_SEND_SLOTS) { sendSlotsInUse++; return Promise.resolve(); }
-    return new Promise(resolve => sendWaiters.push(resolve));
-  }
-  function releaseSendSlot() {
-    const next = sendWaiters.shift();
-    if (next) next();            // the slot goes straight to the waiter, so the count never dips
-    else sendSlotsInUse--;
-  }
+  const PUSH_MAX_WAITERS = Math.max(1, envNumber('PUSH_MAX_WAITERS', 1000) || 1000);
+  const slotPool = createSendSlotPool({ maxSlots: PUSH_SEND_SLOTS, maxWaiters: PUSH_MAX_WAITERS });
+  const acquireSendSlot = () => slotPool.acquire();
+  const releaseSendSlot = () => slotPool.release();
 
   const { PUSH_AGENT, pushEndpointError } = createPushNetworkGuard();
 
@@ -84,15 +75,15 @@ export function createPushEngine({
   // client re-sends its subscription with its id on every boot, so an id that changed heals there.
   // The wrapper is only the burst accounting below sendPushNow; a throw there must not strand the
   // count, or the pruning it is supposed to flush would never be written.
-  async function sendPush(userId, payload, deviceId, stillActive = () => true) {
+  async function sendPush(userId, payload, deviceId, stillActive = () => true, lookupCtx = null) {
     sendsInFlight++;
-    try { return await sendPushNow(userId, payload, deviceId, stillActive); }
+    try { return await sendPushNow(userId, payload, deviceId, stillActive, lookupCtx); }
     finally { sendsInFlight--; schedulePruneSave(); }
   }
 
-  async function sendPushNow(userId, payload, deviceId, stillActive) {
+  async function sendPushNow(userId, payload, deviceId, stillActive, lookupCtx = null) {
     const category = payload.category || (['membership-expiry', 'coach-proposal'].includes(payload.tag) ? 'service' : null);
-    const user = db.users.find(u => u.id === userId);
+    const user = lookupCtx?.usersById ? lookupCtx.usersById.get(userId) : db.users.find(u => u.id === userId);
     const now = new Date();
     const promotional = category === 'offers' || category === 'return';
     const interval = promotional ? PROMOTION_INTERVAL : category === 'announcements' || payload.tag === 'membership-expiry' ? DAY : 0;
@@ -101,7 +92,8 @@ export function createPushEngine({
     if (user?.banned || user?.disabled) return { eligible: 0, accepted: 0 };
     if (payload.expiresAt && payload.expiresAt <= now.getTime()) return { eligible: 0, accepted: 0 };
     let quiet = false;
-    let subs = db.subs.filter(s => {
+    const candidateSubs = lookupCtx?.subsByUserId ? (lookupCtx.subsByUserId.get(userId) || []) : db.subs;
+    let subs = candidateSubs.filter(s => {
       if (s.userId !== userId) return false;
       if (s.platform !== 'android') {
         return !payload.nativeOnly && !promotional && (!deviceId || !s.deviceId || s.deviceId === deviceId);
@@ -136,9 +128,9 @@ export function createPushEngine({
       while (next < subs.length) {
         const sub = subs[next++];
         if (sub.platform === 'android') {
-          await acquireSendSlot();
+          if (!(await acquireSendSlot())) continue;
           try {
-            if (!db.subs.includes(sub) || !stillActive()) continue;
+            if (!db.subs.includes(sub) || !stillActive() || (payload.expiresAt && payload.expiresAt <= Date.now())) continue;
             if (await sendFcm(sub, payload, category)) accepted++;
           } catch (e) {
             log.error('native push send failed', userId, e.message);
@@ -160,10 +152,10 @@ export function createPushEngine({
         // rather than risking it being dropped for the sake of shaving off latency that TTL doesn't
         // actually control anyway.
         try {
-          await acquireSendSlot();
+          if (!(await acquireSendSlot())) continue;
           try {
-            if (!stillActive() || (category === 'medication' &&
-                (!db.subs.includes(sub) || payload.expiresAt <= Date.now()))) continue;
+            if (!stillActive() || (payload.expiresAt && payload.expiresAt <= Date.now()) ||
+                (category === 'medication' && !db.subs.includes(sub))) continue;
             await webpush.sendNotification({ endpoint: sub.endpoint, keys: sub.keys }, body,
               { urgency: 'high', ...(payload.expiresAt ? { TTL: Math.max(0, Math.floor((payload.expiresAt - Date.now()) / 1000)) } : {}), timeout: PUSH_TIMEOUT_MS, agent: PUSH_AGENT });
             accepted++;
@@ -230,161 +222,7 @@ export function createPushEngine({
   }
   // deviceIdOf lives in ./schedule.js.
 
-  // Reminder time-zone helpers live in ./schedule.js.
-  const REMINDER_WINDOW_MIN = 15;
-  const REMINDER_TICK_MS = Math.max(50, envNumber('REMINDER_TICK_MS', 10000));
-  // Missed-workout nudge (nudge.js): opt-in on top of the reminder, so it needs everything the
-  // reminder does (a push subscription, the reminder on, a zone). Owed from 20:00 — or 2 h after the
-  // reminder — until 21:30 on the user's clock, the same catch-up idea as the reminder's window: a
-  // restart inside the evening still sends it. Once per local date (`user.lastNudge`), never while
-  // a workout is on screen, and nudgeFor() decides the day and the back-off.
-  // Returns whether it marked the user: the sweep writes db.json once for everyone it marked, not
-  // once per mark (see the tick below).
-  function nudgeTick(user, S, now) {
-    if (!S.reminder.nudge || user.lastNudge === now.date) return false;
-    if (!nudgeWindowOpen(S.reminder.time, now.hhmm)) return false;
-    if (livePresence(user.id)) return false; // a session is under way — today's workout in the making
-    const rid = nudgeFor(S, now.date);
-    if (!rid) return false;
-    const routine = (S.routines || []).find(r => r?.id === rid);
-    log.log('nudge firing', user.id, rid);
-    user.lastNudge = now.date;
-    sendPush(user.id, nudgePush(S.lang, toneOf(S.reminder), routine, now.date));
-    return true;
-  }
-  setInterval(() => {
-    // Sweep once over subscriptions (O(N)) and coalesce saveDb outside the loop.
-    const subscribed = new Set();
-    for (const s of db.subs) if (s.platform !== 'android') subscribed.add(s.userId);
-    let marked = false;
-    for (const user of db.users) {
-      if (!subscribed.has(user.id)) continue;
-      // One user's state file is one user's problem: a shape this tick cannot read is logged and
-      // skipped, not allowed to take the process — and everyone else's reminders — down with it.
-      // PUT /api/data refuses the obvious shapes, but a file already on disk answers to nobody.
-      try {
-        const S = readStateCached(user.id);
-        if (!S?.reminder?.on) continue;
-        const now = userNow(S.reminder.tz || 'UTC');
-        if (!now) continue;
-        if (nudgeTick(user, S, now)) marked = true;
-        const late = minutesLate(S.reminder.time, now);
-        if (!(late >= 0 && late <= REMINDER_WINDOW_MIN)) continue;
-        if (user.lastReminder === now.date) continue;
-        if ((S.workouts || []).some(w => w?.d === now.date)) continue;
-        if (excusedOn(S, now.date)) continue; // noted as sick, away, … (nudge.js excusedOn)
-        const rid = effectiveRoutineId(S, now.date);
-        if (!rid) continue; // rest day — nothing planned
-        const routine = (S.routines || []).find(r => r?.id === rid);
-        log.log('reminder firing', user.id, rid);
-        user.lastReminder = now.date;
-        marked = true;
-        sendPush(user.id, dayReminderPush(S.lang, routine));
-      } catch (e) {
-        log.error('reminder tick', user.id, e);
-      }
-    }
-    if (marked) { try { saveDb(); } catch (e) { log.error('reminder tick: could not save db.json', e.message); } }
-  }, REMINDER_TICK_MS).unref();
-
-  const membershipChecked = new Map();
-  function membershipTick(user, tz, now) {
-    const local = userNow(tz);
-    if (!local || local.hhmm < '09:00' || local.hhmm >= '12:00' ||
-        membershipChecked.get(user.id) === local.date) return;
-    membershipChecked.set(user.id, local.date);
-    const membership = loadMembershipStore(user.id)?.membership;
-    const end = membership?.endDate;
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(end || '') || user.pushSent?.membershipEnd === end) return;
-    const days = (Date.parse(end) - Date.parse(local.date)) / DAY;
-    if (!(days >= 0 && days <= 3)) return;
-    sendPush(user.id, {
-      title: 'Gym membership renewal',
-      body: days ? 'Your gym pass expires within three days.' : 'Your gym pass expires today.',
-      fa: { title: 'تمدید عضویت باشگاه', body: days ? 'تا پایان اعتبار عضویت باشگاه سه روز یا کمتر باقی مانده.' : 'اعتبار عضویت باشگاه امروز به پایان می‌رسد.' },
-      category: 'service', tag: 'membership-expiry', membershipEnd: end,
-      nativeOnly: true, url: '#/membership', expiresAt: now + 60 * 60 * 1000,
-    }).then(result => {
-      if (!result.eligible) membershipChecked.delete(user.id);
-    }).catch(e => log.error('membership push', user.id, e.message));
-  }
-
-  if (sendFcm) setInterval(() => {
-    const now = Date.now();
-    const users = new Map(db.users.map(user => [user.id, user]));
-    const devices = new Map();
-    for (const sub of db.subs) {
-      if (sub.platform !== 'android' || sub.sessionExpires <= now) continue;
-      const current = devices.get(sub.userId);
-      if (!current || sub.activeAt > current.activeAt) devices.set(sub.userId, sub);
-    }
-    for (const [uid, sub] of devices) {
-      const user = users.get(uid);
-      if (!user || user.disabled) continue;
-      if (sub.prefs?.service) {
-        try { membershipTick(user, sub.prefs.tz, now); }
-        catch (e) { log.error('membership reminder tick', uid, e.message); }
-      }
-      const lastSeen = user?.lastSeen;
-      if (!lastSeen || now - lastSeen < PROMOTION_INTERVAL || now - lastSeen > 30 * DAY ||
-          (user.pushSent?.returnEpisode || 0) >= lastSeen || livePresence(uid)) continue;
-      if (!sub.prefs?.return) continue;
-      let planned = false;
-      try {
-        const date = userNow(sub.prefs.tz)?.date;
-        planned = Boolean(date && effectiveRoutineId(readStateCached(uid) || {}, date));
-      } catch (error) {
-        log.error('Push return plan', error.message);
-      }
-      sendPush(uid, {
-        title: 'Pick up with BioPad',
-        body: planned ? 'Your training plan is ready. Open it to continue.' : 'Open Today to see your next steps.',
-        fa: { title: 'دوباره با بیوپاد شروع کن', body: planned ? 'از صفحه برنامه تمرینی ادامه بده.' : 'صفحه امروز و قدم بعدی‌ات را ببین.' },
-        tag: 'return-to-biopad', category: 'return', nativeOnly: true, url: planned ? '#/plan' : '#/home', episode: lastSeen,
-      }).catch(e => log.error('return push', uid, e.message));
-    }
-  }, 15 * 60 * 1000).unref();
-
-  let checkingCampaigns = false;
-  setInterval(async () => {
-    if (checkingCampaigns || !db.pushCampaigns) return;
-    checkingCampaigns = true;
-    try {
-      const now = Date.now();
-      for (const [id, job] of Object.entries(db.pushCampaigns)) {
-        const row = (db.announcements || []).find(item => item.id === id);
-        if (!row || !row.active || now >= job.expires) {
-          if (row) row.pushState = 'finished';
-          delete db.pushCampaigns[id];
-          saveDb();
-          continue;
-        }
-        if (job.scheduled > now) continue;
-        const batch = job.pending.slice(0, 16);
-        const results = await Promise.allSettled(batch.map(async uid => {
-          const user = db.users.find(u => u.id === uid);
-          if (!user || !announcementMatches(db, row.targetAudience, user,
-            row.targetAudience === 'all' ? null : readStateCached(uid))) return null;
-          return sendPush(uid, {
-          title: row.title, body: row.content.slice(0, 140), tag: 'announcement-' + id,
-          category: job.category, url: '#/notifications', expiresAt: job.expires,
-          });
-        }));
-        if (db.pushCampaigns[id] !== job) continue;
-        const deferred = batch.filter((uid, index) => results[index].value?.quiet);
-        job.pending = [...job.pending.slice(batch.length), ...deferred];
-        if (job.pending.length === deferred.length) job.scheduled = now + 60000;
-        row.pushAccepted = (row.pushAccepted || 0) + results.filter(r => r.value?.accepted > 0).length;
-        if (!job.pending.length) {
-          row.pushState = 'finished';
-          delete db.pushCampaigns[id];
-        }
-        saveDb();
-      }
-    } catch (error) {
-      log.error('Push campaign queue', error.message);
-    } finally { checkingCampaigns = false; }
-  }, 10000).unref();
+  startPushSchedulers({ db, livePresence, readMembership, readStateCached, saveDb, sendFcm, sendPush });
 
   return {
     vapid, MAX_SUBS_PER_USER, pushEndpointError, sendPush, scheduleRestTimer,

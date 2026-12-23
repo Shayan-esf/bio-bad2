@@ -76,7 +76,11 @@ test('the create schema caps the two arrays the validator caps, so a repeating m
 });
 
 test('older sessions in a review window are compacted, the recent ones keep full sets', () => {
-  const many = Array.from({ length: FULL_DETAIL_SESSIONS + 4 }, (_, i) => workout('2026-08-' + String(i + 1).padStart(2, '0')));
+  const total = FULL_DETAIL_SESSIONS + 4;
+  const many = Array.from({ length: total }, (_, i) => {
+    const d = new Date(Date.now() - (total - i) * 86400000).toISOString().slice(0, 10);
+    return workout(d);
+  });
   const p = build(S(many), { handle: 'h1', kind: 'review' });
   const w = p.window.workouts;
   assert.equal(w.length, many.length);

@@ -304,7 +304,7 @@ export default function CoachCertificatesListManager({
                         <a
                           href={publicMediaUrl(item.url)}
                           target="_blank"
-                          rel="noreferrer"
+                          rel="noopener noreferrer"
                           className="text-amber-500 hover:underline flex items-center gap-0.5"
                         >
                           <Icon name="arrowUpRight" size={10} />

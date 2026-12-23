@@ -4,13 +4,11 @@ import http from 'node:http';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import * as coachConfig from './modules/coach/config.js';
-import { coachRoutes } from './modules/coach/routes.js'; import { assistantRoutes } from './modules/assistant/routes.js'; import { assistantCircuitBreaker } from './modules/assistant/circuit-breaker.js';
-import { calorieRoutes } from './modules/calories/routes.js'; import { recipeRoutes } from './modules/recipes/routes.js'; import { healthRoutes } from './modules/health/routes.js';
-import { dietRoutes } from './modules/diet/routes.js'; import { supplementRoutes } from './modules/supplements/routes.js';
-import { checkinRoutes } from './modules/checkin/routes.js'; import { loadCheckinStore } from './modules/checkin/store.js'; import { loadHealthStore } from './modules/health/store.js';
-import { membershipRoutes } from './modules/membership/routes.js'; import { loadMembershipStore } from './modules/membership/store.js';
-import { visionRoutes } from './modules/vision/routes.js'; import { referralRoutes } from './modules/referrals/routes.js';
+import * as coachConfig from './modules/coach/config.js'; import { ensureCoachAccountProfile } from './modules/coach/account-profile.js';
+import { assistantCircuitBreaker } from './modules/assistant/circuit-breaker.js';
+import { loadCheckinStore } from './modules/checkin/store.js'; import { removeStravaConnection } from './modules/strava/routes.js';
+import { loadHealthStore, invalidateHealthCache, purgeHealthStore, removeWomensStore } from './modules/health/store.js'; import { medicationIntakeStore } from './modules/medication/intake-store.js';
+import { loadMembershipStore } from './modules/membership/store.js';
 import { testPush } from './push-messages.js';
 import { hashPassword, passwordLength, warmUp } from './password.js';
 import { dropDeviceLinks } from './device-link.js';
@@ -24,8 +22,8 @@ import { createSampleVideoCourseSeeds } from './store/video-course-seeds.js'; im
 import { loadEnvFile, loadConfig, ensureDirs } from './kernel/config.js';
 import { json, readBody as readBodyRaw, HttpError } from './kernel/http.js';
 import { createRouter } from './kernel/router.js';
-import { stravaRoutes } from './modules/strava/routes.js'; import { medicationRoutes } from './modules/medication/routes.js'; import { createMedicationTick } from './modules/medication/reminders.js';
-import { checkRouteDeps } from './kernel/wiring.js';
+import { createMedicationTick } from './modules/medication/reminders.js';
+import { buildRoutes } from './bootstrap/routes.js';
 import { createPipeline, bodyDeadline } from './kernel/pipeline.js';
 import { createSessions } from './kernel/sessions.js';
 import { createCsrf } from './kernel/csrf.js';
@@ -46,20 +44,7 @@ import { createSignInThrottle } from './modules/auth/lib/throttle.js';
 import { createCredentials } from './modules/auth/lib/credentials.js';
 import { createPasskeyHelpers } from './modules/auth/lib/passkeys.js';
 import { createMediaEngine } from './modules/media/lib.js';
-import { accountRoutes } from './modules/account/routes.js'; import { authRoutes } from './modules/auth/routes.js'; import { gymRoutes } from './modules/gym/routes.js';
-import { coachingRoutes } from './modules/coaching/routes.js'; import { coachManagementRoutes } from './modules/coach/management.js'; import { pushRoutes } from './modules/push/routes.js';
-import { mediaApiRoutes } from './modules/media/routes.js'; import { challengeRoutes } from './modules/challenges/routes.js';
-import { videoCourseRoutes } from './modules/video-courses/routes.js'; import { coachVideoCourseRoutes } from './modules/coach/video-courses.js'; import { shopRoutes } from './modules/shop/routes.js';
-import { syncRoutes } from './modules/sync/routes.js';
-import { contentRoutes } from './modules/content/routes.js';
-import { billingRoutes } from './modules/billing/routes.js';
-import { systemRoutes } from './modules/system/routes.js';
-import { exerciseRoutes } from './modules/exercises/routes.js';
-import { workoutRoutes } from './modules/workouts/routes.js';
-import { visionModelRoutes } from './modules/vision/models.js';
-import { adminRoutes } from './modules/admin/index.js';
-import { passwordRoutes } from './modules/auth/password.js';
-import { telegramSyncRoutes, telegramSync } from './modules/telegram-sync/index.js';
+import { telegramSync } from './modules/telegram-sync/index.js'; import { createBillingService } from './modules/billing/service.js';
 
 // Load .env if present, then read the instance's configuration.
 loadEnvFile();
@@ -116,7 +101,7 @@ const { presence, livePresence } = createPresenceBoard({});
 const {
   vapid, MAX_SUBS_PER_USER, pushEndpointError, sendPush, scheduleRestTimer, cancelRestTimer,
   deviceIdOf, userNow, nativePushConfigured
-} = createPushEngine({ DATA, ORIGIN, SECURE, db, fs, livePresence, path, readStateCached, saveDb });
+} = createPushEngine({ DATA, ORIGIN, SECURE, db, fs, livePresence, path, readMembership: loadMembershipStore, readStateCached, saveDb });
 
 /* ---------- audit log ---------- */
 const auditLog = createAudit({ dataDir: DATA, atomicWrite, limitAddress: req => limitAddress(req) });
@@ -165,26 +150,27 @@ const {
    so adding a route family means one name in the list below, not another hand-written argument
    list. What each module reads out of it is its own business. */
 const antiCrawl = createAntiCrawl({ config, secret: SECRET, limitAddress, sessionOf, isAdmin, audit, json });
+const billingService = createBillingService({ UNREADABLE, atomicWrite, crypto, db, invalidateStateCache, readState, readStateStrict, recoverOnInit: true, saveDb, stateFile });
 const routeDeps = {
   ACCOUNT_FAILS, acctKey, ADDR_FAILS, addressPaused, ADMIN_ROLE_TEMPLATES,
   ADMIN_UIDS, ALLOW_GUEST, antiCrawl, assistantCircuitBreaker, atomicWrite, audit, auditFail, auditKeep,
-  auditLines, auditLog, b64uToBuf, cancelRestTimer, claimFirstAdmin,
+  auditLines, auditLog, b64uToBuf, billingService, cancelRestTimer, claimFirstAdmin,
   clearCookie, clearGhostCookie, coachConfig, config, crypto, DATA,
   dataWritable, db, dbStore, DEFAULT_LANG, deviceIdOf, dropDeviceLinks,
-  EMAIL_ERRORS, emailTaken, ensureDefaultEducationalArticles, seedDefaultThirtyDayChallenges,
+  EMAIL_ERRORS, emailTaken, ensureCoachAccountProfile, ensureDefaultEducationalArticles, seedDefaultThirtyDayChallenges,
   EXERCISE_MEDIA_DIR, forClient, fs, ghostCookie, gymCoaches, gymNum,
   gymPromos, gymSessions, gymText, HASH_RE, hashPassword, hasPassword,
-  invalidateStateCache, INVITE_ONLY, isAdmin, json, lastSyncOf, LIMIT, localAdmin,
+  invalidateHealthCache, invalidateStateCache, purgeHealthStore, removeWomensStore, INVITE_ONLY, isAdmin, json, lastSyncOf, LIMIT, localAdmin,
   livePresence, loadCheckinStore, loginTarget, makeGhostToken, makePairCode,
   makeSession, MAX_SUBS_PER_USER, MEDIA, MEDIA_BURST, MEDIA_LIMITS, MEDIA_ON,
-  MEDIA_SWEEPS, mediaConfig, MediaError, mediaThrottle, moreOptions,
+  MEDIA_SWEEPS, mediaConfig, MediaError, mediaThrottle, medicationIntakeStore, moreOptions,
   nameTaken, newPasskey, normalizeCoachCertificates, normalizeCoachGallery,
   nativePushConfigured, notePull, notSignedIn, ORIGIN, pairings, passkeyCount, passkeyState,
   PASSWORD_LOGIN, passwordAttempt, passwordLength, passwordWayIn, path,
   phoneTaken, policyError, presence, proveOwner, publicCoach,
   publicSampleGym, publicUser, pushEndpointError, putChallenge, readBody,
   readHealthStore: loadHealthStore, readMembership: loadMembershipStore,
-  readSession, readState, readStateCached, readStateStrict, record, records,
+  readSession, readState, readStateCached, readStateStrict, record, records, removeStravaConnection,
   requireAdmin, resolveGymForManager, RP_ID, RP_NAME, saveDb,
   scheduleRestTimer, seedDefaultEducationalArticles, sendMediaFile, sendPush,
   SESSION_DAYS, sessionCookie, sessionOf, sessions, sessionVersion,
@@ -193,22 +179,7 @@ const routeDeps = {
 };
 
 /* ---------- routes ---------- */
-/* One list, so the boot check and the merge see the same factories, in the order the tables always
-   merged: a later key wins, and the two guarded families stay absent — not refusing — when off. */
-const routeFactories = [
-  visionModelRoutes, workoutRoutes, exerciseRoutes, systemRoutes, billingRoutes, videoCourseRoutes, shopRoutes,
-  contentRoutes, syncRoutes, challengeRoutes, pushRoutes, coachManagementRoutes, coachVideoCourseRoutes, coachingRoutes,
-  gymRoutes, adminRoutes, accountRoutes, authRoutes, referralRoutes,
-  ...(PASSWORD_LOGIN ? [passwordRoutes] : []),
-  coachRoutes, assistantRoutes, calorieRoutes, recipeRoutes, healthRoutes, dietRoutes, supplementRoutes, checkinRoutes,
-  membershipRoutes, visionRoutes, telegramSyncRoutes, stravaRoutes, medicationRoutes, ...(MEDIA_ON ? [mediaApiRoutes] : [])
-];
-
-// A name a factory destructures that the bag does not carry used to answer as a TypeError on the
-// first request to that route. It now answers here, before the port is open.
-checkRouteDeps(routeFactories, routeDeps);
-
-const routes = Object.assign({}, ...routeFactories.map(build => build(routeDeps)));
+const routes = buildRoutes(routeDeps, { PASSWORD_LOGIN, MEDIA_ON });
 
 const router = createRouter(routes);
 

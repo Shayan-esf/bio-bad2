@@ -26,7 +26,7 @@ vi.mock('@store/ui/useUI.js', () => {
   return { useUI }
 })
 vi.mock('../../media/lib/media-sync.js', () => ({ syncMedia: vi.fn() }))
-vi.mock('@app/lib/mobile.js', () => ({ MOBILE: false }))
+vi.mock('@app/lib/mobile.js', () => ({ MOBILE: false, SERVER_URL: '' }))
 vi.mock('@shared/api/api.js', () => ({ passkeyLogin: vi.fn(), webauthnOK: () => true }))
 vi.mock('@app/sheets.jsx', () => ({ askAddDeviceData: vi.fn() }))
 

@@ -22,7 +22,7 @@ const HIGH_PROTEIN_JSON = path.join(__dirname, 'data', 'high_protein_foods.json'
 const MICRONUTRIENTS_JSON = path.join(__dirname, 'data', 'food_micronutrients.json');
 const RECIPES_CATALOG_JSON = path.join(__dirname, '..', 'recipes', 'recipes-catalog.json');
 
-import { applySidecarToCuratedItem, buildEmptyMicronutrients, classifyFood, detectProteinSource, mapRecipeToCalorieCategory, normalizeDishKey, parseCsvLine } from './csv-classify.js';
+import { MICRONUTRIENT_KEYS, applySidecarToCuratedItem, buildEmptyMicronutrients, classifyFood, detectProteinSource, mapRecipeToCalorieCategory, normalizeDishKey, parseCsvLine } from './csv-classify.js';
 
 function loadMicronutrientsMap(filePath = MICRONUTRIENTS_JSON) {
   const microMap = new Map();
@@ -82,6 +82,9 @@ export function loadFoodUnitsMap() {
   }
   return unitsByFoodId;
 }
+
+let cachedFoodsList = null;
+let cachedFoodsMap = null;
 
 export function loadCompleteFoodDatabase() {
   if (cachedFoodsList && cachedFoodsMap) {

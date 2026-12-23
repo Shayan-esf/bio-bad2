@@ -19,12 +19,13 @@ const count = value => (Number.isFinite(+value) && +value > 0 ? +value : null);
 const seconds = value => (Number.isFinite(+value) && +value >= 0 ? +value : null);
 
 export function exerciseRoutes({
-  db, json, readBody, readSession, notSignedIn, tooMany
+  antiCrawl, db, json, readBody, readSession, notSignedIn, tooMany
 }) {
   return {
     'GET /api/exercises': async (req, res) => {
       db.exercises = db.exercises || [];
-      json(res, 200, { exercises: db.exercises });
+      const exercises = antiCrawl?.signExercises ? antiCrawl.signExercises(db.exercises) : db.exercises;
+      json(res, 200, { exercises });
     },
 
     /* A note in Persian, an answer in exercise ids.

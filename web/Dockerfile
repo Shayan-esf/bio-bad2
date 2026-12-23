@@ -34,6 +34,7 @@ COPY api/modules/exercises/library.js api/modules/exercises/library-data.js /app
 # the build stage. Without these the web image dies with UNRESOLVED_IMPORT.
 COPY api/modules/calories/csv-loader.js api/modules/calories/food-index.js api/modules/calories/csv-parse.js /app/api/modules/calories/
 COPY api/kernel/log.js /app/api/kernel/log.js
+COPY packages/shared /app/packages/shared
 COPY frontend/ ./
 # Which build this is, shown in the app as "1.3.8+<build>" next to the version. Without it every
 # image built between two releases calls itself the same thing, and "which build are you running?"

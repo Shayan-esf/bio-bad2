@@ -28,6 +28,8 @@ export const PARAM_ROUTES = [
   { re: /^\/api\/shop\/products\/([A-Za-z0-9_.-]+)\/offers\/([A-Za-z0-9_.-]+)$/, key: '/api/shop/products/{id}/offers/{offerId}', names: ['productId', 'offerId'] },
   { re: /^\/api\/shop\/products\/([A-Za-z0-9_.-]+)\/offers$/, key: '/api/shop/products/{id}/offers', names: ['productId'] },
   { re: /^\/api\/shop\/products\/([A-Za-z0-9_.-]+)$/, key: '/api/shop/products/{id}', names: ['productId'] },
+  // PostHog reverse proxy (ingest + static assets)
+  { re: /^\/api\/analytics\/([a-zA-Z0-9_./-]+)$/, key: '/api/analytics/{path}', names: ['analyticsPath'] },
 ]
 
 /** The route key a request resolves to, plus the parameters cut out of its path. */

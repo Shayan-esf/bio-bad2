@@ -3,7 +3,7 @@
 
 export function mediaApiRoutes({
   EXERCISE_MEDIA_DIR, HASH_RE, MEDIA, MEDIA_BURST, MEDIA_SWEEPS,
-  MediaError, audit, fs, json, mediaThrottle,
+  MediaError, antiCrawl, audit, fs, json, mediaThrottle,
   path, readBody, readSession, sendMediaFile
 }) {
   return {
@@ -56,6 +56,7 @@ export function mediaApiRoutes({
       if (!filename || filename === '.' || filename === '..') {
         return json(res, 400, { error: 'نام فایل نامعتبر است' });
       }
+      if (antiCrawl?.checkMediaAccess && !antiCrawl.checkMediaAccess(filename, req, res)) return;
       const filePath = path.join(EXERCISE_MEDIA_DIR, filename);
       if (!fs.existsSync(filePath)) {
         return json(res, 404, { error: 'فایل یافت نشد' });
@@ -75,6 +76,16 @@ export function mediaApiRoutes({
         '.pdf': 'application/pdf',
       };
       const mime = mimeMap[ext] || 'application/octet-stream';
+      const allowOrigin = antiCrawl?.mediaOrigin ? antiCrawl.mediaOrigin(req) : '';
+      const baseHeaders = {
+        'Content-Type': mime,
+        'Accept-Ranges': 'bytes',
+        'Cache-Control': 'private, max-age=3600',
+        'X-Content-Type-Options': 'nosniff',
+        'X-Robots-Tag': 'noindex, nofollow, noarchive',
+        'Vary': 'Origin',
+        ...(allowOrigin ? { 'Access-Control-Allow-Origin': allowOrigin } : {}),
+      };
       const range = req.headers.range;
       if (range) {
         const parts = range.replace(/bytes=/, '').split('-');
@@ -86,22 +97,16 @@ export function mediaApiRoutes({
         }
         const chunkSize = (end - start) + 1;
         res.writeHead(206, {
+          ...baseHeaders,
           'Content-Range': `bytes ${start}-${end}/${totalSize}`,
-          'Accept-Ranges': 'bytes',
           'Content-Length': chunkSize,
-          'Content-Type': mime,
-          'Cache-Control': 'public, max-age=86400',
-          'Access-Control-Allow-Origin': '*',
         });
         const stream = fs.createReadStream(filePath, { start, end });
         stream.pipe(res);
       } else {
         res.writeHead(200, {
+          ...baseHeaders,
           'Content-Length': totalSize,
-          'Content-Type': mime,
-          'Accept-Ranges': 'bytes',
-          'Cache-Control': 'public, max-age=86400',
-          'Access-Control-Allow-Origin': '*',
         });
         const stream = fs.createReadStream(filePath);
         stream.pipe(res);

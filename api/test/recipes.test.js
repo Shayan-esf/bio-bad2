@@ -92,7 +92,7 @@ test('GET /api/recipes supports search, category, dietTag, allergen exclusion, f
   assert.equal(resAll.status, 200);
   assert.equal(resAll.body.ok, true);
   assert.ok(resAll.body.total >= 18);
-  assert.ok(resAll.headers.ETag);
+  assert.equal(resAll.headers['Cache-Control'], 'private, no-store');
 
   // Search by Persian query
   const resQ = makeRes();

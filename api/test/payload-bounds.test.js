@@ -111,7 +111,7 @@ test('names, the declined log and the meta codes are bounded too, since the stat
 // The server's limits are the screen's limits. If someone lengthens a field on the intake
 // screen, this says the payload would now cut what the person was allowed to type.
 test('the limits match the intake screen', () => {
-  const src = fs.readFileSync(new URL('../../frontend/src/views/coach/CoachIntake.jsx', import.meta.url), 'utf8');
+  const src = fs.readFileSync(new URL('../../frontend/src/views/coaching/CoachIntake.jsx', import.meta.url), 'utf8');
   for (const [field, max] of Object.entries(payload.PROFILE_TEXT_MAX)) {
     const m = src.match(new RegExp('maxLength=\\{(\\d+)\\} value=\\{p\\.' + field + '\\}'));
     assert.ok(m, field + ' has a maxLength on the intake screen');
@@ -204,7 +204,7 @@ test('the plan and the log a real app writes pass through exactly as before', ()
   });
   assert.deepEqual(p.window.workouts.at(-1).entries[0].sets[0], { done: true, w: 20, r: 10, rpe: 9.5 });
   assert.deepEqual(p.window.workouts.at(-1).entries[0].target, { sets: 3, reps: 10, sec: undefined, weight: 20 });
-  assert.deepEqual(p.bodyweight, { goal: 80, series: [{ d: '2026-07-20', w: 78.5 }] });
+  assert.deepEqual(p.bodyweight, { goal: 80, series: [{ d: S.bodyweight.at(-1).d, w: 78.5 }] });
 });
 
 test('the cohort is bounded where it joins the payload, whoever built it', () => {

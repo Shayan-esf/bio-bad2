@@ -7,9 +7,8 @@ import { formatJalaliNumeric, toPersianDigits } from '@shared/lib/i18n/persian-d
 import CalendarMonthModal from '@shared/ui/CalendarMonthModal.jsx'
 import CardIcon from '@shared/ui/CardIcon.jsx'
 import Icon from '@shared/ui/Icon.jsx'
-
-const TIME_PRESETS = ['19:00', '20:00', '21:00', '22:00']
-const MINUTE_JUMPS = [0, 15, 30, 45]
+import FastingTimePickerPanel from './FastingTimePickerPanel.jsx'
+import FastingUpcomingList from './FastingUpcomingList.jsx'
 
 function addDaysIso(iso, delta) {
   const d = new Date(`${iso}T12:00:00`)
@@ -158,116 +157,30 @@ export default function FastingPlanner({ isFa, now, sessions, protocolId, onSave
         )}
       </div>
 
-      {/* Upcoming planned sessions */}
-      {upcoming.length > 0 && (
-        <ul className="my-3.5 grid list-none gap-2.5 p-0">
-          {upcoming.map(session => {
-            const canEdit = session.status === 'pending' && session.start > now
-            const sessionProto = protocolById(session.protocol)
-            const endMs = session.start + sessionProto.fastHours * 3600000
-            const isConfirmingDelete = deleteDay === session.day && canEdit
-            const isBeingEdited = editing === session.day
-
-            return (
-              <li
-                key={session.day}
-                className={`rounded-2xl border p-3 text-xs transition-colors ${
-                  isBeingEdited
-                    ? 'border-blue-500/50 bg-blue-500/10'
-                    : 'border-black/5 bg-[var(--surface-2)] dark:border-white/8'
-                }`}
-              >
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <strong className="text-xs font-black text-[var(--label)]">
-                        {dateFmt.format(session.start)} · <bdi dir="ltr">{clockFmt.format(session.start)}</bdi>
-                      </strong>
-                      <span className="rounded-full bg-blue-500/12 px-2 py-0.5 text-[10px] font-black text-blue-700 dark:text-blue-300">
-                        {isFa ? sessionProto.labelFa : session.protocol.replace('_', ':')}
-                      </span>
-                    </div>
-                    <div className="mt-1 flex items-center gap-1 text-[11px] text-[var(--label-2)]">
-                      <Icon name="timer" size={12} className="shrink-0 text-blue-500" />
-                      <span>
-                        {t("Ends:")}{' '}
-                        <strong className="font-bold text-[var(--label)]">
-                          {formatClock(endMs, { isFa, nowMs: session.start }).text}
-                        </strong>
-                      </span>
-                    </div>
-                  </div>
-                  {session.day === today && session.status === 'pending' && onStart && (
-                    <button
-                      type="button"
-                      className="flex min-h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl bg-blue-700 px-3 text-[11px] font-black text-white transition-colors hover:bg-blue-600 active:scale-[0.98]"
-                      onClick={() => onStart(session.protocol)}
-                    >
-                      <Icon name="play" size={11} />
-                      <span>{t("Start this fast")}</span>
-                    </button>
-                  )}
-                </div>
-
-                {canEdit && !isConfirmingDelete && (
-                  <div className="mt-2.5 flex flex-wrap items-center gap-2 border-t border-black/5 pt-2.5 dark:border-white/8">
-                    <button
-                      type="button"
-                      className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg bg-blue-500/10 px-2.5 text-[11px] font-bold text-blue-700 transition-colors hover:bg-blue-500/18 dark:text-blue-300"
-                      onClick={() => {
-                        setEditing(session.day)
-                        setWhen(`${session.day}T${session.time}`)
-                        setProtocol(session.protocol)
-                        setError(false)
-                        setTimeOpen(true)
-                      }}
-                    >
-                      <Icon name="pencil" size={12} />
-                      {t("Edit")}
-                    </button>
-                    <button
-                      type="button"
-                      className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg bg-black/[0.04] px-2.5 text-[11px] font-bold text-[var(--label-2)] transition-colors hover:bg-rose-500/10 hover:text-rose-600 dark:bg-white/[0.06] dark:hover:text-rose-400"
-                      onClick={() => setDeleteDay(session.day)}
-                    >
-                      <Icon name="trash" size={12} />
-                      {t("Cancel plan")}
-                    </button>
-                  </div>
-                )}
-
-                {isConfirmingDelete && (
-                  <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-rose-500/20 bg-rose-500/10 p-2.5">
-                    <span className="text-[11px] font-bold text-rose-700 dark:text-rose-300">
-                      {t("Remove this planned fast?")}
-                    </span>
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        className="min-h-9 cursor-pointer rounded-lg bg-rose-600 px-3 text-[11px] font-black text-white transition-colors hover:bg-rose-500"
-                        onClick={() => {
-                          onSave(session.day, null)
-                          setDeleteDay(null)
-                          if (editing === session.day) cancelEdit()
-                        }}
-                      >
-                        {t("Confirm")}
-                      </button>
-                      <button
-                        type="button"
-                        className="min-h-9 cursor-pointer rounded-lg bg-[var(--surface-1)] px-3 text-[11px] font-bold text-[var(--label-2)]"
-                        onClick={() => setDeleteDay(null)}
-                      >
-                        {t("Back")}
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </li>
-            )
-          })}
-        </ul>
-      )}
+      <FastingUpcomingList
+        upcoming={upcoming}
+        now={now}
+        today={today}
+        isFa={isFa}
+        dateFmt={dateFmt}
+        clockFmt={clockFmt}
+        editing={editing}
+        deleteDay={deleteDay}
+        setDeleteDay={setDeleteDay}
+        onStart={onStart}
+        onEdit={session => {
+          setEditing(session.day)
+          setWhen(`${session.day}T${session.time}`)
+          setProtocol(session.protocol)
+          setError(false)
+          setTimeOpen(true)
+        }}
+        onConfirmDelete={day => {
+          onSave(day, null)
+          setDeleteDay(null)
+          if (editing === day) cancelEdit()
+        }}
+      />
 
       {/* Planner Form */}
       <form className="mt-3.5 grid gap-3" onSubmit={submit}>
@@ -380,144 +293,16 @@ export default function FastingPlanner({ isFa, now, sessions, protocolId, onSave
           </div>
         </div>
 
-        {/* Inline Expandable 24-Hour Time Picker Panel */}
-        <div
-          id={timePanelId}
-          data-open={timeOpen}
-          inert={!timeOpen}
-          className="fasting-expandable"
-        >
-          <div className="rounded-2xl border border-blue-500/20 bg-[var(--surface-2)] p-3">
-            {/* Common fasting start times */}
-            <div className="mb-2.5 flex flex-wrap items-center gap-1.5">
-              <span className="text-[10.5px] font-bold text-[var(--label-3)]">
-                {t("Common times:")}
-              </span>
-              {TIME_PRESETS.map(preset => {
-                const [ph, pm] = parseTimeParts(preset)
-                const active = selectedTime === preset
-                return (
-                  <button
-                    key={preset}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => setTimeValue(ph, pm)}
-                    className={`cursor-pointer rounded-lg border px-2.5 py-1 text-[11px] font-bold tabular-nums transition-colors ${
-                      active
-                        ? 'border-blue-500 bg-blue-500/15 text-blue-700 dark:text-blue-300'
-                        : 'border-black/6 bg-[var(--surface-1)] text-[var(--label)] hover:border-blue-500/40 dark:border-white/8'
-                    }`}
-                  >
-                    {isFa ? toPersianDigits(preset) : preset}
-                  </button>
-                )
-              })}
-            </div>
-
-            {/* 24-Hour Steppers (always LTR so HH : MM reads naturally) */}
-            <div
-              dir="ltr"
-              className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 rounded-xl border border-black/6 bg-[var(--surface-1)] p-2.5 dark:border-white/8"
-            >
-              {/* Hours */}
-              <div className="text-center">
-                <div className="mb-1 text-[10px] font-bold text-[var(--label-3)]">
-                  {t("Hour")}
-                </div>
-                <div className="flex items-center justify-center gap-1.5">
-                  <button
-                    type="button"
-                    aria-label={t("Decrease hour")}
-                    onClick={() => setTimeValue(hours === 0 ? 23 : hours - 1, minutes)}
-                    className="flex size-8 cursor-pointer items-center justify-center rounded-lg border border-black/8 bg-[var(--surface-2)] text-sm font-black text-[var(--label)] transition-colors hover:border-blue-500/40 active:scale-95 dark:border-white/10"
-                  >
-                    −
-                  </button>
-                  <span className="min-w-9 text-center text-lg font-black tabular-nums text-blue-600 dark:text-blue-400">
-                    {isFa ? toPersianDigits(String(hours).padStart(2, '0')) : String(hours).padStart(2, '0')}
-                  </span>
-                  <button
-                    type="button"
-                    aria-label={t("Increase hour")}
-                    onClick={() => setTimeValue(hours === 23 ? 0 : hours + 1, minutes)}
-                    className="flex size-8 cursor-pointer items-center justify-center rounded-lg border border-black/8 bg-[var(--surface-2)] text-sm font-black text-[var(--label)] transition-colors hover:border-blue-500/40 active:scale-95 dark:border-white/10"
-                  >
-                    +
-                  </button>
-                </div>
-              </div>
-
-              <span className="pt-4 text-lg font-black text-blue-600 dark:text-blue-400">:</span>
-
-              {/* Minutes */}
-              <div className="text-center">
-                <div className="mb-1 text-[10px] font-bold text-[var(--label-3)]">
-                  {t("Min")}
-                </div>
-                <div className="flex items-center justify-center gap-1.5">
-                  <button
-                    type="button"
-                    aria-label={t("Decrease minute")}
-                    onClick={() => {
-                      const rounded = Math.floor(minutes / 5) * 5
-                      setTimeValue(hours, rounded <= 0 ? 55 : rounded - 5)
-                    }}
-                    className="flex size-8 cursor-pointer items-center justify-center rounded-lg border border-black/8 bg-[var(--surface-2)] text-sm font-black text-[var(--label)] transition-colors hover:border-blue-500/40 active:scale-95 dark:border-white/10"
-                  >
-                    −
-                  </button>
-                  <span className="min-w-9 text-center text-lg font-black tabular-nums text-blue-600 dark:text-blue-400">
-                    {isFa ? toPersianDigits(String(minutes).padStart(2, '0')) : String(minutes).padStart(2, '0')}
-                  </span>
-                  <button
-                    type="button"
-                    aria-label={t("Increase minute")}
-                    onClick={() => {
-                      const rounded = Math.floor(minutes / 5) * 5
-                      setTimeValue(hours, rounded >= 55 ? 0 : rounded + 5)
-                    }}
-                    className="flex size-8 cursor-pointer items-center justify-center rounded-lg border border-black/8 bg-[var(--surface-2)] text-sm font-black text-[var(--label)] transition-colors hover:border-blue-500/40 active:scale-95 dark:border-white/10"
-                  >
-                    +
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            {/* Quick minute jumps + confirm */}
-            <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-1">
-                {MINUTE_JUMPS.map(m => {
-                  const active = selectedTime && minutes === m
-                  return (
-                    <button
-                      key={m}
-                      type="button"
-                      onClick={() => setTimeValue(hours, m)}
-                      className={`cursor-pointer rounded-lg border px-2 py-1 text-[10.5px] font-bold tabular-nums transition-colors ${
-                        active
-                          ? 'border-blue-500 bg-blue-500/15 text-blue-700 dark:text-blue-300'
-                          : 'border-black/6 bg-[var(--surface-1)] text-[var(--label-2)] hover:border-blue-500/40 dark:border-white/8'
-                      }`}
-                    >
-                      :{isFa ? toPersianDigits(String(m).padStart(2, '0')) : String(m).padStart(2, '0')}
-                    </button>
-                  )
-                })}
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  if (!selectedTime) setTimeValue(hours, minutes)
-                  setTimeOpen(false)
-                }}
-                className="cursor-pointer rounded-lg bg-blue-700 px-3 py-1.5 text-[11px] font-black text-white transition-colors hover:bg-blue-600"
-              >
-                {t("Done")}
-              </button>
-            </div>
-          </div>
-        </div>
+        <FastingTimePickerPanel
+          timePanelId={timePanelId}
+          timeOpen={timeOpen}
+          setTimeOpen={setTimeOpen}
+          selectedTime={selectedTime}
+          hours={hours}
+          minutes={minutes}
+          isFa={isFa}
+          setTimeValue={setTimeValue}
+        />
 
         {/* Branded Protocol Dropdown */}
         <div className="grid gap-1">

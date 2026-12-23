@@ -9,6 +9,7 @@ import { exerciseDetailSheet, addToRoutineSheet } from '@app/sheets.jsx'
 import PageHeader from '@shared/ui/PageHeader.jsx'
 import PageInfoDialog from '@shared/ui/PageInfoDialog.jsx'
 import { ShareCardStudio, useShareCard } from '@shared/ui/share/index.js'
+import './muscles-theme.css'
 
 export default function Muscles() {
   const nav = useNavigate()
@@ -47,7 +48,7 @@ export default function Muscles() {
     }
   }
 
-  return <>
+  return <div className="muscles-blue-theme">
     <PageHeader
       title={t('Explore muscles')}
       subtitle={t('Choose a muscle to see exercises that train it.')}
@@ -96,5 +97,5 @@ export default function Muscles() {
     />
 
     <ShareCardStudio {...share.studioProps} />
-  </>
+  </div>
 }

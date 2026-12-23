@@ -1,2 +1,3 @@
 // Articles: the list and the reader re-exported from @domains/articles
-export { ArticlesView, ArticleDetailView } from '@domains/articles/index.js'
+export { default as ArticlesView } from '@domains/articles/components/ArticlesView.jsx'
+export { default as ArticleDetailView } from '@domains/articles/components/ArticleDetailView.jsx'

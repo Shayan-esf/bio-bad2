@@ -17,18 +17,23 @@ export function parseReplyAndSuggestions(rawReply, fallbackSuggestions = []) {
   let text = String(rawReply);
   let suggestions = [];
   let action = null;
+  const actions = [];
   const exercises = [];
   const seenExIds = new Set();
 
-  // 0. Match [ACTION] type:value | label [/ACTION]
-  const actionMatch = text.match(/\[ACTION\]\s*([^|\]]+?)\s*\|\s*([^\]]+?)\s*\[\/ACTION\]/i);
-  if (actionMatch) {
+  // 0. Match all [ACTION] type:value | label [/ACTION] blocks
+  const actionRegex = /\[ACTION\]\s*([^|\]]+?)\s*\|\s*([^\]]+?)\s*\[\/ACTION\]/gi;
+  let actionMatch;
+  while ((actionMatch = actionRegex.exec(text)) !== null) {
     const [rawTypeVal, label] = [actionMatch[1].trim(), actionMatch[2].trim()];
     const [type, value = ''] = rawTypeVal.split(':').map(s => s.trim());
     if (type && label) {
-      action = { type, value, label };
+      actions.push({ type, value, label });
     }
-    text = text.replace(actionMatch[0], '').trim();
+  }
+  if (actions.length > 0) {
+    action = actions[0];
+    text = text.replace(actionRegex, '').trim();
   }
 
   // 1. Match [EXERCISES] ... [/EXERCISES] or [EXERCISES] ... [SUGGESTIONS]
@@ -102,7 +107,8 @@ export function parseReplyAndSuggestions(rawReply, fallbackSuggestions = []) {
     reply: text.trim(),
     suggestions: suggestions.slice(0, 3),
     exercises: exercises.slice(0, 4),
-    action
+    action,
+    actions: actions.slice(0, 5)
   };
 }
 

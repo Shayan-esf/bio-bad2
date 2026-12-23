@@ -10,9 +10,38 @@ import {
   estimateWorkoutBurn
 } from './mets-engine.js';
 import { log } from '../../kernel/log.js';
+import { evaluateWorkoutRecovery } from './recovery-lib.js';
+import { evaluateWorkoutProgression } from './progression-lib.js';
 
-export function workoutRoutes({ db, json, readBody }) {
+export function workoutRoutes({ db, json, readBody, readSession, readState }) {
   return {
+    'GET /api/workouts/recovery': async (req, res) => {
+      const user = readSession(req);
+      if (!user) return json(res, 401, { ok: false, error: 'not signed in' });
+      const state = readState(user.id);
+      const recovery = evaluateWorkoutRecovery(state);
+      return json(res, 200, {
+        ok: true,
+        userId: user.id,
+        ...recovery,
+        evaluatedAt: new Date().toISOString(),
+      });
+    },
+
+    'GET /api/workouts/progression': async (req, res) => {
+      const user = readSession(req);
+      if (!user) return json(res, 401, { ok: false, error: 'not signed in' });
+      const url = new URL(req.url, 'http://x');
+      const limit = Number(url.searchParams.get('limit')) || 50;
+      const state = readState(user.id);
+      const progression = evaluateWorkoutProgression(state, { limit });
+      return json(res, 200, {
+        ok: true,
+        userId: user.id,
+        ...progression,
+        evaluatedAt: new Date().toISOString(),
+      });
+    },
     'GET /api/system-routines': async (req, res) => {
       db.systemRoutines = db.systemRoutines || [];
       // Draft packs belong to the admin desk only; the app's starter chooser lists published ones.

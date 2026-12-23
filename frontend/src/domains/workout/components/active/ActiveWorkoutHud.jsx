@@ -23,10 +23,10 @@ export default function ActiveWorkoutHud({ A, editing, cur, listMode, chipRow, h
     }
     sync()
     window.addEventListener('scroll', sync, { passive: true })
-    mobile.addEventListener('change', sync)
+    mobile.addEventListener?.('change', sync)
     return () => {
       window.removeEventListener('scroll', sync)
-      mobile.removeEventListener('change', sync)
+      mobile.removeEventListener?.('change', sync)
     }
   }, [listMode])
 

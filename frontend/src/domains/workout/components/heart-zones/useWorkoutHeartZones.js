@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
-import { fetchHealthRecords } from '@domains/health/index.js'
+import { fetchHealthRecords } from '@domains/health/platform/health-api.js'
 import { generateMockZones } from './generate-mock-zones.js'
 import { summarizeHeartRecords } from './heart-records.js'
 

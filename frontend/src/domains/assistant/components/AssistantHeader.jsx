@@ -11,6 +11,7 @@ export default function AssistantHeader({
   setIsSelectionMode,
   setSelectedSessionIds,
   setShowHistorySheet,
+  onOpenMemory,
   isAdmin,
   betaMode,
   modelDropdownRef,
@@ -51,6 +52,19 @@ export default function AssistantHeader({
           >
             <Icon name="history" style={{ fontSize: 21 }} />
           </button>
+
+          {/* Assistant Memory Preferences Button */}
+          {typeof onOpenMemory === 'function' && (
+            <button
+              type="button"
+              onClick={onOpenMemory}
+              className="relative w-9 h-9 shrink-0 rounded-xl bg-black/[0.04] hover:bg-black/[0.08] dark:bg-white/[0.06] dark:hover:bg-white/[0.12] flex items-center justify-center text-[var(--label)] transition-all cursor-pointer active:scale-95"
+              title={isFa ? 'حافظه و ترجیحات دستیار' : 'Assistant memory'}
+              aria-label={isFa ? 'حافظه و ترجیحات دستیار' : 'Assistant memory'}
+            >
+              <Icon name="sparkles" style={{ fontSize: 17 }} />
+            </button>
+          )}
 
           {/* New Chat Button */}
           {messages.length > 0 && (

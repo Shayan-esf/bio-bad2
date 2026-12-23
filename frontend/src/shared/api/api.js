@@ -1,5 +1,5 @@
 // Backend + WebAuthn helpers (ported from the vanilla app).
-import { t } from '../lib/i18n/i18n-core.js'
+import { t, baseLang, getLang } from '../lib/i18n/i18n-core.js'
 import { MOBILE, SERVER_URL } from '@app/lib/mobile.js'
 import { appBase } from './app-base.js'
 import { nativeFetch } from './capacitor-fetch.js'
@@ -405,6 +405,36 @@ function credToJSON(cred) {
   }
   return out
 }
+// Friendly message for offline, timeout, and unreachable-server failures on auth and other screens.
+// Returns null when the error is a normal application/HTTP error with its own message.
+export function describeNetworkError(e) {
+  const isFa = baseLang(getLang()) === 'fa'
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    return isFa
+      ? 'اتصال اینترنت برقرار نیست (احتمالاً آنتن‌دهی ضعیف یا قطع شبکه). لطفاً اینترنت خود را بررسی کنید و دوباره تلاش کنید.'
+      : t('No internet connection. Check your connection and try again.')
+  }
+  if (e?.code === 'timeout') {
+    return isFa
+      ? 'پاسخ سرور خیلی طول کشید (ممکن است اینترنت در محیط شما ضعیف باشد). دوباره تلاش کنید یا از رمز عبور استفاده کنید.'
+      : t('The server did not answer in time.')
+  }
+  const msg = String(e?.message || '')
+  const isFetchFailure = (e?.status == null && (e?.name === 'TypeError' || e?.name === 'NetworkError' || /failed to fetch|load failed|network ?error|fetch failed|err_internet|err_connection/i.test(msg)))
+    || e?.code === 'network'
+  if (isFetchFailure) {
+    return isFa
+      ? 'اتصال به سرور برقرار نشد (احتمالاً اینترنت ضعیف یا قطع است). لطفاً دوباره تلاش کنید یا با رمز عبور ادامه دهید.'
+      : t('Could not connect to the server. Check your internet connection and try again.')
+  }
+  if (e?.status >= 500 && (!msg || /^HTTP\s+\d+$/i.test(msg))) {
+    return isFa
+      ? 'سرور موقتاً در دسترس نیست. لطفاً چند لحظه دیگر دوباره تلاش کنید.'
+      : t('The server is temporarily unavailable. Try again in a moment.')
+  }
+  return null
+}
+
 // A passkey sign-in or sign-up the server refused, in the UI language. The routes send a stable
 // `code` beside their English message; an answer without one (an older server, a verify error)
 // is shown as it came.
@@ -414,6 +444,27 @@ export function passkeyError(e, fallback) {
     case 'unknown-credential': return t('This server doesn’t know that passkey. Make a profile first.')
     case 'disabled': return t('This account has been disabled.')
     case 'challenge-expired': return t('That took a little too long. Give it another go.')
+  }
+  const net = describeNetworkError(e)
+  if (net) return net
+  const isFa = baseLang(getLang()) === 'fa'
+  switch (e?.name) {
+    case 'SecurityError':
+      return isFa
+        ? 'کلید عبور روی این آدرس مجاز نیست (نیاز به HTTPS و دامنهٔ معتبر دارد). می‌توانید از ثبت‌نام یا ورود با رمز عبور استفاده کنید.'
+        : t('Passkeys are not allowed on this address (requires HTTPS). Use a password instead.')
+    case 'NotSupportedError':
+      return isFa
+        ? 'این مرورگر یا دستگاه از کلید عبور پشتیبانی نمی‌کند. لطفاً از روش رمز عبور استفاده کنید.'
+        : t('This browser or device does not support passkeys. Use a password instead.')
+    case 'InvalidStateError':
+      return isFa
+        ? 'کلید عبور قبلاً روی این دستگاه ثبت شده است. به‌جای ثبت‌نام، وارد حساب خود شوید.'
+        : t('A passkey is already registered on this device. Try signing in instead.')
+    case 'ConstraintError':
+      return isFa
+        ? 'روی دستگاه شما قفل صفحه یا بیومتریک (اثر انگشت/چهره/پین) فعال نیست. ابتدا قفل دستگاه را فعال کنید یا از رمز عبور استفاده کنید.'
+        : t('Your device has no screen lock or biometrics enabled. Enable one or use a password instead.')
   }
   return e?.message || fallback
 }

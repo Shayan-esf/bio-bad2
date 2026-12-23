@@ -86,8 +86,8 @@ async function startServer(t, { env = {}, users = [], creds = [], deviceLinks } 
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'gym-pk-'));
   fs.writeFileSync(path.join(dataDir, 'secret'), SECRET, { mode: 0o600 });
   fs.writeFileSync(path.join(dataDir, 'db.json'), JSON.stringify({ users, creds, subs: [], invites: [], ...(deviceLinks ? { deviceLinks } : {}) }));
-  const child = spawn(process.execPath, ['server.js'], {
-    cwd: API, stdio: ['ignore', 'pipe', 'pipe'],
+  const child = spawn(process.execPath, [path.join(API, 'server.js')], {
+    cwd: dataDir, stdio: ['ignore', 'pipe', 'pipe'],
     env: {
       ...process.env, PORT: '0', DATA_DIR: dataDir, ORIGIN, RP_ID: 'localhost',
       PASSWORD_LOGIN: '1', TRUST_PROXY: '1', INVITE_ONLY: '', ADMIN_UIDS: '', AUDIT_LOG: '1', ...env
@@ -500,7 +500,9 @@ test('a device link: made with proof, kept only as a hash, redeemed once by a ne
     body: { code, cid: opt.body.cid, credential: phone.attestation(opt.body.options.challenge), name: 'Phone' }, ip: '198.51.100.41'
   });
   assert.equal(done.status, 200, JSON.stringify(done.body));
-  assert.deepEqual(done.body.user, { id: 'u1', name: 'Ana', admin: false });
+  assert.equal(done.body.user.id, 'u1');
+  assert.equal(done.body.user.name, 'Ana');
+  assert.equal(done.body.user.admin, false);
   assert.ok(done.cookie);
   assert.equal((await h.req('GET', '/api/me', { cookie: done.cookie })).body.user.id, 'u1');
   const row = h.db().creds.find(c => c.id === phone.id);
@@ -776,5 +778,5 @@ test('passkey sign-up and sign-in refusals carry a code the app can translate', 
   lo = (await h.req('POST', '/api/login/options', { body: {} })).body;
   const off = await h.req('POST', '/api/login/verify', { body: { cid: lo.cid, credential: known.assertion(lo.options.challenge) } });
   assert.equal(off.status, 403);
-  assert.equal(off.body.code, 'disabled');
+  assert.equal(off.body.code, 'account_disabled');
 });

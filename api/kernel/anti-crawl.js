@@ -1,18 +1,13 @@
-/* Enterprise Multi-Layer Anti-Crawl & Anti-Cheat Guard for all dataset endpoints.
- *
- * Defends foods, recipes, medications, exercises, exercise media, and all catalogs via:
- *  1. Honeypot routes & canary ID traps (instant 60m IP ban)
- *  2. Hard pagination offset caps (stops bulk offset dumping)
- *  3. Multi-window IP + User + /24 Subnet budgets & progressive exponential lockouts
- *  4. Header contradiction + behavioral anti-cheat (offset/prefix/dictionary/filter/ID sweeps, robotic jitter)
- *  5. Adaptive SHA-256 PoW + Headless browser telemetry + Per-request HMAC signing & anti-replay seq
- *  6. Forensic X-Dataset-Trace watermarking & X-Robots-Tag headers
+/* Multi-layer Anti-Crawl & Anti-Cheat Guard for dataset endpoints and exercise media.
+ * Covers honeypot/canary traps, pagination caps, IP+User+/24 budgets, behavioral sweeps,
+ * adaptive SHA-256 PoW + HMAC anti-replay, forensic trace tags, and signed media URLs.
  */
 import { createCrawlBudgets } from './anti-crawl-budgets.js';
 import { evaluateEnvProof } from './anti-crawl-env.js';
 import { isCanaryId, isHoneypotPath, policyForRoute } from './anti-crawl-policy.js';
 import { createSignalTracker } from './anti-crawl-signals.js';
 import { createAttestation } from './anti-crawl-token.js';
+import { createMediaSigner } from './media-sign.js';
 import { log } from './log.js';
 
 const MINUTE = 60_000;
@@ -28,20 +23,14 @@ export function createAntiCrawl({
   const signals = createSignalTracker({ now });
   const attestation = createAttestation({ secret, now, baseDifficulty });
   const budgets = createCrawlBudgets({ secret, now });
+  const mediaSigner = createMediaSigner({ secret, origin: config?.ORIGIN || '', strict, now });
 
-  const stats = {
-    checked: 0, blockedBot: 0, blockedHeadless: 0, blockedSweep: 0, blockedRate: 0,
-    blockedOffset: 0, blockedHoneypot: 0, blockedReplay: 0, subnetAlerts: 0, challenged: 0, attested: 0,
-  };
+  const stats = { checked: 0, blockedBot: 0, blockedHeadless: 0, blockedSweep: 0, blockedRate: 0, blockedOffset: 0, blockedHoneypot: 0, blockedReplay: 0, subnetAlerts: 0, challenged: 0, attested: 0 };
 
   function recordViolation(req, ip, uid, code, details) {
     const retryAfter = budgets.strike(ip, uid);
     log.warn('[anti-crawl]', code, `ip=${ip}`, uid ? `uid=${uid}` : '', details || '');
-    try {
-      audit?.(req, 'security.anticrawl.blocked', {
-        msg: `مسدودسازی خزش خودکار (${code}): ${details || ''}`.slice(0, 180), code,
-      });
-    } catch {}
+    try { audit?.(req, 'security.anticrawl.blocked', { msg: `مسدودسازی خزش خودکار (${code}): ${details || ''}`.slice(0, 180), code }); } catch {}
     return retryAfter;
   }
 
@@ -178,22 +167,28 @@ export function createAntiCrawl({
       recordViolation(req, ip, null, 'headless_browser', envCheck.reasons.join(','));
       return json(res, 403, { ok: false, error: 'مرورگر خودکار (Headless/WebDriver) مسدود شد.', code: 'crawl_headless_blocked' });
     }
-    const result = attestation.attest({
-      nonce: body.nonce, ts: body.ts, diff: body.diff, sig: body.sig, solution: body.solution,
-      ip, ua, quotaFactor: envCheck.quotaFactor,
-    });
+    const result = attestation.attest({ nonce: body.nonce, ts: body.ts, diff: body.diff, sig: body.sig, solution: body.solution, ip, ua, quotaFactor: envCheck.quotaFactor });
     if (!result.ok) return json(res, 403, { ok: false, error: 'پاسخ چالش امنیتی نامعتبر است.', code: result.reason });
     stats.attested += 1;
-    return json(res, 200, {
-      ok: true, token: result.token, proofKey: result.proofKey, expiresIn: result.expiresIn, maxUses: result.maxUses,
-    }, { 'Cache-Control': 'no-store' });
+    return json(res, 200, { ok: true, token: result.token, proofKey: result.proofKey, expiresIn: result.expiresIn, maxUses: result.maxUses }, { 'Cache-Control': 'no-store' });
+  }
+
+  function checkMediaAccess(filename, req, res) {
+    const sess = sessionOf ? sessionOf(req) : null;
+    if (sess?.user && isAdmin(sess.user)) return true;
+    if (mediaSigner.isHotlink(req)) { stats.blockedBot += 1; json(res, 403, { error: 'دسترسی مستقیم از دامنه دیگر مجاز نیست.', code: 'media_hotlink_blocked' }); return false; }
+    const v = mediaSigner.verifyUrl(filename, req.url || '/');
+    if (!v.ok) { stats.blockedReplay += 1; json(res, 403, { error: 'لینک مدیا نامعتبر یا منقضی شده است.', code: `media_${v.reason}` }); return false; }
+    return true;
   }
 
   const sweeper = setInterval(() => { signals.sweep(); attestation.sweep(); budgets.sweep(); }, 5 * MINUTE);
   sweeper.unref?.();
-
   return {
-    check, handleChallenge, handleAttest,
+    check, handleChallenge, handleAttest, checkMediaAccess,
+    signMediaUrl: (u, o) => mediaSigner.signUrl(u, o),
+    signExercises: (ex, o) => mediaSigner.signExercises(ex, o),
+    mediaOrigin: req => mediaSigner.allowedOrigin(req),
     stats: () => ({ ...stats, ...budgets.counts(), enabled, strict }),
     stop: () => clearInterval(sweeper),
   };

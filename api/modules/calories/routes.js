@@ -2,47 +2,50 @@
  * Factory taking server.js's helpers (json, readBody, readSession).
  */
 
-import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { getCalorieAiConfig, analyzeFoodImage, analyzeFoodLabelImage, suggestMeal } from './engine.js';
 import { evaluateFoodCompatibility } from './compatibility.js';
 import { searchFoods, getFoodById, CATEGORIES } from './csv-loader.js';
-import { atomicWrite } from '../../durable.js';
+import { createDocumentStore } from '../../store/document.js';
 import { log } from '../../kernel/log.js';
+import { fetchWithDeadline } from '../../kernel/http.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const FOODS_FILE = path.join(__dirname, 'data', 'foods.json');
-const CROWDSOURCE_BARCODES_FILE = path.join(__dirname, 'data', 'crowdsource_barcodes.json');
+
+const foodsStore = createDocumentStore({
+  dataDir: __dirname,
+  dir: 'data',
+  prefix: 'foods',
+  singleton: true,
+  tag: 'calorie-routes',
+  log: 'error',
+  shape: value => (Array.isArray(value) ? value : []),
+});
+
+const crowdsourceStore = createDocumentStore({
+  dataDir: __dirname,
+  dir: 'data',
+  prefix: 'crowdsource_barcodes',
+  singleton: true,
+  tag: 'calorie-routes',
+  log: 'error',
+  shape: value => (value && typeof value === 'object' && !Array.isArray(value) ? value : {}),
+});
 
 let cachedFoods = null;
 function loadFoods() {
   if (cachedFoods) return cachedFoods;
-  try {
-    if (fs.existsSync(FOODS_FILE)) {
-      const data = fs.readFileSync(FOODS_FILE, 'utf8');
-      cachedFoods = JSON.parse(data);
-      return cachedFoods;
-    }
-  } catch (err) {
-    log.error('[calorie-routes] Error reading foods.json:', err);
-  }
-  return [];
+  const loaded = foodsStore.load(null);
+  if (loaded.length) cachedFoods = loaded;
+  return loaded;
 }
 
 let cachedCrowdsource = null;
 function loadCrowdsourceBarcodes() {
   if (cachedCrowdsource) return cachedCrowdsource;
-  try {
-    if (fs.existsSync(CROWDSOURCE_BARCODES_FILE)) {
-      cachedCrowdsource = JSON.parse(fs.readFileSync(CROWDSOURCE_BARCODES_FILE, 'utf8'));
-      return cachedCrowdsource;
-    }
-  } catch (err) {
-    log.error('[calorie-routes] Error reading crowdsource_barcodes.json:', err);
-  }
-  cachedCrowdsource = {};
+  cachedCrowdsource = crowdsourceStore.load(null);
   return cachedCrowdsource;
 }
 
@@ -54,11 +57,7 @@ function saveCrowdsourceBarcode(barcode, product) {
       updatedAt: new Date().toISOString(),
     };
     cachedCrowdsource = data;
-    const dir = path.dirname(CROWDSOURCE_BARCODES_FILE);
-    if (!fs.existsSync(dir)) {
-      fs.mkdirSync(dir, { recursive: true });
-    }
-    atomicWrite(CROWDSOURCE_BARCODES_FILE, JSON.stringify(data, null, 2));
+    crowdsourceStore.save(null, data);
     return true;
   } catch (err) {
     log.error('[calorie-routes] Error writing crowdsource_barcodes.json:', err);
@@ -249,13 +248,9 @@ export function calorieRoutes({ json, readBody, readSession }) {
         // 3. Fallback: Open Food Facts proxy with timeout
         try {
           const offUrl = `https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(barcode)}.json?fields=product_name,product_name_fa,product_name_en,brands,nutriments,image_url,serving_quantity,ingredients_text,ingredients_text_fa,allergens_tags,traces_tags`;
-          const controller = new AbortController();
-          const timer = setTimeout(() => controller.abort(), 4000);
-          const resp = await fetch(offUrl, {
-            signal: controller.signal,
+          const resp = await fetchWithDeadline(offUrl, {
             headers: { 'Accept': 'application/json' },
-          });
-          clearTimeout(timer);
+          }, 4000);
 
           if (resp.ok) {
             const data = await resp.json();

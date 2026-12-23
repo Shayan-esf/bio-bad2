@@ -3,7 +3,10 @@ import { useMemo, useRef, useState } from 'react'
 import { useStore } from '@store/core/useStore.js'
 
 
-import { ALL_EQUIPMENT, newProfile, profileEquipment, ACC_V, equipmentIcon } from '@domains/exercises/lib/equipment.js'
+import { ALL_EQUIPMENT, newProfile, profileEquipment, ACC_V } from '@domains/exercises/lib/equipment.js'
+import { groupEquipment } from '@domains/exercises/lib/equipment-groups.js'
+import EquipmentArtwork from '../../components/EquipmentArtwork.jsx'
+import './equipment-profile-sheet.css'
 
 import { fmtNum } from '@shared/lib/i18n/format.js'
 
@@ -11,7 +14,7 @@ import { fmtNum } from '@shared/lib/i18n/format.js'
 
 
 
-import { t } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 
 
 
@@ -59,6 +62,7 @@ export function EquipmentProfileSheet({ profile, close }) {
   const nameRef = useRef(null)
   const [checked, setChecked] = useState(new Set(profile ? profileEquipment(profile) : []))
   const [q, setQ] = useState('')
+  const isFa = baseLang(getLang()) === 'fa'
 
   const toggle = k => setChecked(s => { const n = new Set(s); n.has(k) ? n.delete(k) : n.add(k); return n })
   const selectAll = () => setChecked(new Set(ALL_EQUIPMENT))
@@ -72,6 +76,7 @@ export function EquipmentProfileSheet({ profile, close }) {
       return k.toLowerCase().includes(search) || translated.includes(search)
     })
   }, [q])
+  const groups = useMemo(() => groupEquipment(filteredList), [filteredList])
 
   const save = () => {
     const name = (nameRef.current.value || '').trim()
@@ -96,7 +101,7 @@ export function EquipmentProfileSheet({ profile, close }) {
     <div className="muted small" style={{ marginBottom: 14 }}>
       {t('Name it after where you train (like "Home" or "Gym"), then tick what you’ve got there.')}
     </div>
-    <TextField ref={nameRef} defaultValue={profile?.name || ''} placeholder={t('Profile name')} maxLength={40} />
+    <TextField ref={nameRef} defaultValue={profile?.name || ''} placeholder={t('Profile name')} aria-label={t('Profile name')} maxLength={40} />
 
     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 14, marginBottom: 8 }}>
       <span style={{ fontWeight: 700, fontSize: 13, color: 'var(--label-2)' }}>
@@ -124,6 +129,7 @@ export function EquipmentProfileSheet({ profile, close }) {
     <div style={{ position: 'relative', marginBottom: 10 }}>
       <input
         className="input filter-search-input"
+        aria-label={t('Search…')}
         style={{ width: '100%', height: 38, fontSize: 13, paddingInlineStart: 34, paddingInlineEnd: q ? 32 : 12, borderRadius: 12, background: 'var(--surface-2)' }}
         placeholder={t('Search…')}
         value={q}
@@ -160,30 +166,32 @@ export function EquipmentProfileSheet({ profile, close }) {
           {t('No equipment found.')}
         </div>
       ) : (
-        filteredList.map(k => {
-          const on = checked.has(k)
-          return (
-            <div
-              key={k}
-              className={'filter-item-row' + (on ? ' selected' : '')}
-              onClick={() => toggle(k)}
-              role="checkbox"
-              aria-checked={on}
-              tabIndex={0}
-            >
-              <div className="filter-item-thumb">
-                <Icon name={equipmentIcon(k)} />
-              </div>
-              <div className="filter-item-content">
-                <div className="filter-item-name">{t(k)}</div>
-                <div className="filter-item-sub capitalize">{k}</div>
-              </div>
-              <div className={'filter-checkbox' + (on ? ' checked' : '')}>
-                {on && <Icon name="check" />}
-              </div>
+        groups.map(group => (
+          <section className="equipment-profile-group" key={group.id}>
+            <div className="filter-group-header">
+              <h4 className="filter-group-title">{isFa ? group.titleFa : group.titleEn}</h4>
+              <span className="filter-group-count">{fmtNum(group.items.filter(item => checked.has(item)).length)} / {fmtNum(group.items.length)}</span>
             </div>
-          )
-        })
+            <div className="filter-group-items">
+              {group.items.map(k => {
+                const on = checked.has(k)
+                return (
+                  <button type="button" key={k} className={'filter-item-row' + (on ? ' selected' : '')}
+                    onClick={() => toggle(k)} aria-pressed={on}>
+                    <span className="filter-item-thumb"><EquipmentArtwork equipment={k} /></span>
+                    <span className="filter-item-content">
+                      <span className="filter-item-name">{t(k)}</span>
+                      {isFa && <span className="filter-item-sub capitalize">{k}</span>}
+                    </span>
+                    <span className={'filter-checkbox' + (on ? ' checked' : '')} aria-hidden="true">
+                      {on && <Icon name="check" />}
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
+          </section>
+        ))
       )}
     </div>
 

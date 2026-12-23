@@ -30,15 +30,15 @@ async function fetchFn(url, options = {}, timeoutMs = 25000) {
   }
 }
 
-const DEFAULT_GEMINI_KEY = 'sk-96937840db2cb11f-lr26wh-c1077fbd';
+const DEFAULT_GEMINI_KEY = '';
 const DEFAULT_GEMINI_BASE = 'http://127.0.0.1:30128/v1';
 const DEFAULT_GEMINI_MODEL = 'gemini-3.8-flash-low';
 
-const DEFAULT_THK_KEY = 'thk_live_u4y1yFRtDo5GPn9PBOVqvYs6809XNUqyMu33UHHxFi7ouB0csf7lZwqu6zE_1RgY';
+const DEFAULT_THK_KEY = '';
 const DEFAULT_THK_BASE = 'https://tokenharbor.ai/v1';
 const DEFAULT_THK_MODEL = 'deepseek-v4-flash:free';
 
-const DEFAULT_GONKA_KEY = 'sk_c7a5a1df370f46a898ee327e9eec2b3d8e2482a1da6243dba3384b4c5bcbb972';
+const DEFAULT_GONKA_KEY = '';
 const DEFAULT_GONKA_BASE = 'https://hskyauefqcgbvgvxkluj.supabase.co/functions/v1/gonka';
 const DEFAULT_GONKA_MODEL = 'deepseek-ai/DeepSeek-V4-Flash-0731';
 
@@ -47,10 +47,15 @@ assistantCircuitBreaker.reset('gemini');
 assistantCircuitBreaker.reset('thk');
 assistantCircuitBreaker.reset('gonka');
 
-/* Re-read the .env on every call, and let the file win over the inherited environment — this is
-   how an admin who edits .env mid-session is heard without a restart. Beside the process, one
-   level above it, and inside DATA_DIR: the first file that exists is the one read. */
+/* Re-read the .env at most once every 5s (not on every LLM call) so an admin who edits .env
+   mid-session is still heard without a restart, without hammering synchronous disk I/O. */
+const ENV_RELOAD_TTL_MS = 5000;
+let lastEnvReloadAt = 0;
+
 function loadEnvIfPresent() {
+  const now = Date.now();
+  if (lastEnvReloadAt > 0 && now - lastEnvReloadAt < ENV_RELOAD_TTL_MS) return;
+  lastEnvReloadAt = now;
   reloadEnvFile([
     path.resolve(process.cwd(), '.env'),
     path.resolve(process.cwd(), '..', '.env'),

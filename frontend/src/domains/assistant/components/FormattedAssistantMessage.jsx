@@ -46,6 +46,35 @@ export function FormattedAssistantMessage({ text, isFa = true }) {
       continue
     }
 
+    // Callout / blockquote: > text
+    if (trimmed.startsWith('> ')) {
+      flushList()
+      const content = trimmed.slice(2).trim()
+      const tone = /(?:هشدار|احتیاط|توجه|⚠️)/.test(content)
+        ? 'warn'
+        : /(?:نکته|پیشنهاد|💡)/.test(content)
+          ? 'tip'
+          : 'info'
+      blocks.push({ type: 'callout', tone, content })
+      continue
+    }
+
+    // Markdown table: | a | b |
+    if (trimmed.startsWith('|') && trimmed.endsWith('|') && i + 1 < lines.length && /^\|\s*[-:|\s]+\|$/.test(lines[i + 1].trim())) {
+      flushList()
+      const parseRow = line => line.trim().slice(1, -1).split('|').map(c => c.trim())
+      const columns = parseRow(trimmed)
+      i += 2
+      const rows = []
+      while (i < lines.length && lines[i].trim().startsWith('|') && lines[i].trim().endsWith('|')) {
+        rows.push(parseRow(lines[i]))
+        i++
+      }
+      i -= 1
+      blocks.push({ type: 'table', columns, rows })
+      continue
+    }
+
     // List item: - item or * item or 1. item
     const item = trimmed.match(/^([-*•]|[\d۰-۹٠-٩]+[.)])\s+(.+)/)
     if (item) {
@@ -84,6 +113,44 @@ export function FormattedAssistantMessage({ text, isFa = true }) {
               <span className="w-1 h-1 rounded-full bg-purple-400 shrink-0" />
               <span>{renderInlineSpans(block.content, isFa)}</span>
             </h3>
+          )
+        }
+
+        if (block.type === 'callout') {
+          const cls = block.tone === 'warn'
+            ? 'border-amber-500/25 bg-amber-500/[0.07] text-amber-900 dark:text-amber-200'
+            : block.tone === 'tip'
+              ? 'border-emerald-500/25 bg-emerald-500/[0.07] text-emerald-900 dark:text-emerald-200'
+              : 'border-blue-500/20 bg-blue-500/[0.06] text-[var(--label)]'
+          return (
+            <aside key={idx} className={`rounded-xl border p-2.5 text-xs leading-6 ${cls}`}>
+              {renderInlineSpans(block.content, isFa)}
+            </aside>
+          )
+        }
+
+        if (block.type === 'table') {
+          return (
+            <div key={idx} className="overflow-x-auto rounded-xl border border-black/[0.07] dark:border-white/[0.08]">
+              <table className="w-full text-start text-xs">
+                <thead className="bg-black/[0.03] text-[11px] font-bold text-[var(--label-2)] dark:bg-white/[0.04]">
+                  <tr>
+                    {block.columns.map((col, ci) => (
+                      <th key={ci} className="whitespace-nowrap px-3 py-2 text-start">{renderInlineSpans(col, isFa)}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-black/[0.05] dark:divide-white/[0.06]">
+                  {block.rows.map((row, ri) => (
+                    <tr key={ri}>
+                      {row.map((cell, ci) => (
+                        <td key={ci} className="px-3 py-2 align-top">{renderInlineSpans(cell, isFa)}</td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )
         }
 

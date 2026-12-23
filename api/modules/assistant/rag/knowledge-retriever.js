@@ -65,13 +65,16 @@ export function searchExercises(query, options = {}) {
   const q = String(query || '').trim().toLowerCase();
   const limit = options.limit || 8;
   const targetEquipment = options.equipment ? String(options.equipment).toLowerCase() : null;
+  const explicitBp = options.bodyPart ? String(options.bodyPart).trim().toLowerCase() : null;
 
-  // Resolve body part from Persian muscle query if present
-  let targetBp = null;
-  for (const [fa, en] of Object.entries(MUSCLE_MAP)) {
-    if (q.includes(fa)) {
-      targetBp = en;
-      break;
+  // Resolve body part from explicit filter or Persian muscle query if present
+  let targetBp = explicitBp || null;
+  if (!targetBp) {
+    for (const [fa, en] of Object.entries(MUSCLE_MAP)) {
+      if (q.includes(fa)) {
+        targetBp = en;
+        break;
+      }
     }
   }
 
@@ -86,6 +89,8 @@ export function searchExercises(query, options = {}) {
     // Muscle match
     if (targetBp && bp.includes(targetBp)) {
       score += 3;
+    } else if (explicitBp && !bp.includes(explicitBp)) {
+      continue;
     }
 
     // Equipment match

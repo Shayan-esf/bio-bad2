@@ -1,6 +1,7 @@
 import { createSign } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { envRaw } from '../../kernel/config.js';
+import { fetchWithDeadline } from '../../kernel/http.js';
 
 const TOKEN_URL = 'https://oauth2.googleapis.com/token';
 const SCOPE = 'https://www.googleapis.com/auth/firebase.messaging';
@@ -24,11 +25,10 @@ export function createFcm() {
       const claim = encode({ iss: account.client_email, scope: SCOPE, aud: TOKEN_URL, iat: now, exp: now + 3600 });
       const unsigned = encode({ alg: 'RS256', typ: 'JWT' }) + '.' + claim;
       const signature = createSign('RSA-SHA256').update(unsigned).sign(account.private_key, 'base64url');
-      const res = await fetch(TOKEN_URL, {
+      const res = await fetchWithDeadline(TOKEN_URL, {
         method: 'POST',
         body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: unsigned + '.' + signature }),
-        signal: AbortSignal.timeout(8000),
-      });
+      }, 8000);
       if (!res.ok) throw new Error('FCM authorization failed: ' + res.status);
       const data = await res.json();
       token = data.access_token;
@@ -43,7 +43,7 @@ export function createFcm() {
     if (!ttl) return false;
     const url = typeof payload.url === 'string' ? payload.url.replace(/^#/, '') : '/home';
     const copy = sub.prefs?.fa ? (payload.fa || payload) : (payload.en || payload);
-    const send = () => fetch(`https://fcm.googleapis.com/v1/projects/${project}/messages:send`, {
+    const send = () => fetchWithDeadline(`https://fcm.googleapis.com/v1/projects/${project}/messages:send`, {
       method: 'POST',
       headers: { authorization: 'Bearer ' + bearer, 'content-type': 'application/json' },
       body: JSON.stringify({ message: {
@@ -56,8 +56,7 @@ export function createFcm() {
         android: { ttl: ttl + 's', priority: ['offers', 'return'].includes(category) ? 'normal' : 'high',
           ...(['offers', 'return'].includes(category) ? { collapse_key: category } : {}) },
       } }),
-      signal: AbortSignal.timeout(10000),
-    });
+    }, 10000);
     let res = await send();
     if ([500, 503].includes(res.status) && !res.headers.get('retry-after') &&
         (!payload.expiresAt || payload.expiresAt > Date.now() + 2000)) {

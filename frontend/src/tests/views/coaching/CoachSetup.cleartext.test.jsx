@@ -23,7 +23,7 @@ vi.mock('../../../store/ui/useUI.js', () => {
   return { useUI }
 })
 vi.mock('react-router-dom', () => ({ useNavigate: () => () => {} }))
-vi.mock('../../../app/lib/mobile.js', () => ({ MOBILE: true }))
+vi.mock('../../../app/lib/mobile.js', () => ({ MOBILE: true, SERVER_URL: '' }))
 vi.mock('../../../domains/coaching/lib/coach/coach-secrets.js', () => ({ getApiKey: async () => null, setApiKey: vi.fn(async () => {}), clearApiKey: vi.fn(async () => {}) }))
 vi.mock('../../../domains/coaching/lib/coach/coach-local.js', () => ({ localModels: (...a) => mocks.localModels(...a), localForget: vi.fn() }))
 vi.mock('../../../views/auth/MobileOnboarding.jsx', () => ({ ConnectSheet: () => null }))

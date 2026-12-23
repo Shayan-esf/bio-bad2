@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import UserExclusiveBadge from '@shared/ui/UserExclusiveBadge.jsx'
 import { confirmSheet } from '@app/sheets.jsx'
@@ -6,22 +6,9 @@ import {
   BADGE_PRESETS,
   BADGE_STYLES,
   BADGE_CATEGORIES,
-  BADGE_EFFECTS,
 } from '@domains/badges/lib/exclusiveBadges.js'
-
-const ICON_CHOICES = [
-  { id: 'crown', label: 'تاج سلطنتی', emoji: '👑' },
-  { id: 'gem', label: 'الماس', emoji: '💎' },
-  { id: 'flame', label: 'آتش و گدازه', emoji: '🔥' },
-  { id: 'bolt', label: 'صاعقه انرژی', emoji: '⚡' },
-  { id: 'trophy', label: 'جام قهرمانی', emoji: '🏆' },
-  { id: 'shield', label: 'سپر پولادین', emoji: '🛡️' },
-  { id: 'star', label: 'ستاره درخشان', emoji: '🌟' },
-  { id: 'medal', label: 'مدال طلا', emoji: '🎖️' },
-  { id: 'arm', label: 'بازوی عضلانی', emoji: '🦾' },
-  { id: 'heart', label: 'قلب و تندرستی', emoji: '❤️' },
-  { id: 'sparkles', label: 'پرتوهای کیهانی', emoji: '✨' },
-]
+import AdminBadgeSimulator from './AdminBadgeSimulator.jsx'
+import AdminBadgeCustomForm from './AdminBadgeCustomForm.jsx'
 
 export default function AdminBadgeModal({
   user,
@@ -30,15 +17,12 @@ export default function AdminBadgeModal({
   onRemove,
   onClose,
 }) {
-  const [mode, setMode] = useState('preset') // 'preset' | 'custom'
+  const [mode, setMode] = useState('preset')
   const [activeCategory, setActiveCategory] = useState('all')
   const [selectedPresetId, setSelectedPresetId] = useState(currentBadge?.id || 'gym_legend')
-
-  // Preview options:
-  const [previewTheme, setPreviewTheme] = useState('dark') // 'dark' | 'light'
+  const [previewTheme, setPreviewTheme] = useState('dark')
   const [testModalTrigger, setTestModalTrigger] = useState(0)
 
-  // Custom badge fields:
   const [customTitle, setCustomTitle] = useState(currentBadge?.title || '')
   const [customIcon, setCustomIcon] = useState(currentBadge?.icon || 'crown')
   const [customStyle, setCustomStyle] = useState(currentBadge?.styleType || 'gold')
@@ -48,13 +32,8 @@ export default function AdminBadgeModal({
   const [saving, setSaving] = useState(false)
   const [removing, setRemoving] = useState(false)
 
-  // Filter presets by activeCategory
-  const filteredPresets = BADGE_PRESETS.filter(p => {
-    if (activeCategory === 'all') return true
-    return p.category === activeCategory
-  })
+  const filteredPresets = BADGE_PRESETS.filter(p => (activeCategory === 'all' ? true : p.category === activeCategory))
 
-  // Determine active draft badge for live preview
   let draftBadge = null
   if (mode === 'preset') {
     const p = BADGE_PRESETS.find(x => x.id === selectedPresetId) || BADGE_PRESETS[0]
@@ -121,7 +100,6 @@ export default function AdminBadgeModal({
         direction: 'rtl',
       }}
     >
-      {/* Header */}
       <div
         style={{
           padding: '16px 20px',
@@ -168,154 +146,16 @@ export default function AdminBadgeModal({
         </button>
       </div>
 
-      {/* Scrollable Body */}
       <div style={{ padding: '16px 20px', overflowY: 'auto', flex: 1 }}>
+        <AdminBadgeSimulator
+          user={user}
+          draftBadge={draftBadge}
+          previewTheme={previewTheme}
+          setPreviewTheme={setPreviewTheme}
+          testModalTrigger={testModalTrigger}
+          setTestModalTrigger={setTestModalTrigger}
+        />
 
-        {/* ================= LIVE DEMO SIMULATOR BOX ================= */}
-        <div
-          style={{
-            padding: '16px',
-            borderRadius: 18,
-            background: previewTheme === 'dark' ? '#0e0e12' : '#f8fafc',
-            color: previewTheme === 'dark' ? '#ffffff' : '#0f172a',
-            border: '2px solid color-mix(in srgb, #f59e0b 45%, var(--sep, rgba(255,255,255,0.15)))',
-            marginBottom: 16,
-            boxShadow: '0 8px 24px rgba(0,0,0,0.25)',
-            position: 'relative',
-            transition: 'background 0.2s ease, color 0.2s ease',
-          }}
-        >
-          {/* Top Toolbar of the Simulator */}
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-              <span
-                style={{
-                  width: 7,
-                  height: 7,
-                  borderRadius: '50%',
-                  background: '#10b981',
-                  boxShadow: '0 0 8px #10b981',
-                  display: 'inline-block',
-                }}
-              />
-              <span style={{ fontSize: 11, fontWeight: 800, color: previewTheme === 'dark' ? '#a1a1aa' : '#64748b' }}>
-                دموی تعاملی و زنده (Live Demo)
-              </span>
-            </div>
-
-            {/* Light/Dark Toggle */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-              <button
-                type="button"
-                onClick={() => setPreviewTheme(previewTheme === 'dark' ? 'light' : 'dark')}
-                style={{
-                  fontSize: 11,
-                  padding: '3px 9px',
-                  borderRadius: 999,
-                  border: '1px solid var(--sep)',
-                  background: previewTheme === 'dark' ? 'rgba(255,255,255,0.1)' : '#e2e8f0',
-                  color: previewTheme === 'dark' ? '#fff' : '#0f172a',
-                  cursor: 'pointer',
-                  fontWeight: 700,
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 4,
-                }}
-                title="تغییر تم پیش‌نمایش بین تیره و روشن"
-              >
-                <span>{previewTheme === 'dark' ? '🌙 تم تیره' : '☀️ تم روشن'}</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Simulated Today View Header */}
-          <div
-            style={{
-              padding: '12px 14px',
-              borderRadius: 14,
-              background: previewTheme === 'dark' ? 'rgba(255,255,255,0.04)' : '#ffffff',
-              border: previewTheme === 'dark' ? '1px solid rgba(255,255,255,0.06)' : '1px solid #e2e8f0',
-              boxShadow: previewTheme === 'dark' ? 'none' : '0 2px 8px rgba(0,0,0,0.04)',
-              marginBottom: 10,
-            }}
-          >
-            <div style={{ fontSize: 10, color: previewTheme === 'dark' ? '#71717a' : '#94a3b8', marginBottom: 4 }}>
-              نمای واقعی در بالای صفحه «امروز» (هدر اصلی):
-            </div>
-
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-              <img src="/biopod_mark.svg" alt="" width={24} height={24} style={{ flexShrink: 0 }} />
-              <span
-                style={{
-                  fontSize: 17,
-                  fontWeight: 900,
-                  color: previewTheme === 'dark' ? '#ffffff' : '#0f172a',
-                  letterSpacing: '-0.02em',
-                }}
-              >
-                سلام {user?.name || 'ورزشکار'}
-              </span>
-              <UserExclusiveBadge
-                key={`demo-today-${testModalTrigger}`}
-                badge={draftBadge}
-                size="md"
-                interactive={true}
-              />
-            </div>
-          </div>
-
-          {/* Simulated Users Table Row Appearance */}
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              padding: '8px 12px',
-              borderRadius: 10,
-              background: previewTheme === 'dark' ? 'rgba(255,255,255,0.02)' : '#f1f5f9',
-              fontSize: 11.5,
-            }}
-          >
-            <span style={{ color: previewTheme === 'dark' ? '#a1a1aa' : '#64748b' }}>
-              نمای مینیاتوری در جدول مدیریت کاربران:
-            </span>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-              <span style={{ fontWeight: 700, color: previewTheme === 'dark' ? '#ffffff' : '#0f172a' }}>{user?.name}</span>
-              <UserExclusiveBadge
-                key={`demo-table-${testModalTrigger}`}
-                badge={draftBadge}
-                size="sm"
-                interactive={true}
-              />
-            </div>
-          </div>
-
-          {/* Click Test Prompt */}
-          <div style={{ marginTop: 10, textAlign: 'center' }}>
-            <button
-              type="button"
-              onClick={() => setTestModalTrigger(t => t + 1)}
-              style={{
-                padding: '5px 12px',
-                borderRadius: 8,
-                border: '1px dashed color-mix(in srgb, #f59e0b 60%, var(--sep))',
-                background: 'transparent',
-                color: '#f59e0b',
-                fontSize: 11.5,
-                fontWeight: 800,
-                cursor: 'pointer',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 6,
-              }}
-            >
-              <Icon name="sparkles" size={13} />
-              <span>برای تست مودال تقدیرنامه، روی بج بالا کلیک کنید 👆</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Mode Switch Tabs (Preset vs Custom) */}
         <div
           style={{
             display: 'flex',
@@ -363,10 +203,8 @@ export default function AdminBadgeModal({
           </button>
         </div>
 
-        {/* ================= PRESET MODE ================= */}
         {mode === 'preset' ? (
           <div>
-            {/* Category Filter Chips */}
             <div style={{ display: 'flex', gap: 6, overflowX: 'auto', paddingBottom: 8, marginBottom: 10 }}>
               {BADGE_CATEGORIES.map(cat => {
                 const isAct = activeCategory === cat.id
@@ -393,7 +231,6 @@ export default function AdminBadgeModal({
               })}
             </div>
 
-            {/* Presets Grid */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 8 }}>
               {filteredPresets.map(p => {
                 const isSelected = selectedPresetId === p.id
@@ -435,169 +272,21 @@ export default function AdminBadgeModal({
             </div>
           </div>
         ) : (
-          /* ================= CUSTOM BADGE DESIGNER ================= */
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-            {/* Title */}
-            <div>
-              <label style={{ display: 'block', fontSize: 11.5, fontWeight: 700, color: 'var(--label-2)', marginBottom: 5 }}>
-                عنوان اختصاصی نشان
-              </label>
-              <input
-                type="text"
-                placeholder="مثال: فاتح رکوردهای سینه، سفیر انرژی، استاد کالیستنیکس..."
-                value={customTitle}
-                onChange={e => setCustomTitle(e.target.value)}
-                style={{
-                  width: '100%',
-                  padding: '8px 12px',
-                  borderRadius: 10,
-                  border: '1px solid var(--sep)',
-                  background: 'var(--surface)',
-                  fontSize: 12.5,
-                }}
-              />
-            </div>
-
-            {/* Icon Selector */}
-            <div>
-              <label style={{ display: 'block', fontSize: 11.5, fontWeight: 700, color: 'var(--label-2)', marginBottom: 5 }}>
-                انتخاب نماد و آیکون
-              </label>
-              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                {ICON_CHOICES.map(ic => {
-                  const isSel = customIcon === ic.id
-                  return (
-                    <button
-                      key={ic.id}
-                      type="button"
-                      onClick={() => setCustomIcon(ic.id)}
-                      style={{
-                        padding: '6px 10px',
-                        borderRadius: 8,
-                        background: isSel ? 'var(--surface)' : 'var(--surface-2)',
-                        border: isSel ? '2px solid #f59e0b' : '1px solid var(--sep)',
-                        cursor: 'pointer',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 6,
-                        fontSize: 11.5,
-                        fontWeight: isSel ? 800 : 600,
-                        color: isSel ? '#f59e0b' : 'var(--label-2)',
-                      }}
-                    >
-                      <span style={{ fontSize: 16 }}>{ic.emoji}</span>
-                      <span>{ic.label}</span>
-                    </button>
-                  )
-                })}
-              </div>
-            </div>
-
-            {/* Visual Style Theme */}
-            <div>
-              <label style={{ display: 'block', fontSize: 11.5, fontWeight: 700, color: 'var(--label-2)', marginBottom: 5 }}>
-                تم بصری و جلوه متالیک ({Object.keys(BADGE_STYLES).length} تم لوکس)
-              </label>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-                {Object.entries(BADGE_STYLES).map(([k, s]) => {
-                  const isSel = customStyle === k
-                  return (
-                    <button
-                      key={k}
-                      type="button"
-                      onClick={() => setCustomStyle(k)}
-                      style={{
-                        padding: '8px 10px',
-                        borderRadius: 10,
-                        border: isSel ? `2px solid ${s.textColor}` : '1px solid var(--sep)',
-                        background: s.background,
-                        color: s.textColor,
-                        fontWeight: isSel ? 800 : 600,
-                        fontSize: 11,
-                        cursor: 'pointer',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        boxShadow: isSel ? `0 0 10px ${s.glowColor}` : 'none',
-                      }}
-                    >
-                      <span>{s.name.split(' (')[0]}</span>
-                      <span
-                        style={{
-                          width: 12,
-                          height: 12,
-                          borderRadius: '50%',
-                          background: s.textColor,
-                          boxShadow: `0 0 6px ${s.textColor}`,
-                          display: 'inline-block',
-                        }}
-                      />
-                    </button>
-                  )
-                })}
-              </div>
-            </div>
-
-            {/* Animation Effect */}
-            <div>
-              <label style={{ display: 'block', fontSize: 11.5, fontWeight: 700, color: 'var(--label-2)', marginBottom: 5 }}>
-                جلوه پویایی و انیمیشن
-              </label>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
-                {BADGE_EFFECTS.map(fx => {
-                  const isSel = customEffect === fx.id
-                  return (
-                    <button
-                      key={fx.id}
-                      type="button"
-                      onClick={() => setCustomEffect(fx.id)}
-                      style={{
-                        padding: '7px 10px',
-                        borderRadius: 8,
-                        border: isSel ? '2px solid #f59e0b' : '1px solid var(--sep)',
-                        background: isSel ? 'color-mix(in srgb, #f59e0b 10%, var(--surface))' : 'var(--surface-2)',
-                        color: isSel ? '#f59e0b' : 'var(--label-2)',
-                        cursor: 'pointer',
-                        textAlign: 'right',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        gap: 2,
-                      }}
-                    >
-                      <span style={{ fontSize: 11, fontWeight: 800 }}>{fx.label}</span>
-                      <span style={{ fontSize: 9.5, color: 'var(--label-3)' }}>{fx.desc}</span>
-                    </button>
-                  )
-                })}
-              </div>
-            </div>
-
-            {/* Honorary Description */}
-            <div>
-              <label style={{ display: 'block', fontSize: 11.5, fontWeight: 700, color: 'var(--label-2)', marginBottom: 5 }}>
-                متن تقدیرنامه و پیام اختصاصی به کاربر
-              </label>
-              <textarea
-                rows={2}
-                placeholder="مثال: اعطا شده بابت دستیابی به رکورد ۲۰۰ کیلوگرم اسکات و نظم بی‌نظیر تمرینی در بیو پاد."
-                value={customDesc}
-                onChange={e => setCustomDesc(e.target.value)}
-                style={{
-                  width: '100%',
-                  padding: '8px 12px',
-                  borderRadius: 10,
-                  border: '1px solid var(--sep)',
-                  background: 'var(--surface)',
-                  fontSize: 12,
-                  lineHeight: 1.5,
-                }}
-              />
-            </div>
-          </div>
+          <AdminBadgeCustomForm
+            customTitle={customTitle}
+            setCustomTitle={setCustomTitle}
+            customIcon={customIcon}
+            setCustomIcon={setCustomIcon}
+            customStyle={customStyle}
+            setCustomStyle={setCustomStyle}
+            customEffect={customEffect}
+            setCustomEffect={setCustomEffect}
+            customDesc={customDesc}
+            setCustomDesc={setCustomDesc}
+          />
         )}
       </div>
 
-      {/* Footer Actions */}
       <div
         style={{
           padding: '14px 20px',

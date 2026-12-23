@@ -1,6 +1,8 @@
 /* Gym portal: the manager's own gym (classes, services, draft), and the public gym list, hero and sample.
    Moved out of server.js unchanged; the dependency bag is assembled by the entry point. */
 
+import { ALLOWED_GYM_SERVICES, pickClassItem, pickSafeConfig } from './lib.js';
+
 export function gymRoutes({
   audit, config, db, gymCoaches, gymNum,
   gymSessions, gymText, json, publicSampleGym, readBody,
@@ -138,12 +140,14 @@ export function gymRoutes({
       if (!resolved) return;
       const { gym } = resolved;
       const { serviceKey, enabled, config } = body;
-      if (!serviceKey) return json(res, 400, { error: 'Service key is required' });
+      if (!serviceKey || !ALLOWED_GYM_SERVICES.has(serviceKey)) {
+        return json(res, 400, { error: 'Service key is invalid' });
+      }
 
       gym.services = gym.services || {};
       gym.services[serviceKey] = {
         ...(gym.services[serviceKey] || {}),
-        ...(config || {}),
+        ...pickSafeConfig(config),
         enabled: Boolean(enabled),
         updatedAt: new Date().toISOString(),
       };
@@ -320,26 +324,27 @@ export function gymRoutes({
 
       gym.classes = gym.classes || [];
       const item = body?.classItem || {};
-      if (!item.title) return json(res, 400, { error: 'عنوان کلاس الزامی است' });
+      const safeItem = pickClassItem(item);
+      if (!safeItem.title) return json(res, 400, { error: 'عنوان کلاس الزامی است' });
 
       if (item.id) {
         const idx = gym.classes.findIndex(c => c.id === item.id);
         if (idx !== -1) {
           gym.classes[idx] = {
             ...gym.classes[idx],
-            ...item,
+            ...safeItem,
             updatedAt: new Date().toISOString(),
           };
         } else {
-          gym.classes.push({ ...item, id: item.id, createdAt: new Date().toISOString() });
+          gym.classes.push({ ...safeItem, id: String(item.id).slice(0, 64), createdAt: new Date().toISOString() });
         }
       } else {
         const newId = `cls_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
         gym.classes.push({
-          ...item,
+          ...safeItem,
           id: newId,
-          enrolledCount: item.enrolledCount || 0,
-          status: item.status || 'active',
+          enrolledCount: safeItem.enrolledCount || 0,
+          status: safeItem.status || 'active',
           createdAt: new Date().toISOString(),
         });
       }

@@ -4,7 +4,6 @@
  * in store/supplement-stack-seeds.js; this file is only the door to the JSON file.
  */
 
-import fs from 'node:fs';
 import { createDocumentStore } from '../../store/document.js';
 import { dataDir } from '../../kernel/config.js';
 import { DEFAULT_PUBLIC_SUPPLEMENT_STACKS } from '../../store/supplement-stack-seeds.js';
@@ -24,10 +23,8 @@ const stacks = createDocumentStore({
   shape: (value, uid, updatedAt) =>
     Array.isArray(value) && (value.length > 0 || updatedAt !== null) ? value : DEFAULT_PUBLIC_SUPPLEMENT_STACKS
 });
-const STACKS_FILE = stacks.fileFor(null);
-
 export function loadSupplementStacks() {
-  if (!fs.existsSync(STACKS_FILE)) {
+  if (!stacks.exists(null)) {
     try {
       stacks.save(null, DEFAULT_PUBLIC_SUPPLEMENT_STACKS);
     } catch (e) {

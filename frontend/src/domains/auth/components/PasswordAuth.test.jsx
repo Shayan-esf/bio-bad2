@@ -52,6 +52,7 @@ vi.mock('@shared/api/api.js', () => ({
   passwordLogin: (...a) => mocks.passwordLogin(...a),
   passwordRegister: (...a) => mocks.passwordRegister(...a),
   passwordResetRedeem: (...a) => mocks.passwordResetRedeem(...a),
+  describeNetworkError: () => null,
 }))
 vi.mock('@app/sheets.jsx', () => ({ askAddDeviceData: vi.fn() }))
 

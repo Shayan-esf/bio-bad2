@@ -1,4 +1,4 @@
-export async function readRouterSseStream(body, onChunk) {
+export async function readRouterSseStream(body, onChunk, onStage = null) {
   const reader = body.getReader();
   const decoder = new TextDecoder('utf-8');
   let buffer = '';
@@ -17,7 +17,8 @@ export async function readRouterSseStream(body, onChunk) {
       if (payload === '[DONE]') continue;
       try {
         const packet = JSON.parse(payload);
-        if (packet.type === 'chunk' && packet.text) onChunk?.(packet.text);
+        if (packet.type === 'stage') onStage?.(packet);
+        else if (packet.type === 'chunk' && packet.text) onChunk?.(packet.text);
         else if (packet.type === 'done') done = packet;
       } catch {
         /* ignore malformed frame */

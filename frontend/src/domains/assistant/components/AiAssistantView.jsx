@@ -11,9 +11,11 @@ import AssistantComposer from './AssistantComposer.jsx'
 import { pageHeroAsset } from '@shared/ui/PageHeader.jsx'
 import AssistantHistorySheet from './AssistantHistorySheet.jsx'
 import AssistantPromptSheet from './AssistantPromptSheet.jsx'
+import { AssistantMemorySheet } from './AssistantMemorySheet.jsx'
 import QuickSwapPanel from './QuickSwapPanel.jsx'
 
 export default function AiAssistantView() {
+  const [showMemorySheet, setShowMemorySheet] = React.useState(false)
   const {
     nav,
     isFa,
@@ -127,6 +129,7 @@ export default function AiAssistantView() {
         setIsSelectionMode={setIsSelectionMode}
         setSelectedSessionIds={setSelectedSessionIds}
         setShowHistorySheet={setShowHistorySheet}
+        onOpenMemory={() => setShowMemorySheet(true)}
         isAdmin={isAdmin}
         betaMode={assistantStatus?.betaMode}
         modelDropdownRef={modelDropdownRef}
@@ -440,6 +443,13 @@ export default function AiAssistantView() {
           onClose={() => setShowBetaNoticeModal(false)}
         />
       )}
+
+      {/* 10. Durable Assistant Memory Preferences Sheet */}
+      <AssistantMemorySheet
+        open={showMemorySheet}
+        onClose={() => setShowMemorySheet(false)}
+        isFa={isFa}
+      />
     </div>
   )
 }

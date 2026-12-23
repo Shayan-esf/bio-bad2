@@ -16,6 +16,7 @@ import { declaredDeps, missingBagKeys } from '../kernel/wiring.js'
 
 const API = path.join(path.dirname(fileURLToPath(import.meta.url)), '..')
 const serverSrc = fs.readFileSync(path.join(API, 'server.js'), 'utf8')
+const routesSrc = fs.readFileSync(path.join(API, 'bootstrap', 'routes.js'), 'utf8')
 
 function bagKeys() {
   const block = /const routeDeps = \{([\s\S]*?)\n\};/.exec(serverSrc)
@@ -31,16 +32,16 @@ function bagKeys() {
 /* factory name → the module that declares it, and the list in the order the tables merge */
 function wiredFactories() {
   const modules = new Map()
-  for (const m of serverSrc.matchAll(/import\s*\{([^}]+)\}\s*from\s*'([^']+)'/g)) {
+  for (const m of routesSrc.matchAll(/import\s*\{([^}]+)\}\s*from\s*'([^']+)'/g)) {
     for (const raw of m[1].split(',')) {
       const piece = raw.trim()
       if (!piece) continue
       const as = /\s+as\s+/.test(piece) ? piece.split(/\s+as\s+/)[1] : piece
-      modules.set(as, m[2])
+      modules.set(as, m[2].replace(/^\.\.\//, './'))
     }
   }
-  const list = /const routeFactories = \[([\s\S]*?)\n\];/.exec(serverSrc)
-  assert.ok(list, 'server.js no longer holds the routeFactories array this test reads')
+  const list = /const routeFactories = \[([\s\S]*?)\n  \];/.exec(routesSrc)
+  assert.ok(list, 'bootstrap/routes.js no longer holds the routeFactories array this test reads')
   const names = [...new Set([...list[1].matchAll(/(\w+)/g)].map(m => m[1]))]
     .filter(name => modules.has(name))
   return names.map(name => [name, modules.get(name)])

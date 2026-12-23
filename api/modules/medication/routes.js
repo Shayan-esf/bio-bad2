@@ -317,6 +317,7 @@ export function medicationRoutes({ json, readBody, sessionOf, localAdmin, isAdmi
         ...(resolvedNutrients ? { nutrients: resolvedNutrients } : {}),
         ...(resolvedCourse ? { course: resolvedCourse } : {}),
         armedAt: sameSchedule && previous.active && previous.push ? previous.armedAt : Date.now(),
+        sentSlots: sameSchedule ? previous.sentSlots : undefined,
         lastSent: sameSchedule ? previous.lastSent : undefined,
       };
       saveReminders(user, [...reminders.filter(row => row !== previous), updated]);

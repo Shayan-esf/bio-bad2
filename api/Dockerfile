@@ -56,6 +56,8 @@ RUN npm ci --omit=dev --omit=optional && npm cache clean --force
 # missing only shows at boot, as ERR_MODULE_NOT_FOUND.
 COPY api/server.js api/push-messages.js api/nudge.js api/nudge-copy.js api/verify-error.js api/password.js api/rate-limit.js api/passkeys-store.js api/device-link.js api/media.js api/queue.js api/sync-stamps.js api/challenge-program.js api/durable.js api/openapi.yaml* ./
 COPY api/kernel ./kernel
+COPY packages/shared /packages/shared
+COPY api/bootstrap ./bootstrap
 COPY api/store ./store
 COPY api/modules ./modules
 COPY frontend/src/domains/challenges/lib/biopad-official-challenges.json /frontend/src/domains/challenges/lib/biopad-official-challenges.json

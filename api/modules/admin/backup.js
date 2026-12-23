@@ -60,11 +60,13 @@ export function collectBackupMedia(fs, path, DATA) {
   return media;
 }
 
-export function collectBackupDataFiles(fs, path, DATA) {
+export function collectBackupDataFiles(fs, path, DATA, profileIds) {
   const excluded = /^(?:db\.json(?:\.bak)?|state-[A-Za-z0-9_-]+\.json|pre-(?:user-)?import-.*\.json)$/;
   const files = [];
   for (const entry of fs.readdirSync(DATA, { withFileTypes: true })) {
     if (!entry.isFile() || !safeDataFileName(entry.name) || excluded.test(entry.name)) continue;
+    const profile = /^(?:health|womens)-([A-Za-z0-9_-]+)\.json$/.exec(entry.name);
+    if (profile && profileIds && !profileIds.has(profile[1])) continue;
     const bytes = fs.readFileSync(path.join(DATA, entry.name));
     files.push({ name: entry.name, data: bytes.toString('base64'), sha256: createHash('sha256').update(bytes).digest('hex') });
   }

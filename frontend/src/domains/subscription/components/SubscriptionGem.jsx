@@ -23,6 +23,7 @@ export default function SubscriptionGem({
   const pitchRef = useRef(0.18)
   const velRef = useRef(0.008)
   const dragRef = useRef({ active: false, startX: 0, startY: 0, lastX: 0 })
+  const wakeRef = useRef(null)
   const sparklesRef = useRef([
     { progress: 0.1, facetIdx: 2, scale: 0.8 },
     { progress: 0.45, facetIdx: 5, scale: 1.1 },
@@ -38,12 +39,34 @@ export default function SubscriptionGem({
     const ctx = canvas.getContext('2d')
     if (!ctx) return
 
-    let animId
-    const dpr = typeof window !== 'undefined' ? (window.devicePixelRatio || 2) : 2
+    let animId = 0
+    let inView = true
+    let lastFrameTime = 0
+    const dpr = typeof window !== 'undefined' ? Math.min(window.devicePixelRatio || 2, 2) : 2
     canvas.width = size * dpr
     canvas.height = size * dpr
 
-    const render = () => {
+    const isVisible = () => inView && (typeof document === 'undefined' || !document.hidden)
+    const needsLoop = () => autoRotate || dragRef.current.active
+
+    const schedule = () => {
+      if (animId || !isVisible() || !needsLoop()) return
+      animId = requestAnimationFrame(render)
+    }
+
+    const stop = () => {
+      if (!animId) return
+      cancelAnimationFrame(animId)
+      animId = 0
+    }
+
+    const render = (time = 0) => {
+      animId = 0
+      if (time && !dragRef.current.active && lastFrameTime && time - lastFrameTime < 32) {
+        schedule()
+        return
+      }
+      if (time) lastFrameTime = time
       // Animation update
       if (!dragRef.current.active && autoRotate) {
         angleRef.current += velRef.current
@@ -222,13 +245,40 @@ export default function SubscriptionGem({
       })
 
       ctx.restore()
-      if (autoRotate || interactive) animId = requestAnimationFrame(render)
+      schedule()
     }
 
-    render()
+    wakeRef.current = () => {
+      if (!animId && isVisible()) animId = requestAnimationFrame(render)
+    }
+
+    let io = null
+    if (typeof IntersectionObserver !== 'undefined') {
+      io = new IntersectionObserver((entries) => {
+        inView = entries.some((entry) => entry.isIntersecting)
+        if (inView) schedule()
+        else stop()
+      }, { threshold: 0.05 })
+      io.observe(canvas)
+    }
+
+    const onVisibility = () => {
+      if (isVisible()) schedule()
+      else stop()
+    }
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', onVisibility)
+    }
+
+    render(0)
 
     return () => {
-      if (animId) cancelAnimationFrame(animId)
+      stop()
+      wakeRef.current = null
+      if (io) io.disconnect()
+      if (typeof document !== 'undefined') {
+        document.removeEventListener('visibilitychange', onVisibility)
+      }
     }
   }, [tier, color, size, autoRotate, interactive])
 
@@ -241,6 +291,7 @@ export default function SubscriptionGem({
       startX: clientX,
       lastX: clientX,
     }
+    wakeRef.current?.()
   }
 
   const handlePointerMove = e => {
@@ -251,6 +302,7 @@ export default function SubscriptionGem({
 
     angleRef.current += dx * 0.015
     velRef.current = dx * 0.008
+    wakeRef.current?.()
   }
 
   const handlePointerUp = () => {

@@ -7,12 +7,12 @@
  * document answers is readings.js — neither of them opens a file.
  */
 
-import fs from 'node:fs';
 import { createDocumentStore } from '../../store/document.js';
 import { dataDir } from '../../kernel/config.js';
 import { applyHealthBatch } from './metrics.js';
 import { latestOf, recordsOf, summaryOf, syncHistoryOf } from './readings.js';
-import { log } from '../../kernel/log.js';
+import { createHealthCache } from './cache.js';
+export { removeWomensStore } from './womens-store.js';
 
 /* A day's date key is derivation, not file handling — but the routes and the tests read it
    through the door, so the door answers it by name. */
@@ -64,12 +64,32 @@ const health = createDocumentStore({
 
 export const healthFileFor = health.fileFor;
 
+const healthCache = createHealthCache();
+
+export function invalidateHealthCache(uid) {
+  healthCache.invalidate(uid);
+}
+
+export function healthCacheStats() {
+  return healthCache.stats();
+}
+
+function loadHealthEntry(uid) {
+  if (!uid) return null;
+  const mtime = health.modifiedAt(uid);
+  if (mtime == null) healthCache.invalidate(uid);
+  const cached = healthCache.get(uid, mtime);
+  if (cached) return cached;
+  const doc = health.load(uid);
+  return healthCache.set(uid, doc, mtime);
+}
+
 /**
- * Loads user's health telemetry document from disk.
+ * Loads user's health telemetry document from disk (cached with mtime & byte/entry bounds).
  */
 export function loadHealthStore(uid) {
   if (!uid) return null;
-  return health.load(uid);
+  return loadHealthEntry(uid)?.doc ?? null;
 }
 
 /**
@@ -80,15 +100,17 @@ export function saveHealthBatch(uid, batch = {}) {
     throw new Error('Valid uid and batch payload required');
   }
 
-  const store = loadHealthStore(uid);
+  // Always read fresh from disk before mutating so concurrent external writes are not overwritten.
+  const store = health.load(uid);
   const now = Date.now();
   store.updatedAt = now;
   store.lastSyncAt = now;
 
   const { insertedCount, syncEvent } = applyHealthBatch(store, batch, now);
 
-  // Write durably to disk
+  // Write durably to disk and refresh/invalidate cache immediately.
   health.save(uid, store);
+  healthCache.set(uid, store, health.modifiedAt(uid));
 
   return {
     ok: true,
@@ -100,48 +122,60 @@ export function saveHealthBatch(uid, batch = {}) {
 }
 
 /**
- * The four reads, each loading the document and handing it to readings.js.
+ * The four reads, each using the bounded cache + pre-sorted date index (D01).
  */
 export function getHealthSyncHistory(uid, opts) { return syncHistoryOf(loadHealthStore(uid), opts); }
-export function getHealthLatest(uid) { return latestOf(loadHealthStore(uid)); }
-export function getHealthSummary(uid, opts) { return summaryOf(loadHealthStore(uid), opts); }
+export function getHealthLatest(uid) {
+  const entry = loadHealthEntry(uid);
+  return latestOf(entry?.doc ?? null, entry?.sortedDates);
+}
+export function getHealthSummary(uid, opts) {
+  const entry = loadHealthEntry(uid);
+  return summaryOf(entry?.doc ?? null, opts, entry?.sortedDates);
+}
 export function getHealthRecords(uid, opts) { return recordsOf(loadHealthStore(uid), opts); }
 
 /**
  * Permanently removes user's health telemetry file or clears a specific category for privacy compliance.
  */
 export function purgeHealthStore(uid, category = null) {
-  const filePath = healthFileFor(uid);
-  if (!filePath || !fs.existsSync(filePath)) {
-    return { ok: true, purged: false };
-  }
-
+  healthCache.invalidate(uid);
   if (!category) {
     try {
-      fs.unlinkSync(filePath);
-      return { ok: true, purged: true };
-    } catch (err) {
-      log.warn(`[health-store] Error unlinking ${filePath}:`, err.message);
-      return { ok: false, error: err.message };
+      return { ok: true, purged: health.remove(uid, { strict: true }) };
+    } catch {
+      return { ok: false, error: 'health_erasure_failed' };
     }
   }
+  if (!health.exists(uid)) return { ok: true, purged: false };
 
-  // Granular erasure by category
-  const store = loadHealthStore(uid);
+  // Granular erasure by category (S03: clears summary fields, sessions, samples, and fallback records)
+  const store = health.load(uid);
   const cat = String(category).toLowerCase().trim();
 
   if (cat === 'sleep') {
     store.sessions.sleep = [];
+    const sleepKeys = [
+      'sleepMinutes', 'sleepScore', 'deepSleepMinutes', 'remSleepMinutes',
+      'lightSleepMinutes', 'awakeMinutes', 'sleepEfficiency', 'inBedMinutes'
+    ];
     for (const d of Object.values(store.dailySummaries || {})) {
-      delete d.sleepMinutes;
-      delete d.sleepScore;
+      for (const k of sleepKeys) delete d[k];
     }
   } else if (cat === 'heart_rate' || cat === 'heartrate' || cat === 'vitals') {
     store.samples.heartRate = [];
+    const vitalKeys = [
+      'restingHeartRate', 'hrvRmssd', 'hrvSdnn', 'bloodPressureSystolic',
+      'bloodPressureDiastolic', 'oxygenSaturation', 'skinTemperature',
+      'respiratoryRate', 'vo2Max', 'bloodGlucose'
+    ];
     for (const d of Object.values(store.dailySummaries || {})) {
-      delete d.restingHeartRate;
-      delete d.hrvRmssd;
-      delete d.hrvSdnn;
+      for (const k of vitalKeys) delete d[k];
+    }
+    if (store.records) {
+      for (const rk of ['blood_pressure', 'oxygen_saturation', 'spo2', 'skin_temperature', 'vo2_max', 'blood_glucose']) {
+        delete store.records[rk];
+      }
     }
   } else if (cat === 'reproductive' || cat === 'cycle') {
     const reproKeys = [
@@ -158,6 +192,7 @@ export function purgeHealthStore(uid, category = null) {
     for (const d of Object.values(store.dailySummaries || {})) {
       for (const k of bodyKeys) delete d[k];
     }
+    if (store.records) delete store.records.weight;
   } else if (cat === 'activity') {
     const actKeys = [
       'steps', 'stepsCadence', 'activeCalories', 'totalCalories', 'distanceMeters',
@@ -178,5 +213,6 @@ export function purgeHealthStore(uid, category = null) {
 
   store.updatedAt = Date.now();
   health.save(uid, store);
+  healthCache.invalidate(uid);
   return { ok: true, purged: true, category };
 }

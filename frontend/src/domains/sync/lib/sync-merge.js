@@ -82,6 +82,7 @@ import { bestWeightForEntry } from '../../workout/lib/history/history.js'
 import { convertStateUnit } from '../../workout/lib/progression/units.js'
 import { sanitizeAccent } from '@app/lib/accent.js'
 import { ENTRY_META, ORDER_KEY, STAMPED_MAPS, applyDeletions, applyEdits, byDayStart, clone, editedValue, fieldTime, isMap, list, mergeDeletions, mergeEdits, newerOf, stampDeletions, stampEdits, stampOf, undoOf, undoPick, unitOf, unitStamp, workoutKey, workoutTime } from './sync-merge-fields.js'
+import { RESET_ID_MAX, entryKey, keepReset, mergeResetIds, resetIdsOf, sinceReset } from './sync-merge-reset.js'
 
 /**
  * Entries of `newer` in their order, then those of `older` whose key nothing in `newer` has.
@@ -331,94 +332,6 @@ export function inUnitOf(follow, lead) {
   return convertStateUnit({ ...follow, unit: unitOf(follow) }, to)
 }
 
-// What a reset records of the entries it wiped (resetIds), by field: how an entry is named.
-const bodyweightKey = e => `${e?.d}|${e?.t ?? ''}`
-const RESET_LISTS = {
-  workouts: workoutKey, routines: x => x?.id, customEx: x => x?.id, bodyweight: bodyweightKey,
-  measurements: bodyweightKey, gymCards: x => x?.id, equipProfiles: x => x?.id, favEx: x => x,
-}
-const RESET_MAPS = ['exNotes', 'barWeights', ...STAMPED_MAPS]
-/** An entry's name in resetIds: a workout's id (or day and start), a weigh-in's day and time, … */
-export const entryKey = (field, x) => String(RESET_LISTS[field](x))
-// Per field, the most names a reset keeps — far more workouts than anyone logs, and a bound on
-// the document all the same. Past it the oldest names go first.
-export const RESET_ID_MAX = 20000
-const capIds = xs => (xs.length > RESET_ID_MAX ? xs.slice(xs.length - RESET_ID_MAX) : xs)
-
-/** Every field's names from `a` then `b`, each once, capped (see RESET_ID_MAX). */
-export function mergeResetIds(a, b) {
-  const out = {}
-  for (const f of [...Object.keys(RESET_LISTS), ...RESET_MAPS]) {
-    const xs = [...new Set([...list(a?.[f]), ...list(b?.[f])].filter(k => k != null).map(String))]
-    if (xs.length) out[f] = capIds(xs)
-  }
-  return out
-}
-
-/** The names of every entry the given copies hold — what a reset wipes (see the file's header). */
-export function resetIdsOf(...copies) {
-  let out = {}
-  for (const S of copies) {
-    if (!S || typeof S !== 'object') continue
-    const one = {}
-    for (const [f, key] of Object.entries(RESET_LISTS)) one[f] = list(S[f]).filter(x => x != null).map(key)
-    for (const f of RESET_MAPS) one[f] = Object.keys(isMap(S[f]) ? S[f] : {})
-    out = mergeResetIds(out, one)
-  }
-  return out
-}
-
-/**
- * What a copy that has not seen a reset still contributes after it (see the file's header): with
- * the reset's `ids`, everything but the entries it wiped; without (a reset from before ids were
- * kept), only the entries made after `at`. The kept loads are those of the workouts that remain.
- */
-export function sinceReset(S, at, ids) {
-  const out = clone(S)
-  if (ids && typeof ids === 'object') {
-    for (const [f, key] of Object.entries(RESET_LISTS)) {
-      const gone = new Set(list(ids[f]).map(String))
-      if (Array.isArray(S[f])) out[f] = clone(S[f].filter(x => x == null || !gone.has(String(key(x)))))
-    }
-    for (const f of RESET_MAPS) {
-      const gone = new Set(list(ids[f]).map(String))
-      if (isMap(S[f])) out[f] = clone(Object.fromEntries(Object.entries(S[f]).filter(([k]) => !gone.has(k))))
-    }
-  } else {
-    const after = v => (Number(v) || 0) > at
-    out.workouts = list(S.workouts).filter(w => w && after(workoutTime(w)))
-    out.routines = list(S.routines).filter(r => r && after(r._ts))
-    out.customEx = list(S.customEx).filter(c => c && after(c._ts))
-    out.bodyweight = list(S.bodyweight).filter(e => e && after(e.t))
-    out.measurements = list(S.measurements).filter(e => e && after(e.t))
-    // No time of their own: taken for what they were before the reset, which cleared them.
-    out.equipProfiles = []
-    out.gymCards = []
-    out.favEx = []
-    out.exNotes = {}
-    out.barWeights = {}
-    for (const f of STAMPED_MAPS) {
-      out[f] = Object.fromEntries(Object.entries(isMap(S[f]) ? S[f] : {}).filter(([, v]) => after(stampOf(v))))
-    }
-  }
-  const ex = {}
-  for (const w of out.workouts) {
-    for (const e of list(w.entries)) {
-      if (e?.id == null) continue
-      const wt = bestWeightForEntry(e)
-      if (wt > 0 && (!ex[e.id] || beatsWeight(e.id, wt, ex[e.id].w))) ex[e.id] = { w: wt, d: w.d }
-    }
-  }
-  out.exWeights = ex
-  // The reset copy's settings, plan and unit win whatever this copy's own stamps say (the file's
-  // header): stamps from before the reset would otherwise outrank the fresh profile's defaults,
-  // a unit switch made long ago would bring the old unit back over the reset's.
-  delete out.edited
-  delete out.undone
-  delete out.unitSet
-  return out
-}
-
 // `prefer` names the side whose settings, plan and per-exercise config win regardless of `_ts`:
 // on sign-in the server's profile is the truth and the device only contributes the entries it
 // logged while signed out. Without it the newer copy decides, as for a conflict between devices.
@@ -570,6 +483,26 @@ export function mergeStates(a0, b0, { prefer } = {}) {
       logs: clone(mergedLogs),
     }
   }
+  if (n.glp1 || o.glp1) {
+    const ng = n.glp1 || {}, og = o.glp1 || {}
+    const personalNames = [...new Set([...list(ng.personalDrugNames), ...list(og.personalDrugNames)])]
+    out.glp1 = {
+      ...clone({ ...og, ...ng }),
+      protocol: clone({ ...(og.protocol || {}), ...(ng.protocol || {}) }),
+      injections: unionById(ng.injections, og.injections).map(clone),
+      mealLogs: unionById(ng.mealLogs, og.mealLogs).map(clone),
+      symptoms: unionById(ng.symptoms, og.symptoms, s => s?.id ?? s?.date).map(clone),
+      archivedCourses: unionById(ng.archivedCourses, og.archivedCourses).map(clone),
+      ...(personalNames.length ? { personalDrugNames: personalNames } : {}),
+    }
+  }
+  if (n.temptations || o.temptations) {
+    const nt = n.temptations || {}, ot = o.temptations || {}
+    out.temptations = {
+      ...clone({ ...ot, ...nt }),
+      logs: unionById(nt.logs, ot.logs).map(clone),
+    }
+  }
   if (n.subscription || o.subscription) {
     const ns = n.subscription || {}, os = o.subscription || {}
     const baseSub = side === 'a' ? n.subscription : o.subscription
@@ -622,23 +555,7 @@ export function mergeStates(a0, b0, { prefer } = {}) {
   return out
 }
 
-/**
- * `next` replacing `cur` wholesale (a backup import, a reset) never takes the reset stamp back:
- * the later `resetAt` stays, with its names — a restored backup that carried none would otherwise
- * be taken, on every device that saw the reset, for a copy from before it and wiped again.
- * Mutates and returns `next`.
- */
-export function keepReset(cur, next) {
-  if (!next || typeof next !== 'object') return next
-  const rc = Number(cur?.resetAt) || 0, rn = Number(next.resetAt) || 0
-  if (rc > rn) {
-    next.resetAt = cur.resetAt
-    if (cur.resetIds) next.resetIds = clone(cur.resetIds); else delete next.resetIds
-  } else if (rc && rc === rn && (cur.resetIds || next.resetIds)) {
-    next.resetIds = mergeResetIds(cur.resetIds, next.resetIds)
-  }
-  return next
-}
+export { RESET_ID_MAX, entryKey, keepReset, mergeResetIds, resetIdsOf, sinceReset }
 
 export { DELETED_MAX } from './sync-merge-fields.js'
 export { ORDER_KEY } from './sync-merge-fields.js'

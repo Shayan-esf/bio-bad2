@@ -1,4 +1,5 @@
 import { normalizeChallengeProgram } from '../../challenge-program.js';
+import { findUserCoaches, isAdminUser, isCoachOwner, ownedCoachIds, requireAuth, requireCoachAccess } from './management-auth.js';
 
 export function coachChallengeRoutes({
   crypto, db, json, readBody, readSession, saveDb, text,
@@ -7,10 +8,20 @@ export function coachChallengeRoutes({
     'GET /api/coach/subscriptions': async (req, res) => {
       const url = new URL(req.url, 'http://localhost');
       const coachId = url.searchParams.get('coachId') || '';
+      const auth = requireCoachAccess(req, res, { db, json, readSession }, coachId);
+      if (!auth) return;
       db.coachRequests = db.coachRequests || [];
 
       // Filter requests for this coach
-      let list = coachId ? db.coachRequests.filter(r => r.coachId === coachId) : db.coachRequests;
+      let list;
+      if (coachId) {
+        list = db.coachRequests.filter(r => r.coachId === coachId);
+      } else if (auth.isAdmin) {
+        list = db.coachRequests;
+      } else {
+        const owned = ownedCoachIds(db, auth.user);
+        list = db.coachRequests.filter(r => owned.has(r.coachId));
+      }
 
       // Convert requests to unified subscription history items
       let subscriptions = list.map(r => {
@@ -104,14 +115,24 @@ export function coachChallengeRoutes({
     'GET /api/coach/challenges': async (req, res) => {
       const url = new URL(req.url, 'http://localhost');
       const coachId = url.searchParams.get('coachId') || '';
+      const auth = requireCoachAccess(req, res, { db, json, readSession }, coachId);
+      if (!auth) return;
       db.challenges = db.challenges || [];
-      const list = coachId
-        ? db.challenges.filter(c => c.coachId === coachId)
-        : db.challenges.filter(c => c.creatorType === 'coach');
+      let list;
+      if (coachId) {
+        list = db.challenges.filter(c => c.coachId === coachId);
+      } else if (auth.isAdmin) {
+        list = db.challenges.filter(c => c.creatorType === 'coach');
+      } else {
+        const owned = ownedCoachIds(db, auth.user);
+        list = db.challenges.filter(c => c.creatorType === 'coach' && owned.has(c.coachId));
+      }
       json(res, 200, { challenges: list });
     },
 
     'POST /api/coach/challenges': async (req, res) => {
+      const user = requireAuth(req, res, readSession, json);
+      if (!user) return;
       const body = await readBody(req);
       const {
         coachId,
@@ -133,7 +154,12 @@ export function coachChallengeRoutes({
 
       db.challenges = db.challenges || [];
       const id = 'ch_coach_' + crypto.randomBytes(4).toString('hex');
-      const coach = (db.coaches || []).find(c => c.id === coachId);
+      const coach = coachId
+        ? (db.coaches || []).find(c => c.id === coachId)
+        : findUserCoaches(db, user)[0] || null;
+      if (!isAdminUser(user) && (!coach || !isCoachOwner(user, coach))) {
+        return json(res, 403, { ok: false, error: 'not your coach panel' });
+      }
 
       const newChallenge = {
         id,
@@ -165,14 +191,20 @@ export function coachChallengeRoutes({
     },
 
     'POST /api/coach/challenges/delete': async (req, res) => {
+      const user = requireAuth(req, res, readSession, json);
+      if (!user) return;
       const body = await readBody(req);
       const { id } = body;
       db.challenges = db.challenges || [];
       const idx = db.challenges.findIndex(c => c.id === id);
-      if (idx >= 0) {
-        db.challenges.splice(idx, 1);
-        saveDb();
+      if (idx < 0) return json(res, 404, { error: 'Challenge not found' });
+      const ch = db.challenges[idx];
+      const coach = (db.coaches || []).find(c => c.id === ch.coachId);
+      if (!isAdminUser(user) && !isCoachOwner(user, coach)) {
+        return json(res, 403, { ok: false, error: 'not your coach panel' });
       }
+      db.challenges.splice(idx, 1);
+      saveDb();
       json(res, 200, { ok: true });
     },
 
@@ -182,21 +214,36 @@ export function coachChallengeRoutes({
     'GET /api/coach/thirty-day-challenges': async (req, res) => {
       const url = new URL(req.url, 'http://localhost');
       const coachId = url.searchParams.get('coachId') || '';
+      const auth = requireCoachAccess(req, res, { db, json, readSession }, coachId);
+      if (!auth) return;
       db.thirtyDayChallengeSubmissions = db.thirtyDayChallengeSubmissions || [];
-      const submissions = coachId
-        ? db.thirtyDayChallengeSubmissions.filter(s => s.coachId === coachId)
-        : db.thirtyDayChallengeSubmissions;
+      let submissions;
+      if (coachId) {
+        submissions = db.thirtyDayChallengeSubmissions.filter(s => s.coachId === coachId);
+      } else if (auth.isAdmin) {
+        submissions = db.thirtyDayChallengeSubmissions;
+      } else {
+        const owned = ownedCoachIds(db, auth.user);
+        submissions = db.thirtyDayChallengeSubmissions.filter(s => owned.has(s.coachId));
+      }
       json(res, 200, { submissions });
     },
 
     'POST /api/coach/thirty-day-challenges/submit': async (req, res) => {
+      const user = requireAuth(req, res, readSession, json);
+      if (!user) return;
+      const isAdmin = isAdminUser(user);
       const body = await readBody(req);
       const coachId = text(body.coachId || '').trim();
-      const userId = text(body.userId || '').trim();
-      if (!coachId && !userId) return json(res, 400, { error: 'شناسه مربی الزامی است' });
+      const userId = isAdmin ? text(body.userId || '').trim() : user.id;
 
-      const coach = (db.coaches || []).find(c => c.id === coachId || (userId && c.userId === userId));
+      const coach = coachId
+        ? (db.coaches || []).find(c => c.id === coachId)
+        : (db.coaches || []).find(c => userId && c.userId === userId) || findUserCoaches(db, user)[0];
       if (!coach) return json(res, 404, { error: 'مربی یافت نشد' });
+      if (!isAdmin && !isCoachOwner(user, coach)) {
+        return json(res, 403, { ok: false, error: 'not your coach panel' });
+      }
 
       const title = text(body.title || '').trim();
       if (!title) return json(res, 400, { error: 'عنوان چالش الزامی است' });
@@ -300,15 +347,18 @@ export function coachChallengeRoutes({
     },
 
     'POST /api/coach/thirty-day-challenges/withdraw': async (req, res) => {
+      const user = requireAuth(req, res, readSession, json);
+      if (!user) return;
       const body = await readBody(req);
       db.thirtyDayChallengeSubmissions = db.thirtyDayChallengeSubmissions || [];
       const submission = db.thirtyDayChallengeSubmissions.find(s => s.id === body.id);
       if (!submission) return json(res, 404, { error: 'درخواست یافت نشد' });
+      const coach = (db.coaches || []).find(c => c.id === submission.coachId);
+      if (!isAdminUser(user) && !isCoachOwner(user, coach)) {
+        return json(res, 403, { error: 'دسترسی غیرمجاز' });
+      }
       if (submission.status === 'approved') {
         return json(res, 409, { error: 'چالش تایید‌شده را نمی‌توان حذف کرد' });
-      }
-      if (body.coachId && submission.coachId !== body.coachId) {
-        return json(res, 403, { error: 'دسترسی غیرمجاز' });
       }
       db.thirtyDayChallengeSubmissions = db.thirtyDayChallengeSubmissions.filter(s => s.id !== submission.id);
       saveDb();

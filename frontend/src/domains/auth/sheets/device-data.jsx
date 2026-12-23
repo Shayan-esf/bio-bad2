@@ -1,6 +1,6 @@
 // Moved verbatim out of src/app/sheets.jsx (P4). The prompt that offers to adopt what was logged on this device while signed out.
 import { t } from '@shared/lib/i18n/i18n.js'
-import { confirmSheet } from '@app/sheets.jsx'
+import { confirmSheet } from '@app/lib/base-sheets.jsx'
 
 export function addDeviceDataMessage(workouts, weighIns) {
   const one = n => Number(n) === 1

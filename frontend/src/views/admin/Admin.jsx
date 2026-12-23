@@ -168,14 +168,11 @@ export default function Admin() {
 
   const loadPendingQueues = () => {
     return Promise.allSettled([
-      api('/api/admin/subscription-receipts'),
+      api('/api/admin/subscription-receipts?view=counts&status=pending'),
       api('/api/admin/coaches'),
       api('/api/admin/audit?limit=1&cat=fail'),
     ]).then(([receiptsRes, coachesRes, auditRes]) => {
-      const receipts =
-        receiptsRes.status === 'fulfilled' && Array.isArray(receiptsRes.value?.receipts)
-          ? receiptsRes.value.receipts.filter(r => r.status === 'pending').length
-          : 0
+      const receipts = receiptsRes.status === 'fulfilled' ? receiptsRes.value?.total ?? 0 : 0
       const coaches =
         coachesRes.status === 'fulfilled' && Array.isArray(coachesRes.value?.coaches)
           ? coachesRes.value.coaches.filter(
@@ -478,7 +475,7 @@ export default function Admin() {
 
           {/* TAB 5: Subscriptions & Marketplace */}
           <div style={{ display: activeTab === 'subscriptions' ? 'block' : 'none' }}>
-            <AdminSubscriptionsTab />
+            <AdminSubscriptionsTab onReviewed={loadPendingQueues} />
           </div>
 
           {/* TAB: Referral & Affiliates Program */}

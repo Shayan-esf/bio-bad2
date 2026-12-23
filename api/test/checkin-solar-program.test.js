@@ -57,13 +57,17 @@ test('a save without package fields keeps the previous coach assignment', () => 
 
 test('the solar-programme route forwards the package prices and stamps the coach', async () => {
   const routes = checkinRoutes({
+    db: {
+      coaches: [{ id: 'coach_1', userId: 'coach_1' }],
+      trainees: [{ id: 'u_solar_4', coachId: 'coach_1' }],
+    },
     json: (res, status, body) => {
       res.status = status;
       res.body = body;
       return res;
     },
     readBody: async req => req.body || {},
-    readSession: () => ({ id: 'coach_1', name: 'مربی رسمی' })
+    readSession: () => ({ id: 'coach_1', name: 'مربی رسمی', role: 'coach' })
   });
 
   const res = {};

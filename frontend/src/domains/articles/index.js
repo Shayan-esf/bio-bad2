@@ -1,5 +1,3 @@
-export { default as ArticlesView } from './components/ArticlesView.jsx'
-export { default as ArticleDetailView } from './components/ArticleDetailView.jsx'
 export { default as ArticlesPaywallCard } from './components/ArticlesPaywallCard.jsx'
 export { useCategoryArticles, default as useCategoryArticlesDefault } from './hooks/useCategoryArticles.jsx'
 export { useArticlesAccess } from './hooks/useArticlesAccess.js'

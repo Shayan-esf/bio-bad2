@@ -7,7 +7,7 @@ import { _setLangState } from '@shared/lib/i18n/i18n-core.js'
 import SleepSectionNav from './SleepSectionNav.jsx'
 import SleepHeroCard from './SleepHeroCard.jsx'
 import SleepSettingsTab from './SleepSettingsTab.jsx'
-import SleepTodayCard from '@domains/today/features/sleep/SleepTodayCard.jsx'
+import { SleepTodayCard } from '@domains/today/index.js'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
@@ -80,7 +80,7 @@ describe('Sleep Window 3-Tab Redesign & Home Widget', () => {
       )
     })
 
-    expect(host.textContent).toContain('پنجرهٔ خواب و ریکاوری')
+    expect(host.textContent).toContain('خواب و ریکاوری')
     expect(host.textContent).toContain('۸۶')
 
     // Expanded SleepHeroCard with SleepDurationClockCard
@@ -167,7 +167,7 @@ describe('Sleep Window 3-Tab Redesign & Home Widget', () => {
       )
     })
 
-    expect(host.textContent).toContain('پنجرهٔ خواب و ریکاوری')
+    expect(host.textContent).toContain('خواب و ریکاوری')
     expect(host.textContent).toContain('بازه خواب')
     expect(host.textContent).toContain('بدهی ۷ روزه')
     expect(host.textContent).toContain('نظم ریتم')

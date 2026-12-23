@@ -1,12 +1,17 @@
 {
   "total": {
-    "raw": 6240439,
-    "gzip": 1433671
+    "raw": 12435101,
+    "gzip": 2831807
   },
   "files": {
     "fonts/IRANYekanXFaNum-Regular.ttf": {
       "raw": 84820,
       "gzip": 34916,
+      "chunks": 1
+    },
+    "fonts/IRANYekanXFaNum-Medium.ttf": {
+      "raw": 85392,
+      "gzip": 37869,
       "chunks": 1
     },
     "fonts/IRANYekanXFaNum-Bold.ttf": {
@@ -20,8 +25,8 @@
       "chunks": 1
     },
     "assets/index.js": {
-      "raw": 859994,
-      "gzip": 228735,
+      "raw": 374082,
+      "gzip": 108366,
       "chunks": 1
     },
     "assets/rolldown-runtime.js": {
@@ -29,59 +34,69 @@
       "gzip": 504,
       "chunks": 1
     },
-    "assets/preload-helper.js": {
-      "raw": 1211,
-      "gzip": 672,
+    "assets/vendor-react.js": {
+      "raw": 232702,
+      "gzip": 73588,
+      "chunks": 1
+    },
+    "assets/dist.js": {
+      "raw": 7571,
+      "gzip": 3071,
       "chunks": 1
     },
     "assets/fa.js": {
-      "raw": 255515,
-      "gzip": 75648,
+      "raw": 620221,
+      "gzip": 185656,
+      "chunks": 1
+    },
+    "assets/public-media-url.js": {
+      "raw": 4188,
+      "gzip": 2062,
+      "chunks": 1
+    },
+    "assets/persian-date.js": {
+      "raw": 2619,
+      "gzip": 1326,
       "chunks": 1
     },
     "assets/exercises.js": {
-      "raw": 1552642,
-      "gzip": 270701,
-      "chunks": 1
-    },
-    "assets/i18n.js": {
-      "raw": 14237,
-      "gzip": 4402,
+      "raw": 1572487,
+      "gzip": 274338,
       "chunks": 1
     },
     "assets/history.js": {
-      "raw": 44727,
-      "gzip": 16469,
-      "chunks": 1
-    },
-    "assets/Icon.js": {
-      "raw": 32057,
-      "gzip": 8251,
-      "chunks": 1
-    },
-    "assets/chunk-62JRHF6Z.js": {
-      "raw": 41777,
-      "gzip": 14765,
-      "chunks": 1
-    },
-    "assets/units.js": {
-      "raw": 5277,
-      "gzip": 2110,
+      "raw": 46617,
+      "gzip": 16969,
       "chunks": 1
     },
     "assets/mobile.js": {
-      "raw": 18934,
-      "gzip": 6308,
+      "raw": 104149,
+      "gzip": 32319,
+      "chunks": 1
+    },
+    "assets/units.js": {
+      "raw": 5272,
+      "gzip": 2121,
       "chunks": 1
     },
     "assets/capacitor-fetch.js": {
-      "raw": 1067,
-      "gzip": 659,
+      "raw": 1065,
+      "gzip": 658,
+      "chunks": 1
+    },
+    "assets/sha256.js": {
+      "raw": 2620,
+      "gzip": 1418,
       "chunks": 1
     },
     "assets/api.js": {
-      "raw": 10411,
-      "gzip": 4227,
+      "raw": 13142,
+      "gzip": 5383,
+      "chunks": 1
+    },
+    "assets/i18n.js": {
+      "raw": 6778,
+      "gzip": 1603,
       "chunks": 1
     },
     "assets/media-refs.js": {
@@ -90,78 +105,108 @@
       "chunks": 1
     },
     "assets/media-store-fs.js": {
-      "raw": 16745,
-      "gzip": 7091,
+      "raw": 14270,
+      "gzip": 5804,
       "chunks": 1
     },
     "assets/media-store.js": {
       "raw": 6260,
-      "gzip": 2464,
+      "gzip": 2462,
       "chunks": 1
     },
     "assets/coach-device.js": {
-      "raw": 1671,
-      "gzip": 862,
+      "raw": 1667,
+      "gzip": 853,
+      "chunks": 1
+    },
+    "assets/demoSeed.js": {
+      "raw": 14540,
+      "gzip": 5653,
+      "chunks": 1
+    },
+    "assets/useStore.js": {
+      "raw": 269261,
+      "gzip": 84458,
+      "chunks": 1
+    },
+    "assets/profile-sync.js": {
+      "raw": 25028,
+      "gzip": 8033,
       "chunks": 1
     },
     "assets/useUI.js": {
-      "raw": 206325,
-      "gzip": 63397,
+      "raw": 12773,
+      "gzip": 5031,
       "chunks": 1
     },
-    "assets/CoachBrowsePanel.js": {
-      "raw": 44332,
-      "gzip": 12764,
+    "assets/Icon.js": {
+      "raw": 44015,
+      "gzip": 11024,
       "chunks": 1
     },
-    "assets/CoachProfileSections.js": {
-      "raw": 44632,
-      "gzip": 12370,
-      "chunks": 1
-    },
-    "assets/proxy.js": {
-      "raw": 125085,
-      "gzip": 40327,
-      "chunks": 1
-    },
-    "assets/equipment.js": {
-      "raw": 1997,
-      "gzip": 922,
-      "chunks": 1
-    },
-    "assets/starter.js": {
-      "raw": 3560,
-      "gzip": 1563,
-      "chunks": 1
-    },
-    "assets/OnboardingQuestionnaireView.js": {
-      "raw": 164506,
-      "gzip": 39119,
-      "chunks": 1
-    },
-    "assets/controls.js": {
-      "raw": 15115,
-      "gzip": 4954,
-      "chunks": 1
-    },
-    "assets/BrandLoadingScreen.js": {
-      "raw": 37680,
-      "gzip": 13547,
-      "chunks": 1
-    },
-    "assets/CardIcon.js": {
-      "raw": 601,
-      "gzip": 403,
-      "chunks": 1
-    },
-    "assets/plan-share.js": {
-      "raw": 41720,
-      "gzip": 15254,
+    "assets/vendor-motion.js": {
+      "raw": 127967,
+      "gzip": 41319,
       "chunks": 1
     },
     "assets/onerm.js": {
-      "raw": 2636,
-      "gzip": 1277,
+      "raw": 2643,
+      "gzip": 1280,
+      "chunks": 1
+    },
+    "assets/muscles.js": {
+      "raw": 7074,
+      "gzip": 2712,
+      "chunks": 1
+    },
+    "assets/profile.js": {
+      "raw": 150017,
+      "gzip": 40591,
+      "chunks": 1
+    },
+    "assets/controls.js": {
+      "raw": 16695,
+      "gzip": 5556,
+      "chunks": 1
+    },
+    "assets/diet-service.js": {
+      "raw": 15673,
+      "gzip": 5937,
+      "chunks": 1
+    },
+    "assets/IllustratedIcon.js": {
+      "raw": 4907,
+      "gzip": 1917,
+      "chunks": 1
+    },
+    "assets/CardIcon.js": {
+      "raw": 687,
+      "gzip": 458,
+      "chunks": 1
+    },
+    "assets/CalendarMonthModal.js": {
+      "raw": 8663,
+      "gzip": 2952,
+      "chunks": 1
+    },
+    "assets/DurationWheel.js": {
+      "raw": 5575,
+      "gzip": 2167,
+      "chunks": 1
+    },
+    "assets/TimePicker24Wheel.js": {
+      "raw": 2931,
+      "gzip": 1380,
+      "chunks": 1
+    },
+    "assets/FastingProgressRing.js": {
+      "raw": 12586,
+      "gzip": 3704,
+      "chunks": 1
+    },
+    "assets/plates.js": {
+      "raw": 18523,
+      "gzip": 7105,
       "chunks": 1
     },
     "assets/media-prefetch.js": {
@@ -170,108 +215,178 @@
       "chunks": 1
     },
     "assets/media-limits.js": {
-      "raw": 650,
-      "gzip": 424,
+      "raw": 657,
+      "gzip": 429,
       "chunks": 1
     },
-    "assets/hydration-model.js": {
-      "raw": 6814,
-      "gzip": 3043,
+    "assets/routines.js": {
+      "raw": 15459,
+      "gzip": 6226,
       "chunks": 1
     },
-    "assets/supplement-catalog.js": {
-      "raw": 31184,
-      "gzip": 6853,
+    "assets/PageHeader.js": {
+      "raw": 6090,
+      "gzip": 2498,
+      "chunks": 1
+    },
+    "assets/focus-regions.js": {
+      "raw": 3875,
+      "gzip": 1837,
+      "chunks": 1
+    },
+    "assets/CardHeader.js": {
+      "raw": 2069,
+      "gzip": 921,
+      "chunks": 1
+    },
+    "assets/SubPageHeader.js": {
+      "raw": 581,
+      "gzip": 368,
+      "chunks": 1
+    },
+    "assets/BioPodLogo.js": {
+      "raw": 2521,
+      "gzip": 1207,
+      "chunks": 1
+    },
+    "assets/ui.js": {
+      "raw": 59680,
+      "gzip": 16763,
+      "chunks": 1
+    },
+    "assets/share.js": {
+      "raw": 59055,
+      "gzip": 19343,
+      "chunks": 1
+    },
+    "assets/useArticlesAccess.js": {
+      "raw": 4245,
+      "gzip": 1812,
+      "chunks": 1
+    },
+    "assets/sports-science-client.js": {
+      "raw": 4829,
+      "gzip": 1938,
+      "chunks": 1
+    },
+    "assets/vendor-charts.js": {
+      "raw": 379944,
+      "gzip": 99771,
+      "chunks": 1
+    },
+    "assets/health-detail-data.js": {
+      "raw": 46580,
+      "gzip": 15325,
+      "chunks": 1
+    },
+    "assets/coach-api.js": {
+      "raw": 4980,
+      "gzip": 2032,
+      "chunks": 1
+    },
+    "assets/PortionSheetMicronutrients.js": {
+      "raw": 8155,
+      "gzip": 3262,
+      "chunks": 1
+    },
+    "assets/useReferralCode.js": {
+      "raw": 11283,
+      "gzip": 4671,
       "chunks": 1
     },
     "assets/qr.js": {
-      "raw": 700,
-      "gzip": 458,
+      "raw": 866,
+      "gzip": 547,
       "chunks": 1
     },
-    "assets/sheets.js": {
-      "raw": 1001991,
-      "gzip": 258553,
+    "assets/SubscriptionReceiptModal.js": {
+      "raw": 33006,
+      "gzip": 10201,
       "chunks": 1
     },
-    "assets/sample-gym.js": {
-      "raw": 964,
-      "gzip": 584,
+    "assets/PageInfoDialog.js": {
+      "raw": 5710,
+      "gzip": 2106,
       "chunks": 1
     },
-    "assets/DateStrip.js": {
-      "raw": 16810,
-      "gzip": 4304,
+    "assets/supplement-catalog.js": {
+      "raw": 29324,
+      "gzip": 6368,
+      "chunks": 1
+    },
+    "assets/VideoCourseCard.js": {
+      "raw": 77461,
+      "gzip": 18030,
+      "chunks": 1
+    },
+    "assets/video-courses.js": {
+      "raw": 95442,
+      "gzip": 22550,
+      "chunks": 1
+    },
+    "assets/solar-directory.js": {
+      "raw": 1736,
+      "gzip": 869,
       "chunks": 1
     },
     "assets/daily-note.js": {
-      "raw": 21976,
-      "gzip": 5173,
+      "raw": 23135,
+      "gzip": 5315,
       "chunks": 1
     },
-    "assets/diet-combos.js": {
-      "raw": 9001,
-      "gzip": 2601,
+    "assets/adherence.js": {
+      "raw": 1658,
+      "gzip": 924,
       "chunks": 1
     },
-    "assets/nutrition.js": {
-      "raw": 89788,
-      "gzip": 18141,
+    "assets/sheets.js": {
+      "raw": 6030482,
+      "gzip": 1339737,
       "chunks": 1
     },
-    "assets/WaterGlass3dSvg.js": {
-      "raw": 8984,
-      "gzip": 2055,
+    "assets/profile.css": {
+      "raw": 6876,
+      "gzip": 1987,
       "chunks": 1
     },
-    "assets/CaffeineSettingsSheet.js": {
-      "raw": 46792,
-      "gzip": 10978,
+    "assets/CardIcon.css": {
+      "raw": 2150,
+      "gzip": 775,
       "chunks": 1
     },
-    "assets/calorie-model.js": {
-      "raw": 8303,
-      "gzip": 3547,
+    "assets/PageHeader.css": {
+      "raw": 8038,
+      "gzip": 1747,
       "chunks": 1
     },
-    "assets/PlanExportModal.js": {
-      "raw": 52723,
-      "gzip": 12987,
+    "assets/CardHeader.css": {
+      "raw": 4485,
+      "gzip": 1155,
       "chunks": 1
     },
-    "assets/RoutineQueueSection.js": {
-      "raw": 262734,
-      "gzip": 60806,
+    "assets/ui.css": {
+      "raw": 1661,
+      "gzip": 613,
       "chunks": 1
     },
-    "assets/membership-model.js": {
-      "raw": 6437,
-      "gzip": 2980,
+    "assets/useReferralCode.css": {
+      "raw": 4791,
+      "gzip": 1778,
       "chunks": 1
     },
-    "assets/addons-data.js": {
-      "raw": 32773,
-      "gzip": 9256,
-      "chunks": 1
-    },
-    "assets/addon-store.js": {
-      "raw": 1064,
-      "gzip": 559,
-      "chunks": 1
-    },
-    "assets/health-provider.js": {
-      "raw": 12149,
-      "gzip": 3718,
+    "assets/video-courses.css": {
+      "raw": 219,
+      "gzip": 163,
       "chunks": 1
     },
     "assets/sheets.css": {
-      "raw": 5347,
-      "gzip": 1495,
+      "raw": 131227,
+      "gzip": 26295,
       "chunks": 1
     },
     "assets/index.css": {
-      "raw": 895115,
-      "gzip": 99385,
+      "raw": 1348745,
+      "gzip": 148591,
       "chunks": 1
     }
   }

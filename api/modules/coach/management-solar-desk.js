@@ -1,4 +1,5 @@
 import { hhmm, minutesOf, overlaps, shiftISO } from './solar-suite.js';
+import { ownedCoachIds, requireCoachAccess } from './management-auth.js';
 
 export function coachSolarDeskRoutes({
   crypto, db, json, loadCheckinStore, readBody, readSession, readState, saveDb, text,
@@ -8,8 +9,18 @@ export function coachSolarDeskRoutes({
     'GET /api/coach/my-trainees': async (req, res) => {
       const url = new URL(req.url, 'http://localhost');
       const coachId = url.searchParams.get('coachId') || '';
+      const auth = requireCoachAccess(req, res, { db, json, readSession }, coachId);
+      if (!auth) return;
       db.trainees = db.trainees || [];
-      const list = coachId ? db.trainees.filter(t => t.coachId === coachId) : db.trainees;
+      let list;
+      if (coachId) {
+        list = db.trainees.filter(t => t.coachId === coachId);
+      } else if (auth.isAdmin) {
+        list = db.trainees;
+      } else {
+        const owned = ownedCoachIds(db, auth.user);
+        list = db.trainees.filter(t => owned.has(t.coachId));
+      }
       const enrichedList = list.map(t => {
         try {
           const doc = loadCheckinStore(t.id);

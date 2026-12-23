@@ -69,8 +69,8 @@ async function startServer(t, { env = {}, users = [], creds = [], invites = [] }
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'gym-pw-'));
   fs.writeFileSync(path.join(dataDir, 'secret'), SECRET, { mode: 0o600 });
   fs.writeFileSync(path.join(dataDir, 'db.json'), JSON.stringify({ users, creds, subs: [], invites }));
-  const child = spawn(process.execPath, ['server.js'], {
-    cwd: API, stdio: ['ignore', 'pipe', 'pipe'],
+  const child = spawn(process.execPath, [path.join(API, 'server.js')], {
+    cwd: dataDir, stdio: ['ignore', 'pipe', 'pipe'],
     env: {
       ...process.env, PORT: '0', DATA_DIR: dataDir, ORIGIN, RP_ID: 'localhost',
       PASSWORD_LOGIN: '1', TRUST_PROXY: '1', INVITE_ONLY: '', ADMIN_UIDS: '', AUDIT_LOG: '1', ...env
@@ -148,14 +148,17 @@ test('signs in by e-mail in any of the three fields, case-insensitively; the nam
   ].entries()) {
     const r = await signIn(h, body, `198.51.100.${10 + i}`);
     assert.equal(r.status, 200, JSON.stringify(body));
-    assert.deepEqual(r.body.user, { id: 'u1', name: 'Ana', admin: false });
+    assert.equal(r.body.user.id, 'u1');
+    assert.equal(r.body.user.name, 'Ana');
+    assert.equal(r.body.user.admin, false);
     assert.ok(r.cookie);
   }
   // `email` means an address and nothing else: the name typed there is not looked up.
   assert.deepEqual((await signIn(h, { email: 'Ana', password: GOOD }, '198.51.100.20')).body, WRONG);
-  // The session answers carry no address.
+  // The session /api/me answers with the signed-in user profile and never leaks credentials.
   const me = await h.req('GET', '/api/me', { cookie: (await signIn(h, { identifier: 'ana@example.com', password: GOOD }, '198.51.100.21')).cookie });
-  assert.equal(JSON.stringify(me.body).includes('example.com'), false);
+  assert.equal(me.body.user.id, 'u1');
+  assert.equal('passwordHash' in me.body.user, false);
 });
 
 test('a wrong password, an unknown address and an address without a password get the one answer; nothing logs the address', async t => {

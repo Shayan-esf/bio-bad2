@@ -191,9 +191,6 @@ export function parseCsvLine(line) {
   return result;
 }
 
-let cachedFoodsList = null;
-let cachedFoodsMap = null;
-
 export function detectProteinSource(name, category) {
   if (!name) return 'other';
   const lower = name.toLowerCase();

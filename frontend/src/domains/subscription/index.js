@@ -28,5 +28,4 @@ export { default as SubscriptionConfirmModal } from './components/SubscriptionCo
 export { default as SubscriptionReceiptModal } from './components/SubscriptionReceiptModal.jsx'
 export { default as SubscriptionInvoicesEmptyState } from './components/SubscriptionInvoicesEmptyState.jsx'
 export { default as SubscriptionManagementView } from './components/SubscriptionManagementView.jsx'
-export { default as SubscriptionPlansView } from './components/SubscriptionPlansView.jsx'
 

@@ -11,9 +11,26 @@
    React-only syntax, the same reason mcp/'s own tests import frontend/src/lib directly. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import module from 'node:module';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { tempData, sampleState } from './helpers.mjs';
-import { isWarmupRow, NOTE_MAX as frontendNoteMax } from '../../frontend/src/domains/workout/lib/workout-model.js';
-import { readSession as frontendReadSession } from '../../frontend/src/domains/workout/lib/progression/progression.js';
+
+const FE_SRC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../frontend/src');
+const ALIASES = { '@shared/': 'shared/', '@domains/': 'domains/', '@data/': 'data/', '@app/': 'app/', '@store/': 'store/' };
+module.registerHooks({
+  resolve(specifier, context, nextResolve) {
+    for (const [prefix, sub] of Object.entries(ALIASES)) {
+      if (specifier.startsWith(prefix)) {
+        return nextResolve(pathToFileURL(path.join(FE_SRC, sub, specifier.slice(prefix.length))).href, context);
+      }
+    }
+    return nextResolve(specifier, context);
+  },
+});
+
+const { isWarmupRow, NOTE_MAX: frontendNoteMax } = await import('../../frontend/src/domains/workout/lib/workout-model.js');
+const { readSession: frontendReadSession } = await import('../../frontend/src/domains/workout/lib/progression/progression.js');
 
 tempData();
 const payload = await import('../modules/coach/core/payload.js');
@@ -49,7 +66,7 @@ function reviewFor(entries) {
   const S = sampleState({
     routines: [{ id: 'r1', name: 'Full body A', ex: [PLAN] }],
     workouts: entries.map((en, i) => ({
-      id: 'w' + i, d: `2026-08-${String(i + 1).padStart(2, '0')}`, name: 'Full body A',
+      id: 'w' + i, d: new Date(Date.now() - (entries.length - i) * 86400000).toISOString().slice(0, 10), name: 'Full body A',
       start: 1000, end: 2000, entries: [en],
     })),
   });

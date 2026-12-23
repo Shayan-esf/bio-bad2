@@ -330,10 +330,12 @@ export function renderWidgetPng(widgetId, snap, dark = false) {
   return canvas.toDataURL('image/png')
 }
 
-export function renderAllWidgetPngs(snap) {
+export function renderAllWidgetPngs(snap, activeIds = null) {
   const light = {}
   const dark = {}
+  const filter = activeIds ? new Set(activeIds) : null
   for (const id of Object.keys(DIMENSIONS)) {
+    if (filter && !filter.has(id)) continue
     const l = renderWidgetPng(id, snap, false)
     const d = renderWidgetPng(id, snap, true)
     if (l) light[id] = l

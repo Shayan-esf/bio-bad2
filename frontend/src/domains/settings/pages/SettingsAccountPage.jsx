@@ -115,7 +115,9 @@ export function SettingsAccountPage({
   nav,
   toast,
 }) {
-  const { setUser, pushState, pullState } = useStore()
+  const setUser = useStore(s => s.setUser)
+  const pushState = useStore(s => s.pushState)
+  const pullState = useStore(s => s.pullState)
   const p = profileOf(S, user)
 
   const openAccountSheet = () => {

@@ -166,8 +166,38 @@ server {
         return 302 ${BASE_PATH}/$is_args$args;
     }
 
-    # App shell: always revalidate so updates show up immediately
-    location ~* \.(js|css|json|html)$ {
+    # Service worker must never be cached by HTTP intermediaries so upgrades take effect immediately (W04).
+    location = ${BASE_PATH}/sw.js {
+        rewrite ^\Q${BASE_PATH}\E/(.*)$ /$1 break;
+        add_header Cache-Control "no-store, no-cache, must-revalidate";
+        add_header X-Frame-Options "DENY" always;
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header Referrer-Policy "same-origin" always;
+        add_header Content-Security-Policy "frame-ancestors 'none'" always;
+    }
+
+    # Content-hashed Vite build assets are immutable (W04).
+    location ~ "^\Q${BASE_PATH}\E/assets/[^/]+-[A-Za-z0-9_-]{8}\.(js|css)$" {
+        rewrite ^\Q${BASE_PATH}\E/(.*)$ /$1 break;
+        add_header Cache-Control "public, max-age=31536000, immutable";
+        add_header X-Frame-Options "DENY" always;
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header Referrer-Policy "same-origin" always;
+        add_header Content-Security-Policy "frame-ancestors 'none'" always;
+    }
+
+    # Unversioned public assets must revalidate.
+    location ~ ^\Q${BASE_PATH}\E/assets/ {
+        rewrite ^\Q${BASE_PATH}\E/(.*)$ /$1 break;
+        add_header Cache-Control "no-cache, must-revalidate";
+        add_header X-Frame-Options "DENY" always;
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header Referrer-Policy "same-origin" always;
+        add_header Content-Security-Policy "frame-ancestors 'none'" always;
+    }
+
+    # App shell, manifest, unhashed JSON/WASM/model files: always revalidate so updates show up immediately (W04).
+    location ~* \.(js|css|json|html|webmanifest|wasm|task)$ {
         # A regex location wins over the prefix block above, so it never saw its rewrite and
         # looked for the file under the prefix on disk. Same identity-when-empty rewrite here.
         rewrite ^\Q${BASE_PATH}\E/(.*)$ /$1 break;

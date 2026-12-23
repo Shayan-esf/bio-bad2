@@ -1,32 +1,39 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto'
-import { mkdirSync, readFileSync, rmSync } from 'node:fs'
-import { join } from 'node:path'
+import { createDocumentStore } from '../../store/document.js'
 import { envRaw } from '../../kernel/config.js'
+import { fetchWithDeadline } from '../../kernel/http.js'
 
 const STRAVA = 'https://www.strava.com'
 const query = req => new URL(req.url, 'http://localhost').searchParams
 const failure = (status, code) => Object.assign(new Error(code), { status, code })
-const connectionFile = (data, uid) => join(data, 'strava', createHash('sha256').update(String(uid)).digest('hex') + '.json')
+const stravaStore = data => createDocumentStore({
+  dataDir: data,
+  dir: 'strava',
+  prefix: null,
+  mode: 0o600,
+  indent: null,
+  log: null,
+  filename: uid => createHash('sha256').update(String(uid)).digest('hex') + '.json',
+  shape: value => value,
+})
 
 export function removeStravaConnection(data, uid) {
-  rmSync(connectionFile(data, uid), { force: true })
+  stravaStore(data).remove(uid)
 }
 
-export function stravaRoutes({ json, readSession, DATA, ORIGIN, atomicWrite, db }) {
+export function stravaRoutes({ json, readSession, DATA, ORIGIN, db }) {
   const clientId = envRaw('STRAVA_CLIENT_ID')
   const secret = envRaw('STRAVA_CLIENT_SECRET')
   const configured = /^\d+$/.test(clientId ?? '') && !!secret
   const base = (envRaw('STRAVA_PUBLIC_URL') || ORIGIN).replace(/\/$/, '')
-  const folder = join(DATA, 'strava')
+  const store = stravaStore(DATA)
   const key = createHash('sha256').update('biopad:strava:' + secret).digest()
-  const filename = uid => connectionFile(DATA, uid)
   const pending = new Map()
   const queues = new Map()
 
   function read(uid) {
-    let data
-    try { data = JSON.parse(readFileSync(filename(uid), 'utf8')) }
-    catch (error) { if (error.code === 'ENOENT') return null; throw error }
+    const data = store.load(uid)
+    if (!data) return null
     const cipher = createDecipheriv('aes-256-gcm', key, Buffer.from(data.iv, 'hex'))
     cipher.setAAD(Buffer.from(String(uid)))
     cipher.setAuthTag(Buffer.from(data.tag, 'hex'))
@@ -38,8 +45,7 @@ export function stravaRoutes({ json, readSession, DATA, ORIGIN, atomicWrite, db 
     const cipher = createCipheriv('aes-256-gcm', key, iv)
     cipher.setAAD(Buffer.from(String(uid)))
     const value = Buffer.concat([cipher.update(JSON.stringify(token)), cipher.final()])
-    mkdirSync(folder, { recursive: true, mode: 0o700 })
-    atomicWrite(filename(uid), JSON.stringify({ iv: iv.toString('hex'), tag: cipher.getAuthTag().toString('hex'), value: value.toString('hex') }), 0o600)
+    store.save(uid, { iv: iv.toString('hex'), tag: cipher.getAuthTag().toString('hex'), value: value.toString('hex') })
   }
 
   function queue(uid, operation) {
@@ -49,13 +55,12 @@ export function stravaRoutes({ json, readSession, DATA, ORIGIN, atomicWrite, db 
   }
 
   async function remote(path, { token, form } = {}) {
-    const response = await fetch(STRAVA + path, {
+    const response = await fetchWithDeadline(STRAVA + path, {
       method: form ? 'POST' : 'GET',
       headers: token ? { Authorization: 'Bearer ' + token } : undefined,
       body: form ? new URLSearchParams(form) : undefined,
-      signal: AbortSignal.timeout(9000),
       redirect: 'error',
-    })
+    }, 9000)
     if (!response.ok) {
       const code = { 401: 'strava_authorization_expired', 403: 'strava_permission_required', 404: 'strava_activity_missing', 429: 'strava_rate_limit' }[response.status]
       if (path === '/oauth/token' && form?.grant_type === 'refresh_token' && response.status === 400) {

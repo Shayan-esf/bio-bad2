@@ -57,6 +57,8 @@ export function systemRoutes({
       // holds was made for a session: without the key it cannot tell "no Coach here" from "you
       // were not signed in when you asked", and would re-ask on every sign-in on every instance
       // that has no Coach. The key's absence is that answer.
+      const posthogKey = envValue('POSTHOG_KEY', '').trim();
+      const posthogHost = envValue('POSTHOG_HOST', 'https://us.i.posthog.com').trim().replace(/\/+$/, '');
       json(res, 200, {
         invite_only: INVITE_ONLY, allow_guest: ALLOW_GUEST,
         // Only when on, so an instance without passwords answers exactly as it did before (#118).
@@ -66,6 +68,9 @@ export function systemRoutes({
         // Public like the two flags above: the caps are not a secret, and the absence of the
         // block is how the app knows this server does not take photos and videos at all.
         ...(MEDIA_ON ? { media: mediaConfig(MEDIA_LIMITS) } : {}),
+        // Optional PostHog analytics config: omitted when POSTHOG_KEY is unset so self-hosted
+        // installs stay byte-for-byte telemetry-free.
+        ...(posthogKey ? { analytics: { provider: 'posthog', key: posthogKey, host: '/api/analytics', uiHost: posthogHost.replace(/\.i\.posthog\.com$/i, '.posthog.com') } } : {}),
         ...(readSession(req) ? { coach: coachConfig.publicConfig() } : {})
       });
     },

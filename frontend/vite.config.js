@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url'
 import { defineConfig, normalizePath } from 'vite'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
+import { exerciseArt } from './scripts/exercise-art.mjs'
 import { lazyAssets, stampSw } from './scripts/sw-stamp.mjs'
 import { handleCalorieRequest } from '../api/modules/calories/csv-loader.js'
 
@@ -22,6 +23,8 @@ const aliases = [
   // The Coach's core (payload, validator, prompts, HTTP adapters) lives beside the frontend in
   // ../api/modules/coach/core and is bundled into the phone build.
   { find: '@server', replacement: fileURLToPath(new URL('../api/', import.meta.url)) },
+  // Pure, dependency-free domain kernels shared by frontend and backend without coupling to ../api.
+  { find: '@shared-core', replacement: fileURLToPath(new URL('../packages/shared/', import.meta.url)) },
 ]
 
 const backend = process.env.API_TARGET || 'http://127.0.0.1:3000'
@@ -166,7 +169,7 @@ export default defineConfig({
     __APP_VERSION__: JSON.stringify(appVersion),
     __BUILD_TIME__: JSON.stringify(Date.now()),
   },
-  plugins: [tailwindcss(), react(), umami, flavor, swStamp, catalogueMedia, versionDev, calorieApiDev],
+  plugins: [exerciseArt(), tailwindcss(), react(), umami, flavor, swStamp, catalogueMedia, versionDev, calorieApiDev],
   base: './',
   server: {
     host: '127.0.0.1',
@@ -186,5 +189,19 @@ export default defineConfig({
       } : {})
     }
   },
-  build: { chunkSizeWarningLimit: 1500 }
+  build: {
+    chunkSizeWarningLimit: 1500,
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            { name: 'vendor-react', test: /node_modules[\\/](react|react-dom|react-router|react-router-dom|scheduler)[\\/]/, priority: 30 },
+            { name: 'vendor-motion', test: /node_modules[\\/]framer-motion[\\/]/, priority: 25 },
+            { name: 'vendor-charts', test: /node_modules[\\/](recharts|recharts-scale|d3-[^\\/]+|victory-vendor)[\\/]/, priority: 25 },
+            { name: 'vendor-icons', test: /node_modules[\\/]lucide-react[\\/]/, priority: 20 },
+          ],
+        },
+      },
+    },
+  }
 })

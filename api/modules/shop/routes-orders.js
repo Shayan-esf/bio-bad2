@@ -100,6 +100,7 @@ export function shopOrderRoutes({ crypto, db, json, readBody, saveDb, currentUse
         const itemsTotal = lines.reduce((sum, line) => sum + line.lineTotal, 0)
         const shippingCost = deliveryMethod === 'pickup' ? 0 : lines.reduce((max, line) => Math.max(max, line.shippingCost), 0)
 
+        const firstLine = lines[0]
         let discountAmount = 0
         let appliedCoupon = null
         const couponCodeInput = str(body.couponCode).trim().toUpperCase()
@@ -108,7 +109,7 @@ export function shopOrderRoutes({ crypto, db, json, readBody, saveDb, currentUse
           if (!coupon) {
             return json(res, 400, { ok: false, error: 'کد تخفیف معتبر نیست' })
           }
-          const val = calculateCouponDiscount(coupon, itemsTotal)
+          const val = calculateCouponDiscount(coupon, itemsTotal, { userId: user.id, coachId: firstLine.sellerId, db })
           if (!val.valid) {
             return json(res, 400, { ok: false, error: val.error })
           }
@@ -118,7 +119,6 @@ export function shopOrderRoutes({ crypto, db, json, readBody, saveDb, currentUse
         }
 
         const now = new Date().toISOString()
-        const firstLine = lines[0]
         const order = {
           id: 'ord_' + Date.now().toString(36) + '_' + (crypto?.randomUUID ? crypto.randomUUID().slice(0, 6) : Math.random().toString(36).slice(2, 8)),
           number: nextOrderNumber(db.shopOrders || []),
@@ -174,7 +174,10 @@ export function shopOrderRoutes({ crypto, db, json, readBody, saveDb, currentUse
 
         if (body?.prescriptionId) {
           const pres = (db.shopPrescriptions || []).find(p => p && p.id === str(body.prescriptionId))
-          if (pres) {
+          const ownedTraineeIds = new Set(
+            (db.trainees || []).filter(t => t && (t.userId === user.id || t.id === user.id)).map(t => t.id)
+          )
+          if (pres && (!pres.traineeId || pres.traineeId === user.id || pres.userId === user.id || ownedTraineeIds.has(pres.traineeId))) {
             pres.status = 'ordered'
             pres.orderId = order.id
             pres.orderedAt = now

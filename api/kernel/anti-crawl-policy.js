@@ -55,7 +55,7 @@ const TIERS = {
   }),
   exerciseMedia: Object.freeze({
     family: 'exercise-media',
-    burstMax: 45, burstWindowMs: MINUTE, hourlyMax: 260, hourlyWindowMs: HOUR, dailyMax: 800, dailyWindowMs: DAY,
+    burstMax: 30, burstWindowMs: MINUTE, hourlyMax: 120, hourlyWindowMs: HOUR, dailyMax: 280, dailyWindowMs: DAY,
     trackIds: true, requireToken: false,
   }),
   catalog: Object.freeze({

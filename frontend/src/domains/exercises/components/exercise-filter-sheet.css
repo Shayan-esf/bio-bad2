@@ -1,0 +1,44 @@
+.filter-sheet-container .filter-profile-box,
+.filter-sheet-container .filter-item-row {
+  width: 100%;
+  text-align: start;
+}
+
+.filter-sheet-container .filter-profile-icon {
+  background: transparent;
+}
+
+.filter-sheet-container .filter-item-thumb,
+.filter-sheet-container .filter-item-row.selected .filter-item-thumb {
+  background: var(--surface-2);
+  color: var(--label-1);
+}
+
+:root[data-theme="light"] .filter-sheet-container .filter-item-thumb,
+:root[data-theme="light"] .filter-sheet-container .filter-item-row.selected .filter-item-thumb {
+  background: #f3f4f6;
+  color: var(--label-1);
+}
+
+.filter-sheet-container .filter-profile-icon img,
+.filter-sheet-container .filter-item-thumb img {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+}
+
+.filter-sheet-container .filter-item-row {
+  min-height: 56px;
+}
+
+.filter-sheet-container button:focus-visible,
+.filter-sheet-container input:focus-visible {
+  outline: 2px solid var(--brand-blue);
+  outline-offset: 2px;
+}
+
+.filter-empty {
+  padding: 20px 12px;
+  text-align: center;
+  color: var(--label-2);
+}

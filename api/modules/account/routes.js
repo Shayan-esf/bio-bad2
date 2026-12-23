@@ -7,10 +7,9 @@ import {
   addPasskeyRecord, renamePasskeyRecord, removePasskeyRecord, passkeyRemovalRefused, MAX_PASSKEYS
 } from '../../passkeys-store.js';
 import { createDeviceLink, dropDeviceLinks } from '../../device-link.js';
-import { ensureCoachAccountProfile } from '../coach/account-profile.js';
 
 export function accountRoutes({
-  db, json, readBody, readSession, sessionOf, sessionVersion, makeSession, sessionCookie,
+  db, ensureCoachAccountProfile = () => null, json, readBody, readSession, sessionOf, sessionVersion, makeSession, sessionCookie,
   publicUser, SESSION_DAYS, PASSWORD_LOGIN,
   hasPassword, setPassword, nameTaken, emailTaken, EMAIL_ERRORS, acctKey,
   ACCOUNT_FAILS, ADDR_FAILS, addressPaused, strikeAddress, tooMany, saveDb, audit,

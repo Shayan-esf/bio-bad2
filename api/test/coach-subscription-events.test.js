@@ -28,12 +28,12 @@ function adminSetup({ subscription } = {}) {
   return { routes, db, coach: db.coaches[0] };
 }
 
-function coachSetup({ subscription } = {}) {
+function coachSetup({ subscription, admin = false } = {}) {
   const db = { coaches: [{ id: 'c1', name: 'سارا احمدی', subscription }] };
   const routes = coachManagementRoutes({
     db,
     json: (res, status, body) => { res.status = status; res.body = body; return res; },
-    readSession: () => ({ id: 'u_coach', coachId: 'c1' }),
+    readSession: () => ({ id: 'u_coach', coachId: 'c1', admin }),
     readBody: req => Promise.resolve(req.body || {}),
     readState: () => null,
     atomicWrite: () => {},
@@ -114,6 +114,7 @@ test('an admin grant with addInvoice ties the invoice to the event', async () =>
 
 test('a coach purchase logs the paid amount against the invoice', async () => {
   const { routes, coach } = coachSetup({
+    admin: true,
     subscription: { tier: 'pay_per_send', status: 'free', invoices: [], events: [] },
   });
 
@@ -133,6 +134,7 @@ test('a coach purchase logs the paid amount against the invoice', async () => {
 test('a coach renewal of a live plan is logged as a renewal', async () => {
   const runningExpiry = new Date(Date.now() + 5 * DAY).toISOString();
   const { routes, coach } = coachSetup({
+    admin: true,
     subscription: { tier: 'pro', status: 'active', cycle: 'monthly', expiresAt: runningExpiry, invoices: [], events: [] },
   });
 

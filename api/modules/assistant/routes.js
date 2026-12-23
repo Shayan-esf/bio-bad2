@@ -1,5 +1,6 @@
 import { assistantAdminRoutes } from './routes-admin.js';
 import { checkSafetyAndDomain } from './harness/shield.js';
+import { loadUserMemory, saveUserMemory, clearUserMemory } from './context/memory-store.js';
 /* HTTP routes for the AI Assistant (Chat, Status, and Conversation History).
  * Factory taking server.js's helpers (json, readBody, readSession).
  */
@@ -289,6 +290,29 @@ export function assistantRoutes({ json, readBody, readSession, readHealthStore, 
           res.end();
         }
       }
+    },
+
+    'GET /api/assistant/memory': async (req, res) => {
+      const user = readSession ? readSession(req) : null;
+      if (!user?.id) return json(res, 401, { ok: false, error: 'برای مشاهده حافظه دستیار وارد حساب خود شوید.' });
+      return json(res, 200, { ok: true, memory: loadUserMemory(user.id) });
+    },
+
+    'PUT /api/assistant/memory': async (req, res) => {
+      const user = readSession ? readSession(req) : null;
+      if (!user?.id) return json(res, 401, { ok: false, error: 'برای ویرایش حافظه دستیار وارد حساب خود شوید.' });
+      const body = await readBody(req);
+      const patch = {};
+      for (const key of ['injuries', 'equipment', 'trainingEnv', 'sessionMinutes', 'dietaryNotes', 'preferredStyle', 'goalsNote', 'customFacts']) {
+        if (body && Object.prototype.hasOwnProperty.call(body, key)) patch[key] = body[key];
+      }
+      return json(res, 200, { ok: true, memory: saveUserMemory(user.id, patch) });
+    },
+
+    'DELETE /api/assistant/memory': async (req, res) => {
+      const user = readSession ? readSession(req) : null;
+      if (!user?.id) return json(res, 401, { ok: false, error: 'برای پاک‌سازی حافظه دستیار وارد حساب خود شوید.' });
+      return json(res, 200, { ok: true, memory: clearUserMemory(user.id) });
     },
 
     ...assistantAdminRoutes({ json, readBody, readSession, isAdmin, localAdmin, callerIsAdmin, readHealthStore, db, loadHistory, saveHistory }),

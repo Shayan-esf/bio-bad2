@@ -10,7 +10,7 @@ export const PROVIDER_METAS = {
     defaultModel: 'gemini-3.8-flash-low',
     popularModels: ['gemini-3.8-flash-low', 'gemini-1.5-flash', 'gemini-1.5-pro'],
     keyPrefix: 'AIzaSy... یا sk-...',
-    keyPlaceholder: 'sk-96937840db2cb11f-...',
+    keyPlaceholder: 'sk-xxxxxxxxxxxxxxxxxxxx',
   },
   openai: {
     id: 'openai',
@@ -80,7 +80,7 @@ export const PROVIDER_METAS = {
       'shayan',
     ],
     keyPrefix: 'sk_...',
-    keyPlaceholder: 'sk_c7a5a1df370f46a898ee327e9eec2b3d8e2482a1da6243dba3384b4c5bcbb972',
+    keyPlaceholder: 'sk_xxxxxxxxxxxxxxxxxxxx',
   },
   custom: {
     id: 'custom',

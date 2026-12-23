@@ -25,7 +25,7 @@ const CHANGELOG_QUIET_MS = 10 * 60 * 1000
 const BUSY_ROUTE = /^\/(workout|admin|coach|welcome|onboarding|companion\/onboarding|character-onboarding)(?:\/|$)/
 
 export default function WelcomeSubscriptionModal({ forceOpen = false, onClose }) {
-  const S = useStore(s => s.S)
+  const trialClaimed = useStore(s => !!s.S?.subscription?.trialGrantedAt)
   const user = useStore(s => s.user)
   const update = useStore(s => s.update)
   const toast = useUI(s => s.toast)
@@ -33,7 +33,6 @@ export default function WelcomeSubscriptionModal({ forceOpen = false, onClose })
   const [isOpen, setIsOpen] = useState(false)
   const [step, setStep] = useState(1) // 1 | 2
   const [offered, setOffered] = useState(false)
-  const trialClaimed = !!S?.subscription?.trialGrantedAt
   // Count only time spent in the usable app, after the first-run flow has finished.
   const browse = useRef({ elapsed: 0, last: Date.now(), routes: new Set(), lastInteraction: 0 })
 
@@ -57,7 +56,7 @@ export default function WelcomeSubscriptionModal({ forceOpen = false, onClose })
       setIsOpen(true)
       return
     }
-    if (!user || trialClaimed || offered) return
+    if (!user || trialClaimed || offered || BUSY_ROUTE.test(loc.pathname)) return
     try {
       if (localStorage.getItem(WELCOME_MODAL_SEEN_KEY) === 'true') return
     } catch {}
@@ -87,9 +86,28 @@ export default function WelcomeSubscriptionModal({ forceOpen = false, onClose })
       setIsOpen(true)
     }
 
-    browse.current.last = Date.now()
-    const timer = setInterval(offerWhenReady, 2000)
-    return () => clearInterval(timer)
+    let timer = null
+    const startTimer = () => {
+      if (timer || document.visibilityState === 'hidden') return
+      browse.current.last = Date.now()
+      timer = setInterval(offerWhenReady, 2000)
+    }
+    const stopTimer = () => {
+      if (!timer) return
+      clearInterval(timer)
+      timer = null
+    }
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') stopTimer()
+      else startTimer()
+    }
+
+    startTimer()
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => {
+      stopTimer()
+      document.removeEventListener('visibilitychange', onVisibility)
+    }
   }, [forceOpen, user, trialClaimed, offered, loc.pathname])
 
   const markSeen = () => {

@@ -6,10 +6,12 @@
 const STORAGE_ACTIVE_MODEL_KEY = 'biopod_active_ai_model_v1';
 const STORAGE_CUSTOM_KEYS = 'biopod_custom_ai_keys_v1';
 
+// Keys must live on the backend (env / admin config), never in the client bundle.
+// Users/devs may supply personal overrides via localStorage (STORAGE_CUSTOM_KEYS).
 export const DEFAULT_API_KEYS = {
-  gonka: 'sk_c7a5a1df370f46a898ee327e9eec2b3d8e2482a1da6243dba3384b4c5bcbb972',
-  thk: 'thk_live_u4y1yFRtDo5GPn9PBOVqvYs6809XNUqyMu33UHHxFi7ouB0csf7lZwqu6zE_1RgY',
-  gemini: 'sk-96937840db2cb11f-lr26wh-c1077fbd'
+  gonka: '',
+  thk: '',
+  gemini: ''
 };
 
 export const AI_PROVIDERS = {

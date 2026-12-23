@@ -16,11 +16,16 @@ import { installViewportGuard } from './lib/viewport-guard.js'
 import { installChipDrag } from './lib/hchips.js'
 import { installTabSwipe } from './lib/tab-swipe.js'
 import { syncPushSubscription } from './lib/push.js'
-import { MOBILE, snoozeWorkoutReminder, syncReminder } from './lib/mobile.js'
+import { MOBILE, SERVER_URL, snoozeWorkoutReminder, syncReminder } from './lib/mobile.js'
+import { appBase } from '@shared/api/app-base.js'
+import { initAnalytics, resolveAnalyticsHost, trackPageView, identifyUser, resetAnalytics } from '@shared/lib/analytics.js'
 import { AndroidPush, isAndroidPush, notificationRoute, reportAndroidPush, syncAndroidPush, uploadPushReceipts } from './lib/android-push.js'
-import { loadServerExercises } from '@domains/exercises/lib/exercises.js'
 import { loadSampleGym } from '@domains/membership/lib/sample-gym.js'
-import { beginWorkout, exitWorkoutEdit, startFlow } from './sheets.jsx'
+// Lazy-load the sheets registry so initial startup avoids eagerly pulling all domain sheets (W01).
+const loadSheets = () => import('./sheets.jsx')
+const beginWorkout = (...args) => loadSheets().then(m => m.beginWorkout(...args))
+const exitWorkoutEdit = (...args) => loadSheets().then(m => m.exitWorkoutEdit(...args))
+const startFlow = (...args) => loadSheets().then(m => m.startFlow(...args))
 import BrandLoadingScreen from '@shared/ui/BrandLoadingScreen.jsx'
 import TabBar from './components/TabBar.jsx'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
@@ -56,11 +61,36 @@ const WelcomeSubscriptionModal = lazy(() => import('@domains/subscription/compon
 // last known scrollY per route, so back-navigation can put the page where it was
 const scrollPositions = new Map()
 
+// Isolated zero-DOM bridge so per-second restTimer.left ticks never re-render Shell
+// or flood the native Capacitor bridge with identical live-workout payloads.
+function LiveWorkoutBridge({ ready, lang }) {
+  const activeWorkout = useStore(s => s.S?.active)
+  const restEndsAt = useUI(s => s.timer?.endsAt || 0)
+  const restPaused = useUI(s => Boolean(s.timer?.paused))
+
+  useEffect(() => {
+    if (!MOBILE || !ready) return undefined
+    let active = true
+    const rest = restEndsAt ? { endsAt: restEndsAt, paused: restPaused } : null
+    import('@domains/workout/lib/live-workout.js').then(m => {
+      if (!active) return
+      m.syncLiveWorkout(activeWorkout, rest, lang).catch(() => {})
+    }).catch(() => {})
+    return () => { active = false }
+  }, [activeWorkout, restEndsAt, restPaused, lang, ready])
+
+  return null
+}
+
 function Shell() {
   const navigate = useNavigate()
   const loc = useLocation()
   const navType = useNavigationType()
-  const { S, user, ready, banInfo, presenterMode } = useStore()
+  const S = useStore(s => s.S)
+  const user = useStore(s => s.user)
+  const ready = useStore(s => s.ready)
+  const banInfo = useStore(s => s.banInfo)
+  const presenterMode = useStore(s => s.presenterMode)
   // Quick keyboard shortcut (Alt+Shift+P) to toggle Lite Presenter Mode for admins/localhost
   useEffect(() => {
     const onKeyDown = e => {
@@ -88,7 +118,9 @@ function Shell() {
   const isGuest = useStore(s => s.isGuest())
   const needsMobileOnboarding = useStore(s => s.needsMobileOnboarding)
   const langV = useLang()   // re-renders the whole shell when the language (pack) changes
-  useEffect(() => { loadServerExercises() }, [])
+  useEffect(() => {
+    import('@domains/exercises/lib/exercises.js').then(m => m.loadServerExercises()).catch(() => {})
+  }, [])
   useEffect(() => { loadSampleGym() }, [])
   useEffect(() => { setNav(navigate) }, [navigate])
   const lastEditPath = useRef(loc.pathname)
@@ -108,6 +140,34 @@ function Shell() {
   // worked out here, on this device, and never written into the synced state (lib/i18n/default-lang.js).
   const config = useStore(s => s.config)
   const lang = effectiveLang(S, config)
+  const prevAnalyticsUid = useRef(null)
+  useEffect(() => {
+    if (presenterMode) return
+    const key = config?.analytics?.key || import.meta.env.VITE_POSTHOG_KEY || ''
+    if (!key) return
+    const rawHost = config?.analytics?.host || import.meta.env.VITE_POSTHOG_HOST || '/api/analytics'
+    const host = resolveAnalyticsHost(rawHost, { appBase: appBase(), serverUrl: SERVER_URL, mobile: MOBILE })
+    initAnalytics({
+      key,
+      host,
+      uiHost: config?.analytics?.uiHost || import.meta.env.VITE_POSTHOG_UI_HOST,
+      platform: MOBILE ? 'mobile' : 'web',
+    })
+  }, [config?.analytics?.key, config?.analytics?.host, config?.analytics?.uiHost, presenterMode])
+  useEffect(() => {
+    if (presenterMode) return
+    trackPageView(loc.pathname, { lang: baseLang(lang) })
+  }, [loc.pathname, lang, presenterMode])
+  useEffect(() => {
+    if (presenterMode) return
+    if (user?.id) {
+      prevAnalyticsUid.current = user.id
+      identifyUser(user, { lang: baseLang(lang), platform: MOBILE ? 'mobile' : 'web' })
+    } else if (prevAnalyticsUid.current) {
+      prevAnalyticsUid.current = null
+      resetAnalytics()
+    }
+  }, [user, lang, presenterMode])
   useEffect(() => { setLang(lang, S.enParens?.[baseLang(lang)] ?? (baseLang(lang) === 'fa' ? false : true), S.enOnly?.[baseLang(lang)] === true) }, [lang, S.enParens, S.enOnly])
   // Same shape as the language: a module-level display setting, pushed when it changes (#139).
   useEffect(() => { setWeightDecimals(S.wdec) }, [S.wdec])
@@ -396,18 +456,6 @@ function Shell() {
     return () => { active = false }
   }, [S, ready])
 
-  // Sync Live Workout ongoing notification (Android) & Live Activity / Dynamic Island (iOS)
-  const restTimer = useUI(s => s.timer)
-  useEffect(() => {
-    if (!MOBILE || !ready) return undefined
-    let active = true
-    import('@domains/workout/lib/live-workout.js').then(m => {
-      if (!active) return
-      m.syncLiveWorkout(S.active, restTimer, lang).catch(() => {})
-    }).catch(() => {})
-    return () => { active = false }
-  }, [S.active, restTimer, lang, ready])
-
   // Handle lock-screen action buttons from Android LiveWorkoutNotifier
   useEffect(() => {
     if (!MOBILE) return undefined
@@ -468,6 +516,7 @@ function Shell() {
       <Toast />
       <TimerFlash />
       <RestGlowOverlay />
+      {MOBILE && <LiveWorkoutBridge ready={ready} lang={lang} />}
     </>
   )
 }

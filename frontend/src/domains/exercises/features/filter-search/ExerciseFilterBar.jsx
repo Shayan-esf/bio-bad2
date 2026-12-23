@@ -3,6 +3,7 @@ import { t, tn, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { equipmentIcon } from '../../components/ExerciseFilterSheet.jsx'
 import ExerciseViewToggle from '../../components/ExerciseViewToggle.jsx'
 import Icon from '@shared/ui/Icon.jsx'
+import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { useStore } from '@store/core/useStore.js'
 import { EXIDX } from '../../lib/exercises.js'
@@ -62,19 +63,16 @@ export default function ExerciseFilterBar({
   searchOpen, setSearchOpen, onOpenMuscles,
   cat, toggleCat, selectedCats = [],
   bp, toggleBp, availableBps, bpStrip, selectedBps = [],
-  eq, toggleEq, eqList, eqStrip, selectedEqs = [],
-  onlyFavs, setOnlyFavs, favCount,
+  eq, toggleEq, selectedEqs = [],
+  onlyFavs, setOnlyFavs,
   onlyWarmup, onToggleWarmup,
   openFilters, activeFilterCount, clearAllFilters,
   resultCount, narrowed,
-  profile, isFilteringProfile
 }) {
   const isFa = baseLang(getLang()) === 'fa'
   const inputRef = useRef(null)
   const S = useStore(s => s.S)
   const [showAllBps, setShowAllBps] = useState(false)
-  const [showAllEqs, setShowAllEqs] = useState(false)
-  const [showEquipmentFilters, setShowEquipmentFilters] = useState(false)
 
   useEffect(() => {
     if (searchOpen) {
@@ -84,9 +82,6 @@ export default function ExerciseFilterBar({
 
   const isAllMuscles = !bp && (!selectedBps || selectedBps.length === 0)
   const isBpActive = b => bp === b || (selectedBps && selectedBps.includes(b))
-
-  const isAllEqs = !eq && (!selectedEqs || selectedEqs.length === 0)
-  const isEqActive = item => eq === item || (selectedEqs && selectedEqs.includes(item))
 
   const effectiveSelectedBps = (selectedBps && selectedBps.length > 0)
     ? selectedBps
@@ -123,23 +118,6 @@ export default function ExerciseFilterBar({
   }, [showAllBps, availableBps, smartTopBps, effectiveSelectedBps])
 
   const hasMoreBps = !showAllBps && availableBps.length > visibleBps.length
-
-  const defaultEqs = useMemo(() => {
-    const common = ['body weight', 'dumbbell', 'barbell', 'cable']
-    const first = common.filter(item => eqList.includes(item)).slice(0, 3)
-    return first.length ? first : eqList.slice(0, 3)
-  }, [eqList])
-
-  const visibleEqs = useMemo(() => {
-    if (showAllEqs) return eqList
-    const initialSet = new Set(defaultEqs)
-    effectiveSelectedEqs.forEach(item => {
-      if (eqList.includes(item)) initialSet.add(item)
-    })
-    return eqList.filter(item => initialSet.has(item))
-  }, [showAllEqs, eqList, defaultEqs, effectiveSelectedEqs])
-
-  const hasMoreEqs = !showAllEqs && eqList.length > visibleEqs.length
 
   return (
     <div className="flex flex-col gap-3 w-full mb-4">
@@ -199,7 +177,7 @@ export default function ExerciseFilterBar({
           aria-label={t('By muscle')}
         >
           <span className="w-7 h-7 rounded-lg bg-white/20 text-white flex items-center justify-center shrink-0">
-            <Icon name="figureStrength" style={{ fontSize: 15 }} />
+            <IllustratedIcon name="muscleWhite" size={20} />
           </span>
           <span className="font-black text-xs sm:text-[13px] whitespace-nowrap text-white">
             {t("By muscle")}
@@ -226,7 +204,7 @@ export default function ExerciseFilterBar({
           title={t("Favourites")}
           aria-label={t('Favourites')}
         >
-          <Icon name={onlyFavs ? 'bookmarkFill' : 'bookmark'} style={{ fontSize: 16 }} />
+          <IllustratedIcon name="bookmarkBlue" size={22} className={onlyFavs ? 'brightness-110' : ''} />
         </button>
 
         {/* Advanced Filter Sheet Trigger Button (Prominent & Clear) */}
@@ -244,7 +222,7 @@ export default function ExerciseFilterBar({
           title={t("Filter")}
           aria-label={t('Filter')}
         >
-          <Icon name="filter" style={{ fontSize: 14 }} />
+          <IllustratedIcon name="filterBlue" size={22} className={activeFilterCount > 0 ? 'brightness-110' : ''} />
           {activeFilterCount > 0 && (
             <span className="absolute -top-1 -end-1 min-w-[17px] h-[17px] px-1 rounded-full bg-blue-600 text-white text-[10px] font-black flex items-center justify-center shadow-xs ring-2 ring-[var(--surface-card)]">
               {isFa ? toPersianDigits(activeFilterCount) : activeFilterCount}
@@ -280,7 +258,7 @@ export default function ExerciseFilterBar({
           {/* Warm-up Chip */}
           {onlyWarmup && (
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20 shrink-0">
-              <Icon name="flame" style={{ fontSize: 11 }} />
+              <IllustratedIcon name="flame" size={14} className="shrink-0" />
               <span>{t("Warm-up")}</span>
               <button
                 type="button"
@@ -394,10 +372,10 @@ export default function ExerciseFilterBar({
             title={t("Warm-up & Mobility")}
             aria-label={t("Warm-up")}
           >
-            <Icon
+            <IllustratedIcon
               name="flame"
-              style={{ fontSize: 13 }}
-              className={onlyWarmup ? 'text-white' : 'text-amber-500'}
+              size={16}
+              className={`shrink-0 ${onlyWarmup ? 'drop-shadow-[0_1px_2px_rgba(0,0,0,0.22)]' : ''}`}
             />
             <span>{t("Warm-up")}</span>
           </button>
@@ -460,85 +438,24 @@ export default function ExerciseFilterBar({
 
       <button
         type="button"
-        aria-expanded={showEquipmentFilters}
-        onClick={() => setShowEquipmentFilters(value => !value)}
-        className={`self-start inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-[11px] font-bold transition-colors cursor-pointer border ${
+        onClick={e => {
+          e.stopPropagation()
+          openFilters?.({ onlyEquipment: true })
+        }}
+        className={`self-start inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-[11px] font-bold transition-colors cursor-pointer border active:scale-95 ${
           effectiveSelectedEqs.length
             ? 'bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/20'
             : 'bg-[var(--surface-2)] text-[var(--label-2)] border-black/5 dark:border-white/10 hover:bg-[var(--surface-3)]'
         }`}
       >
-        <Icon name={equipmentIcon('dumbbell')} style={{ fontSize: 13 }} />
+        <IllustratedIcon name="dumbbell" size={18} className="shrink-0" />
         <span>{t("Equipment")}</span>
         {effectiveSelectedEqs.length > 0 && (
           <span className="min-w-[17px] h-[17px] px-1 rounded-full bg-blue-600 text-white text-[10px] font-black flex items-center justify-center">
             {isFa ? toPersianDigits(effectiveSelectedEqs.length) : effectiveSelectedEqs.length}
           </span>
         )}
-        <Icon name={showEquipmentFilters ? 'chevronUp' : 'chevronDown'} style={{ fontSize: 11 }} />
       </button>
-
-      {/* Equipment filters stay tucked away until requested. */}
-      {showEquipmentFilters && <div className="chips w-full overflow-hidden eq-chips" ref={eqStrip}>
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 w-full scroll-smooth whitespace-nowrap">
-          <button
-            type="button"
-            aria-pressed={isAllEqs}
-            className={`chip flex-none inline-flex items-center justify-center px-4 py-2 rounded-full text-xs transition-all duration-200 active:scale-95 cursor-pointer ${
-              isAllEqs
-                ? 'on bg-black text-white dark:bg-white dark:text-black border-black dark:border-white font-extrabold shadow-sm'
-                : 'bg-[var(--surface-2)] text-[var(--label)] hover:text-black dark:hover:text-white hover:bg-[var(--surface-3)] border border-black/10 dark:border-white/10 font-medium'
-            }`}
-            onClick={() => toggleEq('')}
-            title={isFilteringProfile && profile ? (isFa ? `نمایش تمام حرکات پروفایل «${profile.name}»` : t('All exercises in profile "{0}"', profile.name)) : (t("All equipment"))}
-          >
-            {isFilteringProfile && profile
-              ? (isFa ? `همه (${profile.name})` : t('All ({0})', profile.name))
-              : (t("All equipment"))}
-          </button>
-          {visibleEqs.map(item => {
-            const active = isEqActive(item)
-            return (
-              <button
-                key={item}
-                type="button"
-                aria-pressed={active}
-                className={`chip flex-none inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs transition-all duration-200 active:scale-95 cursor-pointer ${
-                  active
-                    ? 'on bg-black text-white dark:bg-white dark:text-black border-black dark:border-white font-extrabold shadow-sm'
-                    : 'bg-[var(--surface-2)] text-[var(--label)] hover:text-black dark:hover:text-white hover:bg-[var(--surface-3)] border border-black/10 dark:border-white/10 font-medium'
-                }`}
-                onClick={() => toggleEq(item)}
-              >
-                <Icon name={equipmentIcon(item)} style={{ fontSize: 14 }} />
-                <span>{t(item)}</span>
-              </button>
-            )
-          })}
-
-          {hasMoreEqs && (
-            <button
-              type="button"
-              onClick={() => setShowAllEqs(true)}
-              className="chip flex-none inline-flex items-center gap-1 px-3 py-2 rounded-full text-xs font-semibold text-blue-600 dark:text-blue-400 bg-blue-500/10 hover:bg-blue-500/15 border border-blue-500/20 active:scale-95 transition-all cursor-pointer"
-            >
-              <span>{t("Show all")}</span>
-              <Icon name="chevronDown" style={{ fontSize: 11 }} />
-            </button>
-          )}
-
-          {showAllEqs && (
-            <button
-              type="button"
-              onClick={() => setShowAllEqs(false)}
-              className="chip flex-none inline-flex items-center gap-1 px-3 py-2 rounded-full text-xs font-semibold text-[var(--label-2)] bg-[var(--surface-2)] hover:bg-[var(--surface-3)] border border-black/10 dark:border-white/10 active:scale-95 transition-all cursor-pointer"
-            >
-              <span>{t("Less")}</span>
-              <Icon name="chevronUp" style={{ fontSize: 11 }} />
-            </button>
-          )}
-        </div>
-      </div>}
     </div>
   )
 }

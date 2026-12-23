@@ -23,6 +23,52 @@ const getTilesPlugin = () => tilesPluginP || (tilesPluginP = (async () => {
 let syncTimer = null
 let cancelPending
 let revision = 0
+let lastSyncSignature = ''
+let cachedActiveIds = undefined
+let activeIdsFetchedAt = 0
+const ACTIVE_WIDGETS_TTL_MS = 30_000
+
+async function resolveActiveWidgets(p, forceRefresh = false) {
+  if (!p?.BioPadWidgets?.getActiveWidgets) return null
+  const now = Date.now()
+  if (!forceRefresh && cachedActiveIds !== undefined && now - activeIdsFetchedAt < ACTIVE_WIDGETS_TTL_MS) {
+    return cachedActiveIds
+  }
+  try {
+    const res = await p.BioPadWidgets.getActiveWidgets()
+    if (Array.isArray(res?.widgets)) {
+      cachedActiveIds = res.widgets
+      activeIdsFetchedAt = now
+      return cachedActiveIds
+    }
+  } catch {
+    // Older native binary without getActiveWidgets: fall back to rendering all.
+  }
+  return null
+}
+
+function widgetSnapshotSignature(snap, activeIds) {
+  const fasting = snap?.fasting
+    ? { ...snap.fasting, nowMs: Math.floor((snap.fasting.nowMs || 0) / 60_000) }
+    : null
+  return JSON.stringify({
+    active: activeIds ? [...activeIds].sort() : 'all',
+    day: snap?.day,
+    isFa: snap?.isFa,
+    appearance: snap?.appearance,
+    today: snap?.today,
+    stats: snap?.stats,
+    week: snap?.week,
+    heatmap: snap?.heatmap,
+    body: snap?.body,
+    muscles: snap?.muscles,
+    water: snap?.water,
+    protein: snap?.protein,
+    kcal: snap?.kcal,
+    meals: snap?.meals,
+    fasting,
+  })
+}
 
 export async function syncHomeWidgets(S, { immediate = false } = {}) {
   if (!MOBILE || !S) return false
@@ -33,10 +79,19 @@ export async function syncHomeWidgets(S, { immediate = false } = {}) {
   const run = async () => {
     const p = await getWidgetsPlugin()
     if (!p || request !== revision) return false
+    const activeIds = await resolveActiveWidgets(p, immediate)
+    if (request !== revision) return false
+    if (Array.isArray(activeIds) && activeIds.length === 0) {
+      lastSyncSignature = ''
+      return false
+    }
     const now = new Date()
-    const snap = buildWidgetSnapshot(S,now)
-    const images = renderAllWidgetPngs(snap)
-    const schedule = buildWidgetTimeline(S,now,snap,images)
+    const snap = buildWidgetSnapshot(S, now)
+    const sig = widgetSnapshotSignature(snap, activeIds)
+    if (!immediate && sig === lastSyncSignature) return false
+    lastSyncSignature = sig
+    const images = renderAllWidgetPngs(snap, activeIds)
+    const schedule = buildWidgetTimeline(S, now, snap, images, undefined, activeIds)
     await p.BioPadWidgets.sync({
       schedule: JSON.stringify(schedule),
       snapshot: JSON.stringify(snap),
@@ -61,7 +116,7 @@ export async function syncHomeWidgets(S, { immediate = false } = {}) {
     syncTimer = setTimeout(() => {
       cancelPending = null
       run().then(resolve).catch(() => resolve(false))
-    }, 350)
+    }, 1500)
   })
 }
 

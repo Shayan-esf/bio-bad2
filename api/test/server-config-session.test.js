@@ -33,9 +33,9 @@ async function startServer(t, env = {}) {
   fs.writeFileSync(path.join(dataDir, 'coach.json'), JSON.stringify({ enabled: true, provider: 'fixture' }));
   // MEDIA_UPLOADS=0: the answers below are compared whole, and they are about the login flags
   // and the Coach block. The public media block has its own tests in server-media.test.js.
-  const child = spawn(process.execPath, ['server.js'], {
-    cwd: API, stdio: ['ignore', 'pipe', 'pipe'],
-    env: { ...process.env, PORT: '0', DATA_DIR: dataDir, ORIGIN: 'http://localhost:8080', RP_ID: 'localhost', INVITE_ONLY: '1', ALLOW_GUEST: '0', COACH_DISABLED: '', MEDIA_UPLOADS: '0', ...env }
+  const child = spawn(process.execPath, [path.join(API, 'server.js')], {
+    cwd: dataDir, stdio: ['ignore', 'pipe', 'pipe'],
+    env: { ...process.env, PORT: '0', DATA_DIR: dataDir, ORIGIN: 'http://localhost:8080', RP_ID: 'localhost', INVITE_ONLY: '1', ALLOW_GUEST: '0', PASSWORD_LOGIN: '0', COACH_DISABLED: '', MEDIA_UPLOADS: '0', ...env }
   });
   t.after(() => { child.kill('SIGKILL'); fs.rmSync(dataDir, { recursive: true, force: true }); });
   let log = '';
@@ -51,7 +51,7 @@ test('GET /api/config: the login flags are public, the Coach block needs a sessi
 
   // Nobody signed in — what the login screen and boot() actually read, and nothing else.
   const anon = await config();
-  assert.deepEqual(anon, { invite_only: true, allow_guest: false }, 'no coach block for a stranger');
+  assert.deepEqual(anon, { invite_only: true, allow_guest: false, default_lang: 'fa' }, 'no coach block for a stranger');
 
   // A session cookie gets the block, provider and all.
   const signedIn = await config({ Cookie: `gymsid=${mint(UID)}` });
@@ -66,7 +66,7 @@ test('GET /api/config: the login flags are public, the Coach block needs a sessi
 
   // A signature that does not verify is a stranger, not a session.
   const forged = await config({ Cookie: 'gymsid=u_cfg_1:99999999999999:0.notarealmac' });
-  assert.deepEqual(forged, { invite_only: true, allow_guest: false });
+  assert.deepEqual(forged, { invite_only: true, allow_guest: false, default_lang: 'fa' });
 });
 
 test('a session always gets the key, so the client can tell "no Coach" from "not signed in"', async t => {
@@ -75,19 +75,19 @@ test('a session always gets the key, so the client can tell "no Coach" from "not
 
   // The client caches this answer for the page load. Without the key it cannot tell an instance
   // with no Coach from an answer made for nobody, and re-asks on every sign-in forever.
-  assert.deepEqual(await config({ Cookie: `gymsid=${mint(UID)}` }), { invite_only: true, allow_guest: false, coach: null },
+  assert.deepEqual(await config({ Cookie: `gymsid=${mint(UID)}` }), { invite_only: true, allow_guest: false, default_lang: 'fa', coach: null },
     'signed in, no Coach configured: the key is there and it is null');
-  assert.deepEqual(await config(), { invite_only: true, allow_guest: false }, 'and a stranger gets no key at all');
+  assert.deepEqual(await config(), { invite_only: true, allow_guest: false, default_lang: 'fa' }, 'and a stranger gets no key at all');
 });
 
 test('no Coach configured: no block for anyone, signed in or not', async t => {
   const h = await startServer(t, { COACH_DISABLED: '1' });
-  assert.deepEqual(await fetch(`${h.api}/api/config`).then(r => r.json()), { invite_only: true, allow_guest: false });
+  assert.deepEqual(await fetch(`${h.api}/api/config`).then(r => r.json()), { invite_only: true, allow_guest: false, default_lang: 'fa' });
   const signedIn = await fetch(`${h.api}/api/config`, { headers: { Cookie: `gymsid=${mint(UID)}` } }).then(r => r.json());
   assert.equal(signedIn.coach, null, 'the key says "asked with a session"; null says "no Coach here"');
 });
 
-test('GET /api/config: DEFAULT_LANG is public when set, absent when unset or malformed (#303)', async t => {
+test('GET /api/config: DEFAULT_LANG is public when set, falls back to fa when unset, absent when malformed (#303)', async t => {
   const set = await startServer(t, { DEFAULT_LANG: 'pt-BR' });
   const anon = await fetch(`${set.api}/api/config`).then(r => r.json());
   assert.deepEqual(anon, { invite_only: true, allow_guest: false, default_lang: 'pt-BR' }, 'the sign-in screen can read it');
@@ -96,5 +96,5 @@ test('GET /api/config: DEFAULT_LANG is public when set, absent when unset or mal
   assert.equal('default_lang' in await fetch(`${bad.api}/api/config`).then(r => r.json()), false);
 
   const unset = await startServer(t, { DEFAULT_LANG: '' });
-  assert.equal('default_lang' in await fetch(`${unset.api}/api/config`).then(r => r.json()), false);
+  assert.equal((await fetch(`${unset.api}/api/config`).then(r => r.json())).default_lang, 'fa');
 });

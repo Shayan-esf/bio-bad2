@@ -6,7 +6,7 @@ import { useUI } from '@store/ui/useUI.js'
 import { t } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import { Button } from '@shared/ui/controls.jsx'
-import { askAddDeviceData } from '@app/sheets.jsx'
+import { askAddDeviceData } from '../sheets/device-data.jsx'
 import { normalizeServerUrl } from '@domains/sync/lib/remote.js'
 import { loadCfAccess, saveCfAccess } from '@shared/api/cf-access.js'
 import { fieldError, isServerAddress, PAIR_RE } from '@shared/lib/validation/fields.js'
@@ -84,7 +84,7 @@ export function CfAccessSheet({ close, server = '' }) {
 // address it had is filled in when it still has one, so only the new code is left to type, and
 // the sheet says that what the phone kept is merged, not replaced.
 export function ConnectSheet({ close, initialUrl = '', again = false }) {
-  const { connectToServer } = useStore()
+  const connectToServer = useStore(s => s.connectToServer)
   const fixedServer = MOBILE ? SERVER_URL : ''
   const [url, setUrl] = useState(fixedServer || initialUrl)
   const [code, setCode] = useState('')
@@ -135,7 +135,7 @@ export function ConnectSheet({ close, initialUrl = '', again = false }) {
 }
 
 export default function MobileOnboarding() {
-  const { chooseLocalMode } = useStore()
+  const chooseLocalMode = useStore(s => s.chooseLocalMode)
   const fixedServer = MOBILE ? SERVER_URL : ''
   const head = <>
     <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 12 }}>

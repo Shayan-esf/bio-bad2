@@ -4,7 +4,8 @@ import { useNavigate } from 'react-router-dom'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { baseLang, getLang, t } from '@shared/lib/i18n/i18n.js'
 import { isLocalhost } from '@app/lib/dev-auth.js'
-import { fetchFatBurnSummary, resolveFatBurnData } from '@domains/health/index.js'
+import { resolveFatBurnData } from '@domains/health/lib/fat-burn/fat-burn-helper.js'
+import { fetchFatBurnSummary } from '@domains/health/platform/health-api.js'
 import Icon from '@shared/ui/Icon.jsx'
 
 export default function FatBurnStatsCard({ S, nav: navProp, onShare }) {

@@ -27,7 +27,7 @@ export function syncHistoryOf(store, { limit = 20 } = {}) {
 /**
  * Returns latest consolidated health telemetry snapshot for dashboard cards.
  */
-export function latestOf(store) {
+export function latestOf(store, preSortedDates = null) {
   if (!store) {
     return {
       ok: true,
@@ -41,7 +41,7 @@ export function latestOf(store) {
     };
   }
 
-  const dateKeys = Object.keys(store.dailySummaries || {}).sort();
+  const dateKeys = Array.isArray(preSortedDates) ? preSortedDates : Object.keys(store.dailySummaries || {}).sort();
   const latestDateKey = dateKeys.length > 0 ? dateKeys[dateKeys.length - 1] : null;
   const latestDaily = latestDateKey ? store.dailySummaries[latestDateKey] : null;
 
@@ -129,10 +129,10 @@ export function latestOf(store) {
 /**
  * Returns aggregated health summary for a date range (defaults to last 14 days).
  */
-export function summaryOf(store, { fromDate, toDate, limit = 30 } = {}) {
+export function summaryOf(store, { fromDate, toDate, limit = 30 } = {}, preSortedDates = null) {
   if (!store) return { ok: true, summaries: [], stats: null };
 
-  const dates = Object.keys(store.dailySummaries || {}).sort();
+  const dates = Array.isArray(preSortedDates) ? preSortedDates : Object.keys(store.dailySummaries || {}).sort();
   let filtered = dates;
 
   if (fromDate) filtered = filtered.filter(d => d >= fromDate);

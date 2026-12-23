@@ -17,8 +17,15 @@
 		50B271D11FEDC1A000F3C39B /* public in Resources */ = {isa = PBXBuildFile; fileRef = 50B271D01FEDC1A000F3C39B /* public */; };
 		A084ECDBA7D38E1E42DFC39D /* Pods_App.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AF277DCFFFF123FFC6DF26C7 /* Pods_App.framework */; };
 		AA0100000000000000000002 /* PrintPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0100000000000000000001 /* PrintPlugin.swift */; };
-		AA0100000000000000000004 /* PrintPlugin.m in Sources */ = {isa = PBXBuildFile; fileRef = AA0100000000000000000003 /* PrintPlugin.m */; };
+		AB0100000000000000000001 /* BioPadWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0200000000000000000001 /* BioPadWidgets.swift */; };
+		AB0100000000000000000002 /* BioPadNutritionWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0200000000000000000002 /* BioPadNutritionWidgets.swift */; };
+		AB0100000000000000000003 /* WorkoutLiveActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0200000000000000000003 /* WorkoutLiveActivity.swift */; };
+		AB0100000000000000000004 /* WorkoutActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0400000000000000000001 /* WorkoutActivityAttributes.swift */; };
+		AB0100000000000000000005 /* BioPadWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = AB0200000000000000000006 /* BioPadWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		AA0200000000000000000002 /* HealthKitPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0200000000000000000001 /* HealthKitPlugin.swift */; };
+		AA0300000000000000000002 /* BioPadWidgetsBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0300000000000000000001 /* BioPadWidgetsBridge.swift */; };
+		AA0300000000000000000004 /* LiveActivityPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0300000000000000000003 /* LiveActivityPlugin.swift */; };
+		AA0400000000000000000002 /* WorkoutActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0400000000000000000001 /* WorkoutActivityAttributes.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -28,8 +35,16 @@
 		504EC3071FED79650016851F /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		AA0000000000000000000001 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		AA0100000000000000000001 /* PrintPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrintPlugin.swift; sourceTree = "<group>"; };
-		AA0100000000000000000003 /* PrintPlugin.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = PrintPlugin.m; sourceTree = "<group>"; };
+		AB0200000000000000000001 /* BioPadWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BioPadWidgets.swift; sourceTree = "<group>"; };
+		AB0200000000000000000002 /* BioPadNutritionWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BioPadNutritionWidgets.swift; sourceTree = "<group>"; };
+		AB0200000000000000000003 /* WorkoutLiveActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutLiveActivity.swift; sourceTree = "<group>"; };
+		AB0200000000000000000004 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		AB0200000000000000000005 /* BioPadWidgets.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = BioPadWidgets.entitlements; sourceTree = "<group>"; };
+		AB0200000000000000000006 /* BioPadWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = BioPadWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		AA0200000000000000000001 /* HealthKitPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthKitPlugin.swift; sourceTree = "<group>"; };
+		AA0300000000000000000001 /* BioPadWidgetsBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BioPadWidgetsBridge.swift; sourceTree = "<group>"; };
+		AA0300000000000000000003 /* LiveActivityPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveActivityPlugin.swift; sourceTree = "<group>"; };
+		AA0400000000000000000001 /* WorkoutActivityAttributes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutActivityAttributes.swift; sourceTree = "<group>"; };
 		504EC30C1FED79650016851F /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/Main.storyboard; sourceTree = "<group>"; };
 		504EC30E1FED79650016851F /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		504EC3111FED79650016851F /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
@@ -40,7 +55,38 @@
 		FC68EB0AF532CFC21C3344DD /* Pods-App.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-App.debug.xcconfig"; path = "Pods/Target Support Files/Pods-App/Pods-App.debug.xcconfig"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
+/* Begin PBXContainerItemProxy section */
+		AB0600000000000000000001 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 504EC2FC1FED79650016851F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = AB0400000000000000000001;
+			remoteInfo = BioPadWidgets;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		AB0500000000000000000004 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				AB0100000000000000000005 /* BioPadWidgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFrameworksBuildPhase section */
+		AB0500000000000000000002 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		504EC3011FED79650016851F /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -64,6 +110,8 @@
 			isa = PBXGroup;
 			children = (
 				504EC3061FED79650016851F /* App */,
+				AB0300000000000000000001 /* BioPadWidgets */,
+				AA0400000000000000000003 /* Shared */,
 				504EC3051FED79650016851F /* Products */,
 				7F8756D8B27F46E3366F6CEA /* Pods */,
 				27E2DDA53C4D2A4D1A88CE4A /* Frameworks */,
@@ -74,6 +122,7 @@
 			isa = PBXGroup;
 			children = (
 				504EC3041FED79650016851F /* App.app */,
+				AB0200000000000000000006 /* BioPadWidgets.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -85,8 +134,8 @@
 				504EC3071FED79650016851F /* AppDelegate.swift */,
 				AA0000000000000000000001 /* SceneDelegate.swift */,
 				AA0100000000000000000001 /* PrintPlugin.swift */,
-				AA0100000000000000000003 /* PrintPlugin.m */,
 				AA0200000000000000000001 /* HealthKitPlugin.swift */,
+				AA0300000000000000000005 /* Plugins */,
 				504EC30B1FED79650016851F /* Main.storyboard */,
 				504EC30E1FED79650016851F /* Assets.xcassets */,
 				504EC3101FED79650016851F /* LaunchScreen.storyboard */,
@@ -106,6 +155,35 @@
 			name = Pods;
 			sourceTree = "<group>";
 		};
+		AB0300000000000000000001 /* BioPadWidgets */ = {
+			isa = PBXGroup;
+			children = (
+				AB0200000000000000000001 /* BioPadWidgets.swift */,
+				AB0200000000000000000002 /* BioPadNutritionWidgets.swift */,
+				AB0200000000000000000003 /* WorkoutLiveActivity.swift */,
+				AB0200000000000000000004 /* Info.plist */,
+				AB0200000000000000000005 /* BioPadWidgets.entitlements */,
+			);
+			path = BioPadWidgets;
+			sourceTree = "<group>";
+		};
+		AA0300000000000000000005 /* Plugins */ = {
+			isa = PBXGroup;
+			children = (
+				AA0300000000000000000001 /* BioPadWidgetsBridge.swift */,
+				AA0300000000000000000003 /* LiveActivityPlugin.swift */,
+			);
+			path = Plugins;
+			sourceTree = "<group>";
+		};
+		AA0400000000000000000003 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				AA0400000000000000000001 /* WorkoutActivityAttributes.swift */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -118,15 +196,34 @@
 				504EC3011FED79650016851F /* Frameworks */,
 				504EC3021FED79650016851F /* Resources */,
 				9592DBEFFC6D2A0C8D5DEB22 /* [CP] Embed Pods Frameworks */,
+				AB0500000000000000000004 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				AB0600000000000000000002 /* PBXTargetDependency */,
 			);
 			name = App;
 			productName = App;
 			productReference = 504EC3041FED79650016851F /* App.app */;
 			productType = "com.apple.product-type.application";
+		};
+		AB0400000000000000000001 /* BioPadWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AB0700000000000000000003 /* Build configuration list for PBXNativeTarget "BioPadWidgets" */;
+			buildPhases = (
+				AB0500000000000000000001 /* Sources */,
+				AB0500000000000000000002 /* Frameworks */,
+				AB0500000000000000000003 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = BioPadWidgets;
+			productName = BioPadWidgets;
+			productReference = AB0200000000000000000006 /* BioPadWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -160,6 +257,7 @@
 			projectRoot = "";
 			targets = (
 				504EC3031FED79650016851F /* App */,
+				AB0400000000000000000001 /* BioPadWidgets */,
 			);
 		};
 /* End PBXProject section */
@@ -175,6 +273,13 @@
 				50379B232058CBB4000EE86E /* capacitor.config.json in Resources */,
 				504EC30D1FED79650016851F /* Main.storyboard in Resources */,
 				2FAD9763203C412B000D30F8 /* config.xml in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AB0500000000000000000003 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -224,12 +329,33 @@
 				504EC3081FED79650016851F /* AppDelegate.swift in Sources */,
 				AA0000000000000000000002 /* SceneDelegate.swift in Sources */,
 				AA0100000000000000000002 /* PrintPlugin.swift in Sources */,
-				AA0100000000000000000004 /* PrintPlugin.m in Sources */,
 				AA0200000000000000000002 /* HealthKitPlugin.swift in Sources */,
+				AA0300000000000000000002 /* BioPadWidgetsBridge.swift in Sources */,
+				AA0300000000000000000004 /* LiveActivityPlugin.swift in Sources */,
+				AA0400000000000000000002 /* WorkoutActivityAttributes.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AB0500000000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AB0100000000000000000001 /* BioPadWidgets.swift in Sources */,
+				AB0100000000000000000002 /* BioPadNutritionWidgets.swift in Sources */,
+				AB0100000000000000000003 /* WorkoutLiveActivity.swift in Sources */,
+				AB0100000000000000000004 /* WorkoutActivityAttributes.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		AB0600000000000000000002 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = AB0400000000000000000001 /* BioPadWidgets */;
+			targetProxy = AB0600000000000000000001 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin PBXVariantGroup section */
 		504EC30B1FED79650016851F /* Main.storyboard */ = {
@@ -369,7 +495,7 @@
 				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.5;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.4.0;
 				OTHER_SWIFT_FLAGS = "$(inherited) \"-D\" \"COCOAPODS\" \"-DDEBUG\"";
 				PRODUCT_BUNDLE_IDENTIFIER = ch.duartesantos.opengym;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -390,10 +516,47 @@
 				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.5;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.4.0;
 				PRODUCT_BUNDLE_IDENTIFIER = ch.duartesantos.opengym;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		AB0700000000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = BioPadWidgets/BioPadWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				INFOPLIST_FILE = BioPadWidgets/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.5;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+				MARKETING_VERSION = 1.4.0;
+				PRODUCT_BUNDLE_IDENTIFIER = ch.duartesantos.opengym.BioPadWidgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		AB0700000000000000000002 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = BioPadWidgets/BioPadWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				INFOPLIST_FILE = BioPadWidgets/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.5;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+				MARKETING_VERSION = 1.4.0;
+				PRODUCT_BUNDLE_IDENTIFIER = ch.duartesantos.opengym.BioPadWidgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
@@ -416,6 +579,15 @@
 			buildConfigurations = (
 				504EC3171FED79650016851F /* Debug */,
 				504EC3181FED79650016851F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		AB0700000000000000000003 /* Build configuration list for PBXNativeTarget "BioPadWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AB0700000000000000000001 /* Debug */,
+				AB0700000000000000000002 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

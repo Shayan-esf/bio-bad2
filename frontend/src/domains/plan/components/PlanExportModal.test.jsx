@@ -315,4 +315,68 @@ describe('PlanExportModal Universal Export Engine', () => {
     act(() => gifToggle.click())
     expect(gifToggle.checked).toBe(false)
   })
+
+  it('closes settings panel first and then modal on Escape key', () => {
+    const onCloseSpy = vi.fn()
+    act(() => {
+      root.render(
+        <PlanExportModal
+          isOpen={true}
+          onClose={onCloseSpy}
+          selectedTrainee={sampleTrainee}
+          routines={sampleRoutines}
+        />
+      )
+    })
+
+    act(() => host.querySelector('button[aria-label="شخصی‌سازی سند"]').click())
+    expect(host.querySelector('#plan-export-settings')).not.toBeNull()
+
+    act(() => {
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    })
+    expect(host.querySelector('#plan-export-settings')).toBeNull()
+    expect(onCloseSpy).not.toHaveBeenCalled()
+
+    act(() => {
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    })
+    expect(onCloseSpy).toHaveBeenCalledTimes(1)
+  })
+
+  it('renders session quick-jump pills and supports page-break-per-routine toggle', () => {
+    const multiRoutines = [
+      ...sampleRoutines,
+      {
+        id: 'r_2',
+        name: 'جلسه دوم: پایین‌تنه',
+        exercises: [{ name: 'اسکوات هالتر', sets: 4, reps: '8', rpe: 8.5, restSec: 120 }],
+      },
+    ]
+
+    act(() => {
+      root.render(
+        <PlanExportModal
+          isOpen={true}
+          onClose={() => {}}
+          mode="athlete"
+          routines={multiRoutines}
+          supplements={[]}
+        />
+      )
+    })
+
+    const jumpButtons = [...host.querySelectorAll('.plan-export-jump-pill')]
+    expect(jumpButtons.length).toBeGreaterThanOrEqual(2)
+
+    act(() => host.querySelector('button[aria-label="شخصی‌سازی سند"]').click())
+    const pageBreakLabel = [...host.querySelectorAll('label')].find(l =>
+      l.textContent.includes('هر جلسه تمرینی در یک صفحه جدید')
+    )
+    expect(pageBreakLabel).toBeDefined()
+
+    act(() => pageBreakLabel.querySelector('input[type="checkbox"]').click())
+    const secondRoutine = host.querySelector('[data-export-routine="1"]')
+    expect(secondRoutine.className).toContain('plan-export-page-break')
+  })
 })

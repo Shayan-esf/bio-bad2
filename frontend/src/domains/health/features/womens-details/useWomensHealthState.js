@@ -24,6 +24,7 @@ import {
   sendWomensNudge
 } from '../../platform/womens-api.js'
 import { fetchHealthDetailRecords } from '../../platform/health-detail-data.js'
+import { useServerWomensAnalytics } from '../../platform/health-analytics-api.js'
 
 const QUICK_SYMPTOM_GROUP = {
   cramps: 'physical',
@@ -42,6 +43,7 @@ export function useWomensHealthState() {
   const isFa = baseLang(getLang()) === 'fa'
   const S = useStore((s) => s.S)
   const toast = useUI((s) => s.toast)
+  const serverAnalytics = useServerWomensAnalytics()
 
   const initialLocal = useMemo(() => loadWomensLocalState() || {}, [])
   const [modulesConfig, setModulesConfig] = useState(() => loadWomensModulesConfig())
@@ -252,10 +254,31 @@ export function useWomensHealthState() {
     lutealPrepState, pmsIntensity, activeLoad
   ])
 
-  const selectedPhase = useMemo(
-    () => calculateCyclePhase(selectedDay, cycleLength),
-    [selectedDay, cycleLength]
-  )
+  // Sync authoritative cycle metrics from backend analytics when available
+  useEffect(() => {
+    if (!serverAnalytics?.hasData) return
+    if (Number.isFinite(serverAnalytics.cycleLength)) setCycleLength(serverAnalytics.cycleLength)
+    if (Number.isFinite(serverAnalytics.periodLength)) setPeriodLength(serverAnalytics.periodLength)
+    if (Number.isFinite(serverAnalytics.cycleDay) && serverAnalytics.cycleDay >= 1) {
+      setToday(prev => {
+        setSelectedDay(sel => (sel === prev ? serverAnalytics.cycleDay : sel))
+        return serverAnalytics.cycleDay
+      })
+    }
+  }, [serverAnalytics])
+
+  const selectedPhase = useMemo(() => {
+    const SERVER_PHASE_MAP = {
+      menstrual: 'period',
+      follicular: 'follicular',
+      ovulatory: 'ovulation',
+      luteal: 'luteal',
+    }
+    if (selectedDay === today && serverAnalytics?.hasData && SERVER_PHASE_MAP[serverAnalytics.phase]) {
+      return SERVER_PHASE_MAP[serverAnalytics.phase]
+    }
+    return calculateCyclePhase(selectedDay, cycleLength)
+  }, [selectedDay, today, cycleLength, serverAnalytics])
 
   const handleSelectDay = useCallback((day) => {
     const clamped = Math.max(1, Math.min(cycleLength, Number(day) || 1))
@@ -620,6 +643,7 @@ export function useWomensHealthState() {
     handleInviteCompanion,
     handleToggleCompanionScope,
     handleRemoveCompanion,
+    serverAnalytics,
     toast
   }
 }

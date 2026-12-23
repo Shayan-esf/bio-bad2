@@ -5,6 +5,9 @@ import { FormattedAssistantMessage } from './FormattedAssistantMessage.jsx'
 import { AssistantExerciseCard } from './AssistantExerciseCard.jsx'
 import { AssistantProgramAnalysisCard } from './AssistantProgramAnalysisCard.jsx'
 import { AssistantWorkoutAnalysisCard } from './AssistantWorkoutAnalysisCard.jsx'
+import { AssistantReportCard } from './AssistantReportCard.jsx'
+import { AssistantStagedFlow } from './AssistantStagedFlow.jsx'
+import { StructuredBlocksRenderer } from './StructuredBlocksRenderer.jsx'
 
 function WorkoutHistoryCard({ data, isFa }) {
   const [showAll, setShowAll] = useState(false)
@@ -161,7 +164,10 @@ export default function AssistantMessageList({
                     <p className="text-xs text-[var(--label-2)]">{t("Answer from the built-in guide")}</p>
                   )}
                   {msg.status === 'streaming' && (
-                    <p className="text-xs text-[var(--label-2)]">{t("Receiving reply…")}</p>
+                    <p className="text-xs text-[var(--label-2)] flex items-center gap-1.5">
+                      <span className="inline-block h-1.5 w-1.5 rounded-full bg-blue-500 animate-pulse" />
+                      <span>{msg.stageLabel || t("Receiving reply…")}</span>
+                    </p>
                   )}
                   {status && (
                     <div role={canRetry ? 'status' : undefined} className="space-y-2 text-sm">
@@ -173,12 +179,27 @@ export default function AssistantMessageList({
                       )}
                     </div>
                   )}
-                  {isComplete && msg.structured?.analysis ? (
+                  {isComplete && msg.structured?.report ? (
+                    <div className="space-y-3">
+                      <AssistantReportCard
+                        report={msg.structured.report}
+                        blocks={msg.structured.blocks}
+                        confidence={msg.structured.confidence}
+                        sources={msg.structured.sources}
+                        isFa={isFa}
+                      />
+                      {Array.isArray(msg.structured.stages) && msg.structured.stages.length > 0 && (
+                        <AssistantStagedFlow stages={msg.structured.stages} isFa={isFa} />
+                      )}
+                    </div>
+                  ) : isComplete && msg.structured?.analysis ? (
                     <AssistantProgramAnalysisCard analysis={msg.structured.analysis} isFa={isFa} />
                   ) : workoutAnalysis ? (
                     <AssistantWorkoutAnalysisCard analysis={workoutAnalysis} isFa={isFa} />
                   ) : workoutHistory ? (
                     <WorkoutHistoryCard data={workoutHistory} isFa={isFa} />
+                  ) : isComplete && Array.isArray(msg.structured?.stages) && msg.structured.stages.length > 0 ? (
+                    <AssistantStagedFlow stages={msg.structured.stages} isFa={isFa} />
                   ) : replyPreview ? (
                     <>
                       <FormattedAssistantMessage text={replyPreview} isFa={isFa} />
@@ -194,6 +215,9 @@ export default function AssistantMessageList({
                     </>
                   ) : (
                     <FormattedAssistantMessage text={msg.content} isFa={isFa} />
+                  )}
+                  {isComplete && !msg.structured?.report && Array.isArray(msg.structured?.blocks) && msg.structured.blocks.length > 0 && (
+                    <StructuredBlocksRenderer blocks={msg.structured.blocks} isFa={isFa} />
                   )}
 
                   {isComplete && (dataSource || dataUpdatedAt || ['missing', 'incomplete', 'stale', 'disconnected', 'freshness-unknown'].includes(dataStatus)) && (
@@ -238,38 +262,50 @@ export default function AssistantMessageList({
                     </div>
                   )}
 
-                  {/* One-Tap AI Action Button (start_rest, save_note, log_water, log_caffeine, swap_exercise) */}
-                  {isComplete && action?.type && action?.label && (
-                    <div className="pt-2 flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (typeof handleAiAction === 'function') {
-                            handleAiAction(action, messageId, msg.text)
-                          } else if (action.type === 'start_rest' && typeof startRest === 'function') {
-                            startRest(Math.max(15, Math.min(600, Number(action.value) || 90)))
-                          } else if (action.type === 'save_note' && typeof handleSaveToDayNote === 'function') {
-                            handleSaveToDayNote(action.value || msg.text, messageId)
-                          }
-                        }}
-                        className={`px-3 py-1.5 rounded-xl text-[11.5px] font-black flex items-center gap-1.5 transition-all cursor-pointer shadow-xs text-white active:scale-95 ${
-                          action.type === 'start_rest'
-                            ? 'bg-emerald-600 hover:bg-emerald-500'
-                            : action.type === 'log_water'
-                              ? 'bg-sky-600 hover:bg-sky-500'
-                              : action.type === 'log_caffeine'
-                                ? 'bg-amber-600 hover:bg-amber-500'
-                                : 'bg-indigo-600 hover:bg-indigo-500'
-                        }`}
-                      >
-                        <Icon
-                          name={action.type === 'start_rest' ? 'clock' : action.type === 'swap_exercise' ? 'refresh' : 'bookmark'}
-                          style={{ fontSize: 12 }}
-                        />
-                        <span>{action.label}</span>
-                      </button>
-                    </div>
-                  )}
+                  {/* One-Tap AI Action Buttons (supports multiple actions[]) */}
+                  {isComplete && (() => {
+                    const actionList = Array.isArray(msg.structured?.actions) && msg.structured.actions.length > 0
+                      ? msg.structured.actions
+                      : (action ? [action] : [])
+                    const validActions = actionList.filter(a => a && a.label && (a.type || a.route))
+                    if (!validActions.length) return null
+                    return (
+                      <div className="pt-2 flex flex-wrap items-center gap-2">
+                        {validActions.map((act, actIdx) => (
+                          <button
+                            key={`${act.type || act.route}-${actIdx}`}
+                            type="button"
+                            onClick={() => {
+                              if (act.route && !act.type && typeof nav === 'function') {
+                                nav(act.route)
+                              } else if (typeof handleAiAction === 'function') {
+                                handleAiAction(act, messageId, msg.text)
+                              } else if (act.type === 'start_rest' && typeof startRest === 'function') {
+                                startRest(Math.max(15, Math.min(600, Number(act.value) || 90)))
+                              } else if (act.type === 'save_note' && typeof handleSaveToDayNote === 'function') {
+                                handleSaveToDayNote(act.value || msg.text, messageId)
+                              }
+                            }}
+                            className={`px-3 py-1.5 rounded-xl text-[11.5px] font-black flex items-center gap-1.5 transition-all cursor-pointer shadow-xs text-white active:scale-95 ${
+                              act.type === 'start_rest'
+                                ? 'bg-emerald-600 hover:bg-emerald-500'
+                                : act.type === 'log_water'
+                                  ? 'bg-sky-600 hover:bg-sky-500'
+                                  : act.type === 'log_caffeine'
+                                    ? 'bg-amber-600 hover:bg-amber-500'
+                                    : 'bg-indigo-600 hover:bg-indigo-500'
+                            }`}
+                          >
+                            <Icon
+                              name={act.type === 'start_rest' ? 'clock' : act.type === 'swap_exercise' ? 'refresh' : 'bookmark'}
+                              style={{ fontSize: 12 }}
+                            />
+                            <span>{act.label}</span>
+                          </button>
+                        ))}
+                      </div>
+                    )
+                  })()}
 
                   {/* Workout Routine Generation Action Ribbon */}
                   {isComplete && provider !== 'workout-data' && Array.isArray(msg.structured?.exercises) && msg.structured.exercises.length >= 2 && (

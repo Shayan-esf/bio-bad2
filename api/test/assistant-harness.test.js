@@ -125,7 +125,7 @@ test('3. Full Output Guardrails (ID Sanitization & Strictly 3 Suggestions)', () 
 });
 
 test('4. Assistant Function & Tool Calling Engine', async () => {
-  assert.equal(ASSISTANT_TOOL_SCHEMAS.length, 4);
+  assert.equal(ASSISTANT_TOOL_SCHEMAS.length, 5);
 
   // Tool: lookup_catalogue_exercise
   const lookup = await executeTool('lookup_catalogue_exercise', { query: 'bench press', limit: 3 });

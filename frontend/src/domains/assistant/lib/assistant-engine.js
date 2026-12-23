@@ -5,7 +5,7 @@
 
 import { EXIDX, CATALOGUE, canonicalExId, normalizeStr } from '../../exercises/lib/exercises.js';
 import { exerciseNameFor } from '@shared/lib/i18n/i18n.js';
-import { answerTodayPlan, summarizeRecordedWorkout } from '../../../../../api/modules/assistant/today-plan.js';
+import { answerTodayPlan, summarizeRecordedWorkout } from '@shared-core/assistant/today-plan.js';
 export { answerTodayPlan };
 export { extractUserBiometricContext } from './assistant-context.js';
 

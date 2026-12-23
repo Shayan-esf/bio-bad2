@@ -18,6 +18,7 @@ services:
     environment:
       - PORT=3000
       - NODE_ENV=development
+      - PASSWORD_LOGIN=${PASSWORD_LOGIN:-1}
     ports:
       - "3000:3000"
     extra_hosts:

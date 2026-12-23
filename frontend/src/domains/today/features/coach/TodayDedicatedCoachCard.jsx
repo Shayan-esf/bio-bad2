@@ -1,9 +1,9 @@
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, lazy, Suspense } from 'react'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
 import Icon from '@shared/ui/Icon.jsx'
-import { DedicatedCoachSheet } from '../../../coaching/index.js'
 import WeeklyCheckinSheet from '../checkin/WeeklyCheckinSheet.jsx'
+import { DedicatedCoachSheet } from '@domains/coaching/index.js'
 import { api } from '@shared/api/api.js'
 import { fetchCheckins } from '../../lib/checkin-api.js'
 import { withProfileUpdated } from '@shared/lib/profile/profile-model.js'
@@ -82,13 +82,15 @@ export default function TodayDedicatedCoachCard({ className = '', isDoneToday = 
 
   const openSheet = () => {
     useUI.getState().openSheet(close => (
-      <DedicatedCoachSheet
-        S={S}
-        update={update}
-        close={close}
-        isFa={isFa}
-        user={user}
-      />
+      <Suspense fallback={null}>
+        <DedicatedCoachSheet
+          S={S}
+          update={update}
+          close={close}
+          isFa={isFa}
+          user={user}
+        />
+      </Suspense>
     ))
   }
 

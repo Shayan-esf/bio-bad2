@@ -7,7 +7,8 @@ import path from 'node:path'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..')
 
-const CAP = 800
+// 2026-12-23: Phase 4.2 wave complete — every view file in src/views is now under 600 lines.
+const CAP = 600
 
 // P5-continuation complete (2026-10-31): every view page is under the cap. Add an entry only
 // for a page that regresses, with the date and the reason; remove it by splitting the file.
@@ -63,10 +64,9 @@ const walkStore = dir => {
 }
 walkStore(path.join(ROOT, 'src/store'))
 
-// 2026-11-01: the five files over the cap today, measured before this guard existed.
-const ALLOWED_STORE = new Set([
-  'src/store/core/useStore.js', // 1783 — N6/L15: the split needs an explicit decision, not a wave
-])
+// 2026-12-23: useStore.js (312 lines) & useUI.js (286 lines) split — every store file is now under 400 lines!
+const STORE_CAP = 400
+const ALLOWED_STORE = new Set([])
 const ALLOWED_TESTS = new Set([
   'src/tests/views/workout/Workout.test.jsx', // 3479 — N5b
   'src/domains/workout/lib/history/history.test.js', // 1659 — N5b
@@ -74,18 +74,41 @@ const ALLOWED_TESTS = new Set([
   'src/domains/sync/lib/sync-merge.test.js', // 1046 — N5b
 ])
 
-const overCap = list => list
+const overCap = (list, cap = CAP) => list
   .map(rel => [rel, readFileSync(path.join(ROOT, rel), 'utf8').split('\n').length])
-  .filter(([rel, lines]) => lines > CAP && !allowedFor(rel).has(rel))
-  .map(([rel, lines]) => `${rel} (${lines} > ${CAP})`)
+  .filter(([rel, lines]) => lines > cap && !allowedFor(rel).has(rel))
+  .map(([rel, lines]) => `${rel} (${lines} > ${cap})`)
 const allowedFor = rel => (rel.startsWith('src/store/') ? ALLOWED_STORE : ALLOWED_TESTS)
 
 describe('store file size ratchet', () => {
-  it('no store file exceeds the cap unless explicitly allowed', () => {
-    expect(overCap(STORE_FILES)).toEqual([])
+  it('no store file exceeds the 400-line cap unless explicitly allowed', () => {
+    expect(overCap(STORE_FILES, STORE_CAP)).toEqual([])
   })
   it('store allow-list names files that still exist', () => {
     expect([...ALLOWED_STORE].filter(rel => !STORE_FILES.includes(rel))).toEqual([])
+  })
+})
+
+// Phase 6 ratchet: no non-test, non-data file under src/domains/ may exceed 700 lines.
+const DOMAIN_CAP = 700
+const DOMAIN_FILES = []
+const walkDomains = dir => {
+  for (const ent of readdirSync(dir, { withFileTypes: true })) {
+    if (ent.name === 'data') continue
+    const p = path.join(dir, ent.name)
+    if (ent.isDirectory()) walkDomains(p)
+    else if (/\.(js|jsx)$/.test(ent.name) && !ent.name.includes('.test.')) DOMAIN_FILES.push(path.relative(ROOT, p).split(path.sep).join('/'))
+  }
+}
+walkDomains(path.join(ROOT, 'src/domains'))
+
+describe('domain file size ratchet', () => {
+  it('no domain logic or component file exceeds 700 lines', () => {
+    const bad = DOMAIN_FILES
+      .map(rel => [rel, readFileSync(path.join(ROOT, rel), 'utf8').split('\n').length])
+      .filter(([, lines]) => lines > DOMAIN_CAP)
+      .map(([rel, lines]) => `${rel} (${lines} > ${DOMAIN_CAP})`)
+    expect(bad).toEqual([])
   })
 })
 // Test files are intentionally excluded from size enforcement (agreed refactor scope: production code only).

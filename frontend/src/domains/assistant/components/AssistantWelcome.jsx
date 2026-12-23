@@ -86,6 +86,39 @@ export default function AssistantWelcome({
         </div>
       )}
 
+      {/* One-Tap Structured Reports */}
+      <div className="mb-4 w-full text-start">
+        <p className="mb-2 text-[11px] font-extrabold text-[var(--label-2)]">
+          {isFa ? 'گزارش‌های سریع و ساختاریافته' : 'Quick structured reports'}
+        </p>
+        <div className="grid grid-cols-2 gap-2">
+          {(isFa
+            ? [
+                { label: 'گزارش هفتگی تمرین', prompt: 'گزارش هفتگی تمرین منو بده' },
+                { label: 'گزارش تغذیه و کالری', prompt: 'گزارش تغذیه و کالری هفتگی منو بده' },
+                { label: 'گزارش خواب و ریکاوری', prompt: 'گزارش خواب و ریکاوری منو بده' },
+                { label: 'گزارش پیشرفت', prompt: 'گزارش پیشرفت هفتگی منو بده' },
+              ]
+            : [
+                { label: 'Weekly training report', prompt: 'Give me my weekly report' },
+                { label: 'Nutrition & energy', prompt: 'Give me my weekly calorie report' },
+                { label: 'Sleep & recovery', prompt: 'Give me my sleep and recovery report' },
+                { label: 'Progress summary', prompt: 'Give me my progress report' },
+              ]
+          ).map(item => (
+            <button
+              key={item.label}
+              type="button"
+              onClick={() => handleSend?.(item.prompt)}
+              className="flex items-center gap-2 rounded-2xl border border-indigo-500/15 bg-indigo-500/[0.06] px-3 py-2.5 text-start text-[11.5px] font-bold text-indigo-800 transition-all hover:bg-indigo-500/[0.12] active:scale-[0.98] dark:border-indigo-400/20 dark:text-indigo-200"
+            >
+              <Icon name="chartLine" style={{ fontSize: 13 }} />
+              <span className="truncate">{item.label}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
       {/* Weekly Coach Brief Card */}
       {weeklyBrief && (
         <div className="mb-4 w-full text-start">

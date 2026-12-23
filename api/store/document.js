@@ -33,7 +33,8 @@ export function createDocumentStore({
   mode = undefined,       // 0o600 where the document holds a credential
   indent = 2,             // null writes compact, as the older stores did
   log = 'error',          // 'warn' or null: a corrupt file was never equally loud across the nine
-  tag = prefix            // the bracketed name in that line, which each store had its own of
+  tag = prefix,           // the bracketed name in that line, which each store had its own of
+  filename = null,        // optional custom basename(uid) for hashed filenames (e.g. Strava)
 }) {
   if (!dataDir) throw new Error('createDocumentStore: dataDir required');
   // A store without a prefix names its file after the bare uid; only a directory of its own
@@ -47,6 +48,7 @@ export function createDocumentStore({
   function fileFor(uid) {
     if (singleton) return path.join(folder, `${prefix}.json`);
     if (!uid) return null;
+    if (typeof filename === 'function') return path.join(folder, filename(uid));
     const safe = String(uid).replace(UNSAFE_UID, '');
     return path.join(folder, prefix ? `${prefix}-${safe}.json` : `${safe}.json`);
   }
@@ -74,11 +76,18 @@ export function createDocumentStore({
   }
 
   /** Gone, if it was there. A missing file is success, and returns false. */
-  function remove(uid) {
+  function modifiedAt(uid) {
+    const file = fileFor(uid);
+    if (!file) return null;
+    try { return fs.statSync(file).mtimeMs; } catch { return null; }
+  }
+
+  function remove(uid, { strict = false } = {}) {
     const file = fileFor(uid);
     if (!file) return false;
     try { fs.unlinkSync(file); return true; }
     catch (err) {
+      if (strict && err.code !== 'ENOENT') throw err;
       if (err.code !== 'ENOENT' && log) sink[log](`[${tag}] Error removing ${prefix} file for ${uid}:`, err.message);
       return false;
     }
@@ -91,5 +100,25 @@ export function createDocumentStore({
     return shape(null, uid, null);
   }
 
-  return { fileFor, load, save, remove, empty, folder };
+  /** Whether a readable or existing file is already on disk for this document. */
+  function exists(uid = null) {
+    const file = fileFor(uid);
+    return !!file && fs.existsSync(file);
+  }
+
+  /** IDs of all matching documents on disk (prefix-less directory stores or prefixed stores). */
+  function listIds() {
+    try {
+      const files = fs.readdirSync(folder);
+      if (!prefix) {
+        return files.filter(f => f.endsWith('.json')).map(f => f.slice(0, -5));
+      }
+      const head = `${prefix}-`;
+      return files.filter(f => f.startsWith(head) && f.endsWith('.json')).map(f => f.slice(head.length, -5));
+    } catch {
+      return [];
+    }
+  }
+
+  return { fileFor, modifiedAt, exists, listIds, load, save, remove, empty, folder };
 }

@@ -8,7 +8,7 @@ import { toPersianDigits as digits } from '@shared/lib/i18n/persian-date.js'
 import { EXIDX } from '@domains/exercises/lib/exercises.js'
 import { Media, Thumb } from '@domains/media/index.js'
 import { buildGuidedTimeline } from './lower-back-routine.js'
-import '@views/today/guided-session.css'
+import './guided-session.css'
 
 const clock = seconds => digits(`${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`)
 

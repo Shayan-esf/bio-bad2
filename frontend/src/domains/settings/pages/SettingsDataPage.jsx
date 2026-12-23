@@ -45,7 +45,9 @@ export function SettingsDataPage({
   const [isDraggingBackup, setIsDraggingBackup] = useState(false)
   const [isImportingBackup, setIsImportingBackup] = useState(false)
   const [isExportingBackup, setIsExportingBackup] = useState(false)
-  const { importConflict, importBackup, resetEverything: resetAll } = useStore()
+  const importConflict = useStore(s => s.importConflict)
+  const importBackup = useStore(s => s.importBackup)
+  const resetAll = useStore(s => s.resetEverything)
 
   const doExport = async () => {
     setIsExportingBackup(true)

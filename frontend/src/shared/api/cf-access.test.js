@@ -4,7 +4,7 @@
    server it was entered for — the pairing itself included — and on nothing else. */
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-vi.mock('@app/lib/mobile.js', () => ({ MOBILE: true, loadRemoteFile: async () => null, saveRemoteFile: async () => {} }))
+vi.mock('@app/lib/mobile.js', () => ({ MOBILE: true, SERVER_URL: '', loadRemoteFile: async () => null, saveRemoteFile: async () => {} }))
 const backing = new Map()
 vi.mock('@aparajita/capacitor-secure-storage', () => ({
   SecureStorage: {
