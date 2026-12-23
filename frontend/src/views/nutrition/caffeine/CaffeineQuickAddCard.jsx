@@ -5,7 +5,7 @@ import {
   DEFAULT_CAFFEINE_DRINKS,
   calcDrinkBedtimeImpact,
 } from '@domains/nutrition/lib/caffeine/caffeine.js'
-import CardIcon from '@shared/ui/CardIcon.jsx'
+import CardHeader from '@shared/ui/CardHeader.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 
 const PRESET_IDS = ['espresso', 'double_espresso', 'brew', 'tea_black', 'pre_workout']
@@ -51,20 +51,13 @@ export default function CaffeineQuickAddCard({
 
   return (
     <section className="card mb-4 p-4" aria-label={t("Quick caffeine log")}>
-      <header className="mb-3 flex items-center justify-between gap-2">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <CardIcon name="bolt" tone="coffee" size="sm" />
-          <div className="min-w-0">
-            <h3 className="m-0 text-sm font-black text-(--label)">
-              {t("1-Tap Quick Log")}
-            </h3>
-            <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">
-              {t("Green dot = sleep-safe right now")}
-            </p>
-          </div>
-        </div>
-
-        {canRepeatYesterday && onRepeatYesterday && (
+      <CardHeader
+        title={t("1-Tap Quick Log")}
+        icon="bolt"
+        tone="coffee"
+        size="sm"
+        className="!mb-3"
+        actions={canRepeatYesterday && onRepeatYesterday ? (
           <button
             type="button"
             onClick={onRepeatYesterday}
@@ -73,8 +66,8 @@ export default function CaffeineQuickAddCard({
             <Icon name="repeat" size={13} />
             <span>{isFa ? `تکرار دیروز (${num(yesterdayEntries.length)})` : `Repeat (${yesterdayEntries.length})`}</span>
           </button>
-        )}
-      </header>
+        ) : null}
+      />
 
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
         {presets.map(item => (

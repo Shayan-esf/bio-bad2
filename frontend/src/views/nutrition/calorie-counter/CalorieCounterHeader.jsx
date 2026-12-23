@@ -13,7 +13,7 @@ export default function CalorieCounterHeader({
       iconColor="emerald"
       iconSize="lg"
       heroImage="hero-calories.webp"
-      onBack={() => (window.history.length > 1 ? nav(-1) : nav('/home'))}
+      backTo="/nutrition-care"
       onShare={() => setShowShareDialog(true)}
       shareTitle="اشتراک‌گذاری خلاصه کالری"
       onInfo={() => setShowInfoDialog(true)}

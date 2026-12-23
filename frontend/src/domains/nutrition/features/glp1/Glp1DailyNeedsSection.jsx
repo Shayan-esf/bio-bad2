@@ -1,6 +1,6 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
-import CardIcon from '@shared/ui/CardIcon.jsx'
+import CardHeader from '@shared/ui/CardHeader.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { PANEL, INPUT, PRIMARY, SECONDARY } from './Glp1SettingsWidgets.jsx'
@@ -15,15 +15,7 @@ export default function Glp1DailyNeedsSection({
 }) {
   return (
       <section className={PANEL} aria-label="نیازهای روزانه مشترک">
-        <header className="flex items-start gap-2.5">
-          <CardIcon name="drop" tone="blue" size="sm" />
-          <div className="min-w-0">
-            <h3 className="m-0 text-sm font-black text-(--label)">نیازهای روزانه و اهداف مشترک</h3>
-            <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">
-              همگام با بخش‌های آب‌رسانی، تغذیه، وزن و تمرین کل اپلیکیشن
-            </p>
-          </div>
-        </header>
+        <CardHeader title="نیازهای روزانه و اهداف مشترک" icon="drop" tone="blue" size="sm" className="!mb-0" />
 
         {/* Water Goal */}
         <div className="rounded-2xl bg-(--surface-2) p-3">

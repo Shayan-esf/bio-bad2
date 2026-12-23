@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import PersianDateField from '@shared/ui/pickers/PersianDateField.jsx'
+import CardHeader from '@shared/ui/CardHeader.jsx'
 import CardIcon from '@shared/ui/CardIcon.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits as fa } from '@shared/lib/i18n/format.js'
@@ -204,15 +205,7 @@ export default function Glp1SettingsTab({
     <div className="flex flex-col gap-4">
       {/* 1. Course File & Received Medication Record */}
       <section className={PANEL} aria-label="پرونده دوره و داروی دریافتی">
-        <header className="flex items-start gap-2.5">
-          <CardIcon name="cross" tone="blue" size="sm" />
-          <div className="min-w-0">
-            <h3 className="m-0 text-sm font-black text-(--label)">پرونده دوره و داروی دریافتی</h3>
-            <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">
-              ثبت نام دارو و مشخصات دوره برای محاسبه دقیق باقیمانده
-            </p>
-          </div>
-        </header>
+        <CardHeader title="پرونده دوره و داروی دریافتی" icon="pill" tone="blue" size="sm" className="!mb-0" />
 
         <div className="rounded-2xl bg-blue-500/[0.08] p-3">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -322,20 +315,18 @@ export default function Glp1SettingsTab({
 
       {/* 2. Pen / Vial Stock Tracker */}
       <section className={PANEL} aria-label="موجودی قلم یا ویال دارو">
-        <header className="flex items-start justify-between gap-2">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <CardIcon name="bolt" tone="blue" size="sm" />
-            <div className="min-w-0">
-              <h3 className="m-0 text-sm font-black text-(--label)">موجودی قلم / ویال فعلی</h3>
-              <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">با هر ثبت تزریق ۱ دوز کم می‌شود و قبل از اتمام هشدار می‌دهد</p>
-            </div>
-          </div>
-          {penStock.remaining != null && (
+        <CardHeader
+          title="موجودی قلم / ویال فعلی"
+          icon="bolt"
+          tone="blue"
+          size="sm"
+          className="!mb-0"
+          actions={penStock.remaining != null ? (
             <span className="shrink-0 rounded-full bg-blue-500/15 px-2.5 py-0.5 text-[11px] font-black text-blue-700 dark:text-blue-300">
               {fa(penStock.remaining)} دوز مانده
             </span>
-          )}
-        </header>
+          ) : null}
+        />
 
         <CollapsibleChoiceRow
           label="تعداد کل دوزهای هر قلم"
@@ -397,7 +388,7 @@ export default function Glp1SettingsTab({
 
       {/* 3. Medication & Dose + Titration Schedule */}
       <section className={PANEL} aria-label="دارو و دوز مصرفی">
-        <h3 className="m-0 text-sm font-black text-(--label)">دارو و دوز مصرفی</h3>
+        <CardHeader title="دارو و دوز مصرفی" icon="pill" tone="blue" size="sm" className="!mb-0" />
         <button
           type="button"
           className="flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-xl bg-(--surface-2) px-3 py-2 text-start hover:bg-(--surface-3) focus-visible:outline-2 focus-visible:outline-blue-500"
@@ -407,7 +398,7 @@ export default function Glp1SettingsTab({
             setEditingMedication(open => !open)
           }}
         >
-          <CardIcon name="cross" tone="blue" size="sm" />
+          <CardIcon name="pill" tone="blue" size="sm" />
           <span className="min-w-0 flex-1">
             <span className="block text-sm font-black text-(--label)">{courseProgress.displayDrugName}</span>
             {dose > 0 && <span className="mt-0.5 block text-xs text-(--label-2)">{fa(dose)} میلی‌گرم</span>}

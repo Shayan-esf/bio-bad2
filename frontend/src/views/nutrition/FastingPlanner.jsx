@@ -5,7 +5,7 @@ import { FASTING_PROTOCOLS, formatClock, protocolById } from '@domains/nutrition
 import { fastingDay } from '@domains/nutrition/lib/fasting/fasting-plan.js'
 import { formatJalaliNumeric, toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import CalendarMonthModal from '@shared/ui/CalendarMonthModal.jsx'
-import CardIcon from '@shared/ui/CardIcon.jsx'
+import CardHeader from '@shared/ui/CardHeader.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 import FastingTimePickerPanel from './FastingTimePickerPanel.jsx'
 import FastingUpcomingList from './FastingUpcomingList.jsx'
@@ -131,31 +131,19 @@ export default function FastingPlanner({ isFa, now, sessions, protocolId, onSave
   return (
     <section className="card mb-4 rounded-2xl border border-black/5 bg-[var(--surface-1)] p-4 dark:border-white/5">
       {/* Header */}
-      <div className="flex items-start justify-between gap-2.5">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <CardIcon name="calendar" tone="blue" size="md" />
-          <div className="min-w-0">
-            <h2 className="m-0 text-sm font-black text-[var(--label)]">
-              {t("Fasting planner")}
-            </h2>
-            <p className="m-0 mt-0.5 text-xs text-[var(--label-2)]">
-              {upcoming.length
-                ? (isFa
-                    ? `${toPersianDigits(upcoming.length)} برنامهٔ پیشِ رو ثبت شده است.`
-                    : `${upcoming.length} upcoming fast${upcoming.length > 1 ? 's' : ''} scheduled.`)
-                : (isFa
-                    ? 'برای ناشتایی بعدی یک زمان و پروتکل انتخاب کن.'
-                    : 'Pick a time and protocol for your next fast.')}
-            </p>
-          </div>
-        </div>
-        {editing && (
+      <CardHeader
+        title={t("Fasting planner")}
+        icon="calendar"
+        tone="blue"
+        size="sm"
+        className="!mb-0"
+        actions={editing ? (
           <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-blue-500/12 px-2.5 py-1 text-[10.5px] font-bold text-blue-700 dark:text-blue-300">
             <Icon name="pencil" size={11} />
             {t("Editing")}
           </span>
-        )}
-      </div>
+        ) : null}
+      />
 
       <FastingUpcomingList
         upcoming={upcoming}

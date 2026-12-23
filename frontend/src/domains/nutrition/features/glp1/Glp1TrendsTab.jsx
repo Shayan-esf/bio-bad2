@@ -1,4 +1,4 @@
-import CardIcon from '@shared/ui/CardIcon.jsx'
+import CardHeader from '@shared/ui/CardHeader.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits as fa } from '@shared/lib/i18n/format.js'
 import { GLP1_DRUGS, INJECTION_SITES } from '../../lib/glp1/glp1-model.js'
@@ -56,15 +56,7 @@ export default function Glp1TrendsTab({
 
       {/* Journey Summary Card in Trends */}
       <section className={PANEL} aria-label="مسیرت تا اینجا">
-        <header className="flex items-center gap-2.5">
-          <CardIcon name="chart" tone="blue" size="sm" />
-          <div className="min-w-0">
-            <h2 className="m-0 text-sm font-black text-(--label)">مسیرت تا اینجا</h2>
-            <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">
-              {courseProgress.displayDrugName} · پلهٔ دوز: {doseStepText}
-            </p>
-          </div>
-        </header>
+        <CardHeader title="مسیرت تا اینجا" icon="chart" tone="blue" size="sm" className="!mb-0" />
         <dl className="m-0 divide-y divide-(--sep)">
           {[
             ['تعداد تزریق', `${fa(activeInjections.length)} تزریق`],
@@ -106,24 +98,20 @@ export default function Glp1TrendsTab({
         onCopyToast={onCopyToast}
       />
 
-      {/* Injection History Card with Title + Subtitle */}
+      {/* Injection History Card */}
       <section id="glp1-shot-history" className={PANEL + ' scroll-mt-24'} aria-label="تاریخچه تزریق‌ها">
-        <header className="flex flex-wrap items-start justify-between gap-2">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <CardIcon name="cross" tone="blue" size="sm" />
-            <div className="min-w-0">
-              <h2 className="m-0 text-sm font-black text-(--label)">تاریخچه تزریق‌ها</h2>
-              <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">
-                {injections.length > 0
-                  ? `${fa(injections.length)} نوبت تزریق ثبت‌شده در پرونده دوره`
-                  : 'فهرست کامل تزریق‌ها، دوزها و محل تزریق'}
-              </p>
-            </div>
-          </div>
-          <button type="button" className={SECONDARY} onClick={onAddShot}>
-            <Icon name="plus" size={14} /> ثبت تزریق
-          </button>
-        </header>
+        <CardHeader
+          title="تاریخچه تزریق‌ها"
+          icon="pill"
+          tone="blue"
+          size="sm"
+          className="!mb-0"
+          actions={(
+            <button type="button" className={SECONDARY} onClick={onAddShot}>
+              <Icon name="plus" size={14} /> ثبت تزریق
+            </button>
+          )}
+        />
 
         {injections.length === 0 ? (
           <p className="m-0 rounded-xl bg-blue-500/[0.06] p-3 text-xs leading-relaxed text-(--label-2)">
@@ -158,15 +146,7 @@ export default function Glp1TrendsTab({
 
       {Array.isArray(archivedCourses) && archivedCourses.length > 0 && (
         <section className={PANEL} aria-label="دوره‌های قبلی">
-          <header className="flex items-center gap-2.5">
-            <CardIcon name="calendar" tone="blue" size="sm" />
-            <div className="min-w-0">
-              <h2 className="m-0 text-sm font-black text-(--label)">دوره‌های قبلی</h2>
-              <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">
-                {fa(archivedCourses.length)} دورهٔ آرشیوشده
-              </p>
-            </div>
-          </header>
+          <CardHeader title="دوره‌های قبلی" icon="calendar" tone="blue" size="sm" className="!mb-0" />
           <ul className="m-0 list-none divide-y divide-(--sep) p-0">
             {archivedCourses.map(course => (
               <li className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-xs" key={course.id}>

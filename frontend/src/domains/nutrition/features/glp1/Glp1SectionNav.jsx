@@ -1,7 +1,7 @@
-import Icon from '@shared/ui/Icon.jsx'
+import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
 
 const SECTIONS = [
-  { id: 'today', label: 'امروز', icon: 'cross' },
+  { id: 'today', label: 'امروز', icon: 'pill' },
   { id: 'trends', label: 'روند', icon: 'chart' },
   { id: 'settings', label: 'تنظیمات', icon: 'gear' },
 ]
@@ -27,7 +27,7 @@ export default function Glp1SectionNav({ active, onSelect }) {
                 : 'text-(--label-2) hover:bg-blue-500/10'
             }`}
           >
-            <Icon name={icon} size={15} />
+            <IllustratedIcon name={icon} size={18} className="shrink-0" />
             {label}
           </button>
         )

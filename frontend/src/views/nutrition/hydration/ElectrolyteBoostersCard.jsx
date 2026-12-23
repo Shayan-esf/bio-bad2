@@ -1,115 +1,68 @@
 import { t } from '@shared/lib/i18n/i18n.js'
 import { CardHeader } from '@shared/ui'
 import Icon from '@shared/ui/Icon.jsx'
+import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
 import { SMART_SUPPLEMENTS } from '@domains/nutrition/lib/hydration/hydration-model.js'
 
 // The smart booster list: each row is a toggle against the selected day's electrolyte set.
 export function ElectrolyteBoostersCard({ hyd, isFa, onToggle }) {
   return (
-    <div className="card blue" data-tone="blue" style={{ padding: 18, marginBottom: 20 }}>
+    <section className="card blue mb-4 p-4" data-tone="blue">
       <CardHeader
         title={t("Electrolytes & Boosters")}
         icon="sparkles"
         tone="purple"
+        size="sm"
         showOpen={false}
+        className="!mb-3"
       />
 
-      {/* Supplements List */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <div className="flex flex-col gap-2.5">
         {SMART_SUPPLEMENTS.map(item => {
           const isTaken = hyd.electrolytes.includes(item.id)
 
           return (
-            <div
+            <button
               key={item.id}
+              type="button"
+              aria-pressed={isTaken}
               onClick={() => onToggle(item.id)}
-              style={{
-                padding: '12px 14px',
-                borderRadius: 'var(--r-card)',
-                background: isTaken
-                  ? 'color-mix(in srgb, var(--purple) 8%, var(--surface-2))'
-                  : 'var(--surface-2)',
-                border: isTaken
-                  ? '1px solid color-mix(in srgb, var(--purple) 35%, var(--sep))'
-                  : '1px solid var(--sep)',
-                cursor: 'pointer',
-                transition: 'all 0.15s ease',
-                display: 'flex',
-                alignItems: 'flex-start',
-                justifyContent: 'space-between',
-                gap: 12,
-              }}
+              className={`flex w-full cursor-pointer flex-col gap-2 rounded-2xl border p-3.5 text-start transition-all active:scale-[0.99] ${
+                isTaken
+                  ? 'border-purple-500/40 bg-purple-500/[0.08]'
+                  : 'border-[var(--sep)] bg-[var(--surface-2)] hover:border-purple-500/30'
+              }`}
             >
-              <div style={{ display: 'flex', gap: 10, minWidth: 0 }}>
-                <div
-                  style={{
-                    width: 32,
-                    height: 32,
-                    borderRadius: 'var(--r-sm)',
-                    background: isTaken ? 'var(--purple)' : 'var(--surface)',
-                    color: isTaken ? '#FFFFFF' : 'var(--label-muted)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    fontSize: 14,
-                    flexShrink: 0,
-                  }}
+              {/* Row 1: Illustrated Icon + Title + Checkbox */}
+              <div className="flex w-full items-center justify-between gap-3">
+                <div className="flex min-w-0 flex-1 items-center gap-2.5">
+                  <span className={`flex size-10 shrink-0 items-center justify-center rounded-xl shadow-xs ${isTaken ? 'bg-white' : 'bg-white/90 dark:bg-white/10'}`}>
+                    <IllustratedIcon name={item.icon || 'pill'} size={26} className="block" />
+                  </span>
+                  <span className="truncate text-[14px] font-black leading-snug text-[var(--label)]">
+                    {isFa ? item.nameFa : item.nameEn}
+                  </span>
+                </div>
+
+                <span
+                  className={`grid size-6 shrink-0 place-items-center rounded-lg border transition-colors ${
+                    isTaken
+                      ? 'border-emerald-600 bg-emerald-600 text-white'
+                      : 'border-[var(--sep)] bg-[var(--surface)] text-transparent'
+                  }`}
                 >
-                  <Icon name={item.icon} />
-                </div>
-
-                <div style={{ minWidth: 0 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                    <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--label)' }}>
-                      {isFa ? item.nameFa : item.nameEn}
-                    </span>
-                    <span
-                      style={{
-                        fontSize: 10,
-                        padding: '1px 6px',
-                        borderRadius: 6,
-                        background: 'rgba(56, 189, 248, 0.12)',
-                        color: 'var(--blue)',
-                        fontWeight: 600,
-                      }}
-                    >
-                      {isFa ? item.tagFa : item.tagEn}
-                    </span>
-                  </div>
-
-                  <div className="muted small" style={{ fontSize: 11, marginTop: 3, lineHeight: 1.4 }}>
-                    {isFa ? item.descFa : item.nameEn}
-                  </div>
-
-                  <div style={{ fontSize: 10, color: 'var(--label-muted)', marginTop: 4, display: 'flex', alignItems: 'center', gap: 4 }}>
-                    <Icon name="hourglass" style={{ fontSize: 11 }} />
-                    <span>{isFa ? `زمان مصرف: ${item.timingFa}` : item.timingFa}</span>
-                  </div>
-                </div>
+                  <Icon name="check" size={13} />
+                </span>
               </div>
 
-              {/* Checkbox badge */}
-              <div
-                style={{
-                  width: 22,
-                  height: 22,
-                  borderRadius: 6,
-                  border: isTaken ? 'none' : '1px solid var(--sep)',
-                  background: isTaken ? 'var(--green)' : 'var(--surface)',
-                  color: '#FFFFFF',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontSize: 12,
-                  flexShrink: 0,
-                }}
-              >
-                {isTaken && <Icon name="check" />}
-              </div>
-            </div>
+              {/* Row 2: Full-width independent description */}
+              <p className="m-0 text-xs leading-relaxed text-[var(--label-2)]">
+                {isFa ? item.descFa : item.nameEn}
+              </p>
+            </button>
           )
         })}
       </div>
-    </div>
+    </section>
   )
 }

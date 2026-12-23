@@ -118,7 +118,7 @@ export default function TemptationsView() {
         iconColor="emerald"
         iconSize="lg"
         heroImage="hero-temptations.webp"
-        onBack={() => nav(-1)}
+        backTo="/nutrition-care"
         onInfo={() => setShowInfoDialog(true)}
         infoTitle="راهنمای مدیریت وسوسه‌های غذایی"
         onShare={() => share.open(buildTemptationsShareCard())}

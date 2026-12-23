@@ -1,32 +1,19 @@
 import { t } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import CardIcon from '@shared/ui/CardIcon.jsx'
+import CardHeader from '@shared/ui/CardHeader.jsx'
 
 export function CaffeineTimingPatternCard({ timingPattern, isFa = true }) {
   if (!timingPattern) return null
 
   return (
     <section className="card coffee p-4">
-      <div className="mb-3 flex items-center justify-between gap-2">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <CardIcon name="clock" tone="coffee" size="sm" />
-          <div className="min-w-0">
-            <h3 className="m-0 text-sm font-black text-(--label)">
-              {t("Time-of-Day Pattern (14d)")}
-            </h3>
-            <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">
-              {t("Share of intake by time window")}
-            </p>
-          </div>
-        </div>
-        {timingPattern.totalMg > 0 && (
-          <span className="shrink-0 rounded-full bg-emerald-500/12 px-2.5 py-1 text-[10.5px] font-extrabold tabular-nums text-emerald-700 dark:text-emerald-300">
-            {isFa
-              ? `${toPersianDigits(timingPattern.safePct)}٪ در پنجره مجاز`
-              : `${timingPattern.safePct}% in window`}
-          </span>
-        )}
-      </div>
+      <CardHeader
+        title={isFa ? 'الگوی ساعتی' : 'Timing Pattern'}
+        icon="clock"
+        tone="coffee"
+        size="sm"
+        className="!mb-3"
+      />
 
       {timingPattern.totalMg === 0 ? (
         <div className="rounded-xl bg-(--surface-2) px-4 py-5 text-center text-xs text-(--label-2)">

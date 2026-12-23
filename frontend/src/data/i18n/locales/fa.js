@@ -1890,7 +1890,7 @@ export default {
   'Later': 'بعداً',
   'Coach week': 'هفته مربی',
   'Your loop': 'چرخه تمرینی شما',
-  'Rotation': 'چرخش برنامه (Rotation)',
+  'Rotation': 'چرخش برنامه',
   'Fixed Week': 'هفته ثابت',
   'Externally managed': 'مدیریت‌شده از خارج',
   'Position {0}': 'موقعیت {0}',

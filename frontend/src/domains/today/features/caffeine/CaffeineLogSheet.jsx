@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom'
 import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import {
   DEFAULT_CAFFEINE_SETTINGS,
@@ -45,92 +46,66 @@ export default function CaffeineLogSheet({
 
   if (!isOpen) return null
 
-  return (
+  return createPortal(
     <div
-      style={{
-        position: 'fixed',
-        inset: 0,
-        zIndex: 9999,
-        background: 'rgba(0, 0, 0, 0.65)',
-        backdropFilter: 'blur(5px)',
-        display: 'flex',
-        alignItems: 'flex-end',
-        justifyContent: 'center',
-      }}
+      role="dialog"
+      aria-modal="true"
+      aria-label={initialEntry ? t("Edit Caffeine Log") : t("Log Caffeine Intake")}
+      className="fixed inset-0 z-[10050] flex items-end justify-center bg-black/60 backdrop-blur-sm"
       onClick={onClose}
     >
       <div
         onClick={e => e.stopPropagation()}
-        style={{
-          width: '100%',
-          maxWidth: 480,
-          maxHeight: '90vh',
-          background: 'var(--surface, #ffffff)',
-          border: '1px solid var(--sep)',
-          borderTopLeftRadius: 26,
-          borderTopRightRadius: 26,
-          boxShadow: '0 -10px 40px rgba(0, 0, 0, 0.45)',
-          overflowY: 'auto',
-          padding: '16px 20px 24px',
-          direction: isFa ? 'rtl' : 'ltr',
-        }}
+        dir={isFa ? 'rtl' : 'ltr'}
+        className="flex max-h-[92dvh] w-full max-w-[480px] flex-col overflow-hidden rounded-t-[28px] border border-[var(--sep)] bg-[var(--surface,#ffffff)] shadow-2xl"
       >
-        {/* Handle Bar */}
-        <div
-          style={{
-            width: 36,
-            height: 4,
-            background: 'var(--sep)',
-            borderRadius: 99,
-            margin: '0 auto 12px',
-          }}
-        />
-
-        {/* Title */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <CardIcon name="coffee" tone="coffee" size="md" />
-            <div>
-              <h3 style={{ margin: 0, fontSize: 16, fontWeight: 800, color: 'var(--label)' }}>
+        {/* Sticky Sheet Header */}
+        <div className="shrink-0 border-b border-[var(--sep)] px-5 pb-3 pt-3">
+          <div className="mx-auto mb-3 h-1 w-9 rounded-full bg-[var(--sep)]" />
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <CardIcon name="coffee" tone="coffee" size="sm" />
+              <h3 className="m-0 truncate text-[18px] font-extrabold leading-tight text-[var(--label)]">
                 {initialEntry
-                  ? (t("Edit Caffeine Log"))
-                  : (t("Log Caffeine Intake"))}
+                  ? t("Edit Caffeine Log")
+                  : t("Log Caffeine Intake")}
               </h3>
-              <div className="muted small" style={{ fontSize: 11, marginTop: 2 }}>
-                {t("Select drink or athletic booster")}
-              </div>
             </div>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label={t("Close")}
+              className="iconbtn size-9 shrink-0"
+            >
+              <Icon name="xmark" />
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="iconbtn"
-            style={{ width: 32, height: 32 }}
-          >
-            <Icon name="xmark" />
-          </button>
         </div>
 
-        <CaffeineLogForm
-          isFa={isFa}
-          initialEntry={initialEntry}
-          selectedDrinkId={selectedDrinkId}
-          handleSelectDrink={handleSelectDrink}
-          customName={customName}
-          setCustomName={setCustomName}
-          mgPerServing={mgPerServing}
-          setMgPerServing={setMgPerServing}
-          servings={servings}
-          setServings={setServings}
-          timeStr={timeStr}
-          setTimeStr={setTimeStr}
-          note={note}
-          setNote={setNote}
-          totalDose={totalDose}
-          impact={impact}
-          handleFormSubmit={handleFormSubmit}
-        />
+        {/* Scrollable Body */}
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-[max(24px,env(safe-area-inset-bottom))] pt-4">
+          <CaffeineLogForm
+            isFa={isFa}
+            initialEntry={initialEntry}
+            selectedDrinkId={selectedDrinkId}
+            handleSelectDrink={handleSelectDrink}
+            customName={customName}
+            setCustomName={setCustomName}
+            mgPerServing={mgPerServing}
+            setMgPerServing={setMgPerServing}
+            servings={servings}
+            setServings={setServings}
+            timeStr={timeStr}
+            setTimeStr={setTimeStr}
+            note={note}
+            setNote={setNote}
+            totalDose={totalDose}
+            impact={impact}
+            handleFormSubmit={handleFormSubmit}
+          />
+        </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }

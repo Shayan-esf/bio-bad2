@@ -4,10 +4,12 @@ import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import {
   formatTime24,
   DEFAULT_CAFFEINE_DRINKS,
-  CAFFEINE_REACTIONS,
+  CAFFEINE_KINDS,
   calcCortisolWindow,
 } from '@domains/nutrition/lib/caffeine/caffeine.js'
 import Icon from '@shared/ui/Icon.jsx'
+import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
+import CardHeader from '@shared/ui/CardHeader.jsx'
 import CardIcon from '@shared/ui/CardIcon.jsx'
 import DateStrip from '@shared/ui/DateStrip.jsx'
 import CaffeineTraceChart from '@domains/today/features/caffeine/CaffeineTraceChart.jsx'
@@ -15,7 +17,29 @@ import CaffeineWindowCard from '@domains/today/features/caffeine/CaffeineWindowC
 import CaffeineBodyDoseCard from './CaffeineBodyDoseCard.jsx'
 import CaffeineBlogCard from './CaffeineBlogCard.jsx'
 
-const QUICK_IDS = ['espresso', 'double_espresso', 'brew', 'tea_black', 'pre_workout']
+const QUICK_IDS = ['espresso', 'brew', 'pre_workout']
+const DRINK_ART = new Set([
+  'espresso', 'double_espresso', 'latte', 'brew', 'americano', 'pre_workout',
+  'tea_black', 'tea_green', 'energy', 'cola', 'dark_chocolate', 'decaf',
+])
+
+function DrinkArtThumb({ drinkId, kind, size = 30 }) {
+  if (DRINK_ART.has(drinkId)) {
+    return (
+      <img
+        src={`${import.meta.env.BASE_URL}img/caffeine-icons/${drinkId}.webp`}
+        alt=""
+        width={size}
+        height={size}
+        style={{ width: size, height: size }}
+        className="block object-contain"
+        loading="lazy"
+      />
+    )
+  }
+  const fallback = CAFFEINE_KINDS[kind]?.icon || 'coffee'
+  return <IllustratedIcon name={fallback} size={Math.max(20, size - 6)} className="block" />
+}
 
 export function CaffeineTodayTab({
   selectedIso,
@@ -175,62 +199,62 @@ export function CaffeineTodayTab({
 
       {/* 2. Quick 1-Tap Drink Bar + Custom Personal Presets */}
       <section className="card coffee mb-4 p-4">
-        <div className="mb-3 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <CardIcon name="coffee" tone="coffee" size="sm" />
-            <div>
-              <h3 className="m-0 text-sm font-black text-(--label)">
-                {t("Quick Log Drink")}
-              </h3>
-              <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">
-                {t("One-tap log for right now")}
-              </p>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setShowAddPreset(v => !v)}
-            className="inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-xl border border-[#A77450]/25 bg-[#A77450]/10 px-2.5 text-[11px] font-bold text-[#8A5A38] hover:bg-[#A77450]/15 dark:text-[#DFB494]"
-          >
+        <CardHeader
+          title={t("Quick Log Drink")}
+          icon="coffee"
+          tone="coffee"
+          size="sm"
+          className="!mb-3"
+          actions={(
+            <button
+              type="button"
+              onClick={() => setShowAddPreset(v => !v)}
+              className="inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-xl border border-[#A77450]/25 bg-[#A77450]/10 px-2.5 text-[11px] font-bold text-[#8A5A38] hover:bg-[#A77450]/15 dark:text-[#DFB494]"
+            >
             <Icon name={showAddPreset ? 'xmark' : 'plus'} size={12} />
             <span>{t("Custom")}</span>
-          </button>
-        </div>
+            </button>
+          )}
+        />
 
-        <div className="grid grid-cols-5 gap-1.5">
+        <div className="flex flex-col gap-2.5">
           {quickDrinks.map(drink => {
             const isPre = drink.kind === 'pre_workout'
-            const shortLabel =
-              drink.id === 'espresso'
-                ? (t("Esp"))
-                : drink.id === 'double_espresso'
-                  ? (t("Dbl"))
-                  : drink.id === 'brew'
-                    ? (t("Brew"))
-                    : drink.id === 'tea_black'
-                      ? (t("Tea"))
-                      : (t("Pre"))
             return (
               <button
                 key={drink.id}
                 type="button"
                 onClick={() => quickLog(drink)}
-                className={`flex min-h-[72px] cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border px-1 py-2 transition-all active:scale-95 ${
+                className={`flex min-h-[64px] w-full cursor-pointer items-center justify-between gap-3 rounded-2xl border px-3.5 py-2.5 text-start transition-all active:scale-[0.99] ${
                   isPre
-                    ? 'border-amber-500/25 bg-amber-500/10 text-amber-700 hover:bg-amber-500/15 dark:text-amber-300'
-                    : 'border-black/5 bg-(--surface-2) text-(--label) hover:border-[#A77450]/40 dark:border-white/5'
+                    ? 'border-amber-500/25 bg-amber-500/[0.08] text-amber-800 hover:border-amber-500/45 dark:text-amber-200'
+                    : 'border-black/5 bg-(--surface-2) text-(--label) hover:border-[#A77450]/45 dark:border-white/5'
                 }`}
               >
-                <Icon
-                  name={isPre ? 'dumbbell' : drink.kind === 'tea' ? 'cup' : 'coffee'}
-                  size={15}
-                  className={isPre ? '' : 'text-[#A77450]'}
-                />
-                <span className="truncate text-[10.5px] font-extrabold">{shortLabel}</span>
-                <span className="text-[9.5px] font-bold opacity-75 tabular-nums">
-                  +{toPersianDigits(drink.mg)}
-                </span>
+                <div className="flex min-w-0 flex-1 items-center gap-3">
+                  <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-white/90 p-1 shadow-xs dark:bg-white/10">
+                    <DrinkArtThumb drinkId={drink.id} kind={drink.kind} size={36} />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate text-[14px] font-black leading-snug text-(--label)">
+                      {isFa ? drink.name : (drink.enName || drink.name)}
+                    </div>
+                    <div className="mt-0.5 truncate text-xs font-medium text-(--label-2)">
+                      {drink.serving}
+                    </div>
+                  </div>
+                </div>
+
+                <bdi
+                  dir="ltr"
+                  className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-black tabular-nums ${
+                    isPre
+                      ? 'bg-amber-500/20 text-amber-800 dark:text-amber-200'
+                      : 'bg-[#A77450]/12 text-[#8A5A38] dark:text-[#E3B896]'
+                  }`}
+                >
+                  +{toPersianDigits(drink.mg)} mg
+                </bdi>
               </button>
             )
           })}
@@ -322,46 +346,21 @@ export function CaffeineTodayTab({
         isFa={isFa}
       />
 
-      {/* 6. Timeline of Logged Drinks with Body Reaction Tags */}
+      {/* 6. Timeline of Logged Drinks */}
       <section className="card coffee mb-4 p-4">
-        <div className="mb-3 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5">
-            <CardIcon name="bookmark" tone="coffee" size="sm" />
-            <div>
-              <h3 className="m-0 text-sm font-black text-(--label)">
-                {t("Today Intake Logs")}
-              </h3>
-              <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">
-                {dayLog.entries.length > 0
-                  ? (isFa
-                      ? `${toPersianDigits(dayLog.entries.length)} نوبت · تگ واکنش بدنت را بزن`
-                      : `${dayLog.entries.length} entries · Tap your body reaction`)
-                  : (t("Your caffeine timeline"))}
-              </p>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={onToggleConfirmDay}
-            className={`inline-flex min-h-9 cursor-pointer items-center gap-1 rounded-xl border px-2.5 text-[11px] font-bold transition-colors ${
-              dayLog.confirmed
-                ? 'border-emerald-500/25 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
-                : 'border-black/5 bg-(--surface-2) text-(--label-2) hover:text-(--label) dark:border-white/5'
-            }`}
-          >
-            <Icon name={dayLog.confirmed ? 'check' : 'plus'} size={12} />
-            <span>
-              {dayLog.confirmed
-                ? (t("Confirmed"))
-                : (t("Confirm Day"))}
-            </span>
-          </button>
-        </div>
+        <CardHeader
+          title={isFa ? 'ثبت‌های امروز' : 'Today Logs'}
+          icon="bookmark"
+          tone="coffee"
+          size="sm"
+          className="!mb-3"
+        />
 
         {dayLog.entries.length === 0 ? (
           <div className="rounded-2xl bg-(--surface-2) px-4 py-6 text-center text-xs text-(--label-2)">
-            <Icon name="coffee" size={26} className="mx-auto mb-2 text-[#A77450]/50" />
+            <span className="mx-auto mb-2 flex size-12 items-center justify-center rounded-2xl bg-white/80 shadow-xs dark:bg-white/10">
+              <DrinkArtThumb drinkId="espresso" kind="coffee" size={34} />
+            </span>
             <p className="m-0 font-bold">
               {dayLog.confirmed
                 ? (t("Confirmed zero-caffeine day ✦"))
@@ -375,74 +374,45 @@ export function CaffeineTodayTab({
               return (
                 <div
                   key={entry.id}
-                  className="rounded-xl border border-black/5 bg-(--surface-2) px-3 py-2.5 dark:border-white/5"
+                  className="flex items-center justify-between gap-3 rounded-2xl border border-black/5 bg-(--surface-2) px-3 py-3 dark:border-white/5"
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex min-w-0 items-center gap-2.5">
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#A77450]/12 text-[#A77450]">
-                        <Icon
-                          name={entry.kind === 'pre_workout' ? 'dumbbell' : entry.kind === 'tea' ? 'cup' : 'coffee'}
-                          size={15}
-                        />
-                      </span>
-                      <div className="min-w-0">
-                        <div className="truncate text-xs font-extrabold text-(--label)">
-                          {entry.name}
-                        </div>
-                        <div className="mt-0.5 truncate text-[10.5px] text-(--label-2)">
-                          {formatTime24(entryTime, isFa)} · {toPersianDigits(entry.servings || 1)}{' '}
-                          {t("srv")}
-                          {entry.note ? ` · ${entry.note}` : ''}
-                        </div>
+                  <div className="flex min-w-0 flex-1 items-center gap-3">
+                    <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-white/90 p-0.5 shadow-xs dark:bg-white/10">
+                      <DrinkArtThumb drinkId={entry.drinkId} kind={entry.kind} size={34} />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="truncate text-[14px] font-black leading-snug text-(--label)">
+                        {entry.name}
                       </div>
-                    </div>
-
-                    <div className="flex shrink-0 items-center gap-1.5">
-                      <span className="text-xs font-black tabular-nums text-[#A77450]">
-                        {toPersianDigits(entry.mg)} mg
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => onEditEntry(entry)}
-                        className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg bg-black/5 text-(--label-2) hover:text-(--label) dark:bg-white/10"
-                        aria-label={t("Edit")}
-                      >
-                        <Icon name="slider" size={12} />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => onDeleteEntry(entry.id)}
-                        className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg bg-rose-500/10 text-rose-600 hover:bg-rose-500/20 dark:text-rose-400"
-                        aria-label={t("Delete")}
-                      >
-                        <Icon name="trash" size={12} />
-                      </button>
+                      <div className="mt-0.5 truncate text-xs font-medium text-(--label-2)">
+                        {formatTime24(entryTime, isFa)} · {toPersianDigits(entry.servings || 1)}{' '}
+                        {t("srv")}
+                        {entry.note ? ` · ${entry.note}` : ''}
+                      </div>
                     </div>
                   </div>
 
-                  {/* Lightweight Body Reaction Pills */}
-                  {onUpdateEntryReaction && (
-                    <div className="mt-2 flex flex-wrap gap-1 border-t border-black/5 pt-2 dark:border-white/5">
-                      {CAFFEINE_REACTIONS.map(r => {
-                        const active = entry.reaction === r.id
-                        return (
-                          <button
-                            key={r.id}
-                            type="button"
-                            onClick={() => onUpdateEntryReaction(entry.id, active ? null : r.id)}
-                            className={`inline-flex cursor-pointer items-center gap-1 rounded-lg border px-2 py-0.5 text-[10px] font-bold transition-colors ${
-                              active
-                                ? 'border-[#A77450] bg-[#A77450] text-white'
-                                : 'border-black/5 bg-(--surface) text-(--label-2) hover:text-(--label) dark:border-white/10'
-                            }`}
-                          >
-                            <Icon name={r.icon} size={10} />
-                            <span>{isFa ? r.labelFa : r.labelEn}</span>
-                          </button>
-                        )
-                      })}
-                    </div>
-                  )}
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    <bdi dir="ltr" className="me-1 text-[14px] font-black tabular-nums text-[#A77450]">
+                      {toPersianDigits(entry.mg)} mg
+                    </bdi>
+                    <button
+                      type="button"
+                      onClick={() => onEditEntry(entry)}
+                      className="flex size-8 cursor-pointer items-center justify-center rounded-xl bg-black/5 text-(--label-2) hover:text-(--label) dark:bg-white/10"
+                      aria-label={t("Edit")}
+                    >
+                      <Icon name="slider" size={14} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onDeleteEntry(entry.id)}
+                      className="flex size-8 cursor-pointer items-center justify-center rounded-xl bg-rose-500/10 text-rose-600 hover:bg-rose-500/20 dark:text-rose-400"
+                      aria-label={t("Delete")}
+                    >
+                      <Icon name="trash" size={14} />
+                    </button>
+                  </div>
                 </div>
               )
             })}
@@ -452,17 +422,7 @@ export function CaffeineTodayTab({
 
       {/* 7. Pre-Workout Ergogenic Booster */}
       <section className="card coffee mb-4 p-4">
-        <div className="mb-2.5 flex items-center gap-2.5">
-          <CardIcon name="dumbbell" tone="coffee" size="sm" />
-          <div>
-            <h3 className="m-0 text-sm font-black text-(--label)">
-              {t("Pre-Workout Ergogenic Timing")}
-            </h3>
-            <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">
-              {t("Peak plasma concentration 45–60 min post-intake")}
-            </p>
-          </div>
-        </div>
+        <CardHeader title={t("Pre-Workout Ergogenic Timing")} icon="dumbbell" tone="coffee" size="sm" className="!mb-2.5" />
         <p className="m-0 mb-3 text-xs leading-relaxed text-(--label-2)">
           {isFa
             ? `برای جلسات سنگین، مصرف ${toPersianDigits(settings.preWorkoutTarget || 200)} میلی‌گرم کافئین حدود ۴۵ دقیقه پیش از شروع تمرین بیشترین بازدهی عصبی-عضلانی را می‌دهد.`

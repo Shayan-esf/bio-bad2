@@ -1,6 +1,6 @@
 import { t } from '@shared/lib/i18n/i18n.js'
 import { useState } from 'react'
-import CardIcon from '@shared/ui/CardIcon.jsx'
+import CardHeader from '@shared/ui/CardHeader.jsx'
 import { fmtHM } from '@domains/nutrition/lib/fasting/fasting.js'
 import { fastingDay } from '@domains/nutrition/lib/fasting/fasting-plan.js'
 
@@ -40,13 +40,7 @@ export default function FastingWeekStrip({ entries, sessions, now, isFa }) {
 
   return (
     <section className="card mb-4 p-4" aria-label={t("Fasting week")}>
-      <div className="flex items-center gap-2">
-        <CardIcon name="calendar" tone="blue" size="sm" />
-        <div>
-          <h2 className="m-0 text-sm font-black text-[var(--label)]">{t("This week")}</h2>
-          <p className="m-0 mt-0.5 text-[10px] text-[var(--label-3)]">{t("Saturday to Friday · logged and planned fasts")}</p>
-        </div>
-      </div>
+      <CardHeader title={t("This week")} icon="calendar" tone="blue" size="sm" className="!mb-0" />
       <div className="mt-3 grid grid-cols-7 gap-1" role="group" aria-label={t("Days of the week")}>
         {days.map(day => {
           const status = statusOf(day)

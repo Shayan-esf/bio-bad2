@@ -101,7 +101,7 @@ export default function NutritionCareView() {
   return (
     <div className="narrow pb-28 nutrition-care relative isolate min-h-screen">
       <PageHeader
-        title={t("Nutrition & Self-Care")}
+        title={isFa ? 'تغذیه' : 'Nutrition'}
         subtitle={t("Metabolism & self-care")}
         icon="utensils"
         iconColor="emerald"

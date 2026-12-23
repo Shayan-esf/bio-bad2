@@ -8,13 +8,13 @@ export default function CaffeineChartSvg({
   width,
   height,
   padTop,
-  padBottom,
   padLeft,
   padRight,
   plotWidth,
   plotHeight,
   getX,
   getY,
+  maxVal,
   thresholdY,
   workoutTargetY,
   areaPath,
@@ -30,6 +30,19 @@ export default function CaffeineChartSvg({
   bedFrac,
   workoutTargetMg,
 }) {
+  const num = n => (isFa ? toPersianDigits(String(n)) : String(n))
+  const cutoffX = getX(cutoffFrac)
+  const bedX = getX(bedFrac)
+  const labelsTooClose = Math.abs(bedX - cutoffX) < 62
+
+  // Clean round Y-axis grid steps
+  const rawStep = maxVal / 3
+  const niceStep = rawStep >= 150 ? 200 : rawStep >= 75 ? 100 : 50
+  const yTicks = []
+  for (let v = 0; v <= maxVal; v += niceStep) {
+    yTicks.push(v)
+  }
+
   return (
     <div
       style={{
@@ -43,7 +56,6 @@ export default function CaffeineChartSvg({
       onPointerMove={e => {
         if (e.buttons === 1) handlePointer(e)
       }}
-      onPointerUp={() => {}}
     >
       <svg
         ref={svgRef}
@@ -52,31 +64,48 @@ export default function CaffeineChartSvg({
       >
         <defs>
           <linearGradient id="traceGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#A77450" stopOpacity="0.28" />
-            <stop offset="85%" stopColor="#A77450" stopOpacity="0.04" />
-            <stop offset="100%" stopColor="#A77450" stopOpacity="0" />
+            <stop offset="0%" stopColor="#A77450" stopOpacity="0.34" />
+            <stop offset="75%" stopColor="#A77450" stopOpacity="0.09" />
+            <stop offset="100%" stopColor="#A77450" stopOpacity="0.01" />
           </linearGradient>
 
-          {/* Pattern for Sleep Danger Zone */}
           <pattern id="sleepDangerStripes" width="8" height="8" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
-            <line x1="0" y1="0" x2="0" y2="8" stroke="#ef4444" strokeWidth="1.5" strokeOpacity="0.12" />
+            <line x1="0" y1="0" x2="0" y2="8" stroke="#ef4444" strokeWidth="1.5" strokeOpacity="0.10" />
           </pattern>
         </defs>
 
-        {/* Shaded Sleep Danger Zone (From Cutoff to Chart End) */}
+        {/* Subtle horizontal Y-axis gridlines */}
+        {yTicks.map(v => {
+          const y = getY(v)
+          if (y < padTop - 2 || y > padTop + plotHeight + 2) return null
+          return (
+            <line
+              key={v}
+              x1={padLeft}
+              y1={y}
+              x2={width - padRight}
+              y2={y}
+              stroke="var(--sep)"
+              strokeWidth="0.75"
+              strokeOpacity={v === 0 ? 0.9 : 0.45}
+            />
+          )
+        })}
+
+        {/* Shaded Sleep Danger Zone */}
         {cutoffFrac < 1 && (
           <g>
             <rect
-              x={getX(cutoffFrac)}
+              x={cutoffX}
               y={padTop}
-              width={Math.max(10, getX(1) - getX(cutoffFrac))}
+              width={Math.max(4, getX(1) - cutoffX)}
               height={plotHeight}
               fill="url(#sleepDangerStripes)"
             />
             <rect
-              x={getX(cutoffFrac)}
+              x={cutoffX}
               y={padTop}
-              width={Math.max(10, getX(1) - getX(cutoffFrac))}
+              width={Math.max(4, getX(1) - cutoffX)}
               height={plotHeight}
               fill="#ef4444"
               fillOpacity="0.04"
@@ -85,141 +114,107 @@ export default function CaffeineChartSvg({
         )}
 
         {/* Background Area Fill */}
-        <path d={areaPath} fill="url(#traceGrad)" />
+        {areaPath && <path d={areaPath} fill="url(#traceGrad)" />}
 
-        {/* Pre-Workout Optimal Caffeine Threshold Line (e.g. 200mg) */}
+        {/* Pre-Workout Optimal Caffeine Line */}
         {workoutTargetY >= padTop && workoutTargetY <= padTop + plotHeight && (
-          <g>
-            <line
-              x1={padLeft}
-              y1={workoutTargetY}
-              x2={width - padRight}
-              y2={workoutTargetY}
-              stroke="#D97706"
-              strokeWidth="1.2"
-              strokeDasharray="4 4"
-              strokeOpacity="0.85"
-            />
-            <text
-              x={width - padRight - 2}
-              y={workoutTargetY - 4}
-              textAnchor="end"
-              fontSize="8.5"
-              fill="#D97706"
-              fontWeight="800"
-            >
-              {isFa ? `کافئین بهینه تمرین (${toPersianDigits(workoutTargetMg)} mg)` : `Workout Target (${workoutTargetMg}mg)`}
-            </text>
-          </g>
+          <line
+            x1={padLeft}
+            y1={workoutTargetY}
+            x2={width - padRight}
+            y2={workoutTargetY}
+            stroke="#D97706"
+            strokeWidth="1.2"
+            strokeDasharray="4 4"
+            strokeOpacity="0.8"
+          />
         )}
 
         {/* 50mg Sleep Safe Threshold Line */}
-        <line
-          x1={padLeft}
-          y1={thresholdY}
-          x2={width - padRight}
-          y2={thresholdY}
-          stroke="#8C73CC"
-          strokeWidth="1.2"
-          strokeDasharray="4 4"
-          strokeOpacity="0.75"
-        />
-        <text
-          x={width - padRight - 2}
-          y={thresholdY - 4}
-          textAnchor="end"
-          fontSize="8.5"
-          fill="#8C73CC"
-          fontWeight="700"
-        >
-          {isFa ? 'مرز خواب (۵۰ mg)' : 'Sleep Line 50mg'}
-        </text>
+        {thresholdY >= padTop && thresholdY <= padTop + plotHeight && (
+          <line
+            x1={padLeft}
+            y1={thresholdY}
+            x2={width - padRight}
+            y2={thresholdY}
+            stroke="#8C73CC"
+            strokeWidth="1.2"
+            strokeDasharray="4 4"
+            strokeOpacity="0.8"
+          />
+        )}
 
-        {/* Cutoff Vertical Line (Where NOT to drink) */}
+        {/* Cutoff Vertical Line */}
         {cutoffFrac > 0 && cutoffFrac <= 1 && (
           <g>
             <line
-              x1={getX(cutoffFrac)}
+              x1={cutoffX}
               y1={padTop}
-              x2={getX(cutoffFrac)}
+              x2={cutoffX}
               y2={padTop + plotHeight}
               stroke="#dc2626"
               strokeWidth="1.4"
               strokeDasharray="3 3"
+              strokeOpacity="0.85"
             />
-            <rect
-              x={getX(cutoffFrac) - 28}
-              y={padTop - 13}
-              width="56"
-              height="12"
-              rx="4"
-              fill="#dc2626"
-              fillOpacity="0.15"
-            />
-            <text
-              x={getX(cutoffFrac)}
-              y={padTop - 4}
-              textAnchor="middle"
-              fontSize="8"
-              fill="#dc2626"
-              fontWeight="800"
-            >
-              {isFa ? `کات‌آف (${cutoffStr})` : `Cutoff (${cutoffStr})`}
-            </text>
+            <g transform={`translate(${Math.max(padLeft + 34, Math.min(width - padRight - 34, cutoffX))}, ${padTop - 19})`}>
+              <rect x="-32" y="0" width="64" height="15" rx="5" fill="#dc2626" fillOpacity="0.14" />
+              <text x="0" y="10.5" textAnchor="middle" fontSize="8.5" fill="#dc2626" fontWeight="800">
+                {isFa ? `کات‌آف ${cutoffStr}` : `Cut ${cutoffStr}`}
+              </text>
+            </g>
           </g>
         )}
 
         {/* Bedtime Vertical Marker */}
-        {bedFrac <= 1 && (
+        {bedFrac > 0 && bedFrac <= 1 && !labelsTooClose && (
           <g>
             <line
-              x1={getX(bedFrac)}
+              x1={bedX}
               y1={padTop}
-              x2={getX(bedFrac)}
+              x2={bedX}
               y2={padTop + plotHeight}
               stroke="#8C73CC"
               strokeWidth="1.2"
-              strokeDasharray="2 2"
+              strokeDasharray="2 3"
               strokeOpacity="0.8"
             />
-            <text
-              x={getX(bedFrac)}
-              y={padTop - 4}
-              textAnchor="middle"
-              fontSize="8"
-              fill="#8C73CC"
-              fontWeight="700"
-            >
-              {isFa ? 'خواب' : 'Bed'}
-            </text>
+            <g transform={`translate(${Math.max(padLeft + 22, Math.min(width - padRight - 22, bedX))}, ${padTop - 19})`}>
+              <rect x="-20" y="0" width="40" height="15" rx="5" fill="#8C73CC" fillOpacity="0.14" />
+              <text x="0" y="10.5" textAnchor="middle" fontSize="8.5" fill="#6D50B8" fontWeight="800">
+                {isFa ? 'خواب' : 'Bed'}
+              </text>
+            </g>
           </g>
         )}
 
-        {/* Past Curve (Solid Line) */}
+        {/* Past Curve (Solid) */}
         {pastPath && (
           <path
             d={pastPath}
             fill="none"
             stroke="#A77450"
-            strokeWidth="2.4"
+            strokeWidth="2.8"
             strokeLinecap="round"
+            strokeLinejoin="round"
           />
         )}
 
-        {/* Future Curve (Dashed Line) */}
+        {/* Future Curve (Dashed) */}
         {futurePath && (
           <path
             d={futurePath}
             fill="none"
             stroke="#A77450"
-            strokeWidth="2"
-            strokeDasharray="4 3"
-            strokeOpacity="0.65"
+            strokeWidth="2.2"
+            strokeDasharray="5 4"
+            strokeOpacity="0.6"
             strokeLinecap="round"
+            strokeLinejoin="round"
           />
         )}
 
-        {/* Consumption Marks */}
+        {/* Drink Markers */}
         {drinkMarkers.map(m => (
           <g key={m.id}>
             <line
@@ -228,54 +223,20 @@ export default function CaffeineChartSvg({
               x2={m.x}
               y2={padTop + plotHeight}
               stroke="#A77450"
-              strokeWidth="1"
-              strokeOpacity="0.25"
+              strokeWidth="0.9"
+              strokeOpacity="0.2"
             />
-            <circle cx={m.x} cy={m.y} r="5" fill="#fff" stroke="#A77450" strokeWidth="2" />
-            <circle cx={m.x} cy={m.y} r="2.5" fill="#A77450" />
-            {m.mg >= 60 && (
-              <text
-                x={m.x}
-                y={m.y - 7}
-                textAnchor="middle"
-                fontSize="8"
-                fontWeight="700"
-                fill="#A77450"
-              >
-                +{toPersianDigits(m.mg)}
-              </text>
-            )}
+            <circle cx={m.x} cy={m.y} r="4.5" fill="#fff" stroke="#A77450" strokeWidth="2" />
+            <circle cx={m.x} cy={m.y} r="2" fill="#A77450" />
           </g>
         ))}
 
-        {/* Cleared Point Indicator (Where effect ends) */}
-        {clearedFrac !== null && clearedFrac <= 1 && (
-          <g>
-            <line
-              x1={getX(clearedFrac)}
-              y1={getY(20)}
-              x2={getX(clearedFrac)}
-              y2={padTop + plotHeight}
-              stroke="#059669"
-              strokeWidth="1"
-              strokeDasharray="2 2"
-              strokeOpacity="0.5"
-            />
-            <circle cx={getX(clearedFrac)} cy={getY(20)} r="3.5" fill="#059669" />
-            <text
-              x={getX(clearedFrac)}
-              y={padTop + plotHeight - 4}
-              textAnchor="middle"
-              fontSize="7.5"
-              fill="#059669"
-              fontWeight="700"
-            >
-              {isFa ? 'پایان اثر' : 'Cleared'}
-            </text>
-          </g>
+        {/* Cleared Point Indicator */}
+        {clearedFrac !== null && clearedFrac > 0 && clearedFrac < 1 && (
+          <circle cx={getX(clearedFrac)} cy={getY(20)} r="3.5" fill="#059669" stroke="#fff" strokeWidth="1.5" />
         )}
 
-        {/* Interactive Scrubber Indicator */}
+        {/* Active / Scrubbed Indicator */}
         {activeFrac >= 0 && activeFrac <= 1 && (
           <g>
             <line
@@ -283,40 +244,54 @@ export default function CaffeineChartSvg({
               y1={padTop}
               x2={getX(activeFrac)}
               y2={padTop + plotHeight}
-              stroke="#A77450"
-              strokeWidth="1.5"
+              stroke="#8A5A38"
+              strokeWidth="1.6"
+              strokeOpacity="0.75"
             />
+            <circle cx={getX(activeFrac)} cy={getY(activeMg)} r="8" fill="#A77450" fillOpacity="0.22" />
             <circle
               cx={getX(activeFrac)}
               cy={getY(activeMg)}
-              r="4.5"
-              fill="#A77450"
+              r="5"
+              fill="#8A5A38"
               stroke="#fff"
               strokeWidth="2"
             />
           </g>
         )}
 
-        {/* Bottom Time Axis Ticks */}
-        <line
-          x1={padLeft}
-          y1={padTop + plotHeight}
-          x2={width - padRight}
-          y2={padTop + plotHeight}
-          stroke="var(--sep)"
-          strokeWidth="1"
-        />
-        {timeTicks.map(t => (
+        {/* Y-axis labels rendered on top with explicit LTR direction so RTL never clips or overlaps */}
+        {yTicks.map(v => {
+          const y = getY(v)
+          if (y < padTop - 2 || y > padTop + plotHeight + 2) return null
+          return (
+            <text
+              key={`yl-${v}`}
+              x={padLeft - 8}
+              y={y + 3.5}
+              direction="ltr"
+              textAnchor="end"
+              fontSize="10.5"
+              fill="var(--label-2)"
+              fontWeight="800"
+            >
+              {num(v)}
+            </text>
+          )
+        })}
+
+        {/* Clean Round-Hour Time Axis */}
+        {timeTicks.map(tick => (
           <text
-            key={t.frac}
-            x={t.x}
-            y={padTop + plotHeight + 13}
+            key={tick.frac}
+            x={tick.x}
+            y={padTop + plotHeight + 17}
             textAnchor="middle"
-            fontSize="8"
-            fill="var(--label-3)"
-            fontWeight="600"
+            fontSize="10"
+            fill="var(--label-2)"
+            fontWeight="700"
           >
-            {toPersianDigits(t.label)}
+            {tick.label}
           </text>
         ))}
       </svg>

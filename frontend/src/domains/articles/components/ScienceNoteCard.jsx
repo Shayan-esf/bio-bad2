@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import CardIcon from '@shared/ui/CardIcon.jsx'
+import CardHeader from '@shared/ui/CardHeader.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 
 export default function ScienceNoteCard({
@@ -23,40 +23,14 @@ export default function ScienceNoteCard({
       dir="rtl"
       className={`card ${isStrong ? 'card-activity' : 'card-stress'} card-spec overflow-hidden text-start ${compact ? '!p-4' : '!p-5'} ${className}`.trim()}
     >
-      {/* Header: Illustrated 3D Icon + Kicker/Title + Evidence Pill */}
-      <div className="flex items-start gap-3">
-        <CardIcon
-          name={isStrong ? 'bookOpen' : 'lightbulb'}
-          tone={tone}
-          size="sm"
-          aria-hidden="true"
-        />
-
-        <div className="min-w-0 flex-1">
-          <div className="mb-1 flex items-center justify-between gap-2">
-            <span className="truncate text-[11px] font-bold text-[var(--label-3)]">
-              {kicker || 'نکتهٔ علمی مستند'}
-            </span>
-            <span
-              className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-extrabold leading-none ${
-                isStrong
-                  ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
-                  : 'bg-amber-500/14 text-amber-700 dark:text-amber-300'
-              }`}
-            >
-              <span
-                className={`h-1.5 w-1.5 rounded-full ${isStrong ? 'bg-emerald-500' : 'bg-amber-500'}`}
-                aria-hidden="true"
-              />
-              {isStrong ? 'شواهد قوی' : 'شواهد متوسط'}
-            </span>
-          </div>
-
-          <h4 className={`m-0 ${compact ? 'text-[13.5px]' : 'text-[15px]'} font-black leading-snug text-[var(--label-1)]`}>
-            {entry.titleFa}
-          </h4>
-        </div>
-      </div>
+      {/* Header: Illustrated Icon + Single-Line 18px Title */}
+      <CardHeader
+        title={entry.titleFa}
+        icon={isStrong ? 'bookOpen' : 'lightbulb'}
+        tone={tone}
+        size="sm"
+        className="!mb-0"
+      />
 
       {/* Summary Body */}
       <p className={`m-0 mt-3 ${compact ? 'text-[12.5px]' : 'text-[13px]'} leading-[1.7] text-[var(--label-2)]`}>

@@ -1,6 +1,6 @@
 import { useId, useState } from 'react'
 import { Link } from 'react-router-dom'
-import CardIcon from '@shared/ui/CardIcon.jsx'
+import CardHeader from '@shared/ui/CardHeader.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 import { isoOf, toPersianDigits as fa } from '@shared/lib/i18n/format.js'
 
@@ -79,22 +79,18 @@ export default function Glp1WeightCard({ injections, weights = [], unit, date })
 
   return (
     <section className="card blue flex flex-col gap-3 p-4 sm:p-5" aria-labelledby="glp1-weight-title">
-      <header className="flex items-start justify-between gap-2.5">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <CardIcon name="scale" tone="blue" size="sm" />
-          <div className="min-w-0">
-            <h2 id="glp1-weight-title" className="m-0 text-sm font-black text-(--label)">روند وزن و دوز ثبت‌شده</h2>
-            <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">
-              {firstDay ? `از ${dateLabel(firstDay)} · همگام با کارت وزن` : 'مقایسه وزن‌های ثبت‌شده با تزریق‌ها'}
-            </p>
-          </div>
-        </div>
-        {pctChange !== null && diff !== 0 && (
+      <CardHeader
+        title={<span id="glp1-weight-title">روند وزن و دوز ثبت‌شده</span>}
+        icon="scale"
+        tone="blue"
+        size="sm"
+        className="!mb-0"
+        actions={pctChange !== null && diff !== 0 ? (
           <span className="shrink-0 rounded-full bg-blue-500/15 px-2.5 py-1 text-[11px] font-black text-blue-800 dark:text-blue-200">
             {fa(pctChange)}٪ {diff < 0 ? 'کاهش' : 'افزایش'}
           </span>
-        )}
-      </header>
+        ) : null}
+      />
 
       {diff === null ? (
         <p className="m-0 rounded-xl bg-blue-500/[0.07] p-3 text-xs leading-relaxed text-(--label-2)">

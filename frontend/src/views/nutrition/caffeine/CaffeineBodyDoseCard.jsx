@@ -1,7 +1,7 @@
 import { t } from '@shared/lib/i18n/i18n.js'
 import { useMemo } from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import CardIcon from '@shared/ui/CardIcon.jsx'
+import CardHeader from '@shared/ui/CardHeader.jsx'
 
 function resolveUserWeightKg(S) {
   const profileW = Number(S?.profile?.weightKg)
@@ -33,24 +33,13 @@ export default function CaffeineBodyDoseCard({
       aria-label={t("Weight-based caffeine dose")}
     >
       {/* Compact Header */}
-      <header className="mb-3 flex items-center justify-between gap-2">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <CardIcon name="target" tone="coffee" size="sm" />
-          <div className="min-w-0">
-            <h3 className="m-0 text-sm font-black text-(--label)">
-              {t("Weight-Based Dose")}
-            </h3>
-            <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">
-              {isFa
-                ? `وزن ${num(weightKg)} کیلوگرم · استاندارد ISSN`
-                : `${weightKg} kg · ISSN guideline`}
-            </p>
-          </div>
-        </div>
-        <span className="shrink-0 rounded-full bg-[#A77450]/12 px-2.5 py-1 text-[11px] font-black tabular-nums text-[#8A5A38] dark:text-[#DFB494]">
-          {num(mgPerKg)} mg/kg
-        </span>
-      </header>
+      <CardHeader
+        title={isFa ? 'دوز بر اساس وزن' : 'Weight Dose'}
+        icon="target"
+        tone="coffee"
+        size="sm"
+        className="!mb-3"
+      />
 
       {/* Row 1: 3 Compact Personal Metrics */}
       <ul className="m-0 mb-3 grid list-none grid-cols-3 gap-2 p-0 text-center">

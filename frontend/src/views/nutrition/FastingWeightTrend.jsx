@@ -1,6 +1,6 @@
 import { t } from '@shared/lib/i18n/i18n.js'
 import { Link } from 'react-router-dom'
-import CardIcon from '@shared/ui/CardIcon.jsx'
+import CardHeader from '@shared/ui/CardHeader.jsx'
 import { fastingDay } from '@domains/nutrition/lib/fasting/fasting-plan.js'
 
 export default function FastingWeightTrend({ weights, unit, from, to, days, isFa, hasFasts }) {
@@ -29,15 +29,18 @@ export default function FastingWeightTrend({ weights, unit, from, to, days, isFa
 
   return (
     <section className="card mb-4 p-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <CardIcon name="scale" tone="blue" size="sm" />
-          <h2 className="m-0 text-sm font-black">{hasFasts ? (t("Weight in the fasting period")) : (t("Weight in the selected period"))}</h2>
-        </div>
-        <Link to="/weight-trend" className="flex min-h-11 items-center text-xs font-bold text-blue-700 dark:text-blue-300">
-          {t("Weight report")}
-        </Link>
-      </div>
+      <CardHeader
+        title={hasFasts ? (t("Weight in the fasting period")) : (t("Weight in the selected period"))}
+        icon="scale"
+        tone="blue"
+        size="sm"
+        className="!mb-1"
+        actions={(
+          <Link to="/weight-trend" className="flex min-h-10 shrink-0 items-center text-xs font-bold text-blue-700 dark:text-blue-300">
+            {t("Weight report")}
+          </Link>
+        )}
+      />
       <p className="mb-2 mt-1 text-xs text-[var(--label-2)]">{date.format(from)} – {date.format(to)}</p>
       {!first ? (
         <p className="mb-0 rounded-xl bg-blue-500/10 p-3 text-xs text-[var(--label-2)]">

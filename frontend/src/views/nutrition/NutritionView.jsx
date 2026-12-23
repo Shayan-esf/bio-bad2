@@ -202,7 +202,7 @@ export default function NutritionView() {
         iconColor="blue"
         iconSize="md"
         heroImage="hero-nutrition.webp"
-        onBack={() => (window.history.length > 1 ? nav(-1) : nav('/home'))}
+        backTo="/nutrition-care"
         onShare={() => setShowShareDialog(true)}
         shareTitle={t("Share nutrition summary")}
         onInfo={() => setShowInfoDialog(true)}

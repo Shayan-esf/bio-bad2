@@ -59,8 +59,8 @@ describe('CaffeineView & CaffeineTodayCard redesign', () => {
 
     // Today tab renders quick add, trace curve, decluttered weight-based dose card, and valid active blood level
     expect(host.textContent).toContain('فعال در خون۰ mg')
-    expect(host.textContent).toContain('رد کافئین در بدنت')
-    expect(host.textContent).toContain('دوز علمی بر اساس وزن بدن')
+    expect(host.textContent).toContain('منحنی کافئین')
+    expect(host.textContent).toContain('دوز بر اساس وزن')
 
     // Badges card is rendered at the bottom of the page
     expect(host.textContent).toContain('نشان‌های کنترل کافئین و خواب')
@@ -74,11 +74,11 @@ describe('CaffeineView & CaffeineTodayCard redesign', () => {
     await act(async () => {
       buttons[1].click()
     })
-    expect(host.textContent).toContain('تقویم ماهانه کافئین')
-    expect(host.textContent).toContain('پایش تلرانس و پروتکل ریست')
-    expect(host.textContent).toContain('واکنش بدن و آستانهٔ بدون تپش')
+    expect(host.textContent).toContain('تقویم کافئین')
+    expect(host.textContent).toContain('تحمل کافئین')
+    expect(host.textContent).toContain('واکنش بدن')
     expect(host.textContent).toContain('الگوی ساعتی مصرف')
-    expect(host.textContent).toContain('آمار و رکوردهای ۳۰ روز اخیر')
+    expect(host.textContent).toContain('آمار ۳۰ روزه')
 
     // Switch to Settings tab
     await act(async () => {

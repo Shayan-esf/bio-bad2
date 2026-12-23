@@ -2278,7 +2278,7 @@ html:not([dir="rtl"]) #tabbar button.start {
   align-items: center;
   justify-content: center;
   gap: 3px;
-  color: #7A7A7D;
+  color: #475569;
   font-size: 10.5px;
   line-height: 1.05;
   font-weight: 500;
@@ -2307,26 +2307,33 @@ html:not([dir="rtl"]) #tabbar button.start {
   font-size: 20px;
   width: 20px;
   height: 20px;
-  --icon-stroke: 1.75;
-  color: #7A7A7D;
+  --icon-stroke: 1.8;
+  color: #475569;
   transition: color var(--fast) var(--ease), transform var(--fast) var(--ease);
 }
 
 #tabbar button:not(.start) span:last-child {
-  color: #7A7A7D;
+  color: #475569;
   line-height: 1.05;
   transition: color var(--fast) var(--ease), font-weight var(--fast) var(--ease);
 }
 
-:root[data-theme="dark"] #tabbar button:not(.start) {
-  color: #8E8E93;
+/* When one tab is selected, mute the remaining unselected tabs to soft gray */
+#tabbar:has(button:not(.start).on) button:not(.start):not(.on),
+#tabbar:has(button:not(.start).on) button:not(.start):not(.on) .icn,
+#tabbar:has(button:not(.start).on) button:not(.start):not(.on) span:last-child {
+  color: #8A8A8E;
 }
 
-:root[data-theme="dark"] #tabbar button:not(.start) .icn {
-  color: #8E8E93;
-}
-
+:root[data-theme="dark"] #tabbar button:not(.start),
+:root[data-theme="dark"] #tabbar button:not(.start) .icn,
 :root[data-theme="dark"] #tabbar button:not(.start) span:last-child {
+  color: #CBD5E1;
+}
+
+:root[data-theme="dark"] #tabbar:has(button:not(.start).on) button:not(.start):not(.on),
+:root[data-theme="dark"] #tabbar:has(button:not(.start).on) button:not(.start):not(.on) .icn,
+:root[data-theme="dark"] #tabbar:has(button:not(.start).on) button:not(.start):not(.on) span:last-child {
   color: #8E8E93;
 }
 

@@ -1,6 +1,6 @@
 import { t } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import CardIcon from '@shared/ui/CardIcon.jsx'
+import CardHeader from '@shared/ui/CardHeader.jsx'
 
 export function CaffeineStatsOverviewCard({ periodStats, isFa = true }) {
   if (!periodStats) return null
@@ -8,19 +8,7 @@ export function CaffeineStatsOverviewCard({ periodStats, isFa = true }) {
 
   return (
     <section className="card coffee p-4">
-      <div className="mb-3 flex items-center gap-2.5">
-        <CardIcon name="trophy" tone="coffee" size="sm" />
-        <div>
-          <h3 className="m-0 text-sm font-black text-(--label)">
-            {t("30-Day Stats & Records")}
-          </h3>
-          <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">
-            {isFa
-              ? `بر اساس ${num(periodStats.loggedDays)} روز ثبت‌شده`
-              : `Based on ${periodStats.loggedDays} logged days`}
-          </p>
-        </div>
-      </div>
+      <CardHeader title={isFa ? 'آمار ۳۰ روزه' : '30-Day Stats'} icon="trophy" tone="coffee" size="sm" className="!mb-3" />
 
       <div className="grid grid-cols-2 gap-2">
         <div className="rounded-xl bg-black/[0.035] p-2.5 dark:bg-white/[0.06]">

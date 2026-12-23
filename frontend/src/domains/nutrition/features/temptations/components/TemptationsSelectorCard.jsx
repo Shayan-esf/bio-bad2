@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import CardHeader from '@shared/ui/CardHeader.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import {
@@ -54,25 +55,16 @@ export default function TemptationsSelectorCard({
       data-tone="emerald"
       aria-label="ثبت مورد امروز"
     >
-      {/* Header */}
-      <div className="mb-3 flex items-center justify-between gap-2">
-        <div className="min-w-0">
-          <h2 className="!m-0 !text-sm !font-black leading-tight text-[var(--label)]">
-            ثبت مورد امروز
-          </h2>
-          <p className="mb-0 mt-0.5 text-[11px] text-[var(--label-2)]">
-            به کدام وسوسه «نه» گفتی؟ یکی را انتخاب و ثبت کن.
-          </p>
-        </div>
-        {selectedItem && (
-          <span className="shrink-0 rounded-full bg-emerald-500/12 px-2.5 py-0.5 text-[10.5px] font-extrabold text-emerald-700 dark:text-emerald-300">
-            {selectedItem.points > 0 ? `+${toPersianDigits(selectedItem.points)} امتیاز` : 'بدون امتیاز'}
-          </span>
-        )}
-      </div>
+      <CardHeader
+        title="ثبت مورد امروز"
+        icon="target"
+        tone="emerald"
+        size="sm"
+        className="!mb-3"
+      />
 
-      {/* 8 Items 2-Column Tactile Grid */}
-      <div className="grid grid-cols-2 gap-2">
+      {/* 8 Items Attractive Tactile Grid */}
+      <div className="grid grid-cols-2 gap-2.5">
         {TEMPTATION_ITEMS.map(item => {
           const isSelected = selectedItemId === item.id
           const isNeutral = item.id === 'no_refusal'
@@ -82,36 +74,55 @@ export default function TemptationsSelectorCard({
               type="button"
               onClick={() => handleSelect(item.id)}
               aria-pressed={isSelected}
-              className={`relative flex min-h-20 cursor-pointer flex-col items-start justify-between rounded-2xl border p-3 text-start transition-all duration-150 active:scale-[0.98] ${
+              style={
+                !isSelected && !isNeutral
+                  ? { backgroundColor: `color-mix(in srgb, ${item.color} 7%, var(--surface-2))` }
+                  : undefined
+              }
+              className={`group relative flex min-h-[92px] cursor-pointer flex-col justify-between overflow-hidden rounded-2xl border p-3.5 text-start transition-all duration-150 active:scale-[0.97] ${
                 isSelected
-                  ? 'border-emerald-600 bg-emerald-500/12 shadow-xs ring-2 ring-emerald-500/20'
-                  : 'border-[var(--sep)] bg-[var(--surface-2)]/70 hover:border-emerald-500/35 hover:bg-emerald-500/[0.04]'
+                  ? 'border-emerald-600 bg-gradient-to-br from-emerald-500/18 via-emerald-500/10 to-transparent shadow-sm ring-2 ring-emerald-500/25'
+                  : isNeutral
+                    ? 'border-dashed border-[var(--sep)] bg-[var(--surface-2)]/60 hover:border-emerald-500/35'
+                    : 'border-black/[0.06] hover:border-emerald-500/40 dark:border-white/[0.08]'
               }`}
             >
-              <div className="flex w-full items-center justify-between gap-1">
-                <span className="flex size-7 items-center justify-center rounded-xl bg-[var(--surface-1)] text-sm shadow-2xs">
+              {/* Soft Corner Glow */}
+              {!isNeutral && (
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -end-4 -top-4 size-16 rounded-full opacity-20 blur-lg transition-opacity group-hover:opacity-35"
+                  style={{ backgroundColor: item.color }}
+                />
+              )}
+
+              <div className="relative flex w-full items-center justify-between gap-2">
+                <span
+                  className={`flex size-10 shrink-0 items-center justify-center rounded-2xl text-[20px] shadow-xs transition-transform duration-150 group-hover:scale-105 ${
+                    isSelected
+                      ? 'bg-white ring-2 ring-emerald-500/30 dark:bg-emerald-950'
+                      : 'bg-white/90 dark:bg-white/10'
+                  }`}
+                >
                   {ITEM_EMOJI[item.id] || '✨'}
                 </span>
+
                 <span
-                  className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold tabular-nums ${
+                  className={`inline-flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full px-2 text-[11px] font-black tabular-nums transition-colors ${
                     isSelected
-                      ? 'bg-emerald-600 text-white'
+                      ? 'bg-emerald-600 text-white shadow-xs'
                       : isNeutral
-                        ? 'bg-[var(--surface-1)] text-[var(--label-3)]'
-                        : 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
+                        ? 'bg-black/[0.06] text-[var(--label-3)] dark:bg-white/10'
+                        : 'bg-white/85 text-emerald-700 shadow-2xs dark:bg-white/10 dark:text-emerald-300'
                   }`}
                 >
                   {isSelected ? '✓' : item.points > 0 ? `+${toPersianDigits(item.points)}` : toPersianDigits(0)}
                 </span>
               </div>
 
-              <div className="mt-2 flex items-center gap-1.5">
+              <div className="relative mt-2.5">
                 <span
-                  className="size-1.5 shrink-0 rounded-full"
-                  style={{ backgroundColor: item.color }}
-                />
-                <span
-                  className={`text-xs font-bold leading-snug ${
+                  className={`block text-[13px] font-black leading-snug ${
                     isSelected
                       ? 'text-emerald-900 dark:text-emerald-100'
                       : 'text-[var(--label)]'

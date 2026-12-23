@@ -1,5 +1,5 @@
 import { t } from '@shared/lib/i18n/i18n.js'
-import CardIcon from '@shared/ui/CardIcon.jsx'
+import CardHeader from '@shared/ui/CardHeader.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits as fa } from '@shared/lib/i18n/persian-date.js'
 import { formatClock } from '@domains/nutrition/lib/fasting/fasting.js'
@@ -120,32 +120,24 @@ export default function FastingTodayInsights({ w, activeProtocol, now, isFa }) {
     <div className="space-y-4">
       {/* 1. Eating / Satiety Window Schedule (بازه سیری) */}
       <section className="card p-4" aria-label={t("Eating & fasting window")}>
-        <header className="flex items-start justify-between gap-2">
-          <div className="flex items-center gap-2.5">
-            <CardIcon name="utensils" tone="blue" size="sm" />
-            <div>
-              <h3 className="m-0 text-sm font-black text-[var(--label)]">
-                {t("Today’s eating window")}
-              </h3>
-              <p className="m-0 mt-0.5 text-[11px] text-[var(--label-2)]">
-                {eating
-                  ? (t("You are currently in your eating window"))
-                  : running
-                    ? (t("When your eating window opens today"))
-                    : (t("If you start now, your eating window will be"))}
-              </p>
-            </div>
-          </div>
-          <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-[10.5px] font-black ${
-            eating
-              ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
-              : 'bg-blue-500/10 text-blue-700 dark:text-blue-300'
-          }`}>
-            {eating
-              ? (t("Open now"))
-              : (isFa ? `${fa(activeProtocol.eatHours)} ساعت سیری` : `${activeProtocol.eatHours}h window`)}
-          </span>
-        </header>
+        <CardHeader
+          title={t("Today’s eating window")}
+          icon="utensils"
+          tone="blue"
+          size="sm"
+          className="!mb-0"
+          actions={(
+            <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-[10.5px] font-black ${
+              eating
+                ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                : 'bg-blue-500/10 text-blue-700 dark:text-blue-300'
+            }`}>
+              {eating
+                ? (t("Open now"))
+                : (isFa ? `${fa(activeProtocol.eatHours)} ساعت سیری` : `${activeProtocol.eatHours}h window`)}
+            </span>
+          )}
+        />
 
         <div className="mt-3 grid grid-cols-2 gap-2">
           <div className="rounded-xl bg-emerald-500/[0.08] px-3 py-2.5">
@@ -173,28 +165,18 @@ export default function FastingTodayInsights({ w, activeProtocol, now, isFa }) {
 
       {/* 2. Metabolic Stages Timeline (فازهای بدنی ناشتایی) */}
       <section className="card p-4" aria-label={t("Fasting body stages")}>
-        <header className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5">
-            <CardIcon name="flame" tone="blue" size="sm" />
-            <div>
-              <h3 className="m-0 text-sm font-black text-[var(--label)]">
-                {t("Metabolic stage")}
-              </h3>
-              <p className="m-0 mt-0.5 text-[11px] text-[var(--label-2)]">
-                {activeStage
-                  ? activeStage.title
-                  : eating
-                    ? (t("Fueling & recovery window"))
-                    : (t("What happens as you fast"))}
-              </p>
-            </div>
-          </div>
-          {activeStage && (
+        <CardHeader
+          title={t("Metabolic stage")}
+          icon="flame"
+          tone="blue"
+          size="sm"
+          className="!mb-0"
+          actions={activeStage ? (
             <span className="shrink-0 rounded-full bg-blue-500/15 px-2.5 py-0.5 text-[10.5px] font-black text-blue-700 dark:text-blue-300">
               {activeStage.range}
             </span>
-          )}
-        </header>
+          ) : null}
+        />
 
         <div className="mt-3 grid grid-cols-2 gap-2">
           {stages.map(stage => {
@@ -232,15 +214,13 @@ export default function FastingTodayInsights({ w, activeProtocol, now, isFa }) {
 
       {/* 3. Actionable Daily Tip (توصیه امروز) */}
       <section className="card mb-4 p-4" aria-label={t("Today fasting tip")}>
-        <header className="flex items-center gap-2.5">
-          <CardIcon name="sparkles" tone="blue" size="sm" />
-          <div>
-            <h3 className="m-0 text-sm font-black text-[var(--label)]">{tip.title}</h3>
-            <p className="m-0 mt-0.5 text-[11px] text-[var(--label-2)]">
-              {t("Actionable guidance for your current phase")}
-            </p>
-          </div>
-        </header>
+        <CardHeader
+          title={tip.title}
+          icon="sparkles"
+          tone="blue"
+          size="sm"
+          className="!mb-0"
+        />
 
         <p className="mb-0 mt-3 text-xs leading-6 text-[var(--label)]">{tip.body}</p>
 

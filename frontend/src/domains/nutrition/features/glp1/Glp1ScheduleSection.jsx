@@ -1,5 +1,5 @@
 import PersianDateField from '@shared/ui/pickers/PersianDateField.jsx'
-import CardIcon from '@shared/ui/CardIcon.jsx'
+import CardHeader from '@shared/ui/CardHeader.jsx'
 import { toPersianDigits as fa } from '@shared/lib/i18n/format.js'
 import { glp1SlotDate } from '../../lib/glp1/glp1-schedule.js'
 import { COURSE_WEEK_PRESETS, PANEL, PRIMARY, SECONDARY, choice, CollapsibleChoiceRow } from './Glp1SettingsWidgets.jsx'
@@ -19,13 +19,7 @@ export default function Glp1ScheduleSection({
 }) {
   return (
     <section className={`${PANEL} min-w-0 overflow-hidden`} aria-label="مدت دوره و برنامه تزریق">
-      <header className="flex items-start gap-2.5">
-        <CardIcon name="calendar" tone="blue" size="sm" />
-        <div className="min-w-0">
-          <h3 className="m-0 text-sm font-black text-(--label)">مدت دوره و زمان‌بندی تزریق</h3>
-          <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">طول دوره و زمان اولین نوبت برای محاسبه باقی‌مانده و یادآور</p>
-        </div>
-      </header>
+      <CardHeader title="مدت دوره و زمان‌بندی تزریق" icon="calendar" tone="blue" size="sm" className="!mb-0" />
 
       <CollapsibleChoiceRow
         label="مدت دوره (هفته)"

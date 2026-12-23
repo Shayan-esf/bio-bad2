@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import PersianDateField from '@shared/ui/pickers/PersianDateField.jsx'
-import CardIcon from '@shared/ui/CardIcon.jsx'
+import CardHeader from '@shared/ui/CardHeader.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits as fa } from '@shared/lib/i18n/format.js'
 import Glp1DailySupport from './Glp1DailySupport.jsx'
@@ -74,22 +74,22 @@ export default function Glp1TodayTab({
     <div className="flex flex-col gap-4">
       {/* 1. Course Progress & Remaining Summary Card */}
       <section className={PANEL} aria-label="خلاصه دوره">
-        <header className="flex items-start justify-between gap-2">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <CardIcon name="chart" tone="blue" size="sm" />
-            <div className="min-w-0">
-              <h3 className="m-0 text-sm font-black text-(--label)">خلاصه دوره</h3>
-              <p className="m-0 mt-0.5 truncate text-[11px] text-(--label-2)">{courseSubtitle}</p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={hasCourseDuration ? onOpenTrends : onOpenSettings}
-            className="shrink-0 rounded-lg px-2 py-1 text-xs font-bold text-blue-700 hover:bg-blue-500/10 dark:text-blue-300"
-          >
-            {hasCourseDuration ? 'دیدن روند' : 'تنظیم دوره'}
-          </button>
-        </header>
+        <CardHeader
+          title="خلاصه دوره"
+          icon="chart"
+          tone="blue"
+          size="sm"
+          className="!mb-0"
+          actions={(
+            <button
+              type="button"
+              onClick={hasCourseDuration ? onOpenTrends : onOpenSettings}
+              className="shrink-0 rounded-lg px-2 py-1 text-xs font-bold text-blue-700 hover:bg-blue-500/10 dark:text-blue-300"
+            >
+              {hasCourseDuration ? 'دیدن روند' : 'تنظیم دوره'}
+            </button>
+          )}
+        />
 
         {hasCourseDuration && (
           <div>
@@ -176,20 +176,18 @@ export default function Glp1TodayTab({
 
       {/* 2. Actionable Phase Guide + Smart Next Injection Site */}
       <section className={PANEL} aria-label="راهنمای عملی فاز امروز">
-        <header className="flex items-start justify-between gap-2">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <CardIcon name="sparkles" tone="blue" size="sm" />
-            <div className="min-w-0">
-              <h3 className="m-0 text-sm font-black text-(--label)">راهنمای عملی امروز</h3>
-              <p className="m-0 mt-0.5 truncate text-[11px] text-(--label-2)">{phaseInfo.labelFa}</p>
-            </div>
-          </div>
-          {overview.activeDrugLevel > 0 && (
+        <CardHeader
+          title="راهنمای عملی امروز"
+          icon="sparkles"
+          tone="blue"
+          size="sm"
+          className="!mb-0"
+          actions={overview.activeDrugLevel > 0 ? (
             <span className="shrink-0 rounded-full bg-blue-500/10 px-2.5 py-0.5 text-[10.5px] font-bold text-blue-700 dark:text-blue-300">
               سطح فعال ≈ {fa(overview.activeDrugLevel)} mg
             </span>
-          )}
-        </header>
+          ) : null}
+        />
 
         <p className="m-0 text-xs leading-relaxed text-(--label-2)">{phaseInfo.descriptionFa}</p>
 
@@ -216,13 +214,13 @@ export default function Glp1TodayTab({
 
       {/* 4. Muscle Protection (Weekly Strength) + Fiber & Electrolytes */}
       <section className={PANEL} aria-label="محافظت از عضله و گوارش">
-        <header className="flex items-start gap-2.5">
-          <CardIcon name="dumbbell" tone="blue" size="sm" />
-          <div className="min-w-0">
-            <h3 className="m-0 text-sm font-black text-(--label)">محافظت از عضله و گوارش</h3>
-            <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">تمرین مقاومتی هفته، فیبر امروز و الکترولیت (مشترک با کل اپ)</p>
-          </div>
-        </header>
+        <CardHeader
+          title="محافظت از عضله و گوارش"
+          icon="dumbbell"
+          tone="blue"
+          size="sm"
+          className="!mb-0"
+        />
 
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
           {/* Weekly Strength Training */}
@@ -283,89 +281,80 @@ export default function Glp1TodayTab({
 
       {/* 5. Today's Meals (Shared with Calorie Counter) */}
       <section className={PANEL} aria-label="وعده‌های امروز">
-        <header className="flex flex-wrap items-start justify-between gap-2">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <CardIcon name="utensils" tone="blue" size="sm" />
-            <div className="min-w-0">
-              <h2 className="m-0 text-sm font-black text-(--label)">وعده‌های امروز</h2>
-              <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">
-                {loggedSlots.length > 0
-                  ? `${fa(mealTotals.kcal)} کالری · ${fa(mealTotals.fiber)} گرم فیبر · همگام با دفتر غذا`
-                  : 'ثبت‌شده در دفتر غذای مشترک اپلیکیشن'}
-              </p>
-            </div>
-          </div>
-          <Link to="/calories" className={SECONDARY}>
-            دفتر غذا <Icon name="chevronLeft" size={14} />
-          </Link>
-        </header>
+        <CardHeader
+          title="وعده‌های امروز"
+          icon="utensils"
+          tone="blue"
+          size="sm"
+          className="!mb-0"
+          actions={(
+            <Link to="/calories" className={SECONDARY}>
+              دفتر غذا <Icon name="chevronLeft" size={14} />
+            </Link>
+          )}
+        />
 
         {loggedSlots.length === 0 ? (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-blue-500/[0.06] p-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-blue-500/15 bg-blue-500/[0.06] p-3.5">
             <p className="m-0 text-xs leading-relaxed text-(--label-2)">
               هنوز وعده‌ای در دفتر غذای امروز ثبت نشده.
             </p>
-            <Link to="/calories" state={{ openFoodEntry: true }} className="text-xs font-bold text-blue-700 hover:underline dark:text-blue-300">
+            <Link to="/calories" state={{ openFoodEntry: true }} className="rounded-xl bg-blue-700 px-3 py-2 text-xs font-black text-white hover:bg-blue-800">
               افزودن وعده
             </Link>
           </div>
         ) : (
-          <ul className="m-0 list-none divide-y divide-(--sep) p-0">
+          <div className="space-y-2.5">
+            <div className="grid grid-cols-2 gap-2">
+              <div className="rounded-xl bg-blue-500/[0.07] px-3 py-2 text-center">
+                <span className="block text-[10.5px] font-bold text-(--label-2)">کالری امروز</span>
+                <strong className="mt-0.5 block text-[15px] font-black tabular-nums text-(--label)">
+                  {fa(Math.round(mealTotals.kcal || 0))} kcal
+                </strong>
+              </div>
+              <div className="rounded-xl bg-blue-500/[0.07] px-3 py-2 text-center">
+                <span className="block text-[10.5px] font-bold text-(--label-2)">فیبر امروز</span>
+                <strong className="mt-0.5 block text-[15px] font-black tabular-nums text-blue-700 dark:text-blue-300">
+                  {fa(Math.round(mealTotals.fiber || 0))} گرم
+                </strong>
+              </div>
+            </div>
+
             {loggedSlots.map(slot => (
-              <li key={slot.id} className="py-2">
-                <h3 className="m-0 text-xs font-black text-(--label)">{slot.labelFa}</h3>
-                <ul className="m-0 mt-1 list-none space-y-1 p-0">
+              <div key={slot.id} className="rounded-2xl border border-black/5 bg-(--surface-2) p-3 dark:border-white/5">
+                <h3 className="m-0 mb-2 text-xs font-black text-blue-700 dark:text-blue-300">{slot.labelFa}</h3>
+                <ul className="m-0 list-none space-y-1.5 p-0">
                   {slot.items.map(item => (
-                    <li key={item.id} className="flex flex-wrap justify-between gap-x-3 text-xs text-(--label-2)">
-                      <span className="wrap-anywhere">{item.nameFa || item.name || 'غذای ثبت‌شده'}</span>
-                      <span className="font-bold text-blue-700 dark:text-blue-300">{fa(Number(item.protein) || 0)} گرم پروتئین</span>
+                    <li key={item.id} className="flex items-center justify-between gap-2 text-xs">
+                      <span className="min-w-0 truncate font-bold text-(--label)">
+                        {item.nameFa || item.name || 'غذای ثبت‌شده'}
+                      </span>
+                      <span className="shrink-0 rounded-full bg-blue-500/12 px-2.5 py-0.5 text-[11px] font-black tabular-nums text-blue-700 dark:text-blue-300">
+                        {fa(Number(item.protein) || 0)} گرم پروتئین
+                      </span>
                     </li>
                   ))}
                 </ul>
-              </li>
+              </div>
             ))}
-          </ul>
-        )}
-
-        {mealLogs.length > 0 && (
-          <details className="border-t border-(--sep) pt-3" open={!loggedSlots.length}>
-            <summary className="cursor-pointer rounded-lg py-2 text-xs font-bold text-(--label-2)">تاریخچه دفتر قبلی همیار</summary>
-            <ul className="m-0 mt-1 list-none divide-y divide-(--sep) p-0">
-              {mealLogs.map(meal => (
-                <li key={meal.id} className="space-y-1 py-3">
-                  <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                    <span className="min-w-0 wrap-anywhere text-sm font-bold">{meal.description}</span>
-                    <span className="text-xs text-(--label-2)">
-                      {meal.proteinEstimateGrams == null ? 'پروتئین ثبت نشده' : `${fa(meal.proteinEstimateGrams)} گرم پروتئین`}
-                    </span>
-                  </div>
-                  <time dateTime={meal.date} className="text-xs text-(--label-2)">{formatDate(meal.date)}</time>
-                  {meal.feedback && <p className="m-0 wrap-anywhere text-xs leading-relaxed text-(--label-2)">{meal.feedback}</p>}
-                </li>
-              ))}
-            </ul>
-          </details>
+          </div>
         )}
       </section>
 
       {/* 6. Daily Symptoms & Check-in */}
       <section id="glp1-checkin" className={PANEL} aria-label="علائم و حال امروز">
-        <header className="flex items-start justify-between gap-2">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <CardIcon name="sparkles" tone="blue" size="sm" />
-            <div className="min-w-0">
-              <h2 className="m-0 text-sm font-black text-(--label)">علائم و حال امروز</h2>
-              <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">
-                ثبت روزانه برای نمودار اثرگذاری دارو در تب روند
-              </p>
-            </div>
-          </div>
-          {recordedSymptoms && (
+        <CardHeader
+          title="علائم و حال امروز"
+          icon="activity"
+          tone="blue"
+          size="sm"
+          className="!mb-0"
+          actions={recordedSymptoms ? (
             <span className="shrink-0 rounded-full bg-blue-500/15 px-2 py-0.5 text-[10px] font-bold text-blue-700 dark:text-blue-300">
               ثبت شده
             </span>
-          )}
-        </header>
+          ) : null}
+        />
 
         <label className="flex items-center justify-between gap-2 text-xs font-bold">
           تاریخ ثبت حال

@@ -2,6 +2,7 @@ import { t } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { formatTime24, SLEEP_THRESHOLD_MG } from '@domains/nutrition/lib/caffeine/caffeine.js'
 import Icon from '@shared/ui/Icon.jsx'
+import CardHeader from '@shared/ui/CardHeader.jsx'
 import CardIcon from '@shared/ui/CardIcon.jsx'
 import CaffeineCupSvg from '@domains/today/features/caffeine/CaffeineCupSvg.jsx'
 
@@ -24,38 +25,18 @@ export function CaffeineHeroCard({
   if (compact) {
     return (
       <section className="card coffee mb-4 p-4">
-        <div className="flex items-center justify-between gap-2.5">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <CardIcon name="coffee" tone="coffee" size="md" />
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-1.5">
-                <h2 className="m-0 truncate text-base font-black tabular-nums text-(--label)">
-                  {toPersianDigits(daySummary.totalMg)} / {toPersianDigits(daySummary.goal)} mg
-                </h2>
-                <span
-                  className={`rounded-full px-2 py-0.5 text-[10.5px] font-bold ${
-                    isBedSafe
-                      ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
-                      : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
-                  }`}
-                >
-                  {isBedSafe
-                    ? (t("Sleep safe"))
-                    : (isFa ? `خواب ~${toPersianDigits(daySummary.remainingAtBed)}mg` : `Bed ~${daySummary.remainingAtBed}mg`)}
-                </span>
-              </div>
-              <p className="m-0 mt-1 truncate text-[11px] text-(--label-2)">
-                {isFa
-                  ? `کات‌آف: ${cutoffStr} · در خون الان: ~${toPersianDigits(daySummary.currentMg)} mg`
-                  : `Cutoff: ${cutoffStr} · Active now: ~${daySummary.currentMg} mg`}
-              </p>
-            </div>
-          </div>
-
-          <span className="shrink-0 text-sm font-black tabular-nums text-[#A77450]">
-            {toPersianDigits(daySummary.goalPct)}٪
-          </span>
-        </div>
+        <CardHeader
+          title={`${toPersianDigits(daySummary.totalMg)} / ${toPersianDigits(daySummary.goal)} mg`}
+          icon="coffee"
+          tone="coffee"
+          size="sm"
+          className="!mb-0"
+          actions={(
+            <span className="shrink-0 text-sm font-black tabular-nums text-[#A77450]">
+              {toPersianDigits(daySummary.goalPct)}٪
+            </span>
+          )}
+        />
 
         <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-black/[0.06] dark:bg-white/10">
           <div

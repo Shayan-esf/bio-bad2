@@ -31,7 +31,7 @@ export default function DietPlanView() {
         <PageHeader
           title={t("Diet plan")}
           subtitle={t("Meals and weekly targets")}
-          backTo="/"
+          backTo="/nutrition-care"
           showBack={true}
           icon="dietPlan"
           iconColor="emerald"

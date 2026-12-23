@@ -1,5 +1,5 @@
 import { t } from '@shared/lib/i18n/i18n.js'
-import Icon from '@shared/ui/Icon.jsx'
+import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
 
 const TABS = [
   { id: 'today', labelFa: 'امروز', labelEn: 'Today', icon: 'coffee' },
@@ -28,7 +28,7 @@ export default function CaffeineSectionNav({ active, onSelect, isFa = true }) {
                 : 'text-(--label-2) hover:bg-[#A77450]/12'
             }`}
           >
-            <Icon name={icon} size={15} />
+            <IllustratedIcon name={icon} size={18} className="shrink-0" />
             {isFa ? labelFa : labelEn}
           </button>
         )

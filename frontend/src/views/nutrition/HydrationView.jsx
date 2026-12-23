@@ -112,7 +112,7 @@ export default function HydrationView() {
   return (
     <div className="narrow px-2 pb-28 select-none relative isolate min-h-screen" style={{ direction: isFa ? 'rtl' : 'ltr' }}>
       <PageHeader
-        title={t("Hydration & Electrolytes")}
+        title={isFa ? 'آب‌رسانی' : 'Hydration'}
         subtitle={
           isFa
             ? 'پایش هیدراتاسیون، الکترولیت‌ها و روند مصرف'
@@ -122,7 +122,7 @@ export default function HydrationView() {
         iconColor="blue"
         iconSize="lg"
         heroImage="hero-hydration.webp"
-        onBack={() => nav(-1)}
+        backTo="/nutrition-care"
         onShare={() => setShowShareDialog(true)}
         shareTitle={t("Share hydration summary")}
         onInfo={() => setShowInfoDialog(true)}

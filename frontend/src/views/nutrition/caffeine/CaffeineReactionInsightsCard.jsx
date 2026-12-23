@@ -1,7 +1,7 @@
 import { t } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { CAFFEINE_REACTIONS } from '@domains/nutrition/lib/caffeine/caffeine.js'
-import CardIcon from '@shared/ui/CardIcon.jsx'
+import CardHeader from '@shared/ui/CardHeader.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 
 export function CaffeineReactionInsightsCard({ reactionInsights, isFa = true }) {
@@ -10,17 +10,7 @@ export function CaffeineReactionInsightsCard({ reactionInsights, isFa = true }) 
 
   return (
     <section className="card coffee p-4">
-      <div className="mb-3 flex items-center gap-2.5">
-        <CardIcon name="sparkles" tone="coffee" size="sm" />
-        <div>
-          <h3 className="m-0 text-sm font-black text-(--label)">
-            {t("Body Reaction & Jitter Threshold")}
-          </h3>
-          <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">
-            {t("Derived from your daily reaction tags")}
-          </p>
-        </div>
-      </div>
+      <CardHeader title={isFa ? 'واکنش بدن' : 'Body Reaction'} icon="sparkles" tone="coffee" size="sm" className="!mb-3" />
 
       {reactionInsights.totalTagged === 0 ? (
         <div className="rounded-xl bg-(--surface-2) px-4 py-4 text-center text-xs text-(--label-2)">

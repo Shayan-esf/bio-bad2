@@ -76,41 +76,24 @@ export default function NutritionAnalyticsView() {
     <div className="flex flex-col gap-4 pb-20 relative isolate min-h-screen">
       {/* 1. Header with Info & Share Actions */}
       <PageHeader
-        title={t("Nutrition Analytics")}
+        title={isFa ? 'تحلیل تغذیه' : 'Nutrition'}
         subtitle={t("Energy & macro balance")}
         icon="apple"
         iconColor="emerald"
         heroImage="hero-nutrition-analytics.webp"
         showBack={true}
-        onBack={() => (window.history.length > 1 ? nav(-1) : nav('/nutrition-care'))}
+        backTo="/nutrition-care"
         onInfo={() => setShowInfoDialog(true)}
         infoTitle={t("Nutrition analytics science guide")}
         onShare={() => share.open(buildAnalyticsShareCard())}
         shareTitle={t("Share nutrition card")}
       />
 
-      {/* 2. Timeframe Tags (7D, 14D, 30D, 90D) */}
-      <div className="my-0.5">
-        <Segmented
-          className="seg-range"
-          value={timeframe}
-          onChange={val => {
-            setTimeframe(val)
-            setSelectedDayIdx(null)
-          }}
-          options={[
-            { value: '7d', label: t("7 Days") },
-            { value: '30d', label: t("30 Days") },
-            { value: '90d', label: t("90 Days") },
-          ]}
-        />
-      </div>
-
       {/* 3. Hero Energy Balance Card */}
-      <div className="card card-spec card-stress p-4">
+      <div className="card card-spec card-activity emerald p-4" data-tone="emerald">
         <div className="flex items-center gap-2.5 mb-3">
           <CardIcon name="gauge" tone="emerald" size="md" />
-          <h3 className="text-base font-black text-[var(--label)] m-0">
+          <h3 className="text-[18px] font-extrabold text-[var(--label)] m-0">
             {t("Energy Balance & Budget")}
           </h3>
         </div>
@@ -129,7 +112,7 @@ export default function NutritionAnalyticsView() {
           <div className="text-end">
             <div
               className="text-lg font-black"
-              style={{ color: stats.netBalance < -150 ? '#3B82F6' : stats.netBalance > 150 ? '#8B5CF6' : '#10B981' }}
+              style={{ color: stats.netBalance < -150 ? '#059669' : stats.netBalance > 150 ? '#0D9488' : '#10B981' }}
             >
               {hasData
                 ? (stats.netBalance > 0 ? '+' : '') + (isFa ? toPersianDigits(fmtNum(stats.netBalance)) : fmtNum(stats.netBalance)) + ' kcal'
@@ -158,6 +141,23 @@ export default function NutritionAnalyticsView() {
             isFa={isFa}
           />
         )}
+      </div>
+
+      {/* 2. Timeframe Tags (7D, 14D, 30D, 90D) */}
+      <div className="my-0.5">
+        <Segmented
+          className="seg-range"
+          value={timeframe}
+          onChange={val => {
+            setTimeframe(val)
+            setSelectedDayIdx(null)
+          }}
+          options={[
+            { value: '7d', label: t("7 Days") },
+            { value: '30d', label: t("30 Days") },
+            { value: '90d', label: t("90 Days") },
+          ]}
+        />
       </div>
 
       {/* 4. Advanced Interactive Analytics Chart Card */}

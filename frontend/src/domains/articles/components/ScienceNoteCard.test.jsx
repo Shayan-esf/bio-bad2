@@ -38,7 +38,8 @@ describe('ScienceNoteCard', () => {
     })
 
     expect(host.textContent).toContain('کراتین مونوهیدرات')
-    expect(host.textContent).toContain('شواهد قوی')
+    expect(host.textContent).not.toContain('شواهد قوی')
+    expect(host.textContent).not.toContain('نکتهٔ علمی مستند')
     expect(host.textContent).toContain('Kreider et al. (2017)')
     expect(host.querySelector('[data-testid="science-note-details"]')).toBeNull()
 

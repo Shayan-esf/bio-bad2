@@ -208,7 +208,7 @@ export default function RecipesView() {
   return (
     <div className="rc rc-browse relative isolate min-h-screen" dir="rtl">
       <PageHeader title="دستور پخت" icon="utensils" iconColor="mint" heroImage="hero-recipes.webp"
-        onBack={() => window.history.state?.idx > 0 ? nav(-1) : nav('/nutrition-care', { replace: true })}
+        backTo="/nutrition-care"
         actions={
           <button type="button" aria-label="علاقه‌مندی‌ها" title="علاقه‌مندی‌ها" aria-pressed={saved}
             className="iconbtn page-header-btn rc-fav-btn" onClick={() => change({ collection: saved ? '' : 'saved' })}>

@@ -13,7 +13,7 @@ import Glp1SettingsTab from './Glp1SettingsTab.jsx'
 import PageHeader from '@shared/ui/PageHeader.jsx'
 import PageInfoDialog from '@shared/ui/PageInfoDialog.jsx'
 import { ShareCardStudio, useShareCard } from '@shared/ui/share/index.js'
-import CardIcon from '@shared/ui/CardIcon.jsx'
+import CardHeader from '@shared/ui/CardHeader.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 import { todayISO, toPersianDigits } from '@shared/lib/i18n/format.js'
 import { useStore } from '@store/core/useStore.js'
@@ -268,34 +268,34 @@ export default function Glp1DetailView() {
   return (
     <div className="narrow glp1-view pb-24 text-(--label) relative isolate min-h-screen" dir="rtl">
       <PageHeader
-        title="همراه درمان GLP-1"
+        title="همراه GLP-1"
         subtitle="زمان‌بندی تزریق، تغذیه و روند دوره"
         icon="glp1Care"
         iconColor="blue"
         iconSize="lg"
         heroImage="hero-glp1.webp"
-        backTo={fromToday ? '/home' : ADDON_PATH}
+        backTo="/nutrition-care"
         infoTitle="راهنمای همراه درمان GLP-1"
         onInfo={() => setShowInfoDialog(true)}
         shareTitle="اشتراک‌گذاری گزارش دوره GLP-1"
         onShare={() => share.open(buildGlp1ShareCard())}
       />
 
-      <section aria-label="خلاصهٔ دوره" className="card mb-3 flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-2 px-3 py-2.5">
-        <div className="flex min-w-0 flex-1 items-center gap-2">
-          <CardIcon name="cross" tone="blue" size="sm" />
-          <div className="min-w-0">
-            <h2 className="m-0 truncate text-sm font-black text-(--label)">{drugLabel}</h2>
-            <p className="m-0 mt-0.5 text-xs text-(--label-2)">{overview.nextShot ? scheduleLabel : phaseInfo.labelFa}</p>
-          </div>
-        </div>
-        {courseProgress.remainingShots > 0 && (
-          <span className="shrink-0 text-xs font-semibold text-(--label-2)">
-            {toPersianDigits(courseProgress.remainingShots)} نوبت مانده
-          </span>
-        )}
+      <section aria-label="خلاصهٔ دوره" className="card mb-3 min-w-0 px-3 py-3">
+        <CardHeader
+          title={drugLabel}
+          icon="glp1Care"
+          tone="blue"
+          size="sm"
+          className="!mb-0"
+          actions={courseProgress.remainingShots > 0 ? (
+            <span className="shrink-0 text-xs font-semibold text-(--label-2)">
+              {toPersianDigits(courseProgress.remainingShots)} نوبت مانده
+            </span>
+          ) : null}
+        />
         {viewTab === 'today' && (
-          <button type="button" className={`${PRIMARY} mt-1 w-full`} onClick={() => openShot()}>
+          <button type="button" className={`${PRIMARY} mt-2.5 w-full`} onClick={() => openShot()}>
             <Icon name="plus" size={16} /> ثبت تزریق
           </button>
         )}
@@ -425,7 +425,7 @@ export default function Glp1DetailView() {
         pillars={[
           {
             tone: 'blue',
-            icon: 'cross',
+            icon: 'pill',
             tag: 'ثبت و یادآور',
             title: 'ثبت تزریق و چرخش محل تزریق',
             desc: 'هر نوبت تزریق را همراه با دوز و محل تزریق ثبت کنید تا نوبت بعدی به‌طور خودکار برآورد شود و محل تزریق هر بار تغییر کند.',

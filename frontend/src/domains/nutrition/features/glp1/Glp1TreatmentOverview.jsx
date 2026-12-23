@@ -1,3 +1,4 @@
+import CardHeader from '@shared/ui/CardHeader.jsx'
 import CardIcon from '@shared/ui/CardIcon.jsx'
 import { toPersianDigits as fa } from '@shared/lib/i18n/format.js'
 import { INJECTION_SITES } from '../../lib/glp1/glp1-model.js'
@@ -32,7 +33,7 @@ export default function Glp1TreatmentOverview({
     <div className="mb-4 grid gap-4">
       <dl className="m-0 grid grid-cols-2 gap-3">
         {[
-          ['cross', 'دوز فعلی', Number(dose) > 0 ? mg(dose) : 'تنظیم نشده'],
+          ['pill', 'دوز فعلی', Number(dose) > 0 ? mg(dose) : 'تنظیم نشده'],
           ['chart', 'پلهٔ دوز', doseStepText],
         ].map(([icon, label, value]) => (
           <div className={`${panel} flex items-center gap-2`} key={label}>
@@ -48,7 +49,7 @@ export default function Glp1TreatmentOverview({
       <Glp1WeightCard injections={activeInjections} weights={weights} unit={unit} date={date} />
 
       <section className={panel}>
-        <h2 className="m-0 text-sm font-black">مسیر درمان تا امروز</h2>
+        <CardHeader title="مسیر درمان تا امروز" icon="history" tone="blue" size="sm" className="!mb-1" />
         <dl className="m-0 mt-2 divide-y divide-(--sep)">
           {[
             ['تعداد تزریق', `${fa(activeInjections.length)} تزریق`],
@@ -64,12 +65,16 @@ export default function Glp1TreatmentOverview({
       </section>
 
       <section className={panel}>
-        <header className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="m-0 text-sm font-black">تزریق‌های اخیر</h2>
-          {activeInjections.length > 0 && (
+        <CardHeader
+          title="تزریق‌های اخیر"
+          icon="pill"
+          tone="blue"
+          size="sm"
+          className="!mb-1"
+          actions={activeInjections.length > 0 ? (
             <button type="button" className="min-h-9 text-xs font-bold text-blue-700 dark:text-blue-300" onClick={onOpenTrends}>تاریخچهٔ کامل</button>
-          )}
-        </header>
+          ) : null}
+        />
         {activeInjections.length === 0 ? (
           <p className="mb-0 mt-2 text-xs text-(--label-2)">هنوز تزریقی برای داروی فعلی ثبت نشده است.</p>
         ) : (

@@ -7,8 +7,7 @@ import FastingAdherence from './FastingAdherence.jsx'
 import FastingWeightTrend from './FastingWeightTrend.jsx'
 import FastingWeekStrip from './FastingWeekStrip.jsx'
 import FastingLogForm from './FastingLogForm.jsx'
-import CardIcon from '@shared/ui/CardIcon.jsx'
-import '@shared/ui/chart-range-control.css'
+import CardHeader from '@shared/ui/CardHeader.jsx'
 
 const BLUE = 'text-blue-700 dark:text-blue-300'
 
@@ -41,18 +40,23 @@ export default function FastingHistory({ history, isFa, now, protocolId, onSave,
     <>
       <FastingWeekStrip entries={entries} sessions={sessions} now={now} isFa={isFa} />
       <section className="card mb-4 p-4" aria-label={t("Fasting trends")}>
-        <div className="chart-range-header">
-          <div className="flex items-center gap-2">
-            <CardIcon name="timer" tone="blue" size="sm" />
-            <h2 className="m-0 text-sm font-black">{t("Fasting trends")}</h2>
-          </div>
-          <div className="chart-range-control" role="group" aria-label={t("Reporting period")}>
-            {[7, 30, 90].map(range => (
-              <button key={range} type="button" aria-pressed={range === days} onClick={() => { setDays(range); setSelected(null) }}>
-                {number.format(range)} {t("days")}
-              </button>
-            ))}
-          </div>
+        <CardHeader title={t("Fasting trends")} icon="timer" tone="blue" size="sm" className="!mb-3" />
+        <div className="grid grid-cols-3 gap-1.5 rounded-2xl bg-blue-500/[0.07] p-1" role="group" aria-label={t("Reporting period")}>
+          {[7, 30, 90].map(range => (
+            <button
+              key={range}
+              type="button"
+              aria-pressed={range === days}
+              onClick={() => { setDays(range); setSelected(null) }}
+              className={`min-h-10 cursor-pointer rounded-xl px-2 text-xs font-black transition-colors ${
+                range === days
+                  ? 'bg-blue-700 text-white shadow-sm'
+                  : 'text-[var(--label-2)] hover:bg-blue-500/10'
+              }`}
+            >
+              {number.format(range)} {t("days")}
+            </button>
+          ))}
         </div>
 
         {count > 0 ? (
@@ -69,11 +73,33 @@ export default function FastingHistory({ history, isFa, now, protocolId, onSave,
                 </div>
               ))}
             </dl>
-            <div className="chart-range-control" role="group" aria-label={t("Chart metric")}>
-              <button type="button" aria-pressed={durationMetric} onClick={() => setMetric('duration')}>
+            <div className="grid grid-cols-2 gap-1.5 rounded-2xl bg-blue-500/[0.07] p-1" role="group" aria-label={t("Chart metric")}>
+              <button
+                type="button"
+                aria-pressed={durationMetric}
+                onClick={() => setMetric('duration')}
+                className={`min-h-10 cursor-pointer rounded-xl px-2 text-xs font-black transition-colors ${
+                  durationMetric
+                    ? 'bg-blue-700 text-white shadow-sm'
+                    : 'text-[var(--label-2)] hover:bg-blue-500/10'
+                }`}
+              >
                 {t("Average time")}
               </button>
-              <button type="button" aria-pressed={!durationMetric} disabled={knownGoals === 0} title={knownGoals === 0 ? (t("No target was saved for these fasts")) : undefined} onClick={() => setMetric('goals')}>
+              <button
+                type="button"
+                aria-pressed={!durationMetric}
+                disabled={knownGoals === 0}
+                title={knownGoals === 0 ? (t("No target was saved for these fasts")) : undefined}
+                onClick={() => setMetric('goals')}
+                className={`min-h-10 rounded-xl px-2 text-xs font-black transition-colors ${
+                  knownGoals === 0
+                    ? 'cursor-not-allowed text-[var(--label-3)] opacity-50'
+                    : !durationMetric
+                      ? 'cursor-pointer bg-blue-700 text-white shadow-sm'
+                      : 'cursor-pointer text-[var(--label-2)] hover:bg-blue-500/10'
+                }`}
+              >
                 {t("Goal rate")}
               </button>
             </div>
@@ -127,7 +153,7 @@ export default function FastingHistory({ history, isFa, now, protocolId, onSave,
       <FastingWeightTrend weights={weights} unit={unit} from={buckets[0].from} to={now} days={days} isFa={isFa} hasFasts={count > 0} />
 
       <section className="card mb-4 p-4">
-        <h2 className="m-0 text-sm font-black">{t("Fasting history")}</h2>
+        <CardHeader title={t("Fasting history")} icon="history" tone="blue" size="sm" className="!mb-1" />
         {onSave && <FastingLogForm isFa={isFa} protocolId={protocolId} onSave={onSave} />}
         {entries.length === 0 ? (
           <p className="mb-0 mt-2 text-xs text-[var(--label-2)]">{t("End your first fast to see its duration and result here.")}</p>

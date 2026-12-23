@@ -1,4 +1,5 @@
 import React from 'react'
+import CardHeader from '@shared/ui/CardHeader.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import {
   TEMPTATION_ITEMS,
@@ -19,20 +20,27 @@ export default function TemptationsAllTimeStatsCard({ allLogs = [], todayIso }) 
       data-tone="emerald"
       aria-label="تجربه‌های تاکنون"
     >
-      {/* Header */}
-      <div className="flex items-center justify-between gap-2">
-        <h2 className="!m-0 !text-sm !font-black leading-tight text-[var(--label)]">
-          تجربه‌های تاکنون
-        </h2>
-        <div className="flex items-center gap-1.5">
-          {insights.totalSavedKcal > 0 && (
-            <span className="rounded-full bg-emerald-500/12 px-2.5 py-0.5 text-[10.5px] font-extrabold tabular-nums text-emerald-700 dark:text-emerald-300">
-              {toPersianDigits(insights.totalSavedKcal)} کالری صرفه‌جویی
-            </span>
-          )}
-          <span className="rounded-full bg-emerald-500/12 px-2.5 py-0.5 text-[11px] font-extrabold tabular-nums text-emerald-700 dark:text-emerald-300">
-            تعداد کل: {toPersianDigits(counts.totalCount)}
-          </span>
+      <CardHeader
+        title="تجربه‌های تاکنون"
+        icon="chart"
+        tone="emerald"
+        size="sm"
+        className="!mb-0"
+      />
+
+      {/* 2-Column All-Time KPI Summary */}
+      <div className="grid grid-cols-2 gap-2.5">
+        <div className="rounded-2xl bg-emerald-500/[0.06] p-3 text-center">
+          <span className="block text-[11px] font-bold text-[var(--label-2)]">مجموع مقاومت</span>
+          <strong className="mt-1 block text-xl font-black tabular-nums text-[var(--label)]">
+            {toPersianDigits(counts.totalCount)}
+          </strong>
+        </div>
+        <div className="rounded-2xl bg-emerald-500/[0.06] p-3 text-center">
+          <span className="block text-[11px] font-bold text-[var(--label-2)]">کالری صرفه‌جویی</span>
+          <strong className="mt-1 block text-xl font-black tabular-nums text-emerald-700 dark:text-emerald-300">
+            {toPersianDigits(insights.totalSavedKcal)}
+          </strong>
         </div>
       </div>
 

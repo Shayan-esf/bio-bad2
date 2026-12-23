@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
+import CardHeader from '@shared/ui/CardHeader.jsx'
 import Icon from '@shared/ui/Icon.jsx'
-import CardIcon from '@shared/ui/CardIcon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { TEMPTATION_ITEMS } from '@domains/nutrition/lib/temptations/temptations-model.js'
 
@@ -60,32 +60,31 @@ export default function TemptationsUrgeSurfCard({ onCompleteResistance }) {
       data-tone="emerald"
       aria-label="کمک فوری در لحظه وسوسه"
     >
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-3">
-          <CardIcon name="clock" tone="emerald" size="md" />
-          <div className="min-w-0">
-            <h2 className="!m-0 !text-sm !font-black leading-tight text-[var(--label)]">
-              الان وسوسه شدم!
-            </h2>
-            <p className="mb-0 mt-0.5 text-[11px] text-[var(--label-2)]">
-              موج هوس معمولاً ظرف ۳ دقیقه فروکش می‌کند؛ تایمر را بزن.
-            </p>
-          </div>
-        </div>
+      <CardHeader
+        title="الان وسوسه شدم!"
+        icon="clock"
+        tone="emerald"
+        size="sm"
+        className="!mb-2"
+      />
 
-        <button
-          type="button"
-          onClick={handleStartToggle}
-          aria-expanded={isOpen}
-          className={`shrink-0 cursor-pointer rounded-xl px-3 py-2 text-xs font-black transition-all active:scale-[0.98] ${
-            isOpen
-              ? 'border border-emerald-500/25 bg-[var(--surface-1)] text-emerald-700 dark:text-emerald-300'
-              : 'bg-emerald-600 text-white shadow-xs hover:bg-emerald-700'
-          }`}
-        >
-          {isOpen ? 'بستن' : 'شروع ۳ دقیقه'}
-        </button>
-      </div>
+      <p className="mb-3 mt-0 text-xs leading-relaxed text-[var(--label-2)]">
+        موج هوس معمولاً ظرف ۳ دقیقه فروکش می‌کند؛ تایمر را بزن تا رد شود.
+      </p>
+
+      <button
+        type="button"
+        onClick={handleStartToggle}
+        aria-expanded={isOpen}
+        className={`flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-2xl px-4 text-xs font-black transition-all active:scale-[0.98] ${
+          isOpen
+            ? 'border border-emerald-500/25 bg-[var(--surface-1)] text-emerald-700 dark:text-emerald-300'
+            : 'bg-emerald-600 text-white shadow-xs hover:bg-emerald-700'
+        }`}
+      >
+        <Icon name={isOpen ? 'xmark' : 'play'} size={14} />
+        <span>{isOpen ? 'بستن تایمر' : 'شروع ۳ دقیقه'}</span>
+      </button>
 
       {isOpen && (
         <div className="mt-4 space-y-3 border-t border-emerald-500/15 pt-3.5">

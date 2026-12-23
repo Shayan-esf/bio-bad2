@@ -191,7 +191,7 @@ export default function CaffeineView() {
         iconColor="coffee"
         iconSize="lg"
         heroImage="hero-caffeine.webp"
-        backTo="/home"
+        backTo="/nutrition-care"
         onShare={() => setShowShareDialog(true)}
         shareTitle={t("Share caffeine summary")}
         onInfo={() => setShowInfoDialog(true)}

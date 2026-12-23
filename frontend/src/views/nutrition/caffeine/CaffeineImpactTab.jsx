@@ -1,25 +1,15 @@
 import { t } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { formatTime24, SLEEP_THRESHOLD_MG } from '@domains/nutrition/lib/caffeine/caffeine.js'
+import CardHeader from '@shared/ui/CardHeader.jsx'
 import Icon from '@shared/ui/Icon.jsx'
-import CardIcon from '@shared/ui/CardIcon.jsx'
 
 export function CaffeineImpactTab({ daySummary, isFa, onSaveEntry }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
       {/* Bedtime Sleep Architecture Card */}
       <div className="card" style={{ padding: '16px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
-          <CardIcon name="moon" tone="purple" size="md" />
-          <div>
-            <h4 style={{ margin: 0, fontSize: 15, fontWeight: 800, color: 'var(--label)' }}>
-              {t("Clinical Sleep Threshold (50mg)")}
-            </h4>
-            <div className="muted small" style={{ fontSize: 11, marginTop: 2 }}>
-              {t("CDC deep sleep clearance rule")}
-            </div>
-          </div>
-        </div>
+        <CardHeader title={isFa ? 'مرز خواب (۵۰mg)' : 'Sleep Threshold (50mg)'} icon="moon" tone="purple" size="sm" className="!mb-3" />
 
         <div
           style={{
@@ -60,17 +50,7 @@ export function CaffeineImpactTab({ daySummary, isFa, onSaveEntry }) {
 
       {/* Pre-Workout Ergogenic Optimizer Card */}
       <div className="card" style={{ padding: '16px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
-          <CardIcon name="dumbbell" tone="amber" size="md" />
-          <div>
-            <h4 style={{ margin: 0, fontSize: 15, fontWeight: 800, color: 'var(--label)' }}>
-              {t("Athletic Pre-Workout Booster")}
-            </h4>
-            <div className="muted small" style={{ fontSize: 11, marginTop: 2 }}>
-              {t("Peak plasma concentration timing")}
-            </div>
-          </div>
-        </div>
+        <CardHeader title={isFa ? 'بوستر قبل تمرین' : 'Pre-Workout Booster'} icon="dumbbell" tone="amber" size="sm" className="!mb-3" />
 
         <div style={{ fontSize: 12, lineHeight: 1.6, color: 'var(--label)', marginBottom: 12 }}>
           {isFa

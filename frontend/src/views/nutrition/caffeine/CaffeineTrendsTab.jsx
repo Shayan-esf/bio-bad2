@@ -9,7 +9,7 @@ import {
   calcMonthlyCaffeineCalendar,
   calcCaffeineReactionInsights,
 } from '@domains/nutrition/lib/caffeine/caffeine.js'
-import CardIcon from '@shared/ui/CardIcon.jsx'
+import CardHeader from '@shared/ui/CardHeader.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 import { CaffeineToleranceCard } from './CaffeineToleranceCard.jsx'
 import { CaffeineTimingPatternCard } from './CaffeineTimingPatternCard.jsx'
@@ -78,37 +78,29 @@ export function CaffeineTrendsTab({
     <div className="flex flex-col gap-4">
       {/* 1. Multi-Range Trend Chart (7d / 14d / 30d) + Goal Line + 4 KPIs */}
       <section className="card coffee p-4">
-        <div className="mb-3 flex items-center justify-between gap-2">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <CardIcon name="chart" tone="coffee" size="sm" />
-            <div className="min-w-0">
-              <h3 className="m-0 text-sm font-black text-(--label)">
-                {isFa ? `روند مصرف ${toPersianDigits(rangeDays)} روز اخیر` : `Past ${rangeDays} Days Trend`}
-              </h3>
-              <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">
-                {isFa
-                  ? `میانگین روزانه: ${toPersianDigits(activeTrend.avgDailyMg)} mg`
-                  : `Daily average: ${activeTrend.avgDailyMg} mg`}
-              </p>
-            </div>
-          </div>
+        <CardHeader
+          title={isFa ? `روند مصرف ${toPersianDigits(rangeDays)} روز اخیر` : `Past ${rangeDays} Days Trend`}
+          icon="chart"
+          tone="coffee"
+          size="sm"
+          className="!mb-3"
+        />
 
-          <div className="flex shrink-0 gap-1 rounded-xl bg-black/[0.04] p-1 dark:bg-white/[0.06]">
-            {RANGES.map(r => (
-              <button
-                key={r.days}
-                type="button"
-                onClick={() => setRangeDays(r.days)}
-                className={`cursor-pointer rounded-lg px-2 py-1 text-[10.5px] font-extrabold transition-colors ${
-                  rangeDays === r.days
-                    ? 'bg-[#A77450] text-white'
-                    : 'text-(--label-2) hover:text-(--label)'
-                }`}
-              >
-                {isFa ? r.fa : r.en}
-              </button>
-            ))}
-          </div>
+        <div className="mb-3 grid grid-cols-3 gap-1 rounded-xl bg-black/[0.04] p-1 dark:bg-white/[0.06]">
+          {RANGES.map(r => (
+            <button
+              key={r.days}
+              type="button"
+              onClick={() => setRangeDays(r.days)}
+              className={`min-h-9 cursor-pointer rounded-lg px-2 py-1 text-xs font-extrabold transition-colors ${
+                rangeDays === r.days
+                  ? 'bg-[#A77450] text-white'
+                  : 'text-(--label-2) hover:text-(--label)'
+              }`}
+            >
+              {isFa ? r.fa : r.en}
+            </button>
+          ))}
         </div>
 
         {/* 4 KPI Grid */}
@@ -268,17 +260,13 @@ export function CaffeineTrendsTab({
 
       {/* 7. Caffeine Sources Breakdown */}
       <section className="card coffee p-4">
-        <div className="mb-3 flex items-center gap-2.5">
-          <CardIcon name="coffee" tone="coffee" size="sm" />
-          <div>
-            <h3 className="m-0 text-sm font-black text-(--label)">
-              {isFa ? `توزیع منابع کافئین (${toPersianDigits(rangeDays)} روز)` : `Caffeine Sources (${rangeDays}d)`}
-            </h3>
-            <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">
-              {t("Share of each source in this period")}
-            </p>
-          </div>
-        </div>
+        <CardHeader
+          title={isFa ? `توزیع منابع کافئین (${toPersianDigits(rangeDays)} روز)` : `Caffeine Sources (${rangeDays}d)`}
+          icon="coffee"
+          tone="coffee"
+          size="sm"
+          className="!mb-3"
+        />
 
         {activeKinds.length === 0 ? (
           <div className="rounded-xl bg-(--surface-2) px-4 py-5 text-center text-xs text-(--label-2)">
@@ -324,17 +312,7 @@ export function CaffeineTrendsTab({
       {/* 8. Caffeine × Sleep Correlation Card */}
       {sleepCorrelation && (
         <section className="card coffee p-4">
-          <div className="mb-3 flex items-center gap-2.5">
-            <CardIcon name="moon" tone="purple" size="sm" />
-            <div>
-              <h3 className="m-0 text-sm font-black text-(--label)">
-                {t("Caffeine × Sleep Impact (14d)")}
-              </h3>
-              <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">
-                {t("Sleep duration on clean vs late-caffeine days")}
-              </p>
-            </div>
-          </div>
+          <CardHeader title={isFa ? 'اثر بر خواب' : 'Sleep Impact'} icon="moon" tone="purple" size="sm" className="!mb-3" />
 
           {sleepCorrelation.hasEnoughData ? (
             <>

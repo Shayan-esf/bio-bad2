@@ -1,5 +1,5 @@
 import { useId, useState } from 'react'
-import CardIcon from '@shared/ui/CardIcon.jsx'
+import CardHeader from '@shared/ui/CardHeader.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 import { isoOf, toPersianDigits as fa } from '@shared/lib/i18n/format.js'
 import { INJECTION_SITES, calculateActiveDrugLevel } from '../../lib/glp1/glp1-model.js'
@@ -42,20 +42,18 @@ export function Glp1DrugLevelChart({ injections = [], date }) {
 
   return (
     <section className={PANEL} aria-label="نمودار سطح فعال دارو">
-      <header className="flex items-start justify-between gap-2">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <CardIcon name="sparkles" tone="blue" size="sm" />
-          <div className="min-w-0">
-            <h3 className="m-0 text-sm font-black text-(--label)">سطح فعال دارو</h3>
-            <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">برآورد نیمه‌عمر ۱۴ روز اخیر</p>
-          </div>
-        </div>
-        {hasAny && todayPt && (
+      <CardHeader
+        title="سطح فعال دارو"
+        icon="sparkles"
+        tone="blue"
+        size="sm"
+        className="!mb-0"
+        actions={hasAny && todayPt ? (
           <span className="shrink-0 rounded-full bg-blue-500/15 px-2.5 py-0.5 text-[11px] font-black text-blue-700 dark:text-blue-300">
             امروز ≈ {fa(todayPt.level)} mg
           </span>
-        )}
-      </header>
+        ) : null}
+      />
 
       {!hasAny ? (
         <p className="m-0 rounded-xl bg-blue-500/[0.06] p-3 text-xs leading-relaxed text-(--label-2)">
@@ -147,20 +145,18 @@ export function Glp1SiteRotationCard({ injections = [], suggestedNextSite }) {
 
   return (
     <section className={PANEL} aria-label="چرخش محل تزریق">
-      <header className="flex items-start justify-between gap-2">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <CardIcon name="target" tone="blue" size="sm" />
-          <div className="min-w-0">
-            <h3 className="m-0 text-sm font-black text-(--label)">چرخش محل تزریق</h3>
-            <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">پراکندگی نواحی تزریق</p>
-          </div>
-        </div>
-        {suggestedNextSite && (
+      <CardHeader
+        title="چرخش محل تزریق"
+        icon="target"
+        tone="blue"
+        size="sm"
+        className="!mb-0"
+        actions={suggestedNextSite ? (
           <span className="shrink-0 rounded-full bg-blue-500/12 px-2 py-0.5 text-[10px] font-bold text-blue-700 dark:text-blue-300">
             بعدی: {suggestedNextSite.labelFa}
           </span>
-        )}
-      </header>
+        ) : null}
+      />
 
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         {INJECTION_SITES.map(site => {
@@ -225,13 +221,7 @@ export function Glp1DoctorReportCard({ overview, injections = [], symptoms = [],
 
   return (
     <section className={PANEL} aria-label="خلاصه گزارش برای ویزیت پزشک">
-      <header className="flex items-start gap-2.5">
-        <CardIcon name="notes" tone="blue" size="sm" />
-        <div className="min-w-0">
-          <h3 className="m-0 text-sm font-black text-(--label)">گزارش ویزیت پزشک</h3>
-          <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">خلاصه آماده برای ویزیت</p>
-        </div>
-      </header>
+      <CardHeader title="گزارش ویزیت پزشک" icon="notes" tone="blue" size="sm" className="!mb-0" />
 
       <dl className="m-0 grid grid-cols-2 gap-2 text-xs">
         <div className="rounded-xl bg-blue-500/[0.06] p-2.5">

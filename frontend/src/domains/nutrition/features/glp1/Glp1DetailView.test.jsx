@@ -103,7 +103,7 @@ describe('Glp1DetailView', () => {
         .click()
     })
 
-    expect(host.textContent).toContain('همراه درمان GLP-1')
+    expect(host.textContent).toContain('همراه GLP-1')
     expect(host.querySelector('button[aria-label="راهنمای همراه درمان GLP-1"]')).not.toBeNull()
     expect(host.querySelector('a[href="/addons/glp1_companion"]')).toBeNull()
     expect(host.querySelectorAll('nav[aria-label="بخش‌های همیار"] button')).toHaveLength(3)
@@ -123,7 +123,7 @@ describe('Glp1DetailView', () => {
     expect(host.textContent).toContain('محافظت از عضله و گوارش')
     expect(host.textContent).toContain('ناهار ثبت‌شده')
     expect(host.textContent).not.toContain('شام برنامه‌ریزی‌شده')
-    expect(host.textContent).toContain('فیله مرغ با ماست یونانی')
+    expect(host.textContent).not.toContain('فیله مرغ با ماست یونانی')
     expect(host.textContent).toContain('تهوع و احساس پری')
 
     // Quick-toggle electrolyte syncs to shared S.hydration

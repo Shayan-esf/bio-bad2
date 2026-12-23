@@ -1,5 +1,5 @@
 import { t } from '@shared/lib/i18n/i18n.js'
-import CardIcon from '@shared/ui/CardIcon.jsx'
+import CardHeader from '@shared/ui/CardHeader.jsx'
 
 export default function FastingAdherence({ sessions = [], goalCount = 0, knownGoals = 0, isFa, days }) {
   const finished = sessions.filter(session => session.status !== 'pending')
@@ -15,10 +15,13 @@ export default function FastingAdherence({ sessions = [], goalCount = 0, knownGo
 
   return (
     <section className="card mb-4 p-4" aria-label={title}>
-      <div className="flex items-center gap-2">
-        <CardIcon name="target" tone="blue" size="sm" />
-        <h2 className="m-0 text-sm font-black">{title} · {number.format(days)} {t("days")}</h2>
-      </div>
+      <CardHeader
+        title={`${title} · ${number.format(days)} ${t("days")}`}
+        icon="target"
+        tone="blue"
+        size="sm"
+        className="!mb-0"
+      />
       {planRatio !== null ? <>
         <div className="mt-3 flex items-center justify-between gap-3 text-xs">
           <span className="text-[var(--label-2)]">{isFa ? `${number.format(completed)} از ${number.format(finished.length)} نوبت برنامه‌ریزی‌شده به هدف رسید` : `${completed} of ${finished.length} planned fasts reached their target`}</span>

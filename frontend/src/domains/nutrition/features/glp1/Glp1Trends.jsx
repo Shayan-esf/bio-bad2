@@ -1,6 +1,5 @@
 import { useId, useState } from 'react'
-import CardIcon from '@shared/ui/CardIcon.jsx'
-import Icon from '@shared/ui/Icon.jsx'
+import CardHeader from '@shared/ui/CardHeader.jsx'
 import { isoOf, toPersianDigits as fa } from '@shared/lib/i18n/format.js'
 
 const panel = 'card p-4 sm:p-5'
@@ -22,13 +21,7 @@ export function Glp1TrendChart({ title, subtitle, rows, series, describe, floor 
 
   return (
     <section className={panel} aria-label={title}>
-      <header className="flex items-start gap-2.5">
-        <CardIcon name="chart" tone="blue" size="sm" />
-        <div className="min-w-0 flex-1">
-          <h3 className="m-0 text-sm font-black text-(--label)">{title}</h3>
-          {subtitle && <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">{subtitle}</p>}
-        </div>
-      </header>
+      <CardHeader title={title} icon="chart" tone="blue" size="sm" className="!mb-0" />
 
       {series.length > 1 && (
         <div className="mt-2.5 flex flex-wrap gap-3 text-xs text-(--label-2)">
@@ -112,13 +105,7 @@ function Glp1MetricAreaChart({ title, subtitle, rows, metricKey, maxScale, descr
 
   return (
     <section className={panel} aria-label={title}>
-      <header className="flex items-start gap-2.5">
-        <CardIcon name="sparkles" tone="blue" size="sm" />
-        <div className="min-w-0 flex-1">
-          <h3 className="m-0 text-sm font-black text-(--label)">{title}</h3>
-          {subtitle && <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">{subtitle}</p>}
-        </div>
-      </header>
+      <CardHeader title={title} icon="sparkles" tone="blue" size="sm" className="!mb-0" />
 
       {plotted.length > 0 ? (
         <>
@@ -274,17 +261,13 @@ export default function Glp1Trends({ injections, symptoms, weights = [], unit, d
     <section className="flex flex-col gap-4" aria-label="روند و بینش">
       {/* Period Selector & Summary KPIs Card */}
       <section className={panel + ' flex flex-col gap-3'}>
-        <header className="flex items-start gap-2.5">
-          <CardIcon name="chart" tone="blue" size="sm" />
-          <div className="min-w-0 flex-1">
-            <h2 className="m-0 text-sm font-black text-(--label)">
-              {compact ? 'خلاصهٔ ۴ هفتهٔ اخیر' : 'روند تزریق و اثرگذاری'}
-            </h2>
-            <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">
-              تزریق، حال روزانه و وزن
-            </p>
-          </div>
-        </header>
+        <CardHeader
+          title={compact ? 'خلاصهٔ ۴ هفتهٔ اخیر' : 'روند تزریق و اثرگذاری'}
+          icon="chart"
+          tone="blue"
+          size="sm"
+          className="!mb-0"
+        />
 
         {!compact && (
           <div className="grid grid-cols-3 gap-1 rounded-xl bg-blue-500/[0.08] p-1" role="group" aria-label="بازه زمانی گزارش">
@@ -319,15 +302,7 @@ export default function Glp1Trends({ injections, symptoms, weights = [], unit, d
       {/* Medication Effectiveness Card */}
       {!compact && (
         <section className={panel + ' flex flex-col gap-3'} aria-label="تحلیل اثرگذاری دارو">
-          <header className="flex items-start gap-2.5">
-            <CardIcon name="sparkles" tone="blue" size="sm" />
-            <div className="min-w-0">
-              <h3 className="m-0 text-sm font-black text-(--label)">تحلیل اثرگذاری دارو</h3>
-              <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">
-                کنترل اشتها در اوج اثر
-              </p>
-            </div>
-          </header>
+          <CardHeader title="تحلیل اثرگذاری دارو" icon="sparkles" tone="blue" size="sm" className="!mb-0" />
 
           <div className="grid gap-2.5 sm:grid-cols-2">
             <div className="rounded-2xl bg-blue-500/[0.06] p-3">
@@ -433,13 +408,7 @@ export default function Glp1Trends({ injections, symptoms, weights = [], unit, d
         />
       ) : (
         <section className={panel}>
-          <header className="flex items-start gap-2.5">
-            <CardIcon name="chart" tone="blue" size="sm" />
-            <div>
-              <h3 className="m-0 text-sm font-black">تزریق و پیگیری حال</h3>
-              <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">نمودار هفتگی فعالیت و پایبندی</p>
-            </div>
-          </header>
+          <CardHeader title="تزریق و پیگیری حال" icon="chart" tone="blue" size="sm" className="!mb-0" />
           <p className="mb-0 mt-3 text-xs text-(--label-2)">با ثبت اولین تزریق یا حال روزانه، نمودار اینجا نمایش داده می‌شود.</p>
         </section>
       )}

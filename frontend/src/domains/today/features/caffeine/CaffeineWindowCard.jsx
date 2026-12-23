@@ -53,15 +53,10 @@ export default function CaffeineWindowCard({
   return (
     <section className="card coffee relative mb-4 overflow-hidden p-4">
       <CardHeader
-        title={t("Can You Still Drink?")}
+        title={isFa ? 'پنجره مصرف' : 'Drinking Window'}
         icon="timer"
         tone="coffee"
         showOpen={false}
-        actions={
-          <span className="shrink-0 text-[11px] font-bold text-(--label-2)">
-            {isFa ? `آخرین فرصت: ${latestStr}` : `Latest: ${latestStr}`}
-          </span>
-        }
       />
 
       {/* Drink Selector Pills */}

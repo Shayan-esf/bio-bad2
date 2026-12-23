@@ -6,7 +6,7 @@ import {
   formatTime24,
   SLEEP_THRESHOLD_MG,
 } from '@domains/nutrition/lib/caffeine/caffeine.js'
-import CardIcon from '@shared/ui/CardIcon.jsx'
+import CardHeader from '@shared/ui/CardHeader.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 
 const WORKOUT_SLOTS = [
@@ -60,19 +60,7 @@ export default function CaffeinePreWorkoutCard({
 
   return (
     <section className="card mb-4 p-4" aria-label={t("Pre-workout optimizer")}>
-      <header className="mb-3 flex items-center gap-2.5">
-        <CardIcon name="dumbbell" tone="amber" size="md" />
-        <div className="min-w-0 flex-1">
-          <h3 className="m-0 text-sm font-black text-(--label)">
-            {t("Pre-Workout Timing Optimizer")}
-          </h3>
-          <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">
-            {isFa
-              ? `اوج اثر ۴۵ دقیقه پس از مصرف · دوز هدف: ${num(doseMg)} mg`
-              : `Peak plasma at 45 min · Target dose: ${doseMg}mg`}
-          </p>
-        </div>
-      </header>
+      <CardHeader title={isFa ? 'تایمینگ قبل تمرین' : 'Pre-Workout Timing'} icon="dumbbell" tone="amber" size="sm" className="!mb-3" />
 
       {/* Workout Time Selector */}
       <div className="mb-3">

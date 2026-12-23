@@ -446,8 +446,10 @@ export default function WeeklyScheduleSection({ S, update, nav, mode, onManageRo
       ) : (
         /* FIXED WEEKDAY MODE VIEW */
         <div className="flex flex-col gap-2">
-          <div className="flex items-center justify-between text-xs font-bold text-[var(--label-2)] px-1">
-            <h4 className="sec text-xs font-extrabold text-[var(--label-1)] m-0">{t("This week")}</h4>
+          <div className="flex items-center justify-between px-1 pb-0.5 pt-1">
+            <h4 className="sec m-0 text-[16px] font-extrabold tracking-tight text-[var(--label)]">
+              {baseLang(getLang()) === 'fa' ? 'برنامه روزهای هفته' : 'Weekly schedule'}
+            </h4>
           </div>
 
           <div className="flex flex-col gap-2.5">

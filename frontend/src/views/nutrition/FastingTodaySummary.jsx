@@ -1,5 +1,5 @@
 import { t } from '@shared/lib/i18n/i18n.js'
-import CardIcon from '@shared/ui/CardIcon.jsx'
+import CardHeader from '@shared/ui/CardHeader.jsx'
 import { fmtHM } from '@domains/nutrition/lib/fasting/fasting.js'
 
 export default function FastingTodaySummary({ entries, now, isFa, onOpenTrends }) {
@@ -10,13 +10,16 @@ export default function FastingTodaySummary({ entries, now, isFa, onOpenTrends }
 
   return (
     <section className="card mb-4 p-4" aria-label={t("Fasting summary")}>
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <CardIcon name="chart" tone="blue" size="sm" />
-          <h3 className="m-0 text-sm font-black text-[var(--label)]">{t("Last 7 days")}</h3>
-        </div>
-        <button type="button" onClick={onOpenTrends} className="min-h-9 rounded-xl px-2 text-xs font-bold text-blue-700 hover:bg-blue-500/10 dark:text-blue-300">{t("View trends")}</button>
-      </div>
+      <CardHeader
+        title={t("Last 7 days")}
+        icon="chart"
+        tone="blue"
+        size="sm"
+        className="!mb-0"
+        actions={(
+          <button type="button" onClick={onOpenTrends} className="min-h-9 rounded-xl px-2 text-xs font-bold text-blue-700 hover:bg-blue-500/10 dark:text-blue-300">{t("View trends")}</button>
+        )}
+      />
       {recent.length ? (
         <div className="mt-3 grid grid-cols-3 gap-2">
           {[

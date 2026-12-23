@@ -1,7 +1,7 @@
 import { t } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import Icon from '@shared/ui/Icon.jsx'
-import CardIcon from '@shared/ui/CardIcon.jsx'
+import CardHeader from '@shared/ui/CardHeader.jsx'
 
 function dayTone(status, isSelected) {
   const bg =
@@ -69,20 +69,13 @@ export function CaffeineCalendarCard({
 
   return (
     <section className="card coffee p-4">
-      <div className="mb-3.5 flex items-center justify-between gap-2">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <CardIcon name="calendar" tone="coffee" size="sm" />
-          <div className="min-w-0">
-            <h3 className="m-0 text-sm font-black text-(--label)">
-              {t("Monthly Caffeine Calendar")}
-            </h3>
-            <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">
-              {formatMonthLabel(calendarData.yearMonth, isFa)}
-            </p>
-          </div>
-        </div>
-
-        {onChangeYm && (
+      <CardHeader
+        title={isFa ? 'تقویم کافئین' : 'Caffeine Calendar'}
+        icon="calendar"
+        tone="coffee"
+        size="sm"
+        className="!mb-3.5"
+        actions={onChangeYm ? (
           <div className="flex shrink-0 items-center gap-1">
             <button
               type="button"
@@ -102,8 +95,8 @@ export function CaffeineCalendarCard({
               <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} size={13} />
             </button>
           </div>
-        )}
-      </div>
+        ) : null}
+      />
 
       {/* 3 Monthly Summary Pills */}
       <div className="mb-3.5 grid grid-cols-3 gap-2">

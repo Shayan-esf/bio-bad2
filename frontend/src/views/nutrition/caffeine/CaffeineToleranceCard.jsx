@@ -2,7 +2,7 @@ import { t } from '@shared/lib/i18n/i18n.js'
 import { useMemo } from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { calcCaffeineWeeklyTrend } from '@domains/nutrition/lib/caffeine/caffeine.js'
-import CardIcon from '@shared/ui/CardIcon.jsx'
+import CardHeader from '@shared/ui/CardHeader.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 
 export function CaffeineToleranceCard({
@@ -59,24 +59,13 @@ export function CaffeineToleranceCard({
 
   return (
     <section className="card coffee p-4">
-      <div className="mb-3 flex items-center justify-between gap-2">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <CardIcon name="bolt" tone="coffee" size="sm" />
-          <div className="min-w-0">
-            <h3 className="m-0 text-sm font-black text-(--label)">
-              {t("14-Day Tolerance & Reset")}
-            </h3>
-            <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">
-              {isFa
-                ? `${num(tolerance.activeDays)} از ۱۴ روز بالای ۱۵۰mg · میانگین ${num(tolerance.avg)}mg`
-                : `${tolerance.activeDays}/14 days ≥150mg · Avg ${tolerance.avg}mg`}
-            </p>
-          </div>
-        </div>
-        <span className={`shrink-0 rounded-full px-2.5 py-1 text-[10.5px] font-extrabold ${tolerance.badgeCls}`}>
-          {isFa ? tolerance.badgeFa : tolerance.badgeEn}
-        </span>
-      </div>
+      <CardHeader
+        title={isFa ? 'تحمل کافئین' : 'Tolerance'}
+        icon="bolt"
+        tone="coffee"
+        size="sm"
+        className="!mb-3"
+      />
 
       <div className="mb-2.5 h-2 overflow-hidden rounded-full bg-black/[0.06] dark:bg-white/10">
         <div

@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import CardHeader from '@shared/ui/CardHeader.jsx'
 import CardIcon from '@shared/ui/CardIcon.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits as fa } from '@shared/lib/i18n/format.js'
@@ -34,7 +35,7 @@ export default function Glp1SettingsTailSections({
         >
           <CardIcon name="bell" tone="blue" size="sm" />
           <span className="min-w-0 flex-1">
-            <span className="block text-sm font-black text-(--label)">یادآور تزریق</span>
+            <span className="block text-[18px] font-extrabold leading-tight text-(--label)">یادآور تزریق</span>
             <span className="mt-0.5 block text-xs text-(--label-2)">{reminderSummary}</span>
           </span>
           <Icon name="chevronLeft" size={16} className="shrink-0 text-(--label-2)" />
@@ -42,13 +43,7 @@ export default function Glp1SettingsTailSections({
       </section>
 
       <section className={PANEL} aria-label="موضع‌های ترجیحی تزریق">
-        <header className="flex items-start gap-2.5">
-          <CardIcon name="target" tone="blue" size="sm" />
-          <div className="min-w-0">
-            <h3 className="m-0 text-sm font-black text-(--label)">موضع‌های ترجیحی چرخش تزریق</h3>
-            <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">نواحی مورد نظر برای پیشنهاد خودکار چرخش محل تزریق</p>
-          </div>
-        </header>
+        <CardHeader title="موضع‌های ترجیحی چرخش تزریق" icon="target" tone="blue" size="sm" className="!mb-0" />
         <CollapsibleChoiceRow
           label="نواحی انتخاب‌شده"
           valueLabel={`${fa(preferredSites.length)} موضع`}
@@ -99,10 +94,9 @@ export default function Glp1SettingsTailSections({
       )}
 
       <details className="card p-4 sm:p-5">
-        <summary className="cursor-pointer rounded-lg text-sm font-bold focus-visible:outline-2 focus-visible:outline-blue-500">
+        <summary className="cursor-pointer rounded-lg text-[18px] font-extrabold focus-visible:outline-2 focus-visible:outline-blue-500">
           افزودنی‌های مرتبط با تغذیه
         </summary>
-        <p className="m-0 mt-1 text-[11px] text-(--label-2)">سایر ابزارهای مرتبط با تغذیه و کنترل وزن در اپلیکیشن</p>
         <ul className="m-0 mt-2 list-none divide-y divide-(--sep) p-0">
           {RELATED_ADDONS.map(addon => (
             <li key={addon.id}>

@@ -12,8 +12,28 @@ export function useCaffeineChartModel({ entries, settings, dayDate, now, isFa })
   const bed = useMemo(() => calcBedtime(d, settings), [d, settings])
   const cutoff = useMemo(() => calcCaffeineCutoff(d, settings), [d, settings])
 
-  // Window starts at 06:00 on the day and ends 1 hour after bedtime
-  const start = useMemo(() => new Date(d.getFullYear(), d.getMonth(), d.getDate(), 6, 0, 0), [d])
+  // Window starts at 06:00 by default, or earlier (00:00) if now or any logged entry is before 06:00
+  const start = useMemo(() => {
+    const defaultStart = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 6, 0, 0)
+    const dayStart = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, 0, 0)
+    const earliestEntryMs = entries.reduce((min, e) => {
+      const t = new Date(e?.at).getTime()
+      return Number.isFinite(t) && t >= dayStart.getTime() && t < min ? t : min
+    }, defaultStart.getTime())
+    const isSameDayAsNow =
+      now.getFullYear() === d.getFullYear() &&
+      now.getMonth() === d.getMonth() &&
+      now.getDate() === d.getDate()
+    const targetMs = Math.min(
+      defaultStart.getTime(),
+      earliestEntryMs,
+      isSameDayAsNow ? now.getTime() : defaultStart.getTime(),
+    )
+    if (targetMs < defaultStart.getTime()) {
+      return dayStart
+    }
+    return defaultStart
+  }, [d, entries, now])
   const end = useMemo(() => new Date(bed.getTime() + 60 * 60 * 1000), [bed])
   const totalMinutes = Math.max(60, (end.getTime() - start.getTime()) / (1000 * 60))
 
@@ -22,16 +42,30 @@ export function useCaffeineChartModel({ entries, settings, dayDate, now, isFa })
   const cutoffFrac = Math.max(0, Math.min(1, (cutoff.getTime() - start.getTime()) / (totalMinutes * 60 * 1000)))
   const bedFrac = Math.max(0, Math.min(1, (bed.getTime() - start.getTime()) / (totalMinutes * 60 * 1000)))
 
-  // Sample points along the curve
+  // Sample points along the curve, including exact step-up points at every logged entry time
   const SAMPLES = 80
   const points = useMemo(() => {
-    const list = []
+    const startMs = start.getTime()
+    const spanMs = totalMinutes * 60 * 1000
     const halfLife = settings.halfLifeHours || 5.5
+    const timestamps = []
     for (let i = 0; i <= SAMPLES; i++) {
-      const frac = i / SAMPLES
-      const t = new Date(start.getTime() + frac * totalMinutes * 60 * 1000)
+      timestamps.push(startMs + (i / SAMPLES) * spanMs)
+    }
+    for (const e of entries) {
+      const et = new Date(e?.at).getTime()
+      if (!Number.isFinite(et) || et < startMs || et > startMs + spanMs) continue
+      if (et > startMs) timestamps.push(et - 1000)
+      timestamps.push(et)
+    }
+    timestamps.sort((a, b) => a - b)
+    const list = []
+    for (const ms of timestamps) {
+      if (list.length && Math.abs(list[list.length - 1].ms - ms) < 500) continue
+      const frac = Math.max(0, Math.min(1, (ms - startMs) / spanMs))
+      const t = new Date(ms)
       const val = caffeineRemaining(entries, t, halfLife)
-      list.push({ frac, val, time: t })
+      list.push({ ms, frac, val, time: t })
     }
     return list
   }, [entries, settings, start, totalMinutes])
@@ -43,13 +77,13 @@ export function useCaffeineChartModel({ entries, settings, dayDate, now, isFa })
     return Math.max(80, Math.max(highest, workoutTargetMg, SLEEP_THRESHOLD_MG) * 1.25)
   }, [points, workoutTargetMg])
 
-  // Chart dimensions inside SVG
+  // Chart dimensions inside SVG (taller for crisp mobile readability)
   const width = 360
-  const height = 150
-  const padTop = 16
-  const padBottom = 22
-  const padLeft = 32
-  const padRight = 14
+  const height = 195
+  const padTop = 28
+  const padBottom = 28
+  const padLeft = 42
+  const padRight = 16
   const plotWidth = width - padLeft - padRight
   const plotHeight = height - padTop - padBottom
 
@@ -109,7 +143,8 @@ export function useCaffeineChartModel({ entries, settings, dayDate, now, isFa })
   const clearedFrac = useMemo(() => {
     if (!clearedTime) return null
     const frac = (clearedTime.getTime() - start.getTime()) / (totalMinutes * 60 * 1000)
-    return Math.max(0, Math.min(1, frac))
+    if (frac < 0 || frac > 1) return null
+    return frac
   }, [clearedTime, start, totalMinutes])
 
   // Markers for consumed drinks
@@ -130,15 +165,35 @@ export function useCaffeineChartModel({ entries, settings, dayDate, now, isFa })
     }).filter(Boolean)
   }, [entries, start, totalMinutes, settings, maxVal])
 
-  // Time ticks along axis
-  const timeTicks = [0, 0.25, 0.5, 0.75, 1].map(frac => {
-    const t = new Date(start.getTime() + frac * totalMinutes * 60 * 1000)
-    return {
-      frac,
-      x: getX(frac),
-      label: formatTime24(t, isFa),
+  // Clean round-hour ticks along the X-axis (no weird 06:56 / 13:52 minutes)
+  const timeTicks = useMemo(() => {
+    const startMs = start.getTime()
+    const spanMs = totalMinutes * 60 * 1000
+    const spanHours = spanMs / 3600000
+    const stepHours = spanHours > 20 ? 6 : spanHours > 12 ? 4 : 3
+    const firstHour = new Date(startMs)
+    const remainder = firstHour.getHours() % stepHours
+    const aligned = new Date(startMs)
+    aligned.setMinutes(0, 0, 0)
+    if (remainder !== 0 || firstHour.getMinutes() > 0) {
+      aligned.setHours(aligned.getHours() + (stepHours - remainder))
     }
-  })
+    const ticks = []
+    for (let ms = aligned.getTime(); ms <= startMs + spanMs; ms += stepHours * 3600000) {
+      const frac = (ms - startMs) / spanMs
+      if (frac < 0.02 || frac > 0.98) continue
+      const dt = new Date(ms)
+      ticks.push({ frac, x: getX(frac), label: formatTime24(dt, isFa) })
+    }
+    if (!ticks.length) {
+      return [0, 0.5, 1].map(frac => ({
+        frac,
+        x: getX(frac),
+        label: formatTime24(new Date(startMs + frac * spanMs), isFa),
+      }))
+    }
+    return ticks
+  }, [start, totalMinutes, isFa, plotWidth])
 
   const isNowInDangerZone = now.getTime() >= cutoff.getTime()
   const cutoffStr = formatTime24(cutoff, isFa)

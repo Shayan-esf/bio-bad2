@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import FastingHistory from './FastingHistory.jsx'
 import FastingTodayInsights from './FastingTodayInsights.jsx'
 import FastingTodaySummary from './FastingTodaySummary.jsx'
+import FastingWaterCard from './FastingWaterCard.jsx'
 import FastingPlanner from './FastingPlanner.jsx'
 import { fastingPlanSessions, fastingDay } from '@domains/nutrition/lib/fasting/fasting-plan.js'
 import { fastingHistoryEntries } from '@domains/nutrition/lib/fasting/fasting-history.js'
@@ -15,6 +16,7 @@ import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { todayISO } from '@shared/lib/i18n/format.js'
 import { calculateDayTotals } from '@domains/nutrition/features/calories/calorie-model.js'
+import { hydrationOf, withWaterLogged } from '@domains/nutrition/lib/hydration/hydration-model.js'
 import {
   FASTING_PROTOCOLS,
   normalizeFasting,
@@ -32,6 +34,7 @@ import PageHeader from '@shared/ui/PageHeader.jsx'
 import PageInfoDialog from '@shared/ui/PageInfoDialog.jsx'
 import { FastingInfoDialog, ClockGrid, SmallIconButton } from './FastingViewHelpers.jsx'
 import { ShareCardStudio, useShareCard } from '@shared/ui/share/index.js'
+import CardHeader from '@shared/ui/CardHeader.jsx'
 import CardIcon from '@shared/ui/CardIcon.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 
@@ -40,6 +43,7 @@ export default function FastingView() {
   const isFa = baseLang(getLang()) === 'fa'
   const S = useStore(s => s.S)
   const user = useStore(s => s.user)
+  const update = useStore(s => s.update)
   const toast = useUI(s => s.toast)
   const actions = useFastingActions()
 
@@ -70,7 +74,15 @@ export default function FastingView() {
   const today = todayISO()
   const nutritionDay = S?.calories?.days?.[today]
   const dayCalories = nutritionDay ? calculateDayTotals(nutritionDay).kcal : null
-  const loggedWater = S?.hydration?.[today]?.total ?? nutritionDay?.waterMl ?? (S?.calories?.waterGlassesByDate?.[today] != null ? Number(S.calories.waterGlassesByDate[today]) * 250 : null)
+  const hydration = useMemo(() => hydrationOf(S, today), [S, today])
+  const waterMl = hydration?.total ?? 0
+  const waterTargetMl = hydration?.target || 2500
+  const waterPct = waterTargetMl > 0 ? Math.min(100, Math.round((waterMl / waterTargetMl) * 100)) : 0
+  const waterDone = waterMl >= waterTargetMl
+  const handleLogWater = (ml, id) => {
+    update(s => { const next = withWaterLogged(s, today, ml, id); s.hydration = next.hydration; if (next.calories) s.calories = next.calories })
+    toast?.(ml > 0 ? (isFa ? `${toPersianDigits(ml)} میلی‌لیتر آب ثبت شد` : `${ml} ml water logged`) : (isFa ? `${toPersianDigits(Math.abs(ml))} میلی‌لیتر کم شد` : `${Math.abs(ml)} ml removed`))
+  }
   const startPlannedFast = protocol => {
     actions.startNow(protocol)
     setNow(Date.now())
@@ -235,7 +247,7 @@ export default function FastingView() {
         iconColor="blue"
         iconSize="lg"
         heroImage="hero-fasting.webp"
-        backTo="/home"
+        backTo="/nutrition-care"
         onInfo={() => setShowInfoDialog(true)}
         infoTitle={t("Intermittent fasting science guide")}
         onShare={() => share.open(buildFastingShareCard())}
@@ -413,15 +425,9 @@ export default function FastingView() {
             >
               <div className="flex min-w-0 items-center gap-2.5">
                 <CardIcon name="timer" tone="blue" size="sm" />
-                <div className="min-w-0">
-                  <div className="text-[11px] font-bold text-[var(--label-2)]">{t("Selected fasting type")}</div>
-                  <div className="mt-0.5 truncate text-sm font-black text-[var(--label)]">
-                    {isFa ? activeProtocol.labelFa : `${activeProtocol.fastHours}:${activeProtocol.eatHours}`}
-                  </div>
-                  <div className="mt-0.5 truncate text-[11px] text-[var(--label-2)]">
-                    {isFa ? activeProtocol.descFa : `${activeProtocol.fastHours}h fast • ${activeProtocol.eatHours}h eating`}
-                  </div>
-                </div>
+                <span className="truncate text-[18px] font-extrabold leading-tight text-[var(--label)]">
+                  {isFa ? activeProtocol.labelFa : `${activeProtocol.fastHours}:${activeProtocol.eatHours}`}
+                </span>
               </div>
               <span className="flex shrink-0 items-center gap-1 rounded-xl bg-blue-500/10 px-2.5 py-1.5 text-[11px] font-bold text-blue-700 dark:text-blue-300">
                 <span>{t("Change")}</span>
@@ -485,12 +491,17 @@ export default function FastingView() {
           </div>
           <div hidden={viewTab !== 'settings'}>
 
-          <div className="card mb-4 flex items-center justify-between gap-3 p-4">
-            <div className="min-w-0">
-              <h3 className="m-0 text-sm font-black text-[var(--label)]">{t("Fasting end reminder")}</h3>
-              <p className="mb-0 mt-1 text-xs text-[var(--label-2)]">{t("Get a notification near the end of your fast in the Android app.")}</p>
-            </div>
-            <button type="button" role="switch" aria-checked={fastingState.reminder} onClick={toggleReminder} className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${fastingState.reminder ? 'bg-blue-600' : 'bg-black/15 dark:bg-white/20'}`} aria-label={t("Fasting end reminder")}><span className={`absolute top-1 size-5 rounded-full bg-white shadow-sm transition-all ${fastingState.reminder ? 'right-1' : 'right-6'}`} /></button>
+          <div className="card mb-4 p-4">
+            <CardHeader
+              title={t("Fasting end reminder")}
+              icon="bell"
+              tone="blue"
+              size="sm"
+              className="!mb-0"
+              actions={(
+                <button type="button" role="switch" aria-checked={fastingState.reminder} onClick={toggleReminder} className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${fastingState.reminder ? 'bg-blue-600' : 'bg-black/15 dark:bg-white/20'}`} aria-label={t("Fasting end reminder")}><span className={`absolute top-1 size-5 rounded-full bg-white shadow-sm transition-all ${fastingState.reminder ? 'right-1' : 'right-6'}`} /></button>
+              )}
+            />
           </div>
 
           <FastingPlanner isFa={isFa} now={now} sessions={sessions} protocolId={protocolId} onSave={actions.savePlan}
@@ -503,15 +514,13 @@ export default function FastingView() {
           <div hidden={viewTab !== 'settings'}>
 
           <div className="card mb-4 p-4 border border-black/5 dark:border-white/5 rounded-2xl bg-[var(--surface-1)]">
-            <div className="flex items-center gap-2 mb-1">
-              <CardIcon name="timer" tone="blue" size="sm" />
-              <h3 className="m-0 text-sm font-black text-[var(--label)]">{t("Protocol")}</h3>
-            </div>
-            <p className="text-[10.5px] text-[var(--label-3)] m-0 mb-3">
-              {running
-                ? (t("Reset the current fast before changing the protocol."))
-                : (t("A 24-hour split of fasting and eating."))}
-            </p>
+            <CardHeader
+              title={t("Protocol")}
+              icon="timer"
+              tone="blue"
+              size="sm"
+              className="!mb-3"
+            />
             <div className="grid grid-cols-2 gap-2">
               {FASTING_PROTOCOLS.map(p => {
                 const active = protocolId === p.id
@@ -545,13 +554,15 @@ export default function FastingView() {
 
           </div>
           <div hidden={viewTab !== 'today'}>
-          <section className="card mb-4 p-4">
-            <h3 className="m-0 text-sm font-black">{t("Log water and meals")}</h3>
-            <div className="mt-3 grid grid-cols-2 gap-2">
-              <Link to="/hydration" className="flex min-h-11 flex-col items-center justify-center rounded-xl bg-blue-500/10 px-2 text-center text-xs font-bold text-blue-800 dark:text-blue-200">{t("Water today")}<span className="mt-0.5 text-[10px] font-medium text-[var(--label-2)]">{loggedWater != null ? `${toPersianDigits(loggedWater)} ${t("mL")}` : (t("Not logged"))}</span></Link>
-              <Link to="/nutrition" className="flex min-h-11 flex-col items-center justify-center rounded-xl bg-blue-500/10 px-2 text-center text-xs font-bold text-blue-800 dark:text-blue-200">{t("Meals today")}<span className="mt-0.5 text-[10px] font-medium text-[var(--label-2)]">{dayCalories != null ? `${toPersianDigits(Math.round(dayCalories))} ${t("kcal")}` : (t("Not logged"))}</span></Link>
-            </div>
-          </section>
+            <FastingWaterCard
+              isFa={isFa}
+              waterMl={waterMl}
+              waterTargetMl={waterTargetMl}
+              waterPct={waterPct}
+              waterDone={waterDone}
+              dayCalories={dayCalories}
+              onLogWater={handleLogWater}
+            />
           </div>
         </>
       )}
