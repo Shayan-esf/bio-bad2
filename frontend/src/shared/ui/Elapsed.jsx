@@ -13,27 +13,27 @@ export default function Elapsed({ start, end, showHours = false, warningAfterSec
     tick()
     if (end != null) return
     let interval = null
-    const start = () => {
+    const startTimer = () => {
       if (interval || document.hidden) return
       interval = setInterval(tick, 1000)
     }
-    const stop = () => {
+    const stopTimer = () => {
       if (!interval) return
       clearInterval(interval)
       interval = null
     }
     const onVisibility = () => {
       if (document.hidden) {
-        stop()
+        stopTimer()
       } else {
         tick()
-        start()
+        startTimer()
       }
     }
-    start()
+    startTimer()
     document.addEventListener('visibilitychange', onVisibility)
     return () => {
-      stop()
+      stopTimer()
       document.removeEventListener('visibilitychange', onVisibility)
     }
   }, [start, end])

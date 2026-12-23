@@ -1,6 +1,7 @@
 import { t } from '@shared/lib/i18n/i18n.js'
 import { localTZ } from '@shared/lib/i18n/format.js'
 import Icon from '@shared/ui/Icon.jsx'
+import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
 import { formatDose } from '@domains/nutrition/lib/medication/dose.js'
 import {
   formatDoseNutrients,
@@ -29,8 +30,8 @@ export default function MedicationRoutineList({
         return (
           <li key={row.id} className={'grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1 px-2.5 py-2 ' +
             (editing ? 'bg-blue-500/10 shadow-[inset_0_0_0_1px] shadow-blue-500/30' : 'bg-[var(--surface-2)]')}>
-            <span className="grid size-9 place-items-center rounded-lg bg-blue-500/10 text-blue-700 dark:text-blue-300">
-              <Icon name={isSupplement ? 'supplementBottle' : 'pill'} size={18} />
+            <span className="grid size-9 place-items-center rounded-lg bg-blue-500/10">
+              <IllustratedIcon name={isSupplement ? 'bolt' : 'pill'} size={24} />
             </span>
             <div className="min-w-0">
               <div className="flex items-start gap-1">
@@ -51,7 +52,7 @@ export default function MedicationRoutineList({
                 <span className={'inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-bold ' + (rowInvStatus?.isEmpty
                   ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
                   : 'bg-amber-500/15 text-amber-800 dark:text-amber-300')}>
-                  <Icon name="warning" size={12} className="shrink-0" aria-hidden="true" />
+                  <IllustratedIcon name="warning" size={14} className="shrink-0" />
                   <bdi>{rowInvWarning}</bdi>
                 </span>
                 <button type="button" disabled={busy} onClick={() => refillRow(row)}
@@ -71,7 +72,7 @@ export default function MedicationRoutineList({
               </button>
             </div>
             {row.time && <p className="col-span-full m-0 flex items-start gap-1 break-words text-xs leading-relaxed text-[var(--label-2)]">
-              <Icon name="clock" size={14} className="mt-0.5 shrink-0" />
+              <IllustratedIcon name="clock" size={16} className="mt-0.5 shrink-0" />
               <span className="min-w-0">
                 <bdi className="font-semibold tabular-nums">{timeLabel(row.time)}</bdi>
                 {' · '}{dayText(row)}

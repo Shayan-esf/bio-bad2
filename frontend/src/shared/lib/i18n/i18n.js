@@ -22,24 +22,26 @@ const instrPacks = import.meta.glob('../../../data/i18n/instr/*.js')
 const exerciseNamePacks = import.meta.glob('../../../data/i18n/exercise-names/*.js')
 const descPacks = import.meta.glob('../../../data/i18n/exercise-desc/*.js')
 
-// English steps and descriptions, plus the language's own descriptions where it has some: fetched
-// the first time any screen asks for an exercise's details (i18n-core askDetails), and again for
-// the descriptions whenever the language changes after that.
+// English steps and descriptions, plus the language's own steps and descriptions where it has
+// some: fetched lazily the first time any screen asks for an exercise's details (i18n-core
+// askDetails), and again whenever the language changes after that. Keeping the ~2 MB `instr/*`
+// packs out of `setLang()` dramatically speeds up initial app startup.
 let detailsLoaded = false
 async function loadDetails() {
   const l = getLang()
   const base = baseLang(l)
   const load = async (packs, key) => { try { return packs[key] ? (await packs[key]()).default : null } catch (e) { return null } }
-  const [en, enDesc, desc] = await Promise.all([
+  const [en, enDesc, desc, localInstr] = await Promise.all([
     load(instrPacks, '../../../data/i18n/instr/en.js'),
     load(descPacks, '../../../data/i18n/exercise-desc/en.js'),
     base === 'en' ? null : load(descPacks, '../../../data/i18n/exercise-desc/' + base + '.js'),
+    base === 'en' || !INSTR_LANGS.includes(base) ? null : load(instrPacks, '../../../data/i18n/instr/' + base + '.js'),
   ])
   // Either English pack missing is a failed load (both always exist): core asks again later.
   if (en && enDesc) detailsLoaded = true
   // The language changed while this loaded (setLang only reloads once a load has finished): the
-  // descriptions are the old language's, so the new one's are loaded instead.
-  const current = _setDetails(en, enDesc, derivePack(l, desc), l)
+  // descriptions and steps are the old language's, so the new one's are loaded instead.
+  const current = _setDetails(en, enDesc, derivePack(l, desc), l, derivePack(l, localInstr))
   if (!en || !enDesc) _detailsFailed()
   notify()
   if (!current) return loadDetails()
@@ -65,15 +67,17 @@ export async function setLang(l, showEn, enOnly) {
   lastShowEn = show
   lastEnOnly = only
   const base = baseLang(l)
-  let dict = {}, instr = null, exerciseNames = null
-  try { dict = base === 'en' ? {} : (await localePacks['../../../data/i18n/locales/' + base + '.js']()).default } catch (e) { dict = {} }
-  try { instr = base === 'en' || !INSTR_LANGS.includes(base) ? null : (await instrPacks['../../../data/i18n/instr/' + base + '.js']()).default } catch (e) { instr = null }
-  try {
-    exerciseNames = base === 'en' || !EXERCISE_NAME_LANGS.includes(base)
-      ? null
-      : (await exerciseNamePacks['../../../data/i18n/exercise-names/' + base + '.js']()).default
-  } catch (e) { exerciseNames = null }
-  _setLangState(l, derivePack(l, dict), derivePack(l, instr), derivePack(l, exerciseNames), show, only)
+  const loadDict = async () => {
+    // Persian dict is already statically available as fallback in i18n-core.js (`faDict`).
+    if (base === 'en' || base === 'fa') return null
+    try { return (await localePacks['../../../data/i18n/locales/' + base + '.js']()).default } catch (e) { return {} }
+  }
+  const loadNames = async () => {
+    if (base === 'en' || !EXERCISE_NAME_LANGS.includes(base)) return null
+    try { return (await exerciseNamePacks['../../../data/i18n/exercise-names/' + base + '.js']()).default } catch (e) { return null }
+  }
+  const [dict, exerciseNames] = await Promise.all([loadDict(), loadNames()])
+  _setLangState(l, derivePack(l, dict), null, derivePack(l, exerciseNames), show, only)
   if (detailsLoaded) loadDetails()
   document.documentElement.lang = l
   document.documentElement.dir = RTL_LANGS.has(l) ? 'rtl' : 'ltr'

@@ -1,4 +1,4 @@
-import Icon from '@shared/ui/Icon.jsx'
+import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
 import { t } from '@shared/lib/i18n/i18n.js'
 
 export default function MedicationMessageAlert({ message, formName, severityLabels }) {
@@ -14,7 +14,7 @@ export default function MedicationMessageAlert({ message, formName, severityLabe
       }
     >
       <p className={message.error ? 'm-0 flex items-center gap-1.5 font-bold' : 'm-0 flex items-center gap-1.5 font-semibold'}>
-        <Icon name={message.error ? 'warning' : 'check'} size={15} className="shrink-0" aria-hidden="true" />
+        <IllustratedIcon name={message.error ? 'warning' : 'checkCircle'} size={18} className="shrink-0" />
         {message.text}
       </p>
       {message.interactions?.length > 0 && (

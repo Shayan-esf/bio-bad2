@@ -231,12 +231,17 @@ export function _setDetailsLoader(fn) { detailsLoader = fn; detailsAsked = false
 // loaded for: switched away from while they loaded, they are not this language's and are not
 // kept (the English packs are the same for every language). False then, and the caller loads
 // the current language's own.
-export function _setDetails(newEnInstr, newEnDescs, newDescs, forLang = lang) {
+export function _setDetails(newEnInstr, newEnDescs, newDescs, forLang = lang, newInstr) {
   enInstr = newEnInstr || enInstr
   enDescs = newEnDescs || enDescs
   if (enInstr && enDescs) clearRetry()
   const current = forLang === lang
-  if (current) descs = lang === 'en' ? null : (newDescs || null)
+  if (current) {
+    descs = lang === 'en' ? null : (newDescs || null)
+    if (newInstr !== undefined) {
+      instr = lang === 'en' || !INSTR_LANGS.includes(baseLang(lang)) ? null : (newInstr || null)
+    }
+  }
   version++
   return current
 }

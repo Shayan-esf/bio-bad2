@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react'
+import { Suspense, lazy, useEffect, useState } from 'react'
 import { Navigate } from 'react-router-dom'
 import { useStore } from '@store/core/useStore.js'
 import { isLocalhost, loginAsLocalAdmin } from '@app/lib/dev-auth.js'
-import Admin from './Admin.jsx'
 import Icon from '@shared/ui/Icon.jsx'
+
+const Admin = lazy(() => import('./Admin.jsx'))
 
 export default function AdminGuard() {
   const user = useStore(s => s.user)
@@ -43,7 +44,11 @@ export default function AdminGuard() {
   }, [user?.admin, attempted])
 
   if (user?.admin) {
-    return <Admin />
+    return (
+      <Suspense fallback={<div className="flex items-center justify-center min-h-[50vh] text-sm text-[var(--label-3)]">در حال بارگذاری پنل مدیریت...</div>}>
+        <Admin />
+      </Suspense>
+    )
   }
 
   if (isLocalhost()) {

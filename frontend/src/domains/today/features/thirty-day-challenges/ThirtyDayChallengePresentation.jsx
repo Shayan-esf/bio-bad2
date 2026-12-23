@@ -187,20 +187,20 @@ export default function ThirtyDayChallengePresentation({
               loop
               playsInline
               onError={() => setVideoFailed(true)}
-              className="absolute inset-0 h-full w-full object-cover"
+              className="absolute inset-0 h-full w-full object-cover object-left"
             />
           ) : showGif ? (
             <img
               src={publicMediaUrl(gifSrc)}
               alt={challenge.title}
               onError={() => setGifFailed(true)}
-              className="absolute inset-0 h-full w-full object-cover"
+              className="absolute inset-0 h-full w-full object-cover object-left"
             />
           ) : challenge.image ? (
             <img
               src={publicMediaUrl(challenge.image)}
               alt={challenge.title}
-              className="absolute inset-0 h-full w-full object-cover"
+              className="absolute inset-0 h-full w-full object-cover object-left"
             />
           ) : null}
 

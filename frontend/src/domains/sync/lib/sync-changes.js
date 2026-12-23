@@ -19,13 +19,21 @@ function hash(v) {
   return h.toString(36)
 }
 
+// Ignore an empty media array injected by sanitizeWorkouts so legacy workouts without `media`
+// are not falsely counted as unsynced edits after any unrelated state update.
+const hashWorkout = w => {
+  if (!w || typeof w !== 'object' || !Array.isArray(w.media) || w.media.length > 0) return hash(w)
+  const { media: _media, ...rest } = w
+  return hash(rest)
+}
+
 const workoutKey = w => (w?.id != null ? w.id : `${w?.d}|${w?.start}`)
 // The lists counted entry by entry, keyed the way lib/sync/sync-merge.js unions them.
 const LISTS = {
-  w: ['workouts', workoutKey],
-  b: ['bodyweight', e => e?.d],
-  r: ['routines', r => r?.id],
-  c: ['customEx', e => e?.id],
+  w: ['workouts', workoutKey, hashWorkout],
+  b: ['bodyweight', e => e?.d, hash],
+  r: ['routines', r => r?.id, hash],
+  c: ['customEx', e => e?.id, hash],
 }
 // Not content: the stamps and the revision say when, not what (`deleted` and `edited` go with a
 // change the lists or the rest already count); the running workout never syncs.
@@ -34,11 +42,11 @@ const NOT_CONTENT = new Set(['_ts', '_rev', 'active', 'deleted', 'edited', ...Ob
 /** A fingerprint of `S`: per-entry hashes of the counted lists, one hash (`s`) for the rest. */
 export function syncFingerprint(S) {
   const fp = {}
-  for (const [k, [field, key]] of Object.entries(LISTS)) {
+  for (const [k, [field, key, hasher]] of Object.entries(LISTS)) {
     fp[k] = {}
     for (const x of list(S?.[field])) {
       const id = key(x)
-      if (id != null) fp[k][id] = hash(x)
+      if (id != null) fp[k][id] = hasher(x)
     }
   }
   const rest = {}

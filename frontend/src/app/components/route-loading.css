@@ -1,0 +1,222 @@
+/* ============================================================================
+   RouteLoadingFallback — Lightweight, branded BioPod Suspense route loader
+   Pure CSS animations (zero framer-motion / zero JS overhead) for instant paint.
+   ============================================================================ */
+
+.route-loading {
+  min-height: 68vh;
+  padding: 24px 16px 96px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  position: relative;
+  text-align: center;
+}
+
+/* Slim fixed top progress bar for instant navigation feedback */
+.route-loading-bar {
+  position: fixed;
+  top: var(--sat, 0px);
+  inset-inline: 0;
+  height: 3px;
+  z-index: 90;
+  overflow: hidden;
+  background: color-mix(in srgb, #155DFC 14%, transparent);
+  pointer-events: none;
+}
+
+.route-loading-bar::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 40%;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    #155DFC 45%,
+    #6796FE 65%,
+    transparent 100%
+  );
+  animation: route-bar-slide 1.15s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes route-bar-slide {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(310%);
+  }
+}
+
+/* Logo stage with ambient glow + rotating orbital ring */
+.route-loading-stage {
+  position: relative;
+  width: 108px;
+  height: 108px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.route-loading-glow {
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(21, 93, 252, 0.22) 0%,
+    rgba(103, 150, 254, 0.14) 42%,
+    transparent 72%
+  );
+  filter: blur(12px);
+  animation: route-glow-pulse 2.6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+:root[data-theme="dark"] .route-loading-glow {
+  background: radial-gradient(
+    circle,
+    rgba(103, 150, 254, 0.28) 0%,
+    rgba(21, 93, 252, 0.18) 45%,
+    transparent 72%
+  );
+}
+
+@keyframes route-glow-pulse {
+  0%, 100% {
+    transform: scale(0.95);
+    opacity: 0.65;
+  }
+  50% {
+    transform: scale(1.16);
+    opacity: 1;
+  }
+}
+
+.route-loading-ring {
+  position: absolute;
+  inset: 0;
+  animation: route-spin 2.1s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes route-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.route-loading-logo {
+  position: relative;
+  z-index: 1;
+  overflow: visible;
+  filter: drop-shadow(0 6px 14px rgba(21, 93, 252, 0.22));
+  animation: route-logo-float 2.8s ease-in-out infinite;
+}
+
+@keyframes route-logo-float {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.04);
+  }
+}
+
+.route-loading-dot {
+  transform-origin: 121.89px 39.86px;
+  transform-box: fill-box;
+  animation: route-dot-pulse 2.2s ease-in-out infinite;
+}
+
+@keyframes route-dot-pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.18);
+    opacity: 0.8;
+  }
+}
+
+.route-loading-smile {
+  animation: route-smile-pulse 2.2s ease-in-out infinite;
+}
+
+@keyframes route-smile-pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.72;
+  }
+}
+
+/* Brand wordmark & subtle status line */
+.route-loading-copy {
+  margin-top: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.route-loading-brand {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 18px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: var(--label, #0f172a);
+}
+
+.route-loading-brand-en {
+  font-size: 12px;
+  font-weight: 700;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: #155DFC;
+}
+
+:root[data-theme="dark"] .route-loading-brand-en {
+  color: #6796FE;
+}
+
+.route-loading-text {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--label-3, #64748b);
+  animation: route-text-pulse 2.2s ease-in-out infinite;
+}
+
+@keyframes route-text-pulse {
+  0%, 100% {
+    opacity: 0.65;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .route-loading-bar::after,
+  .route-loading-glow,
+  .route-loading-ring,
+  .route-loading-logo,
+  .route-loading-dot,
+  .route-loading-smile,
+  .route-loading-text {
+    animation: none;
+  }
+  .route-loading-bar::after {
+    width: 100%;
+    opacity: 0.45;
+  }
+}

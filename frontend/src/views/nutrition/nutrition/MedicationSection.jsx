@@ -1,5 +1,6 @@
 import { t } from '@shared/lib/i18n/i18n.js'
 import CardIcon from '@shared/ui/CardIcon.jsx'
+import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
 import { useStore } from '@store/core/useStore.js'
 import MedicationPushSetup from './MedicationPushSetup.jsx'
 import MedicationSearchCard from './MedicationSearchCard.jsx'
@@ -48,11 +49,12 @@ function MedicationCards({ account, isFa, preferences, jump, isGhost, weekStart,
             <fieldset disabled={m.busy} className="m-0 min-w-0 space-y-2.5 border-0 p-0">
               <fieldset className="m-0 grid grid-cols-2 gap-2 border-0 p-0">
                 <legend className="mb-1.5 text-xs font-bold">{t('Item type')}</legend>
-                {[['medication', t('Medication')], ['supplement', t('Vitamin or supplement')]].map(([kind, label]) => (
+                {[['medication', t('Medication'), 'pill'], ['supplement', t('Vitamin or supplement'), 'bolt']].map(([kind, label, iconName]) => (
                   <label key={kind} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-[var(--sep)] px-2.5 text-xs font-bold has-checked:border-blue-500/40 has-checked:bg-blue-500/10">
                     <input type="radio" name="routine-kind" checked={m.form.kind === kind} className="accent-blue-600"
                       onChange={() => { m.setForm(current => ({ ...current, kind })); m.setMessage(null) }} />
-                    {label}
+                    <IllustratedIcon name={iconName} size={20} className="shrink-0" />
+                    <span className="min-w-0 truncate">{label}</span>
                   </label>
                 ))}
               </fieldset>

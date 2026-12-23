@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { api } from '@shared/api/api.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import Icon from '@shared/ui/Icon.jsx'
+import { useLogFeedback } from '@shared/hooks/useLogFeedback.js'
 import { DailyIntakeCardHeader } from '@domains/nutrition/index.js'
 import { useStore } from '@store/core/useStore.js'
 import { courseProgress, reminderTimes, scheduledOn } from '@domains/nutrition/lib/medication/schedule.js'
@@ -79,6 +80,7 @@ function DailyCard({ isFa, date, today, jump, access, renderSupplements, updateS
   const [loadError, setLoadError] = useState(null)
   const [saveError, setSaveError] = useState(null)
   const [pendingId, setPendingId] = useState(null)
+  const loggedFeedback = useLogFeedback(1000)
   const card = useRef(null)
   const tr = (fa, en) => (isFa ? fa : en)
   const local = access === 'guest'
@@ -156,6 +158,7 @@ function DailyCard({ isFa, date, today, jump, access, renderSupplements, updateS
             taken: nextTaken,
           })
           syncNutritionQuota(row, taken)
+          if (taken) loggedFeedback.trigger(id)
         }
       } finally { setPendingId(null) }
       return
@@ -170,6 +173,7 @@ function DailyCard({ isFa, date, today, jump, access, renderSupplements, updateS
         taken: result.taken,
       }))
       syncNutritionQuota(row, taken)
+      if (taken) loggedFeedback.trigger(id)
     } catch (error) { setSaveError({ id, taken, type: failureType(error) }) }
     finally { setPendingId(null) }
   }
@@ -208,6 +212,7 @@ function DailyCard({ isFa, date, today, jump, access, renderSupplements, updateS
     <ul className="m-0 list-none space-y-1.5 p-0">
       {entries.map(row => {
         const checked = logged.has(row.id)
+        const justLogged = checked && loggedFeedback.isActive(row.id)
         const saving = pendingId === row.id
         const dueNow = !checked && due.has(row.id)
         const failed = saveError?.id === row.id
@@ -218,13 +223,19 @@ function DailyCard({ isFa, date, today, jump, access, renderSupplements, updateS
         const invWarning = formatInventoryWarning(row, isFa)
         const courseInfo = courseProgress(row, date)
         return (
-          <li key={row.id} className={'rounded-xl border ' + (checked || dueNow ? 'border-blue-500/25 bg-blue-500/5' : 'border-[var(--sep)]')}>
+          <li key={row.id} className={'rounded-xl border transition-all duration-200 ' + (justLogged
+            ? 'border-emerald-500 bg-emerald-500/15 ring-2 ring-emerald-500/25 shadow-xs'
+            : checked || dueNow
+              ? 'border-blue-500/25 bg-blue-500/5'
+              : 'border-[var(--sep)]')}>
             <label className="relative flex min-h-12 cursor-pointer items-center gap-2.5 px-2.5 py-2 has-disabled:cursor-default has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-blue-500">
               <input type="checkbox" className="sr-only" checked={checked} aria-label={tr('مصرف ' + row.name, 'Intake for ' + row.name)}
                 disabled={pendingId !== null || isFuture} onChange={event => setTaken(row.id, event.target.checked)} />
-              <span aria-hidden="true" className={'flex size-6 shrink-0 items-center justify-center rounded-lg border ' + (checked
-                ? 'border-blue-600 bg-blue-600 text-white'
-                : 'border-blue-500/40 text-blue-700 dark:text-blue-300')}>
+              <span aria-hidden="true" className={'flex size-6 shrink-0 items-center justify-center rounded-lg border transition-all duration-200 ' + (justLogged
+                ? 'scale-110 border-emerald-600 bg-emerald-600 text-white shadow-xs'
+                : checked
+                  ? 'border-blue-600 bg-blue-600 text-white'
+                  : 'border-blue-500/40 text-blue-700 dark:text-blue-300')}>
                 <Icon name={checked ? 'check' : 'plus'} size={14} />
               </span>
               <span className="min-w-0 flex-1">
@@ -265,6 +276,7 @@ function DailyCard({ isFa, date, today, jump, access, renderSupplements, updateS
     <ul className="m-0 grid list-none grid-cols-2 gap-2.5 p-0">
       {entries.map(row => {
         const checked = logged.has(row.id)
+        const justLogged = checked && loggedFeedback.isActive(row.id)
         const saving = pendingId === row.id
         const dueNow = !checked && due.has(row.id)
         const failed = saveError?.id === row.id
@@ -275,18 +287,22 @@ function DailyCard({ isFa, date, today, jump, access, renderSupplements, updateS
         const courseInfo = courseProgress(row, date)
         const timeText = row.time ? (isFa ? toPersianDigits(row.time) : row.time) : ''
         return (
-          <li key={row.id} className={'rounded-2xl border transition-all ' +
-            (checked
-              ? 'border-blue-500/40 bg-blue-500/10'
-              : dueNow
-                ? 'border-blue-500/35 bg-blue-500/5'
-                : 'border-[var(--sep)] bg-[var(--surface-2)]/80 hover:border-blue-500/30 hover:bg-[var(--surface-2)]')}>
+          <li key={row.id} className={'rounded-2xl border transition-all duration-200 ' +
+            (justLogged
+              ? 'border-emerald-500 bg-emerald-500/15 ring-2 ring-emerald-500/25 shadow-xs'
+              : checked
+                ? 'border-blue-500/40 bg-blue-500/10'
+                : dueNow
+                  ? 'border-blue-500/35 bg-blue-500/5'
+                  : 'border-[var(--sep)] bg-[var(--surface-2)]/80 hover:border-blue-500/30 hover:bg-[var(--surface-2)]')}>
             <label className="relative flex min-h-[58px] cursor-pointer items-center gap-2.5 px-3 py-2.5 text-start has-disabled:cursor-default has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-blue-500">
               <input type="checkbox" className="sr-only" checked={checked} aria-label={tr('مصرف ' + row.name, 'Intake for ' + row.name)}
                 disabled={pendingId !== null || isFuture} onChange={event => setTaken(row.id, event.target.checked)} />
-              <span aria-hidden="true" className={'grid size-6 shrink-0 place-items-center rounded-full border-2 transition-colors ' + (checked
-                ? 'border-blue-600 bg-blue-600 text-white shadow-xs'
-                : 'border-blue-500/35 bg-[var(--surface)]')}>
+              <span aria-hidden="true" className={'grid size-6 shrink-0 place-items-center rounded-full border-2 transition-all duration-200 ' + (justLogged
+                ? 'scale-110 border-emerald-600 bg-emerald-600 text-white shadow-xs'
+                : checked
+                  ? 'border-blue-600 bg-blue-600 text-white shadow-xs'
+                  : 'border-blue-500/35 bg-[var(--surface)]')}>
                 {checked && <Icon name="check" size={13} />}
               </span>
               <span className="min-w-0 flex-1">

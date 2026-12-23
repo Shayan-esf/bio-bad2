@@ -37,7 +37,18 @@ async function startServer(t, env = {}) {
     cwd: dataDir, stdio: ['ignore', 'pipe', 'pipe'],
     env: { ...process.env, PORT: '0', DATA_DIR: dataDir, ORIGIN: 'http://localhost:8080', RP_ID: 'localhost', INVITE_ONLY: '1', ALLOW_GUEST: '0', PASSWORD_LOGIN: '0', COACH_DISABLED: '', MEDIA_UPLOADS: '0', ...env }
   });
-  t.after(() => { child.kill('SIGKILL'); fs.rmSync(dataDir, { recursive: true, force: true }); });
+  t.after(async () => {
+    try { child.kill('SIGKILL'); } catch {}
+    await new Promise(r => {
+      if (child.exitCode !== null || child.signalCode !== null) return r();
+      const timer = setTimeout(r, 2000);
+      child.once('exit', () => { clearTimeout(timer); r(); });
+    });
+    for (let i = 0; i < 10; i++) {
+      try { fs.rmSync(dataDir, { recursive: true, force: true }); return; }
+      catch { await new Promise(r => setTimeout(r, 150)); }
+    }
+  });
   let log = '';
   child.stdout.on('data', d => { log += d; });
   child.stderr.on('data', d => { log += d; });

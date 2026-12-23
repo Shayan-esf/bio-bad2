@@ -353,16 +353,29 @@
 }
 
 .page-header-shell.page-header-hero-mode::before {
-  transition: opacity 200ms ease, background 200ms ease, box-shadow 200ms ease;
-  border-radius: 0 0 20px 20px;
+  content: none;
 }
 
-.page-header-shell.page-header-hero-mode[data-pinned="false"]::before {
+.page-header-hero-surface {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 100vw;
+  transform: translateX(-50%);
+  border-radius: 0 0 20px 20px;
+  overflow: hidden;
+  z-index: -1;
+  pointer-events: none;
+  transition: opacity 200ms ease, background 200ms ease, box-shadow 200ms ease;
+}
+
+.page-header-shell.page-header-hero-mode[data-pinned="false"] .page-header-hero-surface {
   opacity: 0;
   background: transparent;
 }
 
-.page-header-shell.page-header-hero-mode[data-pinned="true"]::before {
+.page-header-shell.page-header-hero-mode[data-pinned="true"] .page-header-hero-surface {
   opacity: 1;
   background: color-mix(in srgb, var(--bg, #F7F7F7) 88%, transparent);
   backdrop-filter: blur(18px);
@@ -370,7 +383,7 @@
   box-shadow: 0 6px 20px rgba(16, 24, 40, 0.08);
 }
 
-:root[data-theme="dark"] .page-header-shell.page-header-hero-mode[data-pinned="true"]::before {
+:root[data-theme="dark"] .page-header-shell.page-header-hero-mode[data-pinned="true"] .page-header-hero-surface {
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
 }
 
@@ -408,16 +421,13 @@
   color: #ffffff;
 }
 
-/* Bottom 2px scroll progress indicator when pinned */
+/* Bottom 2px scroll progress indicator clipped to the rounded header surface */
 .page-header-hero-progress {
   position: absolute;
   bottom: 0;
-  left: 50%;
-  width: 100vw;
+  inset-inline: 0;
   height: 2px;
-  transform: translateX(-50%);
   overflow: hidden;
-  border-radius: 0 0 20px 20px;
   pointer-events: none;
 }
 

@@ -5,6 +5,7 @@ import { computeFoodNutrients } from '@domains/nutrition/features/calories/calor
 import { toAsciiDigits, toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { CardHeader, CardIcon } from '@shared/ui'
 import Icon, { ICON_NAMES } from '@shared/ui/Icon.jsx'
+import { useLogFeedback } from '@shared/hooks/useLogFeedback.js'
 
 const PAGE_SIZE = 8
 const MAX_RESULTS = 250
@@ -49,6 +50,9 @@ export default function NutritionQuickAdd({ isFa, presets, onAdd }) {
   const [response, setResponse] = useState(null)
   const [food, setFood] = useState(null)
   const [amount, setAmount] = useState('100')
+  const [loggedBanner, setLoggedBanner] = useState(null)
+  const feedback = useLogFeedback(1100)
+  const bannerFeedback = useLogFeedback(1800)
   const keyword = query.trim()
   const matching = keyword && response?.keyword === keyword ? response : null
   const loading = Boolean(keyword && (!matching || matching.limit !== limit))
@@ -85,14 +89,17 @@ export default function NutritionQuickAdd({ isFa, presets, onAdd }) {
   const addFood = () => {
     if (!food || !nutrients) return
     const unit = t("g")
+    const title = `${foodName(food)} (${number(grams)} ${unit})`
     onAdd({
       foodId: food.id,
-      title: `${foodName(food)} (${number(grams)} ${unit})`,
+      title,
       type: 'protein',
       amount: grams,
       unit,
       proteinGrams: nutrients.protein,
     })
+    setLoggedBanner(title)
+    bannerFeedback.trigger('food')
     changeQuery('')
   }
 
@@ -122,6 +129,21 @@ export default function NutritionQuickAdd({ isFa, presets, onAdd }) {
         )}
       </div>
 
+      {bannerFeedback.isActive('food') && loggedBanner && (
+        <div
+          key={bannerFeedback.pulseCount}
+          role="status"
+          className="mt-2.5 flex items-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3 py-2 text-xs font-extrabold text-emerald-800 shadow-xs transition-all duration-200 dark:text-emerald-200"
+        >
+          <span className="grid size-5 shrink-0 place-items-center rounded-full bg-emerald-600 text-white shadow-xs">
+            <Icon name="check" size={12} />
+          </span>
+          <span className="min-w-0 truncate">
+            {isFa ? `${loggedBanner} ثبت شد` : `${loggedBanner} logged`}
+          </span>
+        </div>
+      )}
+
       {food ? (
         <div className="mt-3 space-y-3 rounded-xl bg-[var(--surface-2)] p-3">
           <div className="flex items-center justify-between gap-2">
@@ -146,7 +168,7 @@ export default function NutritionQuickAdd({ isFa, presets, onAdd }) {
               type="button"
               disabled={!nutrients}
               onClick={addFood}
-              className="min-h-11 rounded-lg bg-blue-700 px-4 text-xs font-extrabold text-white disabled:opacity-50"
+              className="min-h-11 rounded-lg bg-blue-700 px-4 text-xs font-extrabold text-white transition-transform active:scale-[0.97] disabled:opacity-50"
             >
               {t("Log food")}
             </button>
@@ -222,24 +244,46 @@ export default function NutritionQuickAdd({ isFa, presets, onAdd }) {
         <>
           <h3 className="mb-2 mt-4 text-xs font-bold text-[var(--label-2)]">{t("Log shortcuts")}</h3>
           <div className="grid max-h-52 gap-1.5 overflow-y-auto overscroll-contain sm:max-h-none sm:grid-cols-2 sm:overflow-visible">
-            {presets.map(({ id, ...preset }) => (
-              <button
-                key={id}
-                type="button"
-                onClick={() => onAdd({ ...preset, presetId: id })}
-                className="flex min-h-12 min-w-0 items-center gap-2.5 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] px-2.5 py-1.5 text-start transition-colors hover:border-blue-500/40 active:bg-blue-500/10"
-              >
-                <CardIcon name={resolvePresetIcon(preset)} tone="neutral" size="sm" />
-                <span className="min-w-0 flex-1">
-                  <strong className="block text-xs leading-relaxed">{preset.title}</strong>
-                  <span className="flex flex-wrap gap-x-2 gap-y-0.5 text-[11px] text-[var(--label-2)]">
-                  {preset.proteinGrams > 0 && <span>{number(preset.proteinGrams)} {t("g protein")}</span>}
-                  {preset.creatineGrams > 0 && <span>{number(preset.creatineGrams)} {t("g creatine")}</span>}
+            {presets.map(({ id, ...preset }) => {
+              const justLogged = feedback.isActive(id)
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  data-logged={justLogged ? 'true' : undefined}
+                  onClick={() => {
+                    onAdd({ ...preset, presetId: id })
+                    feedback.trigger(id)
+                  }}
+                  className={`flex min-h-12 min-w-0 cursor-pointer items-center gap-2.5 rounded-xl border px-2.5 py-1.5 text-start transition-all duration-200 active:scale-[0.97] ${
+                    justLogged
+                      ? 'border-emerald-500 bg-emerald-500/15 ring-2 ring-emerald-500/25 shadow-xs'
+                      : 'border-[var(--sep)] bg-[var(--surface-2)] hover:border-blue-500/40 active:bg-blue-500/10'
+                  }`}
+                >
+                  <CardIcon name={resolvePresetIcon(preset)} tone={justLogged ? 'mint' : 'neutral'} size="sm" />
+                  <span className="min-w-0 flex-1">
+                    <strong className={`block text-xs leading-relaxed transition-colors ${justLogged ? 'text-emerald-900 dark:text-emerald-100' : ''}`}>
+                      {preset.title}
+                    </strong>
+                    <span className="flex flex-wrap gap-x-2 gap-y-0.5 text-[11px] text-[var(--label-2)]">
+                      {preset.proteinGrams > 0 && <span>{number(preset.proteinGrams)} {t("g protein")}</span>}
+                      {preset.creatineGrams > 0 && <span>{number(preset.creatineGrams)} {t("g creatine")}</span>}
+                    </span>
                   </span>
-                </span>
-                <Icon name="plus" size={15} className="shrink-0 text-[var(--label-2)]" />
-              </button>
-            ))}
+                  <span
+                    aria-hidden="true"
+                    className={`grid size-6 shrink-0 place-items-center rounded-full transition-all duration-200 ${
+                      justLogged
+                        ? 'scale-110 bg-emerald-600 text-white shadow-xs'
+                        : 'text-[var(--label-2)]'
+                    }`}
+                  >
+                    <Icon name={justLogged ? 'check' : 'plus'} size={justLogged ? 13 : 15} />
+                  </span>
+                </button>
+              )
+            })}
           </div>
         </>
       )}

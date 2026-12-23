@@ -21,7 +21,6 @@ import {
 import { resolveCaffeineSettings } from '@domains/nutrition/lib/caffeine/settings.js'
 import { withWaterLogged } from '@domains/nutrition/lib/hydration/hydration-model.js'
 import PageHeader from '@shared/ui/PageHeader.jsx'
-import Icon from '@shared/ui/Icon.jsx'
 import CaffeineLogSheet from '@domains/today/features/caffeine/CaffeineLogSheet.jsx'
 import AchievementBadgesCard from '@domains/badges/components/AchievementBadgesCard.jsx'
 import { evaluateCaffeineBadges } from '@domains/badges/lib/badges-model.js'
@@ -197,19 +196,6 @@ export default function CaffeineView() {
         shareTitle={t("Share caffeine summary")}
         onInfo={() => setShowInfoDialog(true)}
         infoTitle={t("Caffeine & half-life science guide")}
-        actions={
-          viewTab !== 'settings' ? (
-            <button
-              type="button"
-              className="iconbtn"
-              onClick={() => setViewTab('settings')}
-              aria-label={t("Settings")}
-              title={t("Settings")}
-            >
-              <Icon name="gear" />
-            </button>
-          ) : null
-        }
       />
 
       {/* 1. Adaptive Hero Card — Expanded on Today, Compact on Trends & Settings */}

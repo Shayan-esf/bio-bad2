@@ -8,7 +8,7 @@
 //  2. A clean, printable page (Save as PDF) where a single exercise never splits across
 //     a page break — each exercise, and each routine that fits, stays in one place.
 
-import { EXIDX, canonicalExId, isBodyweightEq } from '../../exercises/lib/exercises.js'
+import { EXIDX, canonicalExId, isBodyweightEq, figureOf, imgSrc } from '../../exercises/lib/exercises.js'
 import { cleanUrl } from '../../media/lib/media-refs.js'
 import { modeOf, exLine, MAX_PLANNED_WARMUPS } from './history/history.js'
 import { deriveSessionName } from './session-merge.js'
@@ -362,26 +362,69 @@ function units(ex) {
   return out
 }
 
+// Resolve a relative media path to an absolute URL so the hidden print iframe (and native PDF
+// exporter) can load exercise thumbnails reliably.
+function resolvePrintImgUrl(ex, figure) {
+  if (!ex) return ''
+  const raw = imgSrc(ex, figure)
+  if (!raw || /^(undefined|null)$/.test(raw) || raw.endsWith('/undefined') || raw.endsWith('/null')) return ''
+  if (/^(https?:|data:|blob:)/i.test(raw)) return raw
+  try {
+    if (typeof window !== 'undefined' && window.location?.href) {
+      return new URL(raw, window.location.href).href
+    }
+  } catch { /* fall through */ }
+  return raw
+}
+
 // `bare` leaves out the routine's own heading, for a page that is this one routine and already
 // names it at the top.
-function routineHTML(r, unit, { bare = false, speedUnit } = {}) {
+function routineHTML(r, unit, { bare = false, speedUnit, figure } = {}) {
+  let stepNum = 0
+  let ssIdx = 0
   const rows = units(r.ex).map(u => {
-    const items = u.map(e => {
+    const isSS = u.length > 1
+    const ssLetter = isSS ? String.fromCharCode(65 + (ssIdx++ % 26)) : ''
+    const items = u.map((e, memberIdx) => {
+      stepNum += 1
       const ex = EXIDX[e.id]
       const name = ex ? exerciseNameFor(ex) : t('Unknown exercise')
+      const badgeLabel = isSS ? `${ssLetter}${memberIdx + 1}` : String(stepNum)
       // Translated, and set apart by a real space: glued to the name, "capitalize" read the two as
       // one word and printed "Curlupper Legs".
       const part = ex && ex.bp && ex.bp !== 'cardio' ? ` <span class="part">${esc(t(ex.bp))}</span>` : ''
       const note = e.note ? `<div class="ex-note">${esc(e.note)}</div>` : ''
-      return `<div class="ex"><div class="ex-row"><div class="ex-n ${ex ? exerciseNameClass(ex) : ''}">${esc(name)}${part}</div><div class="ex-s">${esc(scheme(e, unit, speedUnit))}</div></div>${note}</div>`
+      const src = resolvePrintImgUrl(ex, figure)
+      const thumb = src
+        ? `<div class="ex-thumb"><img src="${esc(src)}" alt="" loading="eager" decoding="sync" onerror="this.parentElement.style.display='none'"></div>`
+        : ''
+      const setCount = Math.min(Math.max(Number(e.sets) || 0, 0), 8)
+      const checkboxes = setCount > 0
+        ? `<div class="ex-checks" aria-hidden="true">${'<span class="chk"></span>'.repeat(setCount)}</div>`
+        : ''
+      return `<div class="ex">
+        ${thumb}
+        <div class="ex-body">
+          <div class="ex-row">
+            <div class="ex-title-wrap">
+              <span class="ex-num${isSS ? ' is-ss' : ''}">${esc(badgeLabel)}</span>
+              <div class="ex-n ${ex ? exerciseNameClass(ex) : ''}">${esc(name)}${part}</div>
+            </div>
+            <div class="ex-s">${esc(scheme(e, unit, speedUnit))}</div>
+          </div>
+          ${note || checkboxes ? `<div class="ex-meta">${note}${checkboxes}</div>` : ''}
+        </div>
+      </div>`
     }).join('')
-    return u.length > 1
-      ? `<div class="ss"><div class="ss-tag">${esc(t('Superset'))}</div><div class="ss-items">${items}</div></div>`
+    return isSS
+      ? `<div class="ss"><div class="ss-tag">${esc(t('Superset'))} ${esc(ssLetter)}</div><div class="ss-items">${items}</div></div>`
       : items
   }).join('')
   const count = exCount(r.ex.length)
+  const totalSets = r.ex.reduce((sum, e) => sum + (Number(e.sets) || 0), 0)
+  const rMeta = totalSets > 0 ? `${esc(count)} · ${totalSets} ${esc(t('sets') || 'ست')}` : esc(count)
   return `<section class="routine">
-    ${bare ? '' : `<div class="r-head"><h2>${esc(r.name)}</h2><span class="r-count">${esc(count)}</span></div>`}
+    ${bare ? '' : `<div class="r-head"><h2>${esc(r.name)}</h2><span class="r-count">${rMeta}</span></div>`}
     <div class="ex-list">${rows || `<div class="ex empty">${esc(t('No exercises yet.'))}</div>`}</div>
   </section>`
 }
@@ -405,80 +448,116 @@ function weekHTML(S) {
  */
 export function planPrintHTML(S, owner, { routineId } = {}) {
   const unit = S.unit || 'kg'
+  const figure = figureOf(S)
   const single = routineId ? (S.routines || []).find(r => r.id === routineId) || null : null
   const routines = routineId ? [single].filter(Boolean) : (S.routines || []).filter(r => r.ex && r.ex.length)
   const body = routines.length
-    ? routines.map(r => routineHTML(r, unit, { bare: !!single, speedUnit: speedUnitOf(S) })).join('')
+    ? routines.map(r => routineHTML(r, unit, { bare: !!single, speedUnit: speedUnitOf(S), figure })).join('')
     : `<p class="none">${esc(t('No routines yet.'))}</p>`
   const title = single ? single.name : t('Weekly Training Plan')
-  const sub = [single ? exCount(single.ex.length) : null, owner, todayISO()].filter(Boolean).map(esc).join(' · ')
+  const totalExercises = routines.reduce((sum, r) => sum + (r.ex?.length || 0), 0)
+  const totalSets = routines.reduce((sum, r) => sum + (r.ex || []).reduce((s, e) => s + (Number(e.sets) || 0), 0), 0)
+  const ssGroups = routines.reduce((sum, r) => sum + units(r.ex || []).filter(u => u.length > 1).length, 0)
+  const subParts = [single ? exCount(single.ex.length) : null, owner, todayISO()].filter(Boolean).map(esc)
+  const sub = subParts.join(' · ')
+  const summaryStats = single && totalExercises > 0 ? `<div class="stats">
+    <div class="stat"><div class="stat-v">${totalExercises}</div><div class="stat-l">${esc(t('Exercises') || 'حرکت')}</div></div>
+    <div class="stat"><div class="stat-v">${totalSets}</div><div class="stat-l">${esc(t('Sets') || 'ست کل')}</div></div>
+    ${ssGroups > 0 ? `<div class="stat"><div class="stat-v">${ssGroups}</div><div class="stat-l">${esc(t('Superset') || 'سوپرست')}</div></div>` : ''}
+  </div>` : ''
   const week = routineId ? '' : `<h3 class="block">${esc(t('Week schedule'))}</h3>
   ${weekHTML(S)}
   <h3 class="block">${esc(t('Routines'))}</h3>`
-  return `<!doctype html><html lang="${getLang()}" dir="${RTL_LANGS.has(getLang()) ? 'rtl' : 'ltr'}"><head><meta charset="utf-8">
+  const lang = getLang()
+  const dir = RTL_LANGS.has(lang) ? 'rtl' : 'ltr'
+  return `<!doctype html><html lang="${lang}" dir="${dir}"><head><meta charset="utf-8">
 <title>${esc(title)}</title>
 <style>
-  @page { margin: 16mm 15mm; }
+  @page { margin: 12mm 12mm 14mm; size: A4; }
   * { box-sizing: border-box; }
   html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   body {
-    margin: 0; color: #16181d; background: #fff;
-    font: 14px/1.5 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    margin: 0; color: #0f172a; background: #fff;
+    font: 13px/1.55 "Vazirmatn", "IRANSansX", -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     font-variant-numeric: tabular-nums;
   }
-  .doc { max-width: 720px; margin: 0 auto; }
-  header { border-bottom: 2px solid #16181d; padding-bottom: 12px; margin-bottom: 20px; }
-  header .kicker { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: #6a7a3a; font-weight: 700; }
-  header h1 { font-size: 27px; letter-spacing: -.02em; margin: 3px 0 0; }
-  header .sub { color: #6b7180; font-size: 13px; margin-top: 4px; }
+  .doc { max-width: 740px; margin: 0 auto; }
 
-  h3.block { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: #8a90a0; margin: 0 0 8px; font-weight: 700; }
-
-  .week { border: 1px solid #e4e6ec; border-radius: 10px; overflow: hidden; margin-bottom: 26px; break-inside: avoid; page-break-inside: avoid; }
-  .w-row { display: flex; align-items: baseline; padding: 8px 14px; border-top: 1px solid #eef0f4; }
+  header.hero { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 20px; margin-bottom: 16px; border-radius: 16px; background: linear-gradient(135deg, #f8fbff 0%, #eef4ff 100%); border: 1px solid #dbe7fe; position: relative; overflow: hidden; }
+  header.hero::before { content: ""; position: absolute; top: 0; bottom: 0; inset-inline-start: 0; width: 5px; background: linear-gradient(180deg, #155DFC 0%, #6796FE 100%); }
+  .hero-main { min-width: 0; flex: 1; padding-inline-start: 6px; }
+  .brand-row { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+  .kicker { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: #155DFC; font-weight: 800; }
+  header h1 { font-size: 24px; letter-spacing: -.02em; margin: 0; color: #0f172a; line-height: 1.25; }
+  header .sub { color: #475569; font-size: 12px; margin-top: 5px; font-weight: 500; }
+  .hero-logo { flex: none; width: 46px; height: 46px; border-radius: 14px; background: #fff; border: 1px solid #dbe7fe; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(21,93,252,.08); }
+  .stats { display: flex; gap: 10px; margin-bottom: 16px; break-inside: avoid; page-break-inside: avoid; }
+  .stat { flex: 1; padding: 10px 14px; border-radius: 12px; background: #f8fafc; border: 1px solid #e2e8f0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .stat-v { font-size: 19px; font-weight: 900; color: #155DFC; line-height: 1.15; }
+  .stat-l { font-size: 11px; color: #64748b; font-weight: 600; margin-top: 2px; }
+  h3.block { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #64748b; margin: 0 0 8px; font-weight: 800; }
+  .week { border: 1px solid #e2e8f0; border-radius: 14px; overflow: hidden; margin-bottom: 22px; break-inside: avoid; page-break-inside: avoid; }
+  .w-row { display: flex; align-items: baseline; padding: 9px 14px; border-top: 1px solid #f1f5f9; }
   .w-row:first-child { border-top: 0; }
-  .w-day { width: 116px; font-weight: 600; color: #16181d; flex: none; }
-  .w-r { text-transform: capitalize; }
-  .rest, .w-r .rest { color: #a2a8b6; text-transform: none; }
-
-  .routine { break-inside: avoid; page-break-inside: avoid; margin-bottom: 20px; padding: 14px 16px; border: 1px solid #e4e6ec; border-radius: 12px; }
-  .r-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; border-bottom: 1px solid #eef0f4; padding-bottom: 8px; margin-bottom: 8px; break-after: avoid; page-break-after: avoid; }
-  .r-head h2 { font-size: 18px; letter-spacing: -.01em; margin: 0; text-transform: capitalize; }
-  .r-count { font-size: 12px; color: #8a90a0; white-space: nowrap; }
-
+  .w-day { width: 116px; font-weight: 700; color: #0f172a; flex: none; }
+  .w-r { text-transform: capitalize; color: #334155; }
+  .rest, .w-r .rest { color: #94a3b8; text-transform: none; }
+  .routine { break-inside: avoid; page-break-inside: avoid; margin-bottom: 18px; padding: 12px 14px; border: 1px solid #e2e8f0; border-radius: 16px; background: #fff; }
+  .r-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid #f1f5f9; padding-bottom: 10px; margin-bottom: 8px; break-after: avoid; page-break-after: avoid; }
+  .r-head h2 { font-size: 17px; letter-spacing: -.01em; margin: 0; text-transform: capitalize; color: #0f172a; }
+  .r-count { font-size: 11px; font-weight: 700; color: #155DFC; background: #eff6ff; border: 1px solid #dbeafe; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
   .ex-list { display: flex; flex-direction: column; }
-  .ex { display: flex; flex-direction: column; padding: 6px 0; break-inside: avoid; page-break-inside: avoid; }
-  .ex + .ex, .ss + .ex, .ex + .ss { border-top: 1px solid #f2f3f6; }
-  .ex-row { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; }
-  .ex-n { font-weight: 500; }
+  .ex { display: flex; align-items: center; gap: 12px; padding: 9px 4px; break-inside: avoid; page-break-inside: avoid; }
+  .ex + .ex, .ss + .ex, .ex + .ss { border-top: 1px solid #f1f5f9; }
+  .ex-thumb { width: 58px; height: 58px; flex: none; border-radius: 12px; overflow: hidden; background: #f8fafc; border: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: center; }
+  .ex-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .ex-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+  .ex-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .ex-title-wrap { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+  .ex-num { min-width: 22px; height: 22px; padding: 0 5px; border-radius: 7px; flex: none; background: #f1f5f9; color: #334155; font-size: 11px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
+  .ex-num.is-ss { background: #155DFC; color: #fff; }
+  .ex-n { font-weight: 700; font-size: 13.5px; color: #0f172a; line-height: 1.35; }
   .ex-n.capitalize { text-transform: capitalize; }
-  .ex-n .part { display: inline-block; text-transform: none; color: #9aa0ae; font-weight: 400; font-size: 12px; margin-inline-start: 4px; }
+  .ex-n .part { display: inline-block; text-transform: none; color: #475569; background: #f1f5f9; font-weight: 600; font-size: 10.5px; padding: 1px 6px; border-radius: 999px; margin-inline-start: 6px; vertical-align: middle; }
   .ex-n .part::first-letter { text-transform: uppercase; }
-  .ex-s { color: #3d424e; white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .ex-note { color: #6a7080; font-size: 12px; margin-top: 2px; }
-  .ex.empty, .none { color: #a2a8b6; }
-
-  .ss { break-inside: avoid; page-break-inside: avoid; border-inline-start: 3px solid #cfe08a; padding-inline-start: 12px; margin: 4px 0; }
-  .ss-tag { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: #6a7a3a; font-weight: 700; padding-top: 4px; }
-  .ss .ex:first-of-type { padding-top: 2px; }
-
-  footer { margin-top: 26px; padding-top: 10px; border-top: 1px solid #eef0f4; color: #a2a8b6; font-size: 11px; text-align: center; }
+  .ex-s { color: #155DFC; background: #eff6ff; border: 1px solid #dbeafe; padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; flex: none; }
+  .ex-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .ex-note { color: #475569; font-size: 11.5px; background: #f8fafc; border-inline-start: 2px solid #93c5fd; padding: 2px 8px; border-radius: 4px; flex: 1; min-width: 120px; }
+  .ex-checks { display: inline-flex; align-items: center; gap: 4px; margin-inline-start: auto; }
+  .chk { width: 12px; height: 12px; border-radius: 3px; border: 1.25px solid #cbd5e1; background: #fff; display: inline-block; }
+  .ex.empty, .none { color: #94a3b8; }
+  .ss { break-inside: avoid; page-break-inside: avoid; border: 1px solid #dbeafe; border-inline-start: 3.5px solid #155DFC; border-radius: 12px; background: #f8fbff; padding: 6px 10px; margin: 6px 0; }
+  .ss-tag { display: inline-block; font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: #155DFC; background: #dbeafe; padding: 2px 8px; border-radius: 999px; font-weight: 800; margin-bottom: 2px; }
+  .ss .ex { padding: 7px 2px; }
+  .ss .ex + .ex { border-top: 1px dashed #cbd5e1; }
+  footer { margin-top: 20px; padding-top: 10px; border-top: 1px solid #e2e8f0; color: #94a3b8; font-size: 11px; display: flex; align-items: center; justify-content: center; gap: 6px; }
 </style></head>
 <body><div class="doc">
-  <header>
-    <div class="kicker">openGym</div>
-    <h1>${esc(title)}</h1>
-    ${sub ? `<div class="sub">${sub}</div>` : ''}
+  <header class="hero">
+    <div class="hero-main">
+      <div class="brand-row"><span class="kicker">BioPod · openGym</span></div>
+      <h1>${esc(title)}</h1>
+      ${sub ? `<div class="sub">${sub}</div>` : ''}
+    </div>
+    <div class="hero-logo" aria-hidden="true">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="26.5 26.5 147 147" width="28" height="28">
+        <path d="M147.93,57.59 A64,64 0 1 1 90.65,36.69" fill="none" stroke="#155DFC" stroke-width="19" stroke-linecap="round"/>
+        <path d="M133.98,101.19 A34,34 0 0 1 66.02,101.19" fill="none" stroke="#6796FE" stroke-width="17" stroke-linecap="round"/>
+        <circle cx="121.89" cy="39.86" r="11" fill="#155DFC"/>
+      </svg>
+    </div>
   </header>
+  ${summaryStats}
   ${week}
   ${body}
-  <footer>${esc(t('Made with openGym'))} · opengym.ch</footer>
+  <footer>${esc(t('Made with openGym'))} · BioPod</footer>
 </div></body></html>`
 }
 
 /**
  * Render the plan and open the browser's print dialog (→ Save as PDF).
  * Uses a hidden iframe so we never navigate away or trip a popup blocker.
+ * Waits briefly for exercise thumbnails to load before triggering print.
  * `opts` is planPrintHTML's: `{ routineId }` prints a single routine.
  */
 export function printPlan(S, owner, opts) {
@@ -487,7 +566,10 @@ export function printPlan(S, owner, opts) {
   ifr.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;opacity:0;'
   document.body.appendChild(ifr)
   const cleanup = () => { try { ifr.remove() } catch (e) { /* */ } }
+  let started = false
   const run = () => {
+    if (started) return
+    started = true
     const w = ifr.contentWindow
     if (!w) { cleanup(); return }
     w.onafterprint = cleanup
@@ -495,9 +577,25 @@ export function printPlan(S, owner, opts) {
     w.focus()
     try { w.print() } catch (e) { cleanup() }
   }
+  const waitForImages = doc => {
+    const imgs = Array.from(doc.images || [])
+    if (!imgs.length) { setTimeout(run, 120); return }
+    let remaining = imgs.length
+    const timer = setTimeout(run, 1800)
+    const done = () => {
+      remaining -= 1
+      if (remaining <= 0) { clearTimeout(timer); setTimeout(run, 80) }
+    }
+    imgs.forEach(img => {
+      if (img.complete) done()
+      else {
+        img.addEventListener('load', done, { once: true })
+        img.addEventListener('error', done, { once: true })
+      }
+    })
+  }
   const doc = ifr.contentWindow.document
   doc.open(); doc.write(planPrintHTML(S, owner, opts)); doc.close()
-  // Give the iframe a tick to lay out before printing.
-  if (doc.readyState === 'complete') setTimeout(run, 120)
-  else ifr.onload = () => setTimeout(run, 120)
+  if (doc.readyState === 'complete') waitForImages(doc)
+  else ifr.onload = () => waitForImages(doc)
 }

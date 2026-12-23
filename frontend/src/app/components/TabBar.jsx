@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useStore } from '@store/core/useStore.js'
 import { effectiveRoutineIds, effectiveRoutines } from '@domains/workout/lib/history/history.js'
@@ -8,14 +9,22 @@ import Icon from '@shared/ui/Icon.jsx'
 import Elapsed from '@shared/ui/Elapsed.jsx'
 import { useConnectionTrouble } from '@domains/sync/components/SyncBanner.jsx'
 import { useUI } from '@store/ui/useUI.js'
+import { preloadRoute, preloadCoreRoutes } from '../routes.jsx'
 
 // Module scope, not TabBar's render body. Declared inside it, `Tab` was a new function on every
 // render, so React saw a different component type each time and threw the button away and built a
 // fresh one — on a bar that is fixed on screen, and once a second for the whole of a rest. The
 // state it took with it is the DOM node itself: focus, the :active tint, any in-flight transition.
-function Tab({ active, icon, label, onClick, dot }) {
+function Tab({ active, icon, label, onClick, onPrefetch, dot }) {
   return (
-    <button className={active ? 'on' : ''} onClick={onClick} aria-label={dot ? label + ', ' + t('Connection problem') : undefined}>
+    <button
+      className={active ? 'on' : ''}
+      onClick={onClick}
+      onPointerEnter={onPrefetch}
+      onTouchStart={onPrefetch}
+      onFocus={onPrefetch}
+      aria-label={dot ? label + ', ' + t('Connection problem') : undefined}
+    >
       <span className="tab-ic"><Icon name={icon} />{dot && <span className="tab-dot" aria-hidden="true" />}</span><span>{label}</span>
     </button>
   )
@@ -31,6 +40,10 @@ export default function TabBar({ onStart }) {
   // Settings lives under (#369, #330).
   const trouble = useConnectionTrouble()
   const openSheet = useUI(s => s.openSheet)
+  useEffect(() => {
+    if (!user && !isGuest) return undefined
+    return preloadCoreRoutes()
+  }, [user, isGuest])
   if (!user && !isGuest) return null
 
   const isPanel = loc.pathname.startsWith('/admin') ||
@@ -77,13 +90,16 @@ export default function TabBar({ onStart }) {
   return (
     <nav id="tabbar">
       <div className="tabbar-dock-bg" aria-hidden="true" />
-      <Tab active={on('home')} icon="today" label={t('Home')} dot={trouble} onClick={() => nav('/home')} />
-      <Tab active={on('plan')} icon="calendar" label={t('Plan')} onClick={() => nav('/plan')} />
+      <Tab active={on('home')} icon="today" label={t('Home')} dot={trouble} onPrefetch={() => preloadRoute('/home')} onClick={() => nav('/home')} />
+      <Tab active={on('plan')} icon="calendar" label={t('Plan')} onPrefetch={() => preloadRoute('/plan')} onClick={() => nav('/plan')} />
       {/* Smart Assistant button replacing play button */}
       <button
         type="button"
         className={'start' + (cur === 'assistant' ? ' on' : '') + (S.active ? ' rec' : '')}
         onClick={handleAssistantClick}
+        onPointerEnter={() => preloadRoute('/assistant')}
+        onTouchStart={() => preloadRoute('/assistant')}
+        onFocus={() => preloadRoute('/assistant')}
         aria-label={running ? t('Resume') : t('Smart Assistant')}
       >
         <span
@@ -103,9 +119,9 @@ export default function TabBar({ onStart }) {
         {running ? <span className="tab-time"><Elapsed start={S.active.start} end={workoutClockEnd} showHours /></span>
           : <span>{t('Smart Assistant')}</span>}
       </button>
-      <Tab active={on('health')} icon="heart" label={t('Health')} onClick={() => nav('/health')} />
-      <Tab active={on('stats')} icon="chart" label={t('Stats')} onClick={() => nav('/stats')} />
-      <Tab active={on('library')} icon="dumbbell" label={t('Exercises')} onClick={() => nav('/library')} />
+      <Tab active={on('health')} icon="heart" label={t('Health')} onPrefetch={() => preloadRoute('/health')} onClick={() => nav('/health')} />
+      <Tab active={on('stats')} icon="chart" label={t('Stats')} onPrefetch={() => preloadRoute('/stats')} onClick={() => nav('/stats')} />
+      <Tab active={on('library')} icon="dumbbell" label={t('Exercises')} onPrefetch={() => preloadRoute('/library')} onClick={() => nav('/library')} />
     </nav>
   )
 }

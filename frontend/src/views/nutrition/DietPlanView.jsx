@@ -54,6 +54,20 @@ export default function DietPlanView() {
         />
       )}
 
+      {c.plan && (c.plan.isCoachPrescribed || c.plan.authorRole === 'coach') && (
+        <CoachPrescriptionBanner plan={c.plan} />
+      )}
+
+      {c.plan && (
+        <WeekDayStrip
+          plan={c.plan}
+          S={S}
+          selectedIso={c.selectedIso}
+          onSelectIso={c.setSelectedIso}
+          isFa={isFa}
+        />
+      )}
+
       {c.editingDayIdx === null && (
         <DietPlanTabBar activeTab={c.activeTab} setActiveTab={c.setActiveTab} isFa={isFa} />
       )}
@@ -78,18 +92,6 @@ export default function DietPlanView() {
             />
           ) : (
             <>
-              {(c.plan.isCoachPrescribed || c.plan.authorRole === 'coach') && (
-                <CoachPrescriptionBanner plan={c.plan} />
-              )}
-
-              <WeekDayStrip
-                plan={c.plan}
-                S={S}
-                selectedIso={c.selectedIso}
-                onSelectIso={c.setSelectedIso}
-                isFa={isFa}
-              />
-
               <DietPlanActiveDaySection
                 activeDayRegimen={c.activeDayRegimen}
                 activeDayTotals={c.activeDayTotals}

@@ -22,6 +22,7 @@ beforeEach(async () => {
   // Fake timers cannot advance a real 700 kB import, so it is mocked too: this test is about the
   // English fallback, not about which descriptions the Persian pack carries.
   vi.doMock('@data/i18n/exercise-desc/fa.js', async () => ({ default: {} }))
+  vi.doMock('@data/i18n/instr/fa.js', async () => ({ default: {} }))
   i18n = await import('./i18n.js')
 })
 afterEach(() => { vi.useRealTimers() })

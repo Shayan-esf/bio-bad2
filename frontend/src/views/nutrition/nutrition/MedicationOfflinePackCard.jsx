@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import Icon from '@shared/ui/Icon.jsx'
+import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import {
   deleteOfflinePack,
@@ -99,8 +99,8 @@ export default function MedicationOfflinePackCard({ isFa = true }) {
       <div className="mb-3 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs" dir="rtl">
         <div className="flex items-start justify-between gap-2">
           <div className="flex items-start gap-2 min-w-0">
-            <span className="w-6 h-6 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0 mt-0.5">
-              <Icon name="shield" size={13} />
+            <span className="w-7 h-7 rounded-lg bg-emerald-500/15 flex items-center justify-center shrink-0 mt-0.5">
+              <IllustratedIcon name="shieldCheck" size={20} />
             </span>
             <div className="min-w-0">
               <div className="font-black text-emerald-900 dark:text-emerald-200">
@@ -141,8 +141,8 @@ export default function MedicationOfflinePackCard({ isFa = true }) {
   return (
     <div className="mb-3 rounded-2xl border border-blue-500/30 bg-blue-500/10 p-3.5 text-xs" dir="rtl">
       <div className="flex items-start gap-2.5">
-        <span className="w-7 h-7 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0 mt-0.5">
-          <Icon name="shield" size={14} />
+        <span className="w-8 h-8 rounded-xl bg-blue-500/15 flex items-center justify-center shrink-0 mt-0.5">
+          <IllustratedIcon name="shieldCheck" size={22} />
         </span>
         <div className="min-w-0 flex-1">
           <div className="font-black text-[13px] text-[var(--label)]">

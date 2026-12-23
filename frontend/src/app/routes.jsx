@@ -1,15 +1,60 @@
 import { Suspense, lazy } from 'react'
 import { Routes, Route, Navigate, useNavigate } from 'react-router-dom'
 import { useStore } from '@store/core/useStore.js'
+import RouteLoadingFallback from './components/RouteLoadingFallback.jsx'
+
 // Route screens load independently from the sign-in and navigation shell.
 const lazyDefault = p => lazy(() => p())
 const lazyNamed = (name, p) => lazy(() => p().then(m => ({ default: m[name] })))
-const Home = lazyDefault(() => import('@views/today/Home.jsx'))
-const Plan = lazyDefault(() => import('@views/plan/Plan.jsx'))
+
+const CORE_ROUTE_LOADERS = {
+  '/home': () => import('@views/today/Home.jsx'),
+  '/plan': () => import('@views/plan/Plan.jsx'),
+  '/health': () => import('@views/health/HealthView.jsx'),
+  '/stats': () => import('@views/progress/Stats.jsx'),
+  '/library': () => import('@views/exercises/Library.jsx'),
+  '/assistant': () => import('@domains/assistant/components/AiAssistantView.jsx'),
+}
+
+const preloadedRoutes = new Set()
+
+/**
+ * Triggers a one-time prefetch for a core tab route chunk.
+ * Safe to call repeatedly on hover, touch, focus, or idle.
+ */
+export function preloadRoute(path) {
+  const loader = CORE_ROUTE_LOADERS[path]
+  if (!loader || preloadedRoutes.has(path)) return
+  preloadedRoutes.add(path)
+  loader().catch(() => {
+    // Allow retry if the network request failed transiently.
+    preloadedRoutes.delete(path)
+  })
+}
+
+/**
+ * Silently warms core bottom-tab route chunks during browser idle time.
+ */
+export function preloadCoreRoutes() {
+  if (typeof window === 'undefined') return () => {}
+  if (navigator?.connection?.saveData) return () => {}
+  const run = () => {
+    Object.keys(CORE_ROUTE_LOADERS).forEach(preloadRoute)
+  }
+  if (typeof window.requestIdleCallback === 'function') {
+    const id = window.requestIdleCallback(run, { timeout: 2500 })
+    return () => window.cancelIdleCallback?.(id)
+  }
+  const timer = window.setTimeout(run, 1500)
+  return () => window.clearTimeout(timer)
+}
+
+const Home = lazyDefault(CORE_ROUTE_LOADERS['/home'])
+const Plan = lazyDefault(CORE_ROUTE_LOADERS['/plan'])
 const Workout = lazyDefault(() => import('@views/workout/Workout.jsx'))
-const Stats = lazyDefault(() => import('@views/progress/Stats.jsx'))
-const Library = lazyDefault(() => import('@views/exercises/Library.jsx'))
-const HealthView = lazyDefault(() => import('@views/health/HealthView.jsx'))
+const Stats = lazyDefault(CORE_ROUTE_LOADERS['/stats'])
+const Library = lazyDefault(CORE_ROUTE_LOADERS['/library'])
+const HealthView = lazyDefault(CORE_ROUTE_LOADERS['/health'])
 
 const OnboardingQuestionnaireView = lazyDefault(() => import('@views/auth/OnboardingQuestionnaireView.jsx'))
 const IntroOnboardingView = lazyDefault(() => import('@views/auth/IntroOnboardingView.jsx'))
@@ -48,7 +93,7 @@ const HealthRecordsDetailView = lazyDefault(() => import('@views/health/HealthRe
 const FatBurnAnalyticsView = lazyDefault(() => import('@views/health/FatBurnAnalyticsView.jsx'))
 const WomensHealthDetailView = lazyDefault(() => import('@views/health/WomensHealthDetailView.jsx'))
 const WorkoutReportView = lazyDefault(() => import('@views/workout/WorkoutReportView.jsx'))
-const AiAssistantView = lazyDefault(() => import('@domains/assistant/components/AiAssistantView.jsx'))
+const AiAssistantView = lazyDefault(CORE_ROUTE_LOADERS['/assistant'])
 const AddonsMarketplaceView = lazyDefault(() => import('@domains/addons/components/AddonsMarketplaceView.jsx'))
 const AddonDetailView = lazyDefault(() => import('@domains/addons/components/AddonDetailView.jsx'))
 const SubscriptionPlansView = lazyDefault(() => import('@domains/subscription/components/SubscriptionPlansView.jsx'))
@@ -94,7 +139,7 @@ export default function AppRoutes() {
   const goHome = () => navigate('/home')
   const checkIn = useStore(s => s.checkIn)
   return (
-    <Suspense fallback={<div role="status" aria-busy="true" className="muted" style={{ padding: 24 }}>…</div>}>
+    <Suspense fallback={<RouteLoadingFallback />}>
       <Routes>
         <Route path="/" element={<Navigate to="/home" replace />} />
         <Route path="/welcome" element={<IntroOnboardingView />} />

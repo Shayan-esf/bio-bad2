@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { Suspense, lazy, useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
@@ -8,40 +8,50 @@ import { Button } from '@shared/ui/controls.jsx'
 import AdminSidebar, { ADMIN_NAV_ITEMS } from './AdminSidebar.jsx'
 import AdminTopBar from './AdminTopBar.jsx'
 import AdminOverviewTab from './tabs/AdminOverviewTab.jsx'
-import AdminUsersTab from './tabs/AdminUsersTab.jsx'
-import AdminInvitesTab from './tabs/AdminInvitesTab.jsx'
-import AdminAiCoachTab from './tabs/AdminAiCoachTab.jsx'
-import AdminVisionRulesTab from './tabs/AdminVisionRulesTab.jsx'
-import AdminSubscriptionsTab from './tabs/AdminSubscriptionsTab.jsx'
-import AdminAuditTab from './tabs/AdminAuditTab.jsx'
-import AdminSystemTab from './tabs/AdminSystemTab.jsx'
-import AdminCoachesTab from './tabs/AdminCoachesTab.jsx'
-import AdminTraineesTab from './tabs/AdminTraineesTab.jsx'
-import AdminGymOwnersTab from './tabs/AdminGymOwnersTab.jsx'
-import AdminPlanBannersTab from './tabs/AdminPlanBannersTab.jsx'
-import AdminAnalyticsTab from './tabs/AdminAnalyticsTab.jsx'
-import AdminAnnouncementsTab from './tabs/AdminAnnouncementsTab.jsx'
-import AdminChangelogTab from './tabs/AdminChangelogTab.jsx'
-import AdminRemarketingTab from './tabs/AdminRemarketingTab.jsx'
-import AdminBackupTab from './tabs/AdminBackupTab.jsx'
-import AdminArticlesTab from './tabs/AdminArticlesTab.jsx'
-import AdminExercisesTab from './tabs/AdminExercisesTab.jsx'
-import AdminRoutinesTab from './tabs/AdminRoutinesTab.jsx'
-import AdminProgramBankTab from './tabs/AdminProgramBankTab.jsx'
-import AdminProgramBundlesTab from './tabs/AdminProgramBundlesTab.jsx'
-import AdminThirtyDayChallengesTab from './tabs/AdminThirtyDayChallengesTab.jsx'
-import AdminVideoCoursesTab from './tabs/AdminVideoCoursesTab.jsx'
-import AdminSolarTab from './tabs/AdminSolarTab.jsx'
-import AdminCouponsTab from './tabs/AdminCouponsTab.jsx'
-import AdminShopTab from './tabs/AdminShopTab.jsx'
-import AdminReferralsTab from './tabs/AdminReferralsTab.jsx'
-import AdminInAppCardsTab from './tabs/AdminInAppCardsTab.jsx'
-import AdminAuthMethodsTab from './tabs/AdminAuthMethodsTab.jsx'
-import AdminAdminsTab from './tabs/AdminAdminsTab.jsx'
 
 import '@app/styles/admin.css'
 import { UserDetail } from './components/UserDetail.jsx'
 import AdminCommandPalette from './components/AdminCommandPalette.jsx'
+
+// Lazy-load secondary admin tabs so opening /admin only downloads the shell + Overview tab.
+const AdminUsersTab = lazy(() => import('./tabs/AdminUsersTab.jsx'))
+const AdminInvitesTab = lazy(() => import('./tabs/AdminInvitesTab.jsx'))
+const AdminAiCoachTab = lazy(() => import('./tabs/AdminAiCoachTab.jsx'))
+const AdminVisionRulesTab = lazy(() => import('./tabs/AdminVisionRulesTab.jsx'))
+const AdminSubscriptionsTab = lazy(() => import('./tabs/AdminSubscriptionsTab.jsx'))
+const AdminAuditTab = lazy(() => import('./tabs/AdminAuditTab.jsx'))
+const AdminSystemTab = lazy(() => import('./tabs/AdminSystemTab.jsx'))
+const AdminCoachesTab = lazy(() => import('./tabs/AdminCoachesTab.jsx'))
+const AdminTraineesTab = lazy(() => import('./tabs/AdminTraineesTab.jsx'))
+const AdminGymOwnersTab = lazy(() => import('./tabs/AdminGymOwnersTab.jsx'))
+const AdminPlanBannersTab = lazy(() => import('./tabs/AdminPlanBannersTab.jsx'))
+const AdminAnalyticsTab = lazy(() => import('./tabs/AdminAnalyticsTab.jsx'))
+const AdminAnnouncementsTab = lazy(() => import('./tabs/AdminAnnouncementsTab.jsx'))
+const AdminChangelogTab = lazy(() => import('./tabs/AdminChangelogTab.jsx'))
+const AdminRemarketingTab = lazy(() => import('./tabs/AdminRemarketingTab.jsx'))
+const AdminBackupTab = lazy(() => import('./tabs/AdminBackupTab.jsx'))
+const AdminArticlesTab = lazy(() => import('./tabs/AdminArticlesTab.jsx'))
+const AdminExercisesTab = lazy(() => import('./tabs/AdminExercisesTab.jsx'))
+const AdminRoutinesTab = lazy(() => import('./tabs/AdminRoutinesTab.jsx'))
+const AdminProgramBankTab = lazy(() => import('./tabs/AdminProgramBankTab.jsx'))
+const AdminProgramBundlesTab = lazy(() => import('./tabs/AdminProgramBundlesTab.jsx'))
+const AdminThirtyDayChallengesTab = lazy(() => import('./tabs/AdminThirtyDayChallengesTab.jsx'))
+const AdminVideoCoursesTab = lazy(() => import('./tabs/AdminVideoCoursesTab.jsx'))
+const AdminSolarTab = lazy(() => import('./tabs/AdminSolarTab.jsx'))
+const AdminCouponsTab = lazy(() => import('./tabs/AdminCouponsTab.jsx'))
+const AdminShopTab = lazy(() => import('./tabs/AdminShopTab.jsx'))
+const AdminReferralsTab = lazy(() => import('./tabs/AdminReferralsTab.jsx'))
+const AdminInAppCardsTab = lazy(() => import('./tabs/AdminInAppCardsTab.jsx'))
+const AdminAuthMethodsTab = lazy(() => import('./tabs/AdminAuthMethodsTab.jsx'))
+const AdminAdminsTab = lazy(() => import('./tabs/AdminAdminsTab.jsx'))
+
+function AdminTabFallback() {
+  return (
+    <div className="flex items-center justify-center py-16 text-sm text-[var(--label-3)]" role="status" aria-busy="true">
+      در حال بارگذاری...
+    </div>
+  )
+}
 
 
 export default function Admin() {
@@ -324,189 +334,137 @@ export default function Admin() {
             </div>
           )}
 
-          {/* TAB 1: Overview */}
-          <div style={{ display: activeTab === 'overview' ? 'block' : 'none' }}>
-            <AdminOverviewTab
-              users={users || []}
-              liveUsers={liveUsers}
-              activeCount={activeCount}
-              disabledCount={disabledCount}
-              invitesCount={(invites || []).filter(i => !i.usedBy).length}
-              pendingCounts={pendingCounts}
-              inviteOnly={inviteOnly}
-              serverInfo={serverInfo}
-              openUser={openUser}
-              onNavigateTab={handleSelectTab}
-            />
-          </div>
+          <Suspense fallback={<AdminTabFallback />}>
+            {/* TAB 1: Overview */}
+            {activeTab === 'overview' && (
+              <AdminOverviewTab
+                users={users || []}
+                liveUsers={liveUsers}
+                activeCount={activeCount}
+                disabledCount={disabledCount}
+                invitesCount={(invites || []).filter(i => !i.usedBy).length}
+                pendingCounts={pendingCounts}
+                inviteOnly={inviteOnly}
+                serverInfo={serverInfo}
+                openUser={openUser}
+                onNavigateTab={handleSelectTab}
+              />
+            )}
 
-          {/* TAB: Analytics & Reports */}
-          <div style={{ display: activeTab === 'analytics' ? 'block' : 'none' }}>
-            <AdminAnalyticsTab
-              users={users || []}
-              liveUsers={liveUsers}
-              activeCount={activeCount}
-              disabledCount={disabledCount}
-              serverInfo={serverInfo}
-              openUser={openUser}
-            />
-          </div>
+            {/* TAB: Analytics & Reports */}
+            {activeTab === 'analytics' && (
+              <AdminAnalyticsTab
+                users={users || []}
+                liveUsers={liveUsers}
+                activeCount={activeCount}
+                disabledCount={disabledCount}
+                serverInfo={serverInfo}
+                openUser={openUser}
+              />
+            )}
 
-          {/* TAB 2: Users Management */}
-          <div style={{ display: activeTab === 'users' ? 'block' : 'none' }}>
-            <AdminUsersTab
-              users={users || []}
-              openUser={openUser}
-              onRefresh={handleRefresh}
-              isUserActive={isUserActive}
-            />
-          </div>
+            {/* TAB 2: Users Management */}
+            {activeTab === 'users' && (
+              <AdminUsersTab
+                users={users || []}
+                openUser={openUser}
+                onRefresh={handleRefresh}
+                isUserActive={isUserActive}
+              />
+            )}
 
-          {/* TAB: Coaches Management */}
-          <div style={{ display: activeTab === 'coaches' ? 'block' : 'none' }}>
-            <AdminCoachesTab />
-          </div>
+            {/* TAB: Coaches Management */}
+            {activeTab === 'coaches' && <AdminCoachesTab />}
 
-          {/* TAB: Solar service activation & oversight */}
-          <div style={{ display: activeTab === 'solar' ? 'block' : 'none' }}>
-            <AdminSolarTab />
-          </div>
+            {/* TAB: Solar service activation & oversight */}
+            {activeTab === 'solar' && <AdminSolarTab />}
 
-          {/* TAB: Trainees & Program Oversight */}
-          <div style={{ display: activeTab === 'trainees' ? 'block' : 'none' }}>
-            <AdminTraineesTab />
-          </div>
+            {/* TAB: Trainees & Program Oversight */}
+            {activeTab === 'trainees' && <AdminTraineesTab />}
 
-          {/* TAB: Gym Facilities Management */}
-          <div style={{ display: activeTab === 'gyms' ? 'block' : 'none' }}>
-            <AdminGymOwnersTab />
-          </div>
+            {/* TAB: Gym Facilities Management */}
+            {activeTab === 'gyms' && <AdminGymOwnersTab />}
 
-          {/* TAB: Banner sliders per page (plan, coaches, catalogue, partner gyms) */}
-          <div style={{ display: activeTab === 'plan_banners' ? 'block' : 'none' }}>
-            <AdminPlanBannersTab initialPlacement={bannerPlacement} />
-          </div>
+            {/* TAB: Banner sliders per page (plan, coaches, catalogue, partner gyms) */}
+            {activeTab === 'plan_banners' && <AdminPlanBannersTab initialPlacement={bannerPlacement} />}
 
-          {/* TAB: Exercise Catalog & Movement Bank */}
-          <div style={{ display: activeTab === 'exercises' ? 'block' : 'none' }}>
-            <AdminExercisesTab />
-          </div>
+            {/* TAB: Exercise Catalog & Movement Bank */}
+            {activeTab === 'exercises' && <AdminExercisesTab />}
 
-          {/* TAB: Official System Routines & Workout Programs */}
-          <div style={{ display: activeTab === 'routines' ? 'block' : 'none' }}>
-            <AdminRoutinesTab />
-          </div>
+            {/* TAB: Official System Routines & Workout Programs */}
+            {activeTab === 'routines' && <AdminRoutinesTab />}
 
-          {/* TAB: 360° Bundles (workout + diet + supplements) */}
-          <div style={{ display: activeTab === 'bundles' ? 'block' : 'none' }}>
-            <AdminProgramBundlesTab />
-          </div>
+            {/* TAB: 360° Bundles (workout + diet + supplements) */}
+            {activeTab === 'bundles' && <AdminProgramBundlesTab />}
 
-          {/* TAB: Diet and Supplement banks — two nav entries, one desk */}
-          <div style={{ display: activeTab === 'diet_bank' || activeTab === 'supplement_bank' ? 'block' : 'none' }}>
+            {/* TAB: Diet and Supplement banks — two nav entries, one desk */}
             {(activeTab === 'diet_bank' || activeTab === 'supplement_bank') && (
               <AdminProgramBankTab key={activeTab} kind={activeTab === 'diet_bank' ? 'diet' : 'supplement'} />
             )}
-          </div>
 
-          {/* TAB: 30-Day Challenge Catalog */}
-          <div style={{ display: activeTab === 'thirty_day_challenges' ? 'block' : 'none' }}>
-            <AdminThirtyDayChallengesTab />
-          </div>
+            {/* TAB: 30-Day Challenge Catalog */}
+            {activeTab === 'thirty_day_challenges' && <AdminThirtyDayChallengesTab />}
 
-          {/* TAB: Video Courses */}
-          <div style={{ display: activeTab === 'video_courses' ? 'block' : 'none' }}>
-            <AdminVideoCoursesTab />
-          </div>
+            {/* TAB: Video Courses */}
+            {activeTab === 'video_courses' && <AdminVideoCoursesTab />}
 
-          {/* TAB: Knowledge Base & Blog CMS */}
-          <div style={{ display: activeTab === 'articles' ? 'block' : 'none' }}>
-            <AdminArticlesTab />
-          </div>
+            {/* TAB: Knowledge Base & Blog CMS */}
+            {activeTab === 'articles' && <AdminArticlesTab />}
 
-          {/* TAB: In-App Educational Cards (ReadinessBlogCard, Sleep, Nutrition, etc.) */}
-          <div style={{ display: activeTab === 'inapp_cards' ? 'block' : 'none' }}>
-            <AdminInAppCardsTab />
-          </div>
+            {/* TAB: In-App Educational Cards (ReadinessBlogCard, Sleep, Nutrition, etc.) */}
+            {activeTab === 'inapp_cards' && <AdminInAppCardsTab />}
 
-          {/* TAB: Broadcast Announcements */}
-          <div style={{ display: activeTab === 'announcements' ? 'block' : 'none' }}>
-            <AdminAnnouncementsTab />
-          </div>
+            {/* TAB: Broadcast Announcements */}
+            {activeTab === 'announcements' && <AdminAnnouncementsTab />}
 
-          {/* TAB: Changelog & Release Notes */}
-          <div style={{ display: activeTab === 'changelog' ? 'block' : 'none' }}>
-            <AdminChangelogTab />
-          </div>
+            {/* TAB: Changelog & Release Notes */}
+            {activeTab === 'changelog' && <AdminChangelogTab />}
 
-          {/* TAB: Smart Remarketing & Auto Reminders */}
-          <div style={{ display: activeTab === 'remarketing' ? 'block' : 'none' }}>
-            <AdminRemarketingTab />
-          </div>
+            {/* TAB: Smart Remarketing & Auto Reminders */}
+            {activeTab === 'remarketing' && <AdminRemarketingTab />}
 
-          {/* TAB 3: Invite Codes */}
-          <div style={{ display: activeTab === 'invites' ? 'block' : 'none' }}>
-            <AdminInvitesTab
-              invites={invites || []}
-              inviteOnly={inviteOnly}
-              reload={loadInvites}
-            />
-          </div>
+            {/* TAB 3: Invite Codes */}
+            {activeTab === 'invites' && (
+              <AdminInvitesTab
+                invites={invites || []}
+                inviteOnly={inviteOnly}
+                reload={loadInvites}
+              />
+            )}
 
-          {/* TAB 4: AI Coach & Models */}
-          <div style={{ display: activeTab === 'coach' ? 'block' : 'none' }}>
-            <AdminAiCoachTab />
-          </div>
+            {/* TAB 4: AI Coach & Models */}
+            {activeTab === 'coach' && <AdminAiCoachTab />}
 
-          {/* TAB: Vision Biomechanics Rules & Pose Tracking */}
-          <div style={{ display: activeTab === 'vision_rules' ? 'block' : 'none' }}>
-            <AdminVisionRulesTab />
-          </div>
+            {/* TAB: Vision Biomechanics Rules & Pose Tracking */}
+            {activeTab === 'vision_rules' && <AdminVisionRulesTab />}
 
-          {/* TAB: Promotional Coupons & Discount Campaigns */}
-          <div style={{ display: activeTab === 'coupons' ? 'block' : 'none' }}>
-            <AdminCouponsTab />
-          </div>
+            {/* TAB: Promotional Coupons & Discount Campaigns */}
+            {activeTab === 'coupons' && <AdminCouponsTab />}
 
-          {/* TAB: Shop Catalogue, Direct Sale & Orders */}
-          <div style={{ display: activeTab === 'shop' ? 'block' : 'none' }}>
-            <AdminShopTab />
-          </div>
+            {/* TAB: Shop Catalogue, Direct Sale & Orders */}
+            {activeTab === 'shop' && <AdminShopTab />}
 
-          {/* TAB 5: Subscriptions & Marketplace */}
-          <div style={{ display: activeTab === 'subscriptions' ? 'block' : 'none' }}>
-            <AdminSubscriptionsTab onReviewed={loadPendingQueues} />
-          </div>
+            {/* TAB 5: Subscriptions & Marketplace */}
+            {activeTab === 'subscriptions' && <AdminSubscriptionsTab onReviewed={loadPendingQueues} />}
 
-          {/* TAB: Referral & Affiliates Program */}
-          <div style={{ display: activeTab === 'referrals' ? 'block' : 'none' }}>
-            <AdminReferralsTab />
-          </div>
+            {/* TAB: Referral & Affiliates Program */}
+            {activeTab === 'referrals' && <AdminReferralsTab />}
 
-          {/* TAB: Admins & Role-Based Access Control (RBAC) */}
-          <div style={{ display: activeTab === 'admins' ? 'block' : 'none' }}>
-            <AdminAdminsTab />
-          </div>
+            {/* TAB: Admins & Role-Based Access Control (RBAC) */}
+            {activeTab === 'admins' && <AdminAdminsTab />}
 
-          {/* TAB: Authentication & Sign-in Methods */}
-          <div style={{ display: activeTab === 'auth_methods' ? 'block' : 'none' }}>
-            <AdminAuthMethodsTab />
-          </div>
+            {/* TAB: Authentication & Sign-in Methods */}
+            {activeTab === 'auth_methods' && <AdminAuthMethodsTab />}
 
-          {/* TAB: Backup & Storage */}
-          <div style={{ display: activeTab === 'backup' ? 'block' : 'none' }}>
-            <AdminBackupTab canRestore={isSuper} />
-          </div>
+            {/* TAB: Backup & Storage */}
+            {activeTab === 'backup' && <AdminBackupTab canRestore={isSuper} />}
 
-          {/* TAB 6: Audit & Security Logs */}
-          <div style={{ display: activeTab === 'audit' ? 'block' : 'none' }}>
-            <AdminAuditTab tick={tick} />
-          </div>
+            {/* TAB 6: Audit & Security Logs */}
+            {activeTab === 'audit' && <AdminAuditTab tick={tick} />}
 
-          {/* TAB 7: System Health & Diagnostics */}
-          <div style={{ display: activeTab === 'system' ? 'block' : 'none' }}>
-            <AdminSystemTab />
-          </div>
+            {/* TAB 7: System Health & Diagnostics */}
+            {activeTab === 'system' && <AdminSystemTab />}
+          </Suspense>
         </main>
       </div>
 

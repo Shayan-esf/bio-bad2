@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { SUPPLEMENT_CATALOG } from '@domains/nutrition/lib/supplements/supplement-catalog.js'
 import { api } from '@shared/api/api.js'
 import { toAsciiDigits } from '@shared/lib/i18n/persian-date.js'
-import Icon from '@shared/ui/Icon.jsx'
+import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
 
 const supplementNames = {
   creatine_monohydrate: ['Creatine Monohydrate', 'کراتین مونوهیدرات'],
@@ -81,7 +81,7 @@ export default function MedicationSearchCard({ isFa, onSelect, value, onChange, 
         {isSupplement ? t("Vitamin or supplement name") : t("Medication name")}
       </label>
       <div className="relative">
-        <Icon name="magnifier" size={16} className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-[var(--label-2)]" />
+        <IllustratedIcon name="searchBlue" size={18} className="pointer-events-none absolute start-2.5 top-1/2 -translate-y-1/2" />
         <input ref={inputRef} id="medication-query" type="search" autoComplete="off" maxLength={onSelect ? 120 : 80}
           className="min-h-11 w-full rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] py-2 pe-3 ps-9 text-sm"
           placeholder={isSupplement

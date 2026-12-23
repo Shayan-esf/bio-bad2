@@ -1,4 +1,5 @@
 import Icon from '@shared/ui/Icon.jsx'
+import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
 import { getWeekdayLabels } from '@shared/lib/i18n/format.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { t } from '@shared/lib/i18n/i18n.js'
@@ -37,7 +38,7 @@ export default function MedicationReminderFields({
       <button type="button" aria-expanded={showReminder} aria-controls="medication-reminder-fields"
         onClick={() => setShowReminder(value => !value)}
         className="flex min-h-11 w-full items-center gap-2 px-3 text-start text-xs font-bold">
-        <Icon name="bell" size={15} className="shrink-0 text-blue-700 dark:text-blue-300" />
+        <IllustratedIcon name="bell" size={20} className="shrink-0" />
         <span className="flex-1">{t("Set a reminder")}</span>
         <span className="text-[var(--label-2)]">{formTimes.length > 0
           ? <><bdi>{formTimes.length > 1 ? `${toPersianDigits(formTimes.length)} نوبت` : timeLabel(formTimes[0])}</bdi> · {dayText(form)}</>
@@ -50,8 +51,8 @@ export default function MedicationReminderFields({
             {t("Reminder time")}
           </span>
           <div className="flex items-center gap-2">
-            <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-blue-500/10 text-blue-700 dark:text-blue-300">
-              <Icon name="clock" size={17} />
+            <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-blue-500/10">
+              <IllustratedIcon name="clock" size={22} />
             </span>
             <input id="medication-reminder-time" type="text" dir="ltr" readOnly aria-haspopup="dialog"
               placeholder={timeLabel('00:00')}

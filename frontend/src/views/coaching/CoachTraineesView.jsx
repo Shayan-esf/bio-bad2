@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react'
+import React, { Suspense, lazy, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Icon from '@shared/ui/Icon.jsx'
 import { clearGhostCoach } from '@domains/coaching/lib/trainer/trainer.js'
@@ -8,24 +8,34 @@ import { summarizeCoachOverview } from '@domains/coaching/lib/trainer/coach-over
 import CoachPanelShell from './coach-panel/CoachPanelShell.jsx'
 import CoachStatusBanners from './coach-panel/CoachStatusBanners.jsx'
 import CoachOverviewPage from './coach-panel/pages/CoachOverviewPage.jsx'
-import CoachStudentsPage from './coach-panel/pages/CoachStudentsPage.jsx'
-import CoachClassesPage from './coach-panel/pages/CoachClassesPage.jsx'
-import CoachRequestsPage from './coach-panel/pages/CoachRequestsPage.jsx'
-import CoachShopPage from './coach-panel/pages/CoachShopPage.jsx'
-import CoachWorkoutBankPage from './coach-panel/pages/CoachWorkoutBankPage.jsx'
-import CoachDietBankPage from './coach-panel/pages/CoachDietBankPage.jsx'
-import CoachSupplementBankPage from './coach-panel/pages/CoachSupplementBankPage.jsx'
-import CoachBundlesComparePage from './coach-panel/pages/CoachBundlesComparePage.jsx'
-import CoachChallengePackagesPage from './coach-panel/pages/CoachChallengePackagesPage.jsx'
-import CoachVideoStudioPage from './coach-panel/pages/CoachVideoStudioPage.jsx'
-import CoachSolarPage from './coach-panel/pages/CoachSolarPage.jsx'
-import CoachPackagesPage from './coach-panel/pages/CoachPackagesPage.jsx'
-import CoachTraineesDossierSection from './coach-trainees/CoachTraineesDossierSection.jsx'
 import CoachTraineesModals from './coach-trainees/CoachTraineesModals.jsx'
 
 import { useCoachTrainees } from './hooks/useCoachTrainees.js'
 import '@app/styles/coach-panel.css'
 import '@app/styles/coach-bank.css'
+
+// Lazy-load secondary coach panel pages so opening /coach/trainees only fetches the shell + overview.
+const CoachStudentsPage = lazy(() => import('./coach-panel/pages/CoachStudentsPage.jsx'))
+const CoachClassesPage = lazy(() => import('./coach-panel/pages/CoachClassesPage.jsx'))
+const CoachRequestsPage = lazy(() => import('./coach-panel/pages/CoachRequestsPage.jsx'))
+const CoachShopPage = lazy(() => import('./coach-panel/pages/CoachShopPage.jsx'))
+const CoachWorkoutBankPage = lazy(() => import('./coach-panel/pages/CoachWorkoutBankPage.jsx'))
+const CoachDietBankPage = lazy(() => import('./coach-panel/pages/CoachDietBankPage.jsx'))
+const CoachSupplementBankPage = lazy(() => import('./coach-panel/pages/CoachSupplementBankPage.jsx'))
+const CoachBundlesComparePage = lazy(() => import('./coach-panel/pages/CoachBundlesComparePage.jsx'))
+const CoachChallengePackagesPage = lazy(() => import('./coach-panel/pages/CoachChallengePackagesPage.jsx'))
+const CoachVideoStudioPage = lazy(() => import('./coach-panel/pages/CoachVideoStudioPage.jsx'))
+const CoachSolarPage = lazy(() => import('./coach-panel/pages/CoachSolarPage.jsx'))
+const CoachPackagesPage = lazy(() => import('./coach-panel/pages/CoachPackagesPage.jsx'))
+const CoachTraineesDossierSection = lazy(() => import('./coach-trainees/CoachTraineesDossierSection.jsx'))
+
+function CoachPageFallback() {
+  return (
+    <div className="flex items-center justify-center py-16 text-sm text-[var(--label-3)]" role="status" aria-busy="true">
+      در حال بارگذاری...
+    </div>
+  )
+}
 
 export default function CoachTraineesView() {
   const nav = useNavigate()
@@ -183,6 +193,7 @@ export default function CoachTraineesView() {
         </div>
       )}
 
+      <Suspense fallback={<CoachPageFallback />}>
       {page === 'students' && <CoachStudentsPage ct={ct} />}
       {page === 'classes' && (
         <CoachClassesPage
@@ -202,6 +213,7 @@ export default function CoachTraineesView() {
       {page === 'dossier' && <CoachTraineesDossierSection ct={ct} />}
       {page === 'solar' && <CoachSolarPage ct={ct} />}
       {page === 'packages' && <CoachPackagesPage ct={ct} />}
+      </Suspense>
         </>
       )}
 

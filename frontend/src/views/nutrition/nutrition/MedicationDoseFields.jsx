@@ -1,6 +1,7 @@
 import { t } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import Icon from '@shared/ui/Icon.jsx'
+import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
 import { DOSE_UNITS, formatDoseAmount, getDoseUnit } from '@domains/nutrition/lib/medication/dose.js'
 import { doseStepSize } from '@domains/nutrition/lib/medication/inventory.js'
 import { inventoryPresets } from './medication-section-helpers.js'
@@ -30,7 +31,7 @@ export default function MedicationDoseFields({
       <button type="button" aria-expanded={showDose} aria-controls="medication-dose-fields"
         onClick={() => setShowDose(value => !value)}
         className="flex min-h-11 w-full items-center gap-2 px-3 text-start text-xs font-bold">
-        <Icon name="pill" size={15} className="shrink-0 text-blue-700 dark:text-blue-300" />
+        <IllustratedIcon name="pill" size={20} className="shrink-0" />
         <span className="flex-1">{t("Dosage")}</span>
         <span className="text-[var(--label-2)]">
           {[doseSummary, doseNutrientSummary].filter(Boolean).join(' · ') || t("Optional")}

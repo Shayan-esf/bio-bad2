@@ -1,6 +1,6 @@
 import { log } from '../../kernel/log.js'
 import { ORDER_STATUS_LABELS, PAYMENT_STATUSES, calculateCouponDiscount, faNum, latinDigits, money, normalizeCoupon, normalizeShopSettings, str } from './lib/normalize.js'
-import { applyOrderStatus, coerceQty, nextOrderNumber, normalizeShipping, pushHistory, resolveOrderLines, resolveSellerBankInfo, shippingError } from './lib/orders.js'
+import { applyOrderStatus, coerceQty, nextOrderNumber, normalizeShipping, orderStats, pushHistory, resolveOrderLines, resolveSellerBankInfo, shippingError } from './lib/orders.js'
 
 export function shopOrderRoutes({ crypto, db, json, readBody, saveDb, currentUser, isAdminUser }) {
   return {

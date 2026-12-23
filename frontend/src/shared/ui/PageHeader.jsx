@@ -280,15 +280,17 @@ export default function PageHeader({
     </div>
   ) : null
 
-  const heroProgressBar = hasHero ? (
-    <div aria-hidden="true" className="page-header-hero-progress">
-      <div
-        className="page-header-hero-progress-fill"
-        style={{
-          width: `${Math.round(scrollProgress * 100)}%`,
-          opacity: isPinned ? 0.72 : 0,
-        }}
-      />
+  const heroSurface = hasHero ? (
+    <div aria-hidden="true" className="page-header-hero-surface">
+      <div className="page-header-hero-progress">
+        <div
+          className="page-header-hero-progress-fill"
+          style={{
+            width: `${Math.round(scrollProgress * 100)}%`,
+            opacity: isPinned ? 0.72 : 0,
+          }}
+        />
+      </div>
     </div>
   ) : null
 
@@ -309,8 +311,8 @@ export default function PageHeader({
         data-tone={resolvedTone}
         data-pinned={hasHero ? (isPinned ? 'true' : 'false') : undefined}
       >
+        {heroSurface}
         {headerContent}
-        {heroProgressBar}
       </div>
     </>
   )
