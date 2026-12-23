@@ -5,7 +5,7 @@ import { womensAsset } from '../../lib/womens/womens-model.js'
 
 /**
  * CycleEducationalVideoCard
- * Matches Delband's SleepDetailVideoCard using the real walking-trail-video.jpg thumbnail.
+ * Matches Delband's SleepDetailVideoCard using the real walking-trail-video.webp thumbnail.
  */
 export default function CycleEducationalVideoCard({
   title = 'چرا شدت تمرین را باید با فاز چرخه تنظیم کرد؟',
@@ -22,7 +22,7 @@ export default function CycleEducationalVideoCard({
         className="relative h-40 bg-slate-900 flex items-center justify-center cursor-pointer group overflow-hidden"
       >
         <img
-          src={womensAsset('walking-trail-video.jpg')}
+          src={womensAsset('walking-trail-video.webp')}
           alt={title}
           className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
           loading="lazy"
@@ -87,7 +87,7 @@ export default function CycleEducationalVideoCard({
 
             <div className="relative aspect-video bg-black flex items-center justify-center text-white text-center overflow-hidden">
               <img
-                src={womensAsset('walking-trail-video.jpg')}
+                src={womensAsset('walking-trail-video.webp')}
                 alt={title}
                 className="absolute inset-0 w-full h-full object-cover opacity-40"
               />

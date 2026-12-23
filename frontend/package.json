@@ -3,6 +3,7 @@
   "private": true,
   "version": "1.4.0",
   "type": "module",
+  "sideEffects": ["*.css"],
   "scripts": {
     "dev": "vite",
     "generate:icons": "node scripts/generate-png-icons.mjs",

@@ -1,6 +1,7 @@
+import { memo } from 'react'
 import { renderInlineSpans } from './renderInlineSpans.jsx'
 
-export function FormattedAssistantMessage({ text, isFa = true }) {
+export const FormattedAssistantMessage = memo(function FormattedAssistantMessage({ text, isFa = true }) {
   if (!text) return null
   const lines = text.split('\n')
   const blocks = []
@@ -173,4 +174,4 @@ export function FormattedAssistantMessage({ text, isFa = true }) {
       })}
     </div>
   )
-}
+})

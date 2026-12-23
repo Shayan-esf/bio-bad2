@@ -6,7 +6,7 @@ export default function WeekCompletePanel({ isFa }) {
     <section className="week-complete" aria-label={t("Weekly plan completed")}>
       <div className="week-complete-head">
         <div className="week-complete-art" aria-hidden="true">
-          <img src="/img/week-complete-medal.png" alt="" width="72" height="72" />
+          <img src="/img/week-complete-medal.webp" alt="" width="72" height="72" />
         </div>
         <div className="week-complete-copy">
           <span className="week-complete-label">{t("WEEK COMPLETE")}</span>

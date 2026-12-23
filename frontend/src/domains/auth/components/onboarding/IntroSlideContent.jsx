@@ -18,7 +18,7 @@ export default function IntroSlideContent({ slide, children }) {
           <div className="tour-ring" />
           <Icon name="sparkles" size={26} />
           <div className="tour-object" key={image}>
-            <img src={`/assets/health-icons/${image}.png`} alt="" draggable={false} />
+            <img src={`/assets/health-icons/${image}.webp`} alt="" draggable={false} />
           </div>
           {!features && <strong>{fmtNum(20)}%</strong>}
         </div>

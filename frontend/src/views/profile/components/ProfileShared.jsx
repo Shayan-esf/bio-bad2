@@ -4,7 +4,7 @@ import { badgeColorOf, ProfileBox, ProfilePortal } from '@domains/profile/index.
 
 export { ProfileBox, ProfilePortal }
 
-export const DEFAULT_BANNER_URL = '/social-profile/banner_default.jpg'
+export const DEFAULT_BANNER_URL = '/social-profile/banner_default.webp'
 
 /** Seal-check verified badge matching GymMane's PhosphorIconsFill.sealCheck */
 export function VerifiedBadge({ badge = 'blue', size = 18, className = '' }) {

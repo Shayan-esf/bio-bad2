@@ -47,7 +47,7 @@ describe('SubscriptionReceiptModal', () => {
     expect(container.textContent).toContain('شایان اصفهانی‌زاده')
     // No IBAN any more: the card number is the only thing the payer has to copy.
     expect(container.textContent).not.toContain('شبا')
-    expect(container.querySelector('img[src="/enbank_mark.png"]')).not.toBeNull()
+    expect(container.querySelector('img[src="/enbank_mark.webp"]')).not.toBeNull()
   })
 
   it('shows instant activation button when a 100% gift card code is entered', () => {

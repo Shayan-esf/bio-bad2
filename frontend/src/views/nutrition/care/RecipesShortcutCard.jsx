@@ -6,10 +6,10 @@ import { appBase } from '@shared/api/app-base.js'
 import './recipes-shortcut.css'
 
 const RECIPE_3D_ITEMS = [
-  { file: 'peek-recipe-stew.png', position: 'left-[5%] top-[11%] w-[25%] -rotate-6' },
+  { file: 'peek-recipe-stew.webp', position: 'left-[5%] top-[11%] w-[25%] -rotate-6' },
   { file: 'peek-pan.webp', position: 'right-[3%] top-[8%] w-[24%] rotate-6' },
-  { file: 'peek-recipe-salad.png', position: 'left-[52%] top-[14%] w-[26%] rotate-3' },
-  { file: 'peek-recipe-chicken.png', position: 'left-[24%] top-[27%] w-[33%] -rotate-3' },
+  { file: 'peek-recipe-salad.webp', position: 'left-[52%] top-[14%] w-[26%] rotate-3' },
+  { file: 'peek-recipe-chicken.webp', position: 'left-[24%] top-[27%] w-[33%] -rotate-3' },
 ]
 
 export default function RecipesShortcutCard({ isFa = true }) {

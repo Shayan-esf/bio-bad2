@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import Icon from './Icon.jsx'
 
 const illustrations = new Set(['dumbbell', 'calendar', 'chart', 'chartBar', 'clipboard', 'pill', 'coffee', 'ruler', 'camera', 'apple', 'flame', 'moon', 'scale', 'gauge', 'heart', 'heartPulse', 'clock', 'steps', 'thermometer', 'palette', 'fingerprint', 'personCircle', 'trophy', 'timer', 'note', 'bolt', 'trendingUp'])
@@ -58,7 +59,7 @@ const webpArtwork = {
   workoutLibrary: '/img/plan-3d/routines.webp',
 }
 
-export default function IllustratedIcon({ name, className = '', size }) {
+function IllustratedIcon({ name, className = '', size }) {
   const asset = name === 'chartBar' ? 'chart' : name
   const photos = {
     foodQuickAdd: 'food-quick-add',
@@ -143,10 +144,12 @@ export default function IllustratedIcon({ name, className = '', size }) {
   const src = Object.hasOwn(webpArtwork, name)
     ? `${import.meta.env.BASE_URL}${webpArtwork[name].slice(1)}`
     : Object.hasOwn(photos, name)
-      ? `/assets/health-icons/${photos[name]}.png`
+      ? `/assets/health-icons/${photos[name]}.webp`
       : illustrations.has(name) ? `/assets/health-icons/${asset}.svg` : null
 
   return src
     ? <img src={src} className={className} alt="" width={size ?? 25} height={size ?? 25} style={{ objectFit: 'contain' }} />
     : <Icon name={name} className={className} size={size} />
 }
+
+export default memo(IllustratedIcon)

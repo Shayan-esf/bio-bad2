@@ -58,7 +58,7 @@ export default function StatAction3dWidget({
   }, [interactive, onTap])
 
   const widgetImageSrc = type === 'duration' && tier.id === 'diamond'
-    ? '/img/plan-badges/duration-diamond-clean.png'
+    ? '/img/plan-badges/duration-diamond-clean.webp'
     : TIERED_BADGE_TYPES.has(type)
     ? `/img/plan-badges/${type}-${tier.id}.webp`
     : WIDGET_IMAGES[type]

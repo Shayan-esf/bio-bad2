@@ -274,7 +274,7 @@ export const SHARE_SCOPES = [
 
 export const MOCK_COMPANIONS = [
   { id: 'partner', name: 'امیر', relation: 'همسر', scopes: ['phase', 'prediction'], pending: false },
-  { id: 'maman', name: 'مامان آذر', relation: 'مادر', avatar: womensAsset('avatar-maman.png'), scopes: ['phase', 'prediction', 'symptoms'], pending: false },
+  { id: 'maman', name: 'مامان آذر', relation: 'مادر', avatar: womensAsset('avatar-maman.webp'), scopes: ['phase', 'prediction', 'symptoms'], pending: false },
   { id: 'sara', name: 'سارا', relation: 'دوست', scopes: ['phase'], pending: true }
 ]
 

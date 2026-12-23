@@ -253,7 +253,7 @@ export default function ComprehensiveBodyAnalysisSheet({
               <div className="absolute inset-2 rounded-full bg-sky-500/10 ring-1 ring-sky-500/15" />
               <div className="absolute inset-0 rounded-full border border-dashed border-sky-500/20" />
               <motion.img
-                src="/assets/health-icons/trophy-award.png"
+                src="/assets/health-icons/trophy-award.webp"
                 alt=""
                 className="relative h-28 w-28 object-contain drop-shadow-[0_12px_12px_rgba(2,132,199,0.2)]"
                 animate={reduceMotion ? undefined : { y: [0, -5, 0] }}

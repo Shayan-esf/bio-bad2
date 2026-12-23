@@ -24,13 +24,13 @@ export const FOOD_VISUALS = {
   // Rice & stews
   polo_rice:     { file: 'peek-food-rice.webp',          bg: 'linear-gradient(155deg, #f8f1df 0%, #e9d7ad 100%)', dark: 'linear-gradient(155deg, #352f1e 0%, #211d13 100%)' },
   polo_mix:      { file: 'peek-food-polo-mix.webp',      bg: 'linear-gradient(155deg, #f9ecd7 0%, #e9c996 100%)', dark: 'linear-gradient(155deg, #3a2c1a 0%, #241b10 100%)' },
-  khoresht:      { file: 'peek-recipe-stew.png',         bg: 'linear-gradient(155deg, #e6f2e8 0%, #c2dec7 100%)', dark: 'linear-gradient(155deg, #1e3326 0%, #132118 100%)' },
+  khoresht:      { file: 'peek-recipe-stew.webp',         bg: 'linear-gradient(155deg, #e6f2e8 0%, #c2dec7 100%)', dark: 'linear-gradient(155deg, #1e3326 0%, #132118 100%)' },
   ash:           { file: 'peek-food-ash.webp',           bg: 'linear-gradient(155deg, #e9f3e7 0%, #c8dfc3 100%)', dark: 'linear-gradient(155deg, #213423 0%, #152116 100%)' },
   soup:          { file: 'peek-food-soup.webp',          bg: 'linear-gradient(155deg, #faece3 0%, #eccab6 100%)', dark: 'linear-gradient(155deg, #3a271f 0%, #241813 100%)' },
 
   // Proteins: meat, chicken, seafood, patties
   meat_kebab:    { file: 'peek-food-meat.webp',          bg: 'linear-gradient(155deg, #fae7e6 0%, #ecc1be 100%)', dark: 'linear-gradient(155deg, #3d2224 0%, #261517 100%)' },
-  chicken:       { file: 'peek-recipe-chicken.png',      bg: 'linear-gradient(155deg, #fbf0de 0%, #edd3a6 100%)', dark: 'linear-gradient(155deg, #392d1b 0%, #231c11 100%)' },
+  chicken:       { file: 'peek-recipe-chicken.webp',      bg: 'linear-gradient(155deg, #fbf0de 0%, #edd3a6 100%)', dark: 'linear-gradient(155deg, #392d1b 0%, #231c11 100%)' },
   fried_chicken: { file: 'peek-food-fried-chicken.webp', bg: 'linear-gradient(155deg, #faebd9 0%, #ecc99e 100%)', dark: 'linear-gradient(155deg, #3c2919 0%, #251910 100%)' },
   seafood:       { file: 'peek-food-seafood.webp',       bg: 'linear-gradient(155deg, #e3f2f8 0%, #bcdfee 100%)', dark: 'linear-gradient(155deg, #1a303c 0%, #111f28 100%)' },
   kuku_kotlet:   { file: 'peek-food-falafel.webp',       bg: 'linear-gradient(155deg, #f3f0dc 0%, #ded7aa 100%)', dark: 'linear-gradient(155deg, #32301d 0%, #1f1e12 100%)' },
@@ -46,7 +46,7 @@ export const FOOD_VISUALS = {
   baguette:      { file: 'peek-food-baguette.webp',      bg: 'linear-gradient(155deg, #f9f0df 0%, #e8d2a9 100%)', dark: 'linear-gradient(155deg, #382d1d 0%, #221c12 100%)' },
 
   // Salads, veggies, breakfast
-  salad:         { file: 'peek-recipe-salad.png',        bg: 'linear-gradient(155deg, #e5f5ea 0%, #bee3ca 100%)', dark: 'linear-gradient(155deg, #1b3426 0%, #112219 100%)' },
+  salad:         { file: 'peek-recipe-salad.webp',        bg: 'linear-gradient(155deg, #e5f5ea 0%, #bee3ca 100%)', dark: 'linear-gradient(155deg, #1b3426 0%, #112219 100%)' },
   eggplant:      { file: 'peek-food-eggplant.webp',      bg: 'linear-gradient(155deg, #f0eaf7 0%, #d7c7ea 100%)', dark: 'linear-gradient(155deg, #2d233b 0%, #1c1626 100%)' },
   veggie:        { file: 'peek-food-veggie.webp',        bg: 'linear-gradient(155deg, #e8f4e5 0%, #c5e2bf 100%)', dark: 'linear-gradient(155deg, #1f3321 0%, #142116 100%)' },
   breakfast_egg: { file: 'peek-pan.webp',                bg: 'linear-gradient(155deg, #fcf4da 0%, #f2de9b 100%)', dark: 'linear-gradient(155deg, #383119 0%, #231f10 100%)' },

@@ -93,7 +93,7 @@ describe('the tab icons and labels', () => {
     const links = [home, plan, health, stats, exercises]
     expect(links.map(icon)).toEqual(['today', 'calendar', 'heart', 'chart', 'dumbbell'])
     expect(links.map(el => el.lastElementChild.textContent)).toEqual(['Home', 'Plan', 'Health', 'Stats', 'Exercises'])
-    expect(start.querySelector('img').getAttribute('src')).toContain('dumbbell-3d.png')
+    expect(start.querySelector('img').getAttribute('src')).toContain('dumbbell-3d.webp')
     expect(startLabel(start)).toBe('Start')
     expect(start.getAttribute('aria-label')).toBe('Start workout')
   })

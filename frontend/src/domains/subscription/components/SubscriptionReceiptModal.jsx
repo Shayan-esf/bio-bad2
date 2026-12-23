@@ -347,7 +347,7 @@ export default function SubscriptionReceiptModal({
                 <div className="flex min-w-0 items-center gap-2.5">
                   {showNovinMark && (
                     <img
-                      src="/enbank_mark.png"
+                      src="/enbank_mark.webp"
                       alt=""
                       aria-hidden="true"
                       className="h-8 w-auto flex-none opacity-95"

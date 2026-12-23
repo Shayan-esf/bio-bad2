@@ -12,6 +12,8 @@
 //   · round caps + round joins, stroke width from --icon-stroke (1.7 default)
 //   · geometry snapped to .5 so it lands on pixel edges at 24px
 
+import { memo } from 'react'
+
 const P = {
   /* ---- navigation ---- */
   today: <><circle cx="12" cy="12" r="4.4" /><path d="M12 3.2v2.2M12 18.6v2.2M20.8 12h-2.2M5.4 12H3.2M18.2 5.8l-1.6 1.6M7.4 16.6l-1.6 1.6M18.2 18.2l-1.6-1.6M7.4 7.4 5.8 5.8" /></>,
@@ -437,7 +439,7 @@ export const ICON_NAMES = Object.keys(P)
  * <Icon name="flame" />           — inherits font-size via `1em` sizing
  * <Icon name="flame" size={28} /> — explicit pixel size
  */
-export default function Icon({ name, size, className = '', style, ...rest }) {
+function Icon({ name, size, className = '', style, ...rest }) {
   const d = P[name]
   if (!d) return null
   const s = size ? { width: size, height: size } : null
@@ -455,3 +457,5 @@ export default function Icon({ name, size, className = '', style, ...rest }) {
     </svg>
   )
 }
+
+export default memo(Icon)

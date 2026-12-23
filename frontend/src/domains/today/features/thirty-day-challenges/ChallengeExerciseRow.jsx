@@ -5,7 +5,7 @@ import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { exOr, imgSrc } from '../../../exercises/lib/exercises.js'
 import { exerciseDetailSheet } from '@app/sheets.jsx'
 
-export default function ChallengeExerciseRow({
+function ChallengeExerciseRow({
   exercise,
   isEditMode = false,
   onSwap = () => {},
@@ -146,3 +146,5 @@ export default function ChallengeExerciseRow({
     </div>
   )
 }
+
+export default React.memo(ChallengeExerciseRow)
