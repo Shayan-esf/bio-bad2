@@ -4,7 +4,7 @@ import { api } from '@shared/api/api.js'
 import { toPersianDigits, formatJalaliNumeric } from '@shared/lib/i18n/persian-date.js'
 
 function formatToman(n) {
-  if (!n && n !== 0) return '—'
+  if (!n && n !== 0) return '–'
   return toPersianDigits(Number(n).toLocaleString('fa-IR')) + ' تومان'
 }
 
@@ -223,7 +223,7 @@ export default function AdminCoachProRequestsPanel({ toast, onRefresh }) {
                     <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-bold text-[var(--label-2)]">
                       <span>دوره: <strong>{r.cycle === 'halfYear' ? '۶ ماهه' : '۱ ماهه'}</strong></span>
                       <span>مبلغ: <strong>{formatToman(r.amount)}</strong></span>
-                      <span>کد پیگیری: <strong dir="ltr" className="font-mono text-[var(--label)]">{r.refNumber || '—'}</strong></span>
+                      <span>کد پیگیری: <strong dir="ltr" className="font-mono text-[var(--label)]">{r.refNumber || '–'}</strong></span>
                       {r.createdAt && (
                         <span className="text-[10px] text-[var(--label-3)]">
                           تاریخ: {formatJalaliNumeric(r.createdAt)}

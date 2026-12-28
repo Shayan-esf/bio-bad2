@@ -1,7 +1,7 @@
 export function referralAdminRoutes({ crypto, db, json, readBody, requireAdmin, saveDb, getOffers }) {
   return {
     'GET /api/admin/referrals/stats': async (req, res) => {
-      const admin = requireAdmin(req, res);
+      const admin = requireAdmin(req, res, 'remarketing', 'view');
       if (!admin) return;
 
       db.referrals = db.referrals || [];
@@ -66,13 +66,13 @@ export function referralAdminRoutes({ crypto, db, json, readBody, requireAdmin, 
     },
 
     'GET /api/admin/referrals/offers': async (req, res) => {
-      const admin = requireAdmin(req, res);
+      const admin = requireAdmin(req, res, 'remarketing', 'view');
       if (!admin) return;
       json(res, 200, { ok: true, offers: getOffers() });
     },
 
     'POST /api/admin/referrals/offers': async (req, res) => {
-      const admin = requireAdmin(req, res);
+      const admin = requireAdmin(req, res, 'remarketing', 'edit');
       if (!admin) return;
 
       const body = await readBody(req);
@@ -110,7 +110,7 @@ export function referralAdminRoutes({ crypto, db, json, readBody, requireAdmin, 
     },
 
     'POST /api/admin/referrals/adjust-tokens': async (req, res) => {
-      const admin = requireAdmin(req, res);
+      const admin = requireAdmin(req, res, 'remarketing', 'edit');
       if (!admin) return;
 
       const body = await readBody(req);

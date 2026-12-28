@@ -59,12 +59,6 @@ const coachOf = s => (s.coach = s.coach || emptyCoach())
 // phone that brought its own API key runs the Coach itself (lib/coach/coach-local.js). Nothing
 // chosen means nothing shown — the same "invisible unless configured" promise the web keeps.
 export const coachAvailable = (config, user, { demo, mobile, coachMode } = {}) => {
-  if (typeof window !== 'undefined') {
-    const h = window.location.hostname
-    if (h === 'localhost' || h === '127.0.0.1' || h.endsWith('.local') || h === '::1' || h === '') {
-      return true
-    }
-  }
   if (user?.admin) return true
   return mobile ? (coachMode === 'byok' || !!(config?.coach?.enabled && user))
     : demo ? true : !!(config?.coach?.enabled && user)

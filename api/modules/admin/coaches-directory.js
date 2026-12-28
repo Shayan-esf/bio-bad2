@@ -4,7 +4,7 @@
 export function adminCoachesDirectoryRoutes({ audit, crypto, db, json, normalizeCoachCertificates, normalizeCoachGallery, readBody, requireAdmin, saveDb, sessions, text }) {
   return {
     'GET /api/admin/coaches': async (req, res) => {
-      if (!requireAdmin(req, res)) return;
+      if (!requireAdmin(req, res, 'coaches', 'view')) return;
       const coaches = db.coaches || [];
       const coachUsers = (db.users || [])
         .filter(u => u.tier === 'coach' || u.role === 'coach' || u.role === 'trainer' || u.isCoach || u.subscription?.tier === 'coach')
@@ -30,13 +30,13 @@ export function adminCoachesDirectoryRoutes({ audit, crypto, db, json, normalize
     },
 
     'GET /api/admin/coach-subscriptions/requests': async (req, res) => {
-      if (!requireAdmin(req, res)) return;
+      if (!requireAdmin(req, res, 'coaches', 'view')) return;
       db.coachSubscriptionRequests = db.coachSubscriptionRequests || [];
       json(res, 200, { ok: true, requests: db.coachSubscriptionRequests });
     },
 
     'POST /api/admin/coach-subscriptions/review': async (req, res) => {
-      const admin = requireAdmin(req, res);
+      const admin = requireAdmin(req, res, 'coaches', 'edit');
       if (!admin) return;
       const body = await readBody(req);
       const { requestId, action, rejectReason } = body;
@@ -115,7 +115,7 @@ export function adminCoachesDirectoryRoutes({ audit, crypto, db, json, normalize
     },
 
     'POST /api/admin/coach-packages/bank-info': async (req, res) => {
-      if (!requireAdmin(req, res)) return;
+      if (!requireAdmin(req, res, 'coaches', 'edit')) return;
       const body = await readBody(req);
       db.coachPackageConfig = db.coachPackageConfig || {};
       db.coachPackageConfig.bankInfo = {
@@ -130,7 +130,7 @@ export function adminCoachesDirectoryRoutes({ audit, crypto, db, json, normalize
     },
 
     'POST /api/admin/coaches/save': async (req, res) => {
-      const admin = requireAdmin(req, res); if (!admin) return;
+      const admin = requireAdmin(req, res, 'coaches', 'edit'); if (!admin) return;
       const body = await readBody(req);
       if (!body.name) return json(res, 400, { error: 'Coach name is required' });
       const id = body.id || 'c_' + crypto.randomBytes(4).toString('hex');
@@ -250,7 +250,7 @@ export function adminCoachesDirectoryRoutes({ audit, crypto, db, json, normalize
     },
 
     'POST /api/admin/coaches/toggle-sheet': async (req, res) => {
-      const admin = requireAdmin(req, res); if (!admin) return;
+      const admin = requireAdmin(req, res, 'coaches', 'edit'); if (!admin) return;
       const body = await readBody(req);
       const coach = (db.coaches || []).find(c => c.id === body.id);
       if (!coach) return json(res, 404, { error: 'Coach not found' });
@@ -262,7 +262,7 @@ export function adminCoachesDirectoryRoutes({ audit, crypto, db, json, normalize
     },
 
     'POST /api/admin/coaches/toggle-solar': async (req, res) => {
-      const admin = requireAdmin(req, res); if (!admin) return;
+      const admin = requireAdmin(req, res, 'coaches', 'edit'); if (!admin) return;
       const body = await readBody(req);
       const coach = (db.coaches || []).find(c => c.id === body.id);
       if (!coach) return json(res, 404, { error: 'Coach not found' });
@@ -286,7 +286,7 @@ export function adminCoachesDirectoryRoutes({ audit, crypto, db, json, normalize
     // personal change or a group of ids for a bulk apply. `solar` stays synced with the
     // historical `solarEnabled` flag so the panel, backend guard and public profile agree.
     'POST /api/admin/coaches/features': async (req, res) => {
-      const admin = requireAdmin(req, res); if (!admin) return;
+      const admin = requireAdmin(req, res, 'coaches', 'edit'); if (!admin) return;
       const body = await readBody(req);
       const ids = Array.isArray(body.ids) ? body.ids : (body.id ? [body.id] : []);
       const feats = body.features && typeof body.features === 'object' ? body.features : null;
@@ -312,7 +312,7 @@ export function adminCoachesDirectoryRoutes({ audit, crypto, db, json, normalize
     },
 
     'POST /api/admin/coaches/status': async (req, res) => {
-      const admin = requireAdmin(req, res); if (!admin) return;
+      const admin = requireAdmin(req, res, 'coaches', 'edit'); if (!admin) return;
       const body = await readBody(req);
       const coach = (db.coaches || []).find(c => c.id === body.id);
       if (!coach) return json(res, 404, { error: 'Coach not found' });
@@ -324,7 +324,7 @@ export function adminCoachesDirectoryRoutes({ audit, crypto, db, json, normalize
     },
 
     'POST /api/admin/coaches/delete': async (req, res) => {
-      const admin = requireAdmin(req, res); if (!admin) return;
+      const admin = requireAdmin(req, res, 'coaches', 'delete'); if (!admin) return;
       const body = await readBody(req);
       const coach = (db.coaches || []).find(c => c.id === body.id);
       if (!coach) return json(res, 404, { error: 'Coach not found' });

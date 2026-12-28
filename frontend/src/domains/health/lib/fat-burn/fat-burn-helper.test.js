@@ -14,11 +14,11 @@ describe('fat-burn-helper', () => {
     expect(FAT_BURN_ZONES_DEF[1].fatSharePct).toBe(70)
   })
 
-  it('generates 48 diurnal slots for daily timeline', () => {
+  it('generates 25 fine 15-minute slots for the 6-hour timeline', () => {
     const timeline = generateDailyFatBurnTimeline()
-    expect(timeline).toHaveLength(48)
+    expect(timeline).toHaveLength(25)
     expect(timeline[0].time).toBe('00:00')
-    expect(timeline[47].time).toBe('23:30')
+    expect(timeline[24].time).toBe('06:00')
     expect(timeline.every(p => p.bpm > 0)).toBe(true)
   })
 

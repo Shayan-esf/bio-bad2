@@ -18,7 +18,7 @@ export function adminOperationsRoutes({
     // timestamp, because two events can share a millisecond. auditKeep() runs on read as well as
     // on the hourly compaction, so nothing past its retention is ever served.
     'GET /api/admin/audit': async (req, res) => {
-      if (!requireAdmin(req, res)) return;
+      if (!requireAdmin(req, res, 'audit', 'view')) return;
       const q = new URL(req.url, 'http://x').searchParams;
       const limit = Math.max(1, Math.min(200, +q.get('limit') || 100));
       const before = +q.get('before') || Infinity;
@@ -40,7 +40,7 @@ export function adminOperationsRoutes({
     // visible gap in the ids and can't be used to quietly erase a trace. There is no export route:
     // ./data/audit.log already is the export, in a format jq reads directly.
     'POST /api/admin/audit/clear': async (req, res) => {
-      const admin = requireAdmin(req, res); if (!admin) return;
+      const admin = requireAdmin(req, res, 'audit', 'delete'); if (!admin) return;
       auditLog.clear();
       audit(req, 'admin.audit.clear', { user: admin });
       json(res, 200, { ok: true });
@@ -78,7 +78,7 @@ export function adminOperationsRoutes({
     },
 
     'GET /api/admin/system/storage': async (req, res) => {
-      if (!requireAdmin(req, res)) return;
+      if (!requireAdmin(req, res, 'system', 'view')) return;
       let dbSize = 0;
       try { dbSize = fs.statSync(dbStore.file).size; } catch {}
       let uploadsSize = 0;
@@ -116,14 +116,14 @@ export function adminOperationsRoutes({
     },
 
     'POST /api/admin/system/sweep': async (req, res) => {
-      const admin = requireAdmin(req, res); if (!admin) return;
+      const admin = requireAdmin(req, res, 'system', 'edit'); if (!admin) return;
       const r = MEDIA.sweepAll({ uids: db.users.map(u => u.id) });
       audit(req, 'admin.system.sweep', { user: admin, msg: `swept ${r?.removed || 0} orphaned files` });
       json(res, 200, { ok: true, removed: r?.removed || 0 });
     },
 
     'GET /api/admin/settings': async (req, res) => {
-      if (!requireAdmin(req, res)) return;
+      if (!requireAdmin(req, res, 'system', 'view')) return;
       json(res, 200, {
         settings: db.systemConfig || {
           inviteOnly: INVITE_ONLY,
@@ -134,7 +134,7 @@ export function adminOperationsRoutes({
     },
 
     'POST /api/admin/settings': async (req, res) => {
-      const admin = requireAdmin(req, res); if (!admin) return;
+      const admin = requireAdmin(req, res, 'system', 'edit'); if (!admin) return;
       const body = await readBody(req);
       db.systemConfig = {
         ...(db.systemConfig || {}),

@@ -45,7 +45,7 @@ export default function HealthWeeklyTrend({ history = [], selectedDate, isFa, ti
           const hasValue = day[valueKey] != null && Number.isFinite(value)
           return (
             <div key={day.date} className="flex min-w-0 flex-col items-center gap-1" title={hasValue ? `${day.date}: ${format.format(value)} ${unit}` : day.date}>
-              <span className="h-4 text-[10px] text-[var(--label-2)]" dir="ltr">{hasValue ? format.format(value) : '—'}</span>
+              <span className="h-4 text-[10px] text-[var(--label-2)]" dir="ltr">{hasValue ? format.format(value) : '–'}</span>
               <div className="flex h-20 w-full items-end rounded-lg bg-[var(--surface-2)] p-1">
                 <div className={`w-full rounded-md ${day.date === selectedDate ? 'bg-rose-500' : 'bg-rose-300 dark:bg-rose-400/70'}`} style={{ height: hasValue ? `${Math.max(8, Math.round(value / max * 100))}%` : '3px', opacity: hasValue ? 1 : 0.25 }} />
               </div>

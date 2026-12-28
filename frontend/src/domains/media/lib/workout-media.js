@@ -22,7 +22,9 @@ import { sameWorkout } from '../../workout/lib/workout-date.js'
 import { stampWorkout } from '../../sync/lib/sync-merge.js'
 
 const recordOf = (state, w) => {
-  if (state?.active && (state.active === w || (w && state.active.id && state.active.id === w.id))) return state.active
+  // Never redirect to S.active while the history editor is open — S.active holds an editable
+  // copy stripped of `media`, and edits from the detail sheet must land on the saved record.
+  if (state?.active && !state.active.editingWorkoutId && (state.active === w || (w && state.active.id && state.active.id === w.id))) return state.active
   return (Array.isArray(state?.workouts) ? state.workouts.find(x => x && sameWorkout(x, w)) : null) || null
 }
 

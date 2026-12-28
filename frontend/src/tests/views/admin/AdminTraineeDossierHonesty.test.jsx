@@ -12,7 +12,7 @@ vi.mock('@domains/coaching/features/trainees-directory/components/QuickFollowUpM
 }))
 
 const NOT_LOGGED = "ثبت نشده"
-const DASH = "—"
+const DASH = "–"
 const CHURN_MODERATE = "متوسط"
 const CHURN_LOW = "پایین و پایدار"
 

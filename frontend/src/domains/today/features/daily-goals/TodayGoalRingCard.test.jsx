@@ -86,7 +86,7 @@ describe('TodayGoalRingCard', () => {
     }
   })
 
-  it('opens TodayGoalDetailSheet from the mission details button', () => {
+  it('opens TodayGoalDetailSheet from the mission details button', async () => {
     act(() => {
       useStore.setState({ S: { bodyweight: [{ d: '2026-10-01', w: 80 }], goals: {} } })
     })
@@ -97,9 +97,25 @@ describe('TodayGoalRingCard', () => {
       const btn = host.querySelector('button[aria-label="جزئیات مأموریت‌ها"]')
       act(() => btn.click())
       expect(openSheet).toHaveBeenCalledTimes(1)
-      const renderSheet = openSheet.mock.calls[0][0]
+      const [renderSheet, options] = openSheet.mock.calls[0]
+      expect(options).toEqual({ cls: 'today-goal-sheet-full' })
       const el = renderSheet(() => {})
-      expect(el.type).toBe(TodayGoalDetailSheet)
+      expect(el.type).toBe(React.Suspense)
+      const sheetHost = document.createElement('div')
+      document.body.appendChild(sheetHost)
+      const sheetRoot = createRoot(sheetHost)
+      try {
+        await act(async () => {
+          sheetRoot.render(el)
+        })
+        await act(async () => {
+          await new Promise(r => setTimeout(r, 0))
+        })
+        expect(sheetHost.textContent).toContain('جزئیات تعهد و اهداف روزانه')
+      } finally {
+        act(() => sheetRoot.unmount())
+        sheetHost.remove()
+      }
     } finally {
       openSheet.mockRestore()
     }

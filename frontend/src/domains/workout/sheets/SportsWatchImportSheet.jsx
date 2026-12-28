@@ -139,7 +139,7 @@ export function SportsWatchImportSheet({ session, close, onConfirm }) {
             <span>{lang === 'fa' ? 'مسافت' : t('Distance')}</span>
           </div>
           <div style={{ fontSize: 18, fontWeight: 700, marginTop: 4, color: 'var(--label)' }}>
-            {distKm || '—'}
+            {distKm || '–'}
             <span style={{ fontSize: 11, fontWeight: 500, color: 'var(--label-2)', marginInlineStart: 4 }}>
               {lang === 'fa' ? 'کیلومتر' : 'km'}
             </span>
@@ -160,7 +160,7 @@ export function SportsWatchImportSheet({ session, close, onConfirm }) {
             <span>{lang === 'fa' ? 'ضربان قلب (میانگین)' : t('Heart Rate')}</span>
           </div>
           <div style={{ fontSize: 18, fontWeight: 700, marginTop: 4, color: 'var(--label)' }}>
-            {session?.avgHeartRate || '—'}
+            {session?.avgHeartRate || '–'}
             <span style={{ fontSize: 11, fontWeight: 500, color: 'var(--label-2)', marginInlineStart: 4 }}>
               bpm
             </span>
@@ -187,7 +187,7 @@ export function SportsWatchImportSheet({ session, close, onConfirm }) {
               <span>{lang === 'fa' ? 'توان مکانیکی (Watts)' : t('Power')}</span>
             </div>
             <div style={{ fontSize: 18, fontWeight: 700, marginTop: 4, color: 'var(--label)' }}>
-              {session?.avgPower || '—'}
+              {session?.avgPower || '–'}
               <span style={{ fontSize: 11, fontWeight: 500, color: 'var(--label-2)', marginInlineStart: 4 }}>
                 W
               </span>
@@ -212,7 +212,7 @@ export function SportsWatchImportSheet({ session, close, onConfirm }) {
               <span>{lang === 'fa' ? 'کالری مصرفی' : t('Calories')}</span>
             </div>
             <div style={{ fontSize: 18, fontWeight: 700, marginTop: 4, color: 'var(--label)' }}>
-              {session?.calories || '—'}
+              {session?.calories || '–'}
               <span style={{ fontSize: 11, fontWeight: 500, color: 'var(--label-2)', marginInlineStart: 4 }}>
                 kcal
               </span>

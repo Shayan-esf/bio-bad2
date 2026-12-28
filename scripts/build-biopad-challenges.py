@@ -232,7 +232,7 @@ def make_challenge(path, idx):
         'program': {'days': days}, 'active': True}
 
 challenges = [make_challenge(p, i) for i, p in enumerate(sources)]
-output = root / 'frontend/src/domains/challenges/lib/biopad-official-challenges.json'
+output = root / 'packages/shared/challenges/biopad-official-challenges.json'
 assert len(catalog) == len(bank_ids)
 output.write_text(json.dumps({'challenges': challenges, 'legacyExerciseMap': {v['legacy']: {'exId': v['id'], 'name': v['name'], 'cue': v['cue']} for v in catalog.values()}}, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
 print(f'Generated {len(challenges)} challenges and mapped {len(catalog)} movements to the catalogue')

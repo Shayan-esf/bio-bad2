@@ -253,7 +253,7 @@ describe('remove-exercise edge cases', () => {
     const second = entry('same')
     second.target.marker = 'remove-second'
     setActive([first, second, entry('other')], 1)
-    const workouts = [{ id: 'completed', d: '2026-08-10', entries: [{ id: 'same', sets: [{ w: 42, r: 5, done: true }] }] }]
+    const workouts = [{ id: 'completed', d: '2026-08-10', entries: [{ id: 'same', sets: [{ w: 42, r: 5, done: true }] }], media: [] }]
     useStore.setState(state => ({ S: { ...state.S, workouts: clone(workouts) } }))
 
     act(() => { removeActiveExercise(1) })

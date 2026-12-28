@@ -133,7 +133,7 @@ describe('Settings with password sign-in', () => {
     const page = mount(<Settings page="account" />)
     const row = rowByTitle(section(page, 'Server & sync'), 'Sign in')
     expect(row).toBeTruthy()
-    act(() => row.click())
+    await act(async () => { row.click(); await vi.dynamicImportSettled() })
     expect(mocks.passkeyLogin).not.toHaveBeenCalled()
     const sheet = mount(mocks.sheets.at(-1).render(() => {}))
     const passkey = [...sheet.querySelectorAll('button')].find(b => b.textContent === 'Sign in with passkey')

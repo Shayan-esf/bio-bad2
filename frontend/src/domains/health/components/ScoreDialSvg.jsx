@@ -165,7 +165,7 @@ export default function ScoreDialSvg({
 
       <div className="rscore-dial-center">
         <strong className="tabular-nums" dir="ltr">
-          {hasValue ? fmtNum(clamped) : '—'}
+          {hasValue ? fmtNum(clamped) : '–'}
         </strong>
         {caption && (
           <span className="rscore-dial-caption" style={{ color: hasValue ? activeColor : 'var(--hc-muted, #777677)' }}>

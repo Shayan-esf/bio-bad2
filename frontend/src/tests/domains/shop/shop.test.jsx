@@ -163,7 +163,8 @@ describe('Shop Domain Components & Lib', () => {
         </MemoryRouter>
       )
     })
-    expect(container.textContent).toContain('فروشگاه و مکمل‌ها')
+    expect(container.textContent).toContain('فروشگاه')
+    expect(container.textContent).toContain('مکمل و تجهیزات ورزشی')
     expect(container.textContent).toContain('فروشگاه رسمی مکمل')
   })
 

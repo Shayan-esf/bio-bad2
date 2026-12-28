@@ -1,8 +1,9 @@
 // @vitest-environment happy-dom
 import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { MemoryRouter, useLocation } from 'react-router-dom'
+import { setLang } from '@shared/lib/i18n/i18n.js'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
@@ -47,6 +48,12 @@ const Location = () => <span data-testid="location">{useLocation().pathname}</sp
 
 describe('ThirtyDayChallengeFlow', () => {
   let host, root, closed
+  beforeAll(async () => {
+    await setLang('fa')
+  })
+  afterAll(async () => {
+    await setLang('en')
+  })
   beforeEach(() => {
     closed = 0
     mocks.api.mockClear()
@@ -75,22 +82,21 @@ describe('ThirtyDayChallengeFlow', () => {
     expect(host.textContent).toContain('۴ جلسه در هفته')
     expect(host.textContent).toContain('افزایش متابولیسم پایه')
     expect(host.textContent).toContain('۳۰ روز')
-    expect(host.textContent).toContain('~۳۵ دقیقه')
+    expect(host.textContent).toContain('حدود ۳۵ دقیقه')
     expect(host.textContent).toContain('دمبل و وزن بدن')
     expect(host.textContent).toContain('۱٬۸۴۰ نفر تاکنون در این چالش شرکت کرده‌اند')
-    expect(host.textContent).toContain('رایگان')
     expect(host.textContent).toContain('مسیر ۳۰ روزه تو')
     expect(host.textContent).toContain('سازگاری')
     expect(host.textContent).toContain('تثبیت و تحول')
     expect(host.textContent).toContain('چشم‌انداز روز ۳۰')
     expect(host.textContent).toContain('چربی‌سوزی عمیق و کات عضلانی')
-    expect(host.textContent).toContain('۱۷ جلسه تمرین')
+    expect(host.textContent).toContain('حدود ۱۷ جلسه')
     expect(host.textContent).toContain('مرحله ۱')
     expect(host.textContent).toContain('چربی کمتر')
     expect(host.textContent).toContain('چطور شروع می‌کنی؟')
     expect(host.textContent).toContain('همین حالا شرکت کن')
-    expect(host.textContent).toContain('قبل از شروع، خوب است بدانی')
-    expect(host.querySelector('img').getAttribute('src')).toBe('https://img/cover.jpg')
+    expect(host.textContent).toContain('سوالات متداول')
+    expect(host.querySelector('img[src="https://img/cover.jpg"]').getAttribute('src')).toBe('https://img/cover.jpg')
     expect(host.querySelector('video')).toBeNull()
     expect(host.querySelector('[data-testid="detail"]')).toBeNull()
     expect([...host.querySelectorAll('button')].some(b => b.textContent.includes('شرکت در چالش'))).toBe(true)
@@ -98,7 +104,7 @@ describe('ThirtyDayChallengeFlow', () => {
 
   it('adapts every duration label when the challenge is not 30 days', async () => {
     await mount({ ...CHALLENGE, durationDays: 45, category: 'general' })
-    expect(host.textContent).toContain('چالش ۴۵ روزه')
+    expect(host.textContent).toContain('۴۵ روز چالش')
     expect(host.textContent).toContain('مسیر ۴۵ روزه تو')
     expect(host.textContent).toContain('تقویم ۴۵ روزه')
     expect(host.textContent).toContain('روز ۴۵ نتیجه را ببین')
@@ -111,25 +117,20 @@ describe('ThirtyDayChallengeFlow', () => {
     const video = host.querySelector('video')
     expect(video.getAttribute('src')).toBe('https://cdn/intro.mp4')
     expect(video.getAttribute('poster')).toBe('https://img/cover.jpg')
-    expect(host.querySelector('img')).toBeNull()
-    const sound = host.querySelector('button[aria-label="پخش صدای ویدیو"]')
-    expect(sound).toBeTruthy()
-    await act(async () => { sound.click() })
-    expect(host.querySelector('button[aria-label="قطع صدای ویدیو"]')).toBeTruthy()
+    expect(host.querySelector('img[src="https://img/cover.jpg"]')).toBeNull()
   })
 
   it('falls back to the banner image when the video cannot load', async () => {
     await mount({ ...CHALLENGE, videoUrl: 'https://cdn/broken.mp4' })
     await act(async () => { host.querySelector('video').dispatchEvent(new Event('error')) })
     expect(host.querySelector('video')).toBeNull()
-    expect(host.querySelector('img').getAttribute('src')).toBe('https://img/cover.jpg')
+    expect(host.querySelector('img[src="https://img/cover.jpg"]').getAttribute('src')).toBe('https://img/cover.jpg')
   })
 
-  it('shows the coach behind the challenge and the package price', async () => {
+  it('shows the coach behind the challenge', async () => {
     await mount({ ...CHALLENGE, coachName: 'استاد امینی', coachPhoto: 'https://img/coach.jpg', price: 98000 })
     expect(host.textContent).toContain('استاد امینی')
     expect(host.textContent).toContain('طراح و مربی این چالش')
-    expect(host.textContent).toContain('۹۸٬۰۰۰ تومان')
   })
 
   it('turns the coach row into a profile card with the coach’s public details', async () => {
@@ -197,20 +198,19 @@ describe('ThirtyDayChallengeFlow', () => {
     expect(faqButtons[1].getAttribute('aria-expanded')).toBe('false')
   })
 
-  it('reveals the sticky mini header with its own join action once the hero scrolls away', async () => {
+  it('marks the presentation header as scrolled once the hero scrolls away', async () => {
     await mount()
     const dialog = host.querySelector('[role="dialog"]')
-    expect(host.querySelectorAll('button[aria-label="بازگشت"]')).toHaveLength(1)
+    const header = host.querySelector('.challenge-presentation-header')
+    expect(header.classList.contains('is-scrolled')).toBe(false)
     await act(async () => {
       dialog.scrollTop = 600
       dialog.dispatchEvent(new Event('scroll', { bubbles: true }))
     })
     await settle()
-    expect(host.querySelectorAll('button[aria-label="بازگشت"]')).toHaveLength(2)
-    const joins = [...host.querySelectorAll('button')].filter(b => b.textContent.includes('شرکت در چالش'))
-    expect(joins).toHaveLength(2)
-    const stickyJoin = joins.find(b => !b.closest('footer'))
-    await press(stickyJoin)
+    expect(header.classList.contains('is-scrolled')).toBe(true)
+    const join = [...host.querySelectorAll('footer button')].find(b => b.textContent.includes('شرکت در چالش'))
+    await press(join)
     expect(host.querySelector('[data-testid="detail"]')).toBeTruthy()
   })
 
@@ -230,7 +230,7 @@ describe('ThirtyDayChallengeFlow', () => {
       ],
     })
 
-    expect(host.querySelector('img').getAttribute('src')).toBe('https://cdn/preview.gif')
+    expect(host.querySelector('img[src="https://cdn/preview.gif"]').getAttribute('src')).toBe('https://cdn/preview.gif')
     expect(host.textContent).toContain('پیش‌نمایش برنامه تمرینی')
     expect(host.textContent).toContain('افراد شاغل با وقت محدود')
     expect(host.textContent).toContain('روزی ۱.۸ گرم پروتئین به‌ازای هر کیلو وزن بدن.')
@@ -244,10 +244,5 @@ describe('ThirtyDayChallengeFlow', () => {
     expect(dayTabs[0].getAttribute('aria-selected')).toBe('true')
     await press(dayTabs[1])
     expect(dayTabs[1].getAttribute('aria-selected')).toBe('true')
-
-    const saveBtn = host.querySelector('button[aria-label="ذخیره چالش"]')
-    expect(saveBtn).toBeTruthy()
-    await press(saveBtn)
-    expect(host.querySelector('button[aria-label="حذف از ذخیره‌شده‌ها"]')).toBeTruthy()
   })
 })

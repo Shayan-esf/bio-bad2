@@ -121,7 +121,7 @@ describe('CoachPanelEntryCard', () => {
     expect(host.textContent).not.toContain('دسترسی ادمین')
     expect(host.textContent).not.toContain('مدیریت مربیان · ورود به پنل هر مربی')
     expect(host.textContent).not.toContain('صف بررسی ادمین')
-    expect(stats()).toEqual(['۱مربی', '۰منتظر تایید', '۱فعال'])
+    expect(stats()).toEqual(['۱مربی', '۰در انتظار', '۱دادهٔ واقعی'])
     expect(api.mock.calls.map(c => c[0])).toEqual(['/api/admin/coaches'])
     await act(async () => { card().click() })
     expect(navigated).toEqual(['/admin?tab=coaches'])
@@ -136,7 +136,7 @@ describe('CoachPanelEntryCard', () => {
       ] } : path.startsWith('/api/admin/coaches') ? DIRECTORY : { requests: REQUESTS }
     ))
     await mount()
-    const rows = [...host.querySelectorAll('.flex-col > span')]
+    const rows = [...host.querySelectorAll('.rounded-2xl.flex-col > span.flex')]
     expect(rows).toHaveLength(2)
     expect(rows[0].textContent).toContain('آرمان')
     expect(rows[0].textContent).toContain('۹ روز بدون ثبت تمرین')
@@ -165,8 +165,8 @@ describe('CoachPanelEntryCard', () => {
     ))
     session.user = { id: 'u3', name: 'شایان', admin: true }
     await mount()
-    expect(stats()).toEqual(['۳مربی', '۲منتظر تایید', '۱فعال'])
-    expect(host.textContent).toContain('بررسی ۲ پروفایل منتظر')
+    expect(stats()).toEqual(['۳مربی', '۲در انتظار', '۱دادهٔ واقعی'])
+    expect(card().getAttribute('aria-label')).toContain('بررسی ۲ پروفایل منتظر')
     await act(async () => { card().click() })
     expect(navigated).toEqual(['/admin?tab=coaches'])
   })

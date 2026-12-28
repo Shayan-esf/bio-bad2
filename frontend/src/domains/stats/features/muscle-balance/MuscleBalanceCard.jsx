@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { workoutAt } from '../../../workout/lib/history/history.js'
 import { fmtNum, fmtDate, todayISO, isoOf, startOfWeek, weekStartOf, SATURDAY, exerciseNameText } from '@shared/lib/i18n/format.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -91,6 +91,11 @@ export default function MuscleBalanceCard({ S, onShare }) {
   const [sel, setSel] = useState(null)
   const [weekOffset, setWeekOffset] = useState(0)
   const [musclesExpanded, setMusclesExpanded] = useState(false)
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 60000)
+    return () => clearInterval(id)
+  }, [])
   const isFa = baseLang(getLang()) === 'fa'
   const weekly = win === 7
   const toggleSel = slug => setSel(s => s === slug ? null : slug)
@@ -102,9 +107,9 @@ export default function MuscleBalanceCard({ S, onShare }) {
   }, [weekStart, weekOffset])
   const inWin = useMemo(
     () => weekly
-      ? muscleBalanceWindow(S.workouts, 7, Date.now(), selectedWeek, weekStart)
-      : muscleBalanceWindow(S.workouts, win),
-    [S.workouts, weekly, win, selectedWeek, weekStart],
+      ? muscleBalanceWindow(S.workouts, 7, now, selectedWeek, weekStart)
+      : muscleBalanceWindow(S.workouts, win, now),
+    [S.workouts, weekly, win, now, selectedWeek, weekStart],
   )
   const rated = useMemo(() => inWin.some(w => (w.entries || []).some(e => (e.sets || []).some(s => s.rir != null))), [inWin])
   const on = hard && rated ? isHardSet : null
@@ -127,12 +132,11 @@ export default function MuscleBalanceCard({ S, onShare }) {
   const rank = rankOf(load)
   const max = rank.worked.length ? load[rank.worked[0]] : 1
   const opts = useMemo(() => ({ unit: S.unit, bodyweightKg: bodyweightKgOf(S) }), [S.unit, S.bodyweight])
-  const now = Date.now()
   const fatigue = useMemo(() => fatigueOf(S.workouts, now, opts), [S.workouts, now, opts])
   const strength = useMemo(() => strengthOf(S.workouts, now, opts), [S.workouts, now, opts])
   const sets = m => Math.round((load[m] || 0) * 10) / 10
   const latestTraining = useMemo(() => latestMuscleTraining(S.workouts), [S.workouts])
-  const vol90 = useMemo(() => loadOfWorkouts(muscleBalanceWindow(S.workouts, 90)), [S.workouts])
+  const vol90 = useMemo(() => loadOfWorkouts(muscleBalanceWindow(S.workouts, 90, now)), [S.workouts, now])
   const detrained = MUSCLES.filter(m => strength[m] < 1).sort((a, b) => strength[a] - strength[b])
 
   // Fatigue Summary & Recovery State
@@ -184,7 +188,10 @@ export default function MuscleBalanceCard({ S, onShare }) {
     list.sort((a, b) => (targetLoad[b] || 0) - (targetLoad[a] || 0) || (load[b] || 0) - (load[a] || 0) || t(MUSCLE_NAME[a]).localeCompare(t(MUSCLE_NAME[b])))
     return list
   }, [targetLoad, load])
-  const comparisonRows = comparisonMuscles.slice(0, MUSCLE_PREVIEW_COUNT).map(muscle => {
+  const visibleComparison = sel && !musclesExpanded
+    ? [sel]
+    : comparisonMuscles.slice(0, MUSCLE_PREVIEW_COUNT)
+  const comparisonRows = visibleComparison.map(muscle => {
     const completed = Math.round((load[muscle] || 0) * 10) / 10
     const target = Math.round((targetLoad[muscle] || 0) * 10) / 10
     const fill = target > 0 ? Math.min(100, Math.round((completed / target) * 100)) : (completed > 0 ? 100 : 0)
@@ -391,7 +398,7 @@ export default function MuscleBalanceCard({ S, onShare }) {
               {comparisonRows}
               {(sel || comparisonMuscles.length <= MUSCLE_PREVIEW_COUNT) && completionSummary}
             </>}
-            {muscleListToggle(comparisonMuscles.length)}
+            {(!sel || musclesExpanded) && muscleListToggle(comparisonMuscles.length)}
           </> : <div className="muted small">{t('No workouts in this period yet.')}</div>
           : inWin.length ? completedRows : <div className="muted small">{t('No workouts in this period yet.')}</div>}
       </div> : inWin.length ? <>

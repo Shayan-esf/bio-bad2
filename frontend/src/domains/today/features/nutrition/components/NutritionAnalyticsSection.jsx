@@ -149,7 +149,7 @@ function ProteinTrend({ stats, target, isFa, format, date }) {
   return (
     <TrendCard title={t("Protein trend")} icon="apple" {...{ isFa, format, trend }}
       summary={[
-        [t("Logged-day average"), logged.length ? `${format(logged.reduce((sum, value) => sum + value, 0) / logged.length)} ${unit}` : '—'],
+        [t("Logged-day average"), logged.length ? `${format(logged.reduce((sum, value) => sum + value, 0) / logged.length)} ${unit}` : '–'],
         [t("Days at goal"), `${format(reached)} / ${format(trend.range)}`],
       ]}>
       <p className="m-0 flex items-center gap-2 text-xs text-[var(--label-2)]">
@@ -254,7 +254,7 @@ function RoutineAdherenceTrend({
         [t("Taken / Scheduled"), `${format(adherence.totalTaken)} / ${format(adherence.totalScheduled)}`],
       ]
     : [
-        [t("Adherence rate"), '—'],
+        [t("Adherence rate"), '–'],
         [t("Total intake entries"), format(adherence.totalTaken)],
       ]
 

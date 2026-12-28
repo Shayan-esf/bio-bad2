@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { fetchHealthRecords } from '@domains/health/platform/health-api.js'
+import { MOBILE } from '@app/lib/mobile.js'
+import { isLocalhost } from '@app/lib/dev-auth.js'
 import { generateMockZones } from './generate-mock-zones.js'
 import { summarizeHeartRecords } from './heart-records.js'
 
@@ -12,12 +14,10 @@ export function useWorkoutHeartZones({ workout }) {
   const [realStats, setRealStats] = useState(null)
   const [showConnectModal, setShowConnectModal] = useState(false)
 
-  // Detect developer, localhost or admin preview environment
+  // Only allow synthetic preview zones during local dev (never on Capacitor mobile or production builds)
   const isDevOrAdmin = useMemo(() => {
-    if (typeof window === 'undefined') return false
-    const h = window.location.hostname
-    const p = window.location.port
-    return h === 'localhost' || h === '127.0.0.1' || p === '5173' || window.location.search.includes('mock=1')
+    if (MOBILE || typeof window === 'undefined') return false
+    return isLocalhost() || (import.meta.env?.DEV === true && window.location.search.includes('mock=1'))
   }, [])
 
   const workoutDurationSec = useMemo(() => {

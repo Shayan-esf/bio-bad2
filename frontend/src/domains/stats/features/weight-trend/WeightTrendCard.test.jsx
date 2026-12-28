@@ -2,7 +2,7 @@
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { MemoryRouter } from 'react-router-dom'
-import { beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { setLang } from '@shared/lib/i18n/i18n.js'
 import WeightTrendCard from './WeightTrendCard.jsx'
 
@@ -37,11 +37,15 @@ describe('WeightTrendCard — the compact stats card', () => {
     await setLang('fa')
   })
 
+  afterAll(async () => {
+    await setLang('en')
+  })
+
   it('shows the current weight, the delta, the goal and one sparkline — nothing else', async () => {
     const { host, root } = await renderCard(S)
     const text = host.textContent
 
-    expect(text).toContain('روند و تغییرات وزن بدن')
+    expect(text).toContain('وزن بدن')
     expect(text).toContain('هدف')
     expect(text).toContain('۱۳۵')
 
@@ -64,7 +68,7 @@ describe('WeightTrendCard — the compact stats card', () => {
     })
 
     expect(host.querySelectorAll('[role="img"]').length).toBe(1)
-    expect(host.textContent).toContain('روند و تغییرات وزن بدن')
+    expect(host.textContent).toContain('وزن بدن')
 
     root.unmount()
     host.remove()

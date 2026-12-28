@@ -66,7 +66,9 @@ test('admin AI user routing: Gonka provider, tier mapping and special user quota
     assert.ok(res.body.config.userAccessRules);
     assert.equal(res.body.config.userAccessRules.tierProviders.premium, 'gonka');
     assert.equal(res.body.config.userAccessRules.specialUsers[0].userId, 'shayan');
-    assert.ok(res.body.config.providers.gonka);
+    assert.equal(res.body.config.providers.gonka.hasKey, true);
+    assert.equal(res.body.config.providers.gonka.key, undefined);
+    assert.equal(res.body.config.providers.gemini.key, undefined);
   });
 
   await t.test('POST /api/admin/ai/config persists updated userAccessRules', async () => {
@@ -105,6 +107,8 @@ test('admin AI user routing: Gonka provider, tier mapping and special user quota
     assert.equal(res.status, 200);
     assert.equal(res.body.ok, true);
     assert.equal(db.aiConfig.userAccessRules.tierProviders.plus, 'gonka');
+    assert.equal(res.body.config.providers.gonka.key, undefined);
+    assert.equal(db.aiConfig.providers.gonka.key, 'sk_test_gonka_key');
     assert.equal(db.aiConfig.userAccessRules.specialUsers.length, 2);
     assert.equal(db.aiConfig.userAccessRules.specialUsers[0].dailyMessageCap, 1000);
   });

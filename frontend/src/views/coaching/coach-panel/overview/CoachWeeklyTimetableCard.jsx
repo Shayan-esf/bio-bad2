@@ -109,7 +109,7 @@ export default function CoachWeeklyTimetableCard({
                       {day.short}
                     </span>
                     <span className="text-[8.5px] font-bold tabular-nums text-[var(--label-3)]">
-                      {count > 0 ? toPersianDigits(count) : '—'}
+                      {count > 0 ? toPersianDigits(count) : '–'}
                     </span>
                   </button>
                 )

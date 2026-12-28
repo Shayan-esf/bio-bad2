@@ -4,7 +4,7 @@ import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { CharacterAvatar } from '@domains/companion/index.js'
 import { isPlanExpired, isPlanExpiring, sessionQuotaOf } from './traineeListFilters.js'
 
-const dash = value => (value == null ? '—' : toPersianDigits(value))
+const dash = value => (value == null ? '–' : toPersianDigits(value))
 const positiveOrNull = value => {
   const n = Number(value)
   return Number.isFinite(n) && n > 0 ? n : null

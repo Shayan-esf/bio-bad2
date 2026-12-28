@@ -134,6 +134,6 @@ describe('ProgressPhotosReviewSection data honesty', () => {
     expect(text).not.toContain('فیگور اولیه بدون پمپ')
     expect(text).not.toContain('تفکیک عضلانی و هایپرتروفی')
     expect(text).toContain('یادداشتی برای این زاویه ثبت نشده')
-    expect(text).toContain('وزن: —')
+    expect(text).toContain('وزن: –')
   })
 })

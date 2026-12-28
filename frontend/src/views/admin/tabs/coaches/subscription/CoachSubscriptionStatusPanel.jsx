@@ -8,7 +8,7 @@ function Fact({ label, value, mono = false }) {
     <div className="rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] px-3 py-2">
       <div className="text-[10px] font-bold text-[var(--label-3)]">{label}</div>
       <div className={'mt-0.5 text-[11.5px] font-black text-[var(--label)]' + (mono ? ' tabular-nums' : '')}>
-        {value || '—'}
+        {value || '–'}
       </div>
     </div>
   )
@@ -83,7 +83,7 @@ export default function CoachSubscriptionStatusPanel({ coach, meta, quotaRows = 
             </div>
             <div className="mt-1.5 flex items-center justify-between text-[10px] font-bold text-[var(--label-3)]">
               <span>{toPersianDigits(meta.remainingPct)}٪ از دوره باقی مانده</span>
-              <span>اعتبار تا {meta.expiresAtJalali || '—'}</span>
+              <span>اعتبار تا {meta.expiresAtJalali || '–'}</span>
             </div>
           </>
         )}
@@ -111,7 +111,7 @@ export default function CoachSubscriptionStatusPanel({ coach, meta, quotaRows = 
           <Fact label="شروع دوره" value={meta.startedAtJalali} mono />
           <Fact label="پایان اعتبار" value={meta.expiresAtJalali} mono />
           <Fact label="آخرین به‌روزرسانی" value={meta.updatedAtJalali} mono />
-          <Fact label="آخرین تغییر توسط" value={meta.updatedByAdmin || '—'} />
+          <Fact label="آخرین تغییر توسط" value={meta.updatedByAdmin || '–'} />
         </div>
         {coach?.joinDate && (
           <div className="mt-2 text-[10px] font-bold text-[var(--label-3)]">

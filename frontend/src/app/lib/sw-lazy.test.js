@@ -11,12 +11,12 @@ import { lazyAssets, stampSw } from '../../../scripts/sw-stamp.mjs'
 const source = readFileSync(fileURLToPath(new URL('../../../public/sw.js', import.meta.url)), 'utf8')
 const shell = '<html><head><script src="./assets/index-new.js"></script></head></html>'
 
-function install(sw, fetchImpl) {
+function install(sw, fetchImpl, saveData = false) {
   const listeners = {}
   const caches = new Map()
   const open = async n => { if (!caches.has(n)) caches.set(n, new Map()); const m = caches.get(n); return { put: async (k, v) => { m.set(String(k), v) }, add: async () => {}, match: async k => m.get(String(k)), keys: async () => [...m.keys()] } }
   const context = {
-    self: { addEventListener: (t, f) => { listeners[t] = f }, skipWaiting: () => {}, clients: { claim: async () => {} }, registration: {} },
+    self: { navigator: { connection: { saveData } }, addEventListener: (t, f) => { listeners[t] = f }, skipWaiting: () => {}, clients: { claim: async () => {} }, registration: {} },
     caches: { open, keys: async () => [...caches.keys()], delete: async n => caches.delete(n), match: async () => undefined },
     fetch: fetchImpl, location: { origin: 'https://gym.example' }, URL, setTimeout, clearTimeout, console, Response,
   }
@@ -35,6 +35,25 @@ describe('the worker keeps the on-demand code too', () => {
     const cache = await install(sw, async u => { asked.push(String(u)); return String(u) === 'index.html' ? ok(shell) : ok('') })
     expect(asked.filter(u => u === './assets/index-new.js')).toHaveLength(1)
     expect([...cache.keys()]).toEqual(expect.arrayContaining(['./assets/media-ingest-x.js', './assets/jsQR-y.js', 'index.html']))
+  })
+
+  it('keeps the shell but skips speculative transfers with Data Saver', async () => {
+    const sw = stampSw(source, { stamp: 'abc', lazy: ['./assets/later.js'] })
+    const cache = await install(sw, async () => ok(shell), true)
+    expect([...cache.keys()]).toEqual(['./assets/index-new.js', 'index.html'])
+  })
+
+  it('bounds optional download concurrency while warming the entire offline cache', async () => {
+    const lazy = Array.from({ length: 25 }, (_, n) => './assets/chunk-' + n + '.js')
+    let active = 0, peak = 0
+    const cache = await install(stampSw(source, { stamp: 'abc', lazy }), async u => {
+      peak = Math.max(peak, ++active)
+      await Promise.resolve()
+      active--
+      return ok(u === 'index.html' ? shell : '')
+    })
+    expect(peak).toBeLessThanOrEqual(6)
+    expect([...cache.keys()]).toEqual(expect.arrayContaining(lazy))
   })
 
   it('a chunk that will not come is no reason to fail the install', async () => {

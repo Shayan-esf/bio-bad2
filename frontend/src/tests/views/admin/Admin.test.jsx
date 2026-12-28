@@ -35,7 +35,7 @@ vi.mock('../../../store/ui/useUI.js', () => {
   return { useUI }
 })
 vi.mock('react-router-dom', () => {
-  const searchParams = new URLSearchParams()
+  const searchParams = new URLSearchParams('tab=users')
   const navigate = () => {}
   return {
     useNavigate: () => navigate,
@@ -55,6 +55,14 @@ function render(el) {
   return host
 }
 const settle = () => act(() => new Promise(r => setTimeout(r, 0)))
+const waitForMallory = async page => {
+  for (let i = 0; i < 40; i++) {
+    const row = [...page.querySelectorAll('.item')].find(el => el.textContent.includes('Mallory'))
+    if (row) return row
+    await act(() => new Promise(r => setTimeout(r, 25)))
+  }
+  return undefined
+}
 
 const good = { id: 'w1', name: 'Push day', d: '2026-09-10', start: 1000, end: 61000, entries: [{ sets: [{ done: true }, { done: false }] }] }
 
@@ -79,8 +87,7 @@ afterEach(() => { act(() => { mounted.splice(0).forEach(root => root.unmount()) 
 describe('Admin user drill-down', () => {
   it('opens a profile with malformed workout entries and still offers "Disable account"', async () => {
     const page = render(<Admin />)
-    await settle()
-    const row = [...page.querySelectorAll('.item')].find(el => el.textContent.includes('Mallory'))
+    const row = await waitForMallory(page)
     expect(row).toBeTruthy()
     act(() => row.click())
     expect(mocks.sheets.length).toBe(1)
@@ -105,7 +112,7 @@ describe('Admin when the users cannot be loaded', () => {
     const page = render(<Admin />)
     await settle()
     expect(text(page)).not.toContain('Loading…')
-    expect(text(page)).toContain('Could not load the users')
+    expect(text(page)).toContain('بارگذاری فهرست کاربران ناموفق بود')
     expect(text(page)).toContain('The server answered without a list of users.')
   })
 
@@ -116,22 +123,22 @@ describe('Admin when the users cannot be loaded', () => {
     expect(page.querySelector('[role="alert"]').textContent).toContain('not found')
 
     mocks.answers['/api/admin/users'] = { users: [{ id: 'u1', name: 'Mallory', workouts: 2, lastSync: null, disabled: false }], invite_only: false }
-    const retry = [...page.querySelectorAll('button')].find(b => b.textContent === 'Try again')
+    const retry = [...page.querySelectorAll('button')].find(b => b.textContent.includes('تلاش مجدد'))
     act(() => retry.click())
     await settle()
     expect(page.querySelector('[role="alert"]')).toBeNull()
     expect(text(page)).toContain('1 users')
-    expect([...page.querySelectorAll('.item')].some(el => el.textContent.includes('Mallory'))).toBe(true)
+    expect(await waitForMallory(page)).toBeTruthy()
   })
 
   it('a list that loaded stays up when a later update fails, marked as the last one', async () => {
     const page = render(<Admin />)
-    await settle()
+    await waitForMallory(page)
     delete mocks.answers['/api/admin/users']
     const refresh = page.querySelector('[aria-label="refresh"]')
     act(() => refresh.click())
     await settle()
-    expect(text(page)).toContain('The last update failed')
+    expect(text(page)).toContain('آخرین به‌روزرسانی ناموفق بود')
     expect([...page.querySelectorAll('.item')].some(el => el.textContent.includes('Mallory'))).toBe(true)
   })
 })

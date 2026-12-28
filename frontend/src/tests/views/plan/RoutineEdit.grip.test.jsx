@@ -92,18 +92,18 @@ describe('routine drag handle', () => {
   })
 
   it('shows the grip, with a grab cursor, only where there is a mouse or trackpad', () => {
-    const base = cssSource.match(/\.routine-grip\{[^}]*\}/)?.[0] || ''
-    expect(base).toMatch(/display:none/)
-    expect(base).toMatch(/cursor:grab/)
-    const fine = cssSource.match(/@media \(hover:hover\) and \(pointer:fine\)\{\s*\.routine-grip\{display:flex\}/)
+    const base = cssSource.match(/\.routine-grip\s*\{[^}]*\}/)?.[0] || ''
+    expect(base).toMatch(/display:\s*none/)
+    expect(base).toMatch(/cursor:\s*grab/)
+    const fine = cssSource.match(/@media \(hover:hover\) and \(pointer:fine\)\s*\{\s*\.routine-grip\s*\{\s*display:\s*flex\s*\}/)
     expect(fine).toBeTruthy()
-    expect(cssSource).toMatch(/\.routine-list\.is-reordering,\.routine-list\.is-reordering \*\{cursor:grabbing\}/)
+    expect(cssSource).toMatch(/\.routine-list\.is-reordering,\s*\.routine-list\.is-reordering \*\s*\{\s*cursor:\s*grabbing\s*\}/)
   })
 
   it('keeps the list one column on a computer, where #app lists otherwise go two-up', () => {
     // The reorder reads rows top to bottom; in two columns a drop landed in the wrong place.
-    expect(cssSource).toMatch(/@media \(min-width:1000px\)\{[\s\S]*#app \.list\{display:grid/)
-    expect(cssSource).toMatch(/#app \.list\.routine-list\{display:flex;flex-direction:column\}/)
+    expect(cssSource).toMatch(/@media \(min-width:1000px\)\s*\{[\s\S]*#app \.list\s*\{\s*display:\s*grid/)
+    expect(cssSource).toMatch(/#app \.list\.routine-list\s*\{\s*display:\s*flex;\s*flex-direction:\s*column\s*\}/)
   })
 
   it('picks the row up at once under a mouse and drops it where it is let go', () => {

@@ -214,7 +214,7 @@ export default function DailyNotesView() {
         trend: historyEntries.length > 0 ? 'up' : 'flat',
       },
       metrics: [
-        { label: t("Energy"), value: energy != null ? `${num(energy)}/۵` : '—', sub: t("score"), tone: 'accent' },
+        { label: t("Energy"), value: energy != null ? `${num(energy)}/۵` : '–', sub: t("score"), tone: 'accent' },
         { label: t("Soreness"), value: num(soreness.length), sub: t("areas"), tone: soreness.length > 2 ? 'warn' : 'success' },
         { label: t("Context"), value: num(contextTags.length), sub: t("tags"), tone: 'info' },
       ],

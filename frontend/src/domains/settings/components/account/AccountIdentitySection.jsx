@@ -186,7 +186,7 @@ export default function AccountIdentitySection({
                 setMascotName(e.target.value)
                 onFieldChange('mascotName', e.target.value)
               }}
-              placeholder="فندق"
+              placeholder={isFa ? 'فندق' : 'Hazel'}
               className="text-end text-[12px] font-bold text-[var(--label)] bg-[var(--surface-2)] px-2 py-1 rounded-lg border-0 focus:outline-none max-w-[90px]"
             />
             <div className="flex items-center gap-1 bg-[var(--surface-2)] p-1 rounded-lg">

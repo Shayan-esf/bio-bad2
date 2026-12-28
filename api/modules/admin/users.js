@@ -68,7 +68,7 @@ export function adminUsersRoutes({
 
     // Drill-down: full workout history + body-weight log for one user.
     'GET /api/admin/user': async (req, res) => {
-      if (!requireAdmin(req, res)) return;
+      if (!requireAdmin(req, res, 'users', 'view')) return;
       const id = new URL(req.url, 'http://x').searchParams.get('id');
       const u = db.users.find(x => x.id === id);
       if (!u) return json(res, 404, { error: 'no such user' });
@@ -131,7 +131,7 @@ export function adminUsersRoutes({
     },
 
     'POST /api/admin/user/disable': async (req, res) => {
-      const admin = requireAdmin(req, res); if (!admin) return;
+      const admin = requireAdmin(req, res, 'users', 'edit'); if (!admin) return;
       const body = await readBody(req);
       const u = db.users.find(x => x.id === body.id);
       if (!u) return json(res, 404, { error: 'no such user' });
@@ -267,7 +267,7 @@ export function adminUsersRoutes({
     },
 
     'POST /api/admin/user/set-password': async (req, res) => {
-      const admin = requireAdmin(req, res); if (!admin) return;
+      const admin = requireAdmin(req, res, 'users', 'edit'); if (!admin) return;
       const body = await readBody(req);
       const u = db.users.find(x => x.id === body.id);
       if (!u) return json(res, 404, { error: 'کاربر یافت نشد' });

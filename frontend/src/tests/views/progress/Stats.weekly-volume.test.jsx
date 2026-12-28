@@ -24,6 +24,7 @@ vi.mock('../../../shared/ui/charts/BodyMap.jsx', () => ({
       React.createElement('button', { 'aria-label': 'Chest', onClick: () => props.onMuscle?.('chest') }, 'Chest'))
   },
   BodyMapLegend: () => React.createElement('div', { 'data-body-map-legend': true }),
+  useBodyPaths: () => null,
 }))
 
 const completed = (d, muscle, sets) => ({
@@ -54,7 +55,6 @@ const row = muscle => comparison().querySelector(`[data-muscle-volume="${muscle}
 const value = muscle => row(muscle).querySelector('.v')
 const bar = muscle => row(muscle).querySelector('.bar i')
 const renderedMuscles = () => [...comparison().querySelectorAll('[data-muscle-volume]')].map(item => item.dataset.muscleVolume)
-const missedHeading = () => [...comparison().querySelectorAll('h4')].find(item => item.textContent === 'Not trained in this period') || null
 const isBefore = (first, second) => Boolean(first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING)
 
 describe('Stats — weekly planned vs completed volume', () => {
@@ -69,7 +69,7 @@ describe('Stats — weekly planned vs completed volume', () => {
     expect(host.querySelector('[data-body-map-legend]')).toBeTruthy()
     expect(mocks.bodyMaps.at(-1).load).toEqual({ chest: 8, biceps: 3 })
     expect([...comparison().querySelectorAll('[data-muscle-volume]')].map(item => item.dataset.muscleVolume))
-      .toEqual(['chest', 'biceps', 'triceps'])
+      .toEqual(['chest', 'triceps', 'biceps'])
     expect(value('chest').textContent).toBe('8/12 · 67%')
     expect(value('chest').getAttribute('aria-label')).toBe('Completed 8 sets · Planned 12 sets')
     expect(bar('chest').style.width).toBe('67%')
@@ -81,7 +81,7 @@ describe('Stats — weekly planned vs completed volume', () => {
     expect(button('Next week').disabled).toBe(true)
   })
 
-  it('orders the current week by completed then planned volume and expands planned-only rows', () => {
+  it('orders the current week by planned then completed volume and expands into radar details', () => {
     mocks.S = state({
       routines: [{ id: 'push', name: 'Push', ex: [{ id: 'press', sets: 12 }] }],
       workouts: [
@@ -94,33 +94,32 @@ describe('Stats — weekly planned vs completed volume', () => {
     })
     mount()
 
-    expect(renderedMuscles()).toEqual(['biceps', 'upper-back', 'chest', 'calves'])
-    expect(row('triceps')).toBeNull()
-    expect(weeklyToggle().textContent).toBe('Show more')
+    expect(renderedMuscles()).toEqual(['chest', 'triceps', 'biceps'])
+    expect(row('upper-back')).toBeNull()
+    expect(weeklyToggle().textContent).toBe('Show more (3)')
     expect(weeklyToggle().getAttribute('aria-expanded')).toBe('false')
     expect(weeklyToggle().querySelector('[data-icon="chevronDown"]')).toBeTruthy()
-    expect(isBefore(weeklyToggle(), missedHeading())).toBe(true)
-    expect([...comparison().querySelectorAll('.mchip.miss')].map(item => item.textContent)).toContain('Triceps')
 
     act(() => weeklyToggle().click())
-    expect(renderedMuscles()).toEqual(['biceps', 'upper-back', 'chest', 'calves', 'deltoids', 'triceps'])
+    expect(comparison().querySelector('[data-muscle-radar-details]')).toBeTruthy()
     expect(weeklyToggle().textContent).toBe('Show less')
     expect(weeklyToggle().getAttribute('aria-expanded')).toBe('true')
     expect(weeklyToggle().querySelector('[data-icon="chevronDown"]')).toBeTruthy()
-    expect(isBefore(weeklyToggle(), missedHeading())).toBe(true)
-    expect(value('triceps').textContent).toBe('0/4.8 · 0%')
-    expect(isBefore(row('triceps'), missedHeading())).toBe(true)
-    expect([...comparison().querySelectorAll('.mchip.miss')].map(item => item.textContent)).toContain('Triceps')
+    act(() => comparison().querySelector('[data-radar-muscle="triceps"]').click())
+    expect(comparison().querySelector('[data-radar-selected-panel]').textContent).toContain('0/4.8')
 
+    // Deselect before collapsing to confirm the default top-3 preview returns.
+    act(() => comparison().querySelector('[data-radar-muscle="triceps"]').click())
     act(() => weeklyToggle().click())
-    expect(renderedMuscles()).toEqual(['biceps', 'upper-back', 'chest', 'calves'])
-    expect(weeklyToggle().textContent).toBe('Show more')
+    expect(renderedMuscles()).toEqual(['chest', 'triceps', 'biceps'])
+    expect(weeklyToggle().textContent).toBe('Show more (3)')
     expect(weeklyToggle().getAttribute('aria-expanded')).toBe('false')
   })
 
-  it('shows the completed-all-muscles summary after current-week rows', () => {
+  it('shows the completed-all-muscles summary when a muscle is selected', () => {
     mocks.S = state({ workouts: MUSCLES.map(muscle => completed('2026-09-30', muscle, 1)) })
     mount()
+    act(() => host.querySelector('[data-body-map] button[aria-label="Chest"]').click())
     const summary = [...comparison().querySelectorAll('.muted.small')]
       .find(item => item.textContent === 'Every muscle group got some work in this period.')
     expect(summary).toBeTruthy()
@@ -173,14 +172,14 @@ describe('Stats — weekly planned vs completed volume', () => {
     expect(comparison().textContent).not.toContain('/')
     expect(comparison().textContent).not.toContain('Planned')
     expect(comparison().querySelector('[aria-label*="Planned"]')).toBeNull()
-    expect([...comparison().querySelectorAll('.mchip.miss')].map(item => item.textContent)).toContain('Chest')
+    expect([...comparison().querySelectorAll('ul li')].map(item => item.textContent)).toContain('Chest')
     expect(button('Next week').disabled).toBe(false)
     act(() => button('Next week').click())
     expect(comparison().dataset.week).toBe('2026-09-27')
     expect(button('Next week').disabled).toBe(true)
   })
 
-  it('shows four completed muscles for a previous week, then expands without planned semantics', () => {
+  it('shows three completed muscles for a previous week, then expands to radar without planned semantics', () => {
     mocks.S = state({
       workouts: [
         completed('2026-09-30', 'chest', 8), completed('2026-09-30', 'biceps', 7),
@@ -193,37 +192,36 @@ describe('Stats — weekly planned vs completed volume', () => {
     })
     mount()
     act(() => weeklyToggle().click())
-    expect(renderedMuscles()).toHaveLength(6)
+    expect(comparison().querySelector('[data-muscle-radar-details]')).toBeTruthy()
 
     act(() => button('Previous week').click())
-    expect(renderedMuscles()).toEqual(['quadriceps', 'hamstring', 'gluteal', 'calves'])
-    expect(weeklyToggle().textContent).toBe('Show more')
+    expect(renderedMuscles()).toEqual(['quadriceps', 'hamstring', 'gluteal'])
+    expect(weeklyToggle().textContent).toBe('Show more (3)')
     expect(weeklyToggle().getAttribute('aria-expanded')).toBe('false')
     expect(weeklyToggle().querySelector('[data-icon="chevronDown"]')).toBeTruthy()
 
     act(() => weeklyToggle().click())
-    expect(renderedMuscles()).toEqual(['quadriceps', 'hamstring', 'gluteal', 'calves', 'upper-back', 'biceps'])
+    expect(comparison().querySelector('[data-muscle-radar-details]')).toBeTruthy()
     expect(weeklyToggle().textContent).toBe('Show less')
     expect(weeklyToggle().getAttribute('aria-expanded')).toBe('true')
     expect(weeklyToggle().querySelector('[data-icon="chevronDown"]')).toBeTruthy()
-    expect(isBefore(weeklyToggle(), missedHeading())).toBe(true)
     expect(comparison().textContent).not.toContain('/')
     expect(comparison().textContent).not.toContain('Planned')
     expect(comparison().querySelector('[aria-label*="Planned"]')).toBeNull()
 
     act(() => weeklyToggle().click())
-    expect(renderedMuscles()).toEqual(['quadriceps', 'hamstring', 'gluteal', 'calves'])
-    expect(weeklyToggle().textContent).toBe('Show more')
+    expect(renderedMuscles()).toEqual(['quadriceps', 'hamstring', 'gluteal'])
+    expect(weeklyToggle().textContent).toBe('Show more (3)')
     expect(weeklyToggle().getAttribute('aria-expanded')).toBe('false')
 
     act(() => weeklyToggle().click())
     act(() => button('Next week').click())
-    expect(renderedMuscles()).toEqual(['chest', 'biceps', 'upper-back', 'calves'])
-    expect(weeklyToggle().textContent).toBe('Show more')
+    expect(renderedMuscles()).toEqual(['chest', 'triceps', 'biceps'])
+    expect(weeklyToggle().textContent).toBe('Show more (3)')
     expect(weeklyToggle().getAttribute('aria-expanded')).toBe('false')
   })
 
-  it('omits Show more when the weekly list has four or fewer rows', () => {
+  it('shows More details instead of Show more when the weekly list has three or fewer rows', () => {
     mocks.S = state({ workouts: [
       completed('2026-09-30', 'chest', 4),
       completed('2026-09-30', 'biceps', 3),
@@ -231,11 +229,11 @@ describe('Stats — weekly planned vs completed volume', () => {
       completed('2026-09-22', 'hamstring', 1),
     ] })
     mount()
-    expect(renderedMuscles()).toEqual(['chest', 'biceps', 'triceps'])
-    expect(weeklyToggle()).toBeNull()
+    expect(renderedMuscles()).toEqual(['chest', 'triceps', 'biceps'])
+    expect(weeklyToggle().textContent).toBe('More details')
     act(() => button('Previous week').click())
     expect(renderedMuscles()).toEqual(['quadriceps', 'hamstring'])
-    expect(weeklyToggle()).toBeNull()
+    expect(weeklyToggle().textContent).toBe('More details')
   })
 
   it('keeps the completed map, legend, navigator, and empty state for an empty previous week', () => {

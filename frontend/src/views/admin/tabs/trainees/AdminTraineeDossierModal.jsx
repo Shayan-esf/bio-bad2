@@ -7,7 +7,7 @@ import { CharacterAvatar } from '@domains/companion/index.js'
 import QuickFollowUpModal from '@domains/coaching/features/trainees-directory/components/QuickFollowUpModal.jsx'
 
 const NOT_LOGGED = 'ثبت نشده'
-const dash = value => (value == null ? '—' : toPersianDigits(value))
+const dash = value => (value == null ? '–' : toPersianDigits(value))
 const positiveOrNull = value => {
   const n = Number(value)
   return Number.isFinite(n) && n > 0 ? n : null

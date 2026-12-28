@@ -21,7 +21,7 @@ export default function ChangelogKpis({ totalReleases, activeRelease, totalAdded
           <span>نسخه فعال فعلی</span>
         </div>
         <div className="text-xl font-black text-emerald-600 dark:text-emerald-400">
-          {activeRelease ? toPersianDigits(activeRelease.version) : '—'}
+          {activeRelease ? toPersianDigits(activeRelease.version) : '–'}
         </div>
       </div>
 

@@ -10,7 +10,7 @@ import { DEF, useStore } from '../../store/core/useStore.js'
 import { useUI } from '../../store/ui/useUI.js'
 import { exercisePicker } from '../../app/sheets.jsx'
 import Library from '../../views/exercises/Library.jsx'
-import { EXDB, searchExercises } from '../../domains/exercises/lib/exercises.js'
+import { CATALOGUE, searchExercises } from '../../domains/exercises/lib/exercises.js'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 const mounted = []
@@ -41,7 +41,7 @@ beforeEach(() => {
 afterEach(() => { act(() => { mounted.splice(0).forEach(root => root.unmount()) }) })
 
 // The screens run the same search over the same catalogue, so the expected numbers come from it.
-const matches = q => searchExercises(EXDB, q).length
+const matches = q => searchExercises(CATALOGUE, q).length
 
 describe('exercise search result count', () => {
   for (const [where, open] of [
@@ -70,10 +70,12 @@ describe('exercise search result count', () => {
 
     it(`${where}: counts a body-part filter too, and reads "1 exercise" for one`, () => {
       const host = open()
+      const showAll = chip(host, 'Show all')
+      if (showAll) act(() => showAll.click())
       act(() => chip(host, 'neck').click())
-      const neck = EXDB.filter(e => e.bp === 'neck').length
+      const neck = CATALOGUE.filter(e => e.bp === 'neck').length
       expect(Number(count(host).textContent)).toBe(neck)
-      const one = EXDB.find(e => searchExercises(EXDB, e.n).length === 1)
+      const one = CATALOGUE.find(e => searchExercises(CATALOGUE, e.n).length === 1)
       act(() => chip(host, 'All').click())
       act(() => type(host.querySelector('.search input'), one.n))
       expect(count(host).textContent).toBe('1')

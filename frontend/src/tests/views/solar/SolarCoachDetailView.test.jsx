@@ -87,7 +87,7 @@ describe('SolarCoachDetailView', () => {
     })
 
     expect(host.textContent).toContain('نام و نام خانوادگی')
-    expect(host.textContent).toContain('شماره تماس')
+    expect(host.textContent).toContain('شماره موبایل')
     expect(host.textContent).toContain('ثبت درخواست پکیج')
   })
 

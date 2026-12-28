@@ -6,8 +6,8 @@ import { setLang } from '@shared/lib/i18n/i18n.js'
 import { normalizeCareerTimeline } from '@domains/coaching/lib/coach-career.js'
 import { CoachCareerTimeline } from '@domains/coaching/features/profile/sections/CoachCareerTimeline.jsx'
 
-beforeEach(() => { setLang('fa') })
-afterEach(() => { setLang('en') })
+beforeEach(async () => { await setLang('fa') })
+afterEach(async () => { await setLang('en') })
 
 describe('coach-career lib (normalizeCareerTimeline)', () => {
   it('normalizes custom career timeline items', () => {

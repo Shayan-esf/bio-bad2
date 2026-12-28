@@ -55,7 +55,7 @@ export function WeightGoalSummary({ first, current, target, unit, displayUnit, m
         ].map(([label, value]) => (
           <div key={label}>
             <dt className="text-[var(--label-2)]">{label}</dt>
-            <dd className="m-0 mt-1 font-bold">{value == null ? '—' : `${num(value)} ${displayUnit}`}</dd>
+            <dd className="m-0 mt-1 font-bold">{value == null ? '–' : `${num(value)} ${displayUnit}`}</dd>
           </div>
         ))}
       </dl>
@@ -138,9 +138,9 @@ export function WeightProgressComparison({ state, list, displayUnit, isFa, onOpe
                   const delta = a != null && b != null ? Math.round((b - a) * 10) / 10 : null
                   return <div key={key} className="grid grid-cols-4 gap-1 rounded-xl bg-[var(--weight-tint)] p-2">
                     <dt>{label} ({unitLabel})</dt>
-                    <dd className="m-0">{a == null ? '—' : num(a)}</dd>
-                    <dd className="m-0">{b == null ? '—' : num(b)}</dd>
-                    <dd className="m-0 font-bold"><bdi>{delta == null ? '—' : (delta > 0 ? '+' : '') + num(delta)}</bdi></dd>
+                    <dd className="m-0">{a == null ? '–' : num(a)}</dd>
+                    <dd className="m-0">{b == null ? '–' : num(b)}</dd>
+                    <dd className="m-0 font-bold"><bdi>{delta == null ? '–' : (delta > 0 ? '+' : '') + num(delta)}</bdi></dd>
                   </div>
                 })}
               </dl>

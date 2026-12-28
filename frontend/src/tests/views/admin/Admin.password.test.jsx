@@ -36,7 +36,7 @@ vi.mock('../../../store/ui/useUI.js', () => {
 })
 vi.mock('react-router-dom', () => ({
   useNavigate: () => () => {},
-  useSearchParams: () => [new URLSearchParams(), () => {}],
+  useSearchParams: () => [new URLSearchParams('tab=users'), () => {}],
 }))
 vi.mock('../../../app/sheets.jsx', () => ({ confirmSheet: (...a) => mocks.confirm(...a) }))
 vi.mock('../../../views/admin/AdminCoach.jsx', () => ({ default: () => null }))
@@ -50,7 +50,17 @@ function render(el) {
   act(() => root.render(el))
   return host
 }
-const settle = () => act(() => new Promise(r => setTimeout(r, 0)))
+const settle = async () => {
+  await act(() => new Promise(r => setTimeout(r, 0)))
+}
+const waitForMallory = async page => {
+  for (let i = 0; i < 40; i++) {
+    const row = [...page.querySelectorAll('.item')].find(el => el.textContent.includes('Mallory'))
+    if (row) return row
+    await act(() => new Promise(r => setTimeout(r, 25)))
+  }
+  return undefined
+}
 const button = (host, text) => [...host.querySelectorAll('button')].find(b => b.textContent === text)
 
 const detail = extra => ({
@@ -59,8 +69,8 @@ const detail = extra => ({
 })
 async function openMallory() {
   const page = render(<Admin />)
-  await settle()
-  act(() => [...page.querySelectorAll('.item')].find(el => el.textContent.includes('Mallory')).click())
+  const row = await waitForMallory(page)
+  act(() => row.click())
   const sheet = render(mocks.sheets.at(-1).render(() => {}))
   await settle()
   return sheet
@@ -125,8 +135,8 @@ describe('Admin → sign-in e-mail', () => {
     mocks.answers['/api/admin/users'] = { users: [{ id: 'u1', name: 'Mallory', workouts: 0, lastSync: null, disabled: false, password: true, email: 'mallory@example.com' }], invite_only: false, password_login: true }
     mocks.answers['/api/admin/user'] = detail({ password: true, email: 'mallory@example.com', resetUntil: null })
     const page = render(<Admin />)
-    await settle()
-    expect([...page.querySelectorAll('.item')].find(el => el.textContent.includes('Mallory')).textContent).toContain('mallory@example.com')
+    const row = await waitForMallory(page)
+    expect(row.textContent).toContain('mallory@example.com')
     const sheet = await openMallory()
     expect([...sheet.querySelectorAll('.adm-pill')].map(p => p.textContent)).toContain('mallory@example.com')
     act(() => button(sheet, 'Reset password').click())

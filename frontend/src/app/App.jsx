@@ -5,7 +5,7 @@ import { useStore } from '@store/core/useStore.js'
 import { effectiveRoutineIds } from '@domains/workout/lib/history/history.js'
 import { useUI } from '@store/ui/useUI.js'
 import { todayISO, setWeightDecimals } from '@shared/lib/i18n/format.js'
-import { setLang, useLang, baseLang } from '@shared/lib/i18n/i18n.js'
+import { setLang, useLang, baseLang, t } from '@shared/lib/i18n/i18n.js'
 import { effectiveLang } from '@shared/lib/i18n/default-lang.js'
 import { setPlayOnSilent, setVibrate, setAlarmBuzzer } from './lib/sound.js'
 import { buzzAsAlarm } from '@domains/workout/lib/rest-alert.js'
@@ -41,7 +41,6 @@ import RestGlowOverlay from '@domains/workout/components/RestGlowOverlay.jsx'
 import TimerFlash from './components/TimerFlash.jsx'
 import PresenterModePill from './components/PresenterModePill.jsx'
 import { isLocalhost } from './lib/dev-auth.js'
-import { openDeviceLinkRedeem } from '@domains/auth/components/Passkeys.jsx'
 import {
   isAppIntroPending,
   isQuestionnairePending,
@@ -255,8 +254,15 @@ function Shell() {
   const linkOffered = useRef(false)
   useEffect(() => {
     if (!ready || !linkCode || linkOffered.current) return
-    linkOffered.current = true
-    openDeviceLinkRedeem()
+    let active = true
+    import('@domains/auth/index.js').then(({ openDeviceLinkRedeem }) => {
+      if (!active) return
+      linkOffered.current = true
+      openDeviceLinkRedeem()
+    }).catch(() => {
+      if (active) useUI.getState().toast(t('Something went wrong'))
+    })
+    return () => { active = false }
   }, [ready, linkCode])
   useEffect(() => {
     const onScroll = () => {

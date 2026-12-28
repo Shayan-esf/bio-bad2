@@ -35,7 +35,7 @@ export function systemRoutes({
     // what "unhealthy" is for. The 200 keeps the shape it had, plus the flag it is now asserting.
     'GET /api/health': async (req, res) => {
       if (!dataWritable()) return json(res, 503, { ok: false, writable: false });
-      json(res, 200, { ok: true, users: db.users.length, writable: true, uptime: Math.floor(process.uptime()) });
+      json(res, 200, { ok: true, writable: true, uptime: Math.floor(process.uptime()) });
     },
 
     // Public config the login screen needs before anyone is signed in. `coach` is absent unless
@@ -110,7 +110,7 @@ export function systemRoutes({
     },
 
     'GET /api/admin/security/anti-crawl': async (req, res) => {
-      if (!requireAdmin(req, res)) return;
+      if (!requireAdmin(req, res, 'system', 'view')) return;
       return json(res, 200, { ok: true, antiCrawl: antiCrawl ? antiCrawl.stats() : null });
     },
 

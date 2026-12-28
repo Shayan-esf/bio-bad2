@@ -70,7 +70,7 @@ describe('the day sheet offers a note', () => {
     expect(offered('2026-09-15')).toBe(true)     // Tuesday, a rest day: any day can say why
     expect(offered('2026-09-16')).toBe(true)     // today
     expect(offered('2026-09-18')).toBe(false)    // Friday, still to come
-    install({ workouts: [{ id: 'w', d: '2026-09-14', start: 1, end: 2, name: 'Push', entries: [], prs: [] }] })
+    install({ workouts: [{ id: 'w', d: '2026-09-14', start: 1, end: 2, name: 'Push', routineIds: ['A'], entries: [], prs: [] }] })
     expect(offered('2026-09-14')).toBe(false)
   })
 

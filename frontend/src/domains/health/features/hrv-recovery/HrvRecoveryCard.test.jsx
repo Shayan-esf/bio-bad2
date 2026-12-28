@@ -68,7 +68,7 @@ describe('HrvRecoveryCard', () => {
     })
     const text = host.textContent
     expect(text).toContain('--')
-    expect(text).toContain('بدون داده')
+    expect(text).toContain('داده‌ای نیست')
     expect(host.querySelector('header p')).toBeNull()
   })
 })

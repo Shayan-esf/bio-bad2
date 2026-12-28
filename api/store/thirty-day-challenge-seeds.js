@@ -1,4 +1,4 @@
-import data from '../../frontend/src/domains/challenges/lib/biopad-official-challenges.json' with { type: 'json' };
+import data from '../../packages/shared/challenges/biopad-official-challenges.json' with { type: 'json' };
 
 export const SEED_THIRTY_DAY_IDS = data.challenges.map(ch => ch.id);
 

@@ -345,7 +345,7 @@ export default function CoachNotesLogsSection({
           <MetricTile
             className="shrink-0 min-[560px]:w-44"
             label="نمره FMS شاگرد"
-            value={totalFmsScore == null ? '—' : `${toPersianDigits(totalFmsScore)} / ۲۱`}
+            value={totalFmsScore == null ? '–' : `${toPersianDigits(totalFmsScore)} / ۲۱`}
             tone="amber"
             hint={
               totalFmsScore != null && scoredFms.length < FMS_TESTS.length
@@ -454,7 +454,7 @@ export default function CoachNotesLogsSection({
                     <span
                       className={`text-[20px] font-black tabular-nums ${lift.currentKg == null ? 'text-[var(--label-3)]' : 'text-[var(--label)]'}`}
                     >
-                      {lift.currentKg == null ? '—' : toPersianDigits(lift.currentKg)}
+                      {lift.currentKg == null ? '–' : toPersianDigits(lift.currentKg)}
                     </span>
                     <span className="text-[11px] font-semibold text-[var(--label-3)]">
                       {lift.currentKg == null ? NOT_LOGGED : 'کیلوگرم'}
@@ -478,7 +478,7 @@ export default function CoachNotesLogsSection({
                   <div className="flex items-center justify-between gap-2 text-[10.5px]">
                     <span className="text-[var(--label-3)]">نسبت به وزن:</span>
                     <span className="font-mono font-bold text-[var(--label-2)]">
-                      {strengthRatio == null ? '—' : `${toPersianDigits(strengthRatio)}× BW`}
+                      {strengthRatio == null ? '–' : `${toPersianDigits(strengthRatio)}× BW`}
                     </span>
                   </div>
                 </div>

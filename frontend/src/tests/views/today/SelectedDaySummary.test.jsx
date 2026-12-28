@@ -4,7 +4,8 @@
 // One badge now carries the moved date, so the card keeps both actions exactly once.
 import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { setLang } from '@shared/lib/i18n/i18n.js'
 
 vi.mock('../../../app/sheets.jsx', () => ({
   workoutDetailSheet: vi.fn(),
@@ -17,6 +18,12 @@ import SelectedDaySummary from '../../../domains/today/features/week-strip/Selec
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
 let host, root
+beforeAll(async () => {
+  await setLang('fa')
+})
+afterAll(async () => {
+  await setLang('en')
+})
 beforeEach(() => {
   host = document.createElement('div')
   document.body.appendChild(host)
@@ -60,9 +67,9 @@ const render = props => {
 describe('SelectedDaySummary — substituted day', () => {
   it('shows the moved date in the badge and keeps each action only once', () => {
     const text = render()
-    expect(text).toContain('جلسه جایگزین · دو ۱۱ آبان')
-    expect(text).toContain('Push')
-    expect(text.match(/انتخاب تمرین دیگر/g)).toHaveLength(1)
+    expect(text).toContain('قبلاً انجام شده · دو ۱۱ آبان')
+    expect(text).toContain('فشاری')
+    expect(text.match(/قبلاً تکمیل شده/g)).toHaveLength(1)
     expect(text).toContain('مشاهده تمرین')
     expect(text).not.toContain('پیشنهاد می‌کنم استراحت')
   })
@@ -71,7 +78,7 @@ describe('SelectedDaySummary — substituted day', () => {
     render()
     const spans = [...host.querySelectorAll('span')]
     const date = spans.find(el => el.textContent.trim() === 'شنبه ۹ آبان')
-    const badge = spans.find(el => el.textContent.includes('جلسه جایگزین'))
+    const badge = spans.find(el => el.textContent.includes('قبلاً انجام شده'))
     expect(date.className).toContain('whitespace-nowrap')
     expect(badge.className).toContain('whitespace-nowrap')
   })

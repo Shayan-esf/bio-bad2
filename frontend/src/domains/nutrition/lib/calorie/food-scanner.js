@@ -4,6 +4,7 @@
  * offline Iranian barcode database + Open Food Facts API integration.
  */
 
+import { api } from '@shared/api/api.js'
 import { FOOD_DATABASE } from '@shared/lib/nutrition/calorie-dataset.js'
 import IRANIAN_BARCODES_CATALOGUE from '../../features/calories/iranian_barcodes.json'
 
@@ -283,29 +284,26 @@ export async function fetchProductByBarcode(rawBarcode) {
 
   // 4. Try backend proxy & crowdsource sync (/api/calorie/barcode/:code)
   try {
-    const backendRes = await fetch(`/api/calorie/barcode/${encodeURIComponent(barcode)}`, {
-      headers: { 'Accept': 'application/json' },
+    const bData = await api(`/api/calorie/barcode/${encodeURIComponent(barcode)}`, {
+      timeout: 5000,
     })
-    if (backendRes.ok) {
-      const bData = await backendRes.json()
-      if (bData && bData.ok && bData.product) {
-        const item = {
-          barcode,
-          source: bData.source || 'server_api',
-          nameFa: bData.product.nameFa,
-          brand: bData.product.brand || '',
-          icon: bData.product.icon || '📦',
-          kcalPer100g: bData.product.kcalPer100g || 0,
-          proteinPer100g: bData.product.proteinPer100g || 0,
-          carbsPer100g: bData.product.carbsPer100g || 0,
-          fatPer100g: bData.product.fatPer100g || 0,
-          image: bData.product.image || null,
-          servingGrams: bData.product.servingGrams || 100,
-        }
-        saveCachedProduct(barcode, item)
-        addRecentScan(item)
-        return item
+    if (bData && bData.ok && bData.product) {
+      const item = {
+        barcode,
+        source: bData.source || 'server_api',
+        nameFa: bData.product.nameFa,
+        brand: bData.product.brand || '',
+        icon: bData.product.icon || '📦',
+        kcalPer100g: bData.product.kcalPer100g || 0,
+        proteinPer100g: bData.product.proteinPer100g || 0,
+        carbsPer100g: bData.product.carbsPer100g || 0,
+        fatPer100g: bData.product.fatPer100g || 0,
+        image: bData.product.image || null,
+        servingGrams: bData.product.servingGrams || 100,
       }
+      saveCachedProduct(barcode, item)
+      addRecentScan(item)
+      return item
     }
   } catch {
     // backend proxy unavailable or offline, continue to direct Open Food Facts

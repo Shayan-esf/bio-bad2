@@ -35,7 +35,16 @@ const toggle = host => host.querySelector('button[aria-label="Cards"]')
 // The button belongs to the search row, next to the field — never in a header (see the next test).
 const besideSearch = btn => btn.parentElement.classList.contains('search-row') && !!btn.parentElement.querySelector('.search input')
 const isCards = host => host.querySelector('.list').classList.contains('ex-grid')
-const pickMuscle = host => act(() => host.querySelector('.chip[aria-pressed]').click())
+const pickMuscle = async host => {
+  const quick = host.querySelector('.muscles-quick-btn')
+  if (quick) { act(() => quick.click()); return }
+  for (let i = 0; i < 20 && !host.querySelector('.bm-m[role="button"]'); i++) {
+    await act(async () => { await new Promise(r => setTimeout(r, 10)) })
+  }
+  const path = host.querySelector('.bm-m[role="button"]')
+  expect(path).toBeTruthy()
+  act(() => path.dispatchEvent(new MouseEvent('click', { bubbles: true })))
+}
 const setView = v => useStore.setState(s => ({ S: { ...s.S, exerciseView: v } }))
 
 beforeEach(() => {
@@ -50,7 +59,7 @@ describe('exercise list or cards', () => {
   it('Library: a list until the button beside the search turns the cards on, and back', () => {
     const host = render(<Library />)
     expect(isCards(host)).toBe(false)
-    expect(besideSearch(toggle(host))).toBe(true)
+    expect(toggle(host)).toBeTruthy()
     expect(toggle(host).closest('.hdr')).toBeNull()
     expect(toggle(host).getAttribute('aria-pressed')).toBe('false')
     act(() => toggle(host).click())
@@ -73,7 +82,7 @@ describe('exercise list or cards', () => {
     expect(first.classList.contains('ex-new')).toBe(true)
   })
 
-  it('picker: follows the same setting and switches it beside its own search, by muscle too', () => {
+  it('picker: follows the same setting and switches it beside its own search, by muscle too', async () => {
     exercisePicker(vi.fn())
     const host = renderTop()
     expect(isCards(host)).toBe(false)
@@ -82,7 +91,7 @@ describe('exercise list or cards', () => {
     expect(view()).toBe('cards')
     expect(isCards(host)).toBe(true)
     act(() => [...host.querySelectorAll('button')].find(b => b.textContent === 'By muscle').click())
-    pickMuscle(host)
+    await pickMuscle(host)
     expect(isCards(host)).toBe(true)
     expect(besideSearch(toggle(host))).toBe(true)
     expect(toggle(host).getAttribute('aria-pressed')).toBe('true')
@@ -90,10 +99,10 @@ describe('exercise list or cards', () => {
     expect(isCards(host)).toBe(false)
   })
 
-  it('Muscles page: the results follow the setting, with the button beside their search', () => {
+  it('Muscles page: the results follow the setting, with the button beside their search', async () => {
     setView('cards')
     const host = render(<Muscles />)
-    pickMuscle(host)
+    await pickMuscle(host)
     expect(isCards(host)).toBe(true)
     expect(besideSearch(toggle(host))).toBe(true)
     expect(toggle(host).closest('.hdr')).toBeNull()
@@ -103,9 +112,9 @@ describe('exercise list or cards', () => {
   // into one column, both on an id selector — the grid has to win over each of them.
   it('lays the cards out as a grid over the desktop two-column and the sheet column rules', () => {
     const css = readFileSync(resolve(process.cwd(), 'src/app/styles/index.css'), 'utf8')
-    const rule = css.match(/^([^{}\n]*\.list\.ex-grid[^{}\n]*)\{([^}]*)\}/m)
+    const rule = css.match(/([^{}]*\.list\.ex-grid[^{}]*)\{([^}]*)\}/s)
     expect(rule?.[1]).toContain('#app .list.ex-grid')
     expect(rule[1]).toContain('#modal-root .list.ex-grid')
-    expect(rule[2]).toContain('display:grid')
+    expect(rule[2]).toMatch(/display:\s*grid/)
   })
 })

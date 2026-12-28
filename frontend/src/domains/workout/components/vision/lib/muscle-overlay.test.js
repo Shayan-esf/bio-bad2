@@ -1,6 +1,10 @@
-import { expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { _setLangState } from '@shared/lib/i18n/i18n-core.js'
 import { BODY_PROFILES, curlSide, detectBodyFacing, drawMuscles, getHiddenMuscleHint, muscleTargets, resolveAthleteProfile, visibleTargets } from './muscle-overlay.js'
 import { setCaption, drawBiopadOutro } from './vision-media.js'
+
+beforeEach(() => { _setLangState('fa', null, null, null) })
+afterEach(() => { _setLangState('en', null, null, null) })
 
 it('keeps the active curl arm through the return, and allows bilateral curls', () => {
   const landmarks = []

@@ -165,9 +165,9 @@ describe('profile-model', () => {
     it('accurately evaluates an empty profile', () => {
       const stats = getQuestionnaireStats({})
       expect(stats.total).toBe(TOTAL_QUESTIONNAIRE_QUESTIONS)
-      expect(stats.total).toBe(18)
+      expect(stats.total).toBe(16)
       expect(stats.completedCount).toBe(0)
-      expect(stats.remainingCount).toBe(18)
+      expect(stats.remainingCount).toBe(16)
       expect(stats.percent).toBe(0)
       expect(stats.isComplete).toBe(false)
       expect(stats.firstIncompleteStep).toBe(0)
@@ -176,22 +176,21 @@ describe('profile-model', () => {
     it('accurately tracks partially completed steps and identifies the first incomplete step', () => {
       const partialProfile = {
         specialty: 'athlete', // Step 0 done
-        sports: ['بدنسازی'], // Step 1 done
-        fullName: 'شایان', // Step 2 done
-        // biggestChallenge missing -> Step 3 incomplete
-        trainingExperienceRange: '1_to_2y',
+        fullName: 'شایان', // Step 1 done
+        // biggestChallenge missing -> Step 2 incomplete
+        trainingExperienceRange: '1_to_2y', // Step 3 done
       }
       const stats = getQuestionnaireStats(partialProfile)
-      expect(stats.completedCount).toBe(4)
-      expect(stats.remainingCount).toBe(14)
-      expect(stats.firstIncompleteStep).toBe(3)
-      expect(getFirstIncompleteStep(partialProfile)).toBe(3)
+      expect(stats.completedCount).toBe(3)
+      expect(stats.remainingCount).toBe(13)
+      expect(stats.firstIncompleteStep).toBe(2)
+      expect(getFirstIncompleteStep(partialProfile)).toBe(2)
     })
 
     it('marks complete when deepProfileDone or fullAnalysisDone is true', () => {
       const doneProfile = { deepProfileDone: true }
       const stats = getQuestionnaireStats(doneProfile)
-      expect(stats.completedCount).toBe(18)
+      expect(stats.completedCount).toBe(16)
       expect(stats.remainingCount).toBe(0)
       expect(stats.isComplete).toBe(true)
       expect(stats.percent).toBe(100)

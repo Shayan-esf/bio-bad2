@@ -5,7 +5,10 @@ import { createRoot } from 'react-dom/client'
 import { useStore } from '../../../store/core/useStore.js'
 import Home from '../../../views/today/Home.jsx'
 
-vi.mock('react-router-dom', () => ({ useNavigate: () => vi.fn() }))
+vi.mock('react-router-dom', () => ({
+  useNavigate: () => vi.fn(),
+  Link: ({ to, children, ...rest }) => <a href={to} {...rest}>{children}</a>,
+}))
 vi.mock('../../../app/sheets.jsx', () => ({
   starterPlanSheet: vi.fn(), bwSheet: vi.fn(), goalSheet: vi.fn(), dayOverrideSheet: vi.fn(),
   calendarSheet: vi.fn(), startFlow: vi.fn(), beginWorkout: vi.fn(), bwDeltaColor: () => '',
@@ -27,7 +30,7 @@ const mountWith = showWeightCard => {
   }))
   act(() => root.render(<Home />))
 }
-const weightHeading = () => [...host.querySelectorAll('h2')].find(el => el.textContent === 'Body weight')
+const weightHeading = () => [...host.querySelectorAll('h2, h3')].find(el => el.textContent === 'Body weight')
 
 describe('Home body-weight card preference', () => {
   it('shows the card for legacy profiles without the preference', () => {

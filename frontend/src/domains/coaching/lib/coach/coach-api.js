@@ -35,7 +35,7 @@ let localMod = null
 const LOCAL = () => MOBILE && useStore.getState().coachLocal?.mode === 'byok'
 const local = async () => {
   if (!localMod) {
-    localMod = await import('./coach-local.js')
+    localMod = (import.meta.env.DEV || import.meta.env.VITE_MOBILE === '1' ? await import('./coach-local.js') : null)
     // There is no admin card on a phone: the user is the operator, so failures go to them.
     localMod.setNotifier(ev => {
       const toast = useUI.getState().toast

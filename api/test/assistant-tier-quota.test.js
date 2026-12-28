@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createGates } from '../kernel/gates.js';
 import { assistantRoutes } from '../modules/assistant/routes.js';
 
 test('assistantRoutes: enforces subscription tier daily quotas', async (t) => {
@@ -95,4 +96,21 @@ test('assistantRoutes: enforces subscription tier daily quotas', async (t) => {
     await routesPrem['POST /api/assistant/chat'](req, res);
     assert.equal(res.status, 200);
   });
+});
+
+test('chat and streaming share one rate limit, independent of evaluations', () => {
+  const { beforeRoute } = createGates({
+    csrfOk: () => true, limitAddress: req => req.address, sessionOf: () => null,
+    userFromToken: () => null, THROTTLED: {}, tooMany: res => { res.status = 429; }
+  });
+  const call = (path, address = 'local') => {
+    const res = {};
+    beforeRoute({ address }, res, 'POST /api/assistant/' + path);
+    return res.status;
+  };
+  for (let n = 0; n < 30; n++) assert.equal(call('chat'), undefined);
+  assert.equal(call('chat-stream'), 429);
+  assert.equal(call('chat', 'other'), undefined);
+  assert.equal(call('eval/run'), undefined);
+  assert.equal(call('eval/run'), 429);
 });

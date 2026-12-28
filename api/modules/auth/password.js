@@ -14,7 +14,7 @@ export function passwordRoutes({
   db, json, readBody, audit, saveDb, sessionVersion, sessionCookie, makeSession, publicUser, isAdmin, requireAdmin,
   WRONG, passwordAttempt, loginTarget, hasPassword, setPassword, nameTaken, policyError,
   ACCOUNT_FAILS, acctKey, INVITE_ONLY, text, addressPaused, strikeAddress, EMAIL_ERRORS,
-  emailTaken, phoneTaken, claimFirstAdmin, pairings, presence
+  emailTaken, phoneTaken, claimFirstAdmin, pairings, presence, limitAddress
 }) {
   const passwordSignIn = async (req, res, mobile = false) => {
       const body = await readBody(req);
@@ -136,18 +136,26 @@ export function passwordRoutes({
       if (refCode) {
         const referrer = db.users.find(u => u.referralCode && u.referralCode.toUpperCase() === refCode);
         if (referrer && referrer.id !== user.id) {
+          const ip = typeof limitAddress === 'function' ? limitAddress(req) : (req.socket?.remoteAddress || 'unknown');
+          const cutoff = Date.now() - 86400000;
+          const recentFromIp = (db.referrals || []).filter(r => r.referrerId === referrer.id && r.ip === ip && Date.parse(r.createdAt) >= cutoff).length;
+          const rewardAllowed = recentFromIp < 2;
           user.referredBy = referrer.id;
-          user.referralDiscountAvailable = true;
-          referrer.referralTokens = (referrer.referralTokens || 0) + 1;
-          referrer.totalReferredCount = (referrer.totalReferredCount || 0) + 1;
+          if (rewardAllowed) {
+            user.referralDiscountAvailable = true;
+            referrer.referralTokens = (referrer.referralTokens || 0) + 1;
+            referrer.totalReferredCount = (referrer.totalReferredCount || 0) + 1;
+          }
           db.referrals = db.referrals || [];
           db.referrals.push({
             id: 'ref_' + crypto.randomBytes(6).toString('hex'),
             referrerId: referrer.id,
             referredUserId: user.id,
             referralCode: refCode,
+            ip,
+            rewardGranted: rewardAllowed,
             createdAt: created,
-            status: 'completed',
+            status: rewardAllowed ? 'completed' : 'rate_limited',
             discountApplied: false
           });
         }
@@ -166,7 +174,7 @@ export function passwordRoutes({
     // shown once and stored only as a hash. Admin accounts are refused, as they are by disable —
     // one admin must not be able to take over another's login.
     'POST /api/admin/user/password-reset': async (req, res) => {
-      const admin = requireAdmin(req, res); if (!admin) return;
+      const admin = requireAdmin(req, res, 'users', 'edit'); if (!admin) return;
       const body = await readBody(req);
       const u = db.users.find(x => x.id === body.id);
       if (!u) return json(res, 404, { error: 'no such user' });

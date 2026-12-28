@@ -3,6 +3,7 @@ import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, expect, it, vi } from 'vitest'
+import { setLang } from '@shared/lib/i18n/i18n.js'
 import { api } from '@shared/api/api.js'
 import { useUI } from '@store/ui/useUI.js'
 import MedicationSection from '@views/nutrition/nutrition/MedicationSection.jsx'
@@ -43,6 +44,7 @@ it('shows supplements in their own checklist and counts only medication in the m
   expect(medicationCard.querySelector('[role="progressbar"]').getAttribute('aria-valuemax')).toBe('1')
 })
 it('shows backend interaction warnings for previously saved medications', async () => {
+  await setLang('fa')
   api.mockResolvedValue({
     items: [{ id: 'met', name: 'متفورمین' }, { id: 'cim', name: 'سیمتیدین' }],
     interactionAlerts: [{ name: 'سیمتیدین', withMedication: 'متفورمین', severity: 'moderate' }],
@@ -58,6 +60,7 @@ it('shows backend interaction warnings for previously saved medications', async 
 })
 
 it('edits and deletes the named routine item using its icon buttons', async () => {
+  await setLang('fa')
   const medication = { id: 'met', name: 'متفورمین' }
   const supplement = { id: 'mag', name: 'منیزیم', kind: 'supplement' }
   api.mockResolvedValueOnce({ items: [medication, supplement] })
@@ -81,6 +84,7 @@ it('edits and deletes the named routine item using its icon buttons', async () =
 })
 
 it('distinguishes medication and supplement icons and renders a schedule only when set', async () => {
+  await setLang('fa')
   api.mockResolvedValue({
     items: [
       { id: 'met', name: 'متفورمین' },
@@ -94,15 +98,15 @@ it('distinguishes medication and supplement icons and renders a schedule only wh
 
   const medication = host.querySelector('button[aria-label="ویرایش متفورمین"]').closest('li')
   const supplement = host.querySelector('button[aria-label="ویرایش منیزیم"]').closest('li')
-  expect(medication.querySelector('[data-icon="pill"]')).not.toBeNull()
+  expect(medication.querySelector('img[src$="supplement-pill.webp"]')).not.toBeNull()
   expect(medication.querySelector('strong + span [data-icon="bellOff"]')).not.toBeNull()
   expect(medication.querySelector('p')).toBeNull()
-  expect(supplement.querySelector('[data-icon="supplementBottle"]')).not.toBeNull()
+  expect(supplement.querySelector('img[src$="lightning-bolt.webp"]')).not.toBeNull()
   expect(supplement.querySelector('[data-icon="bellOff"]')).toBeNull()
   expect(supplement.querySelector('p').textContent).toContain('۰۸:۰۰')
 })
 
-afterEach(() => {
+afterEach(async () => {
   if (sheetRoot) act(() => sheetRoot.unmount())
   if (root) act(() => root.unmount())
   host?.remove()
@@ -117,6 +121,7 @@ afterEach(() => {
   localStorage.clear()
   profile.user = { id: 'med-user' }
   profile.isGhost = false
+  await setLang('en')
 })
 
 // The picker lives in a sheet, and the app's Modals host is not part of this view's test tree.
@@ -353,6 +358,7 @@ it('retries a failed intake without changing the displayed progress until it is 
 })
 
 it('provides a collapsible dosage selector with default, countable, and topical modes', async () => {
+  await setLang('fa')
   api.mockResolvedValueOnce({ items: [] })
   api.mockResolvedValueOnce({ items: [{ id: 's1', name: 'پودر منیزیم', dose: { unit: 'sachet', amount: 2 }, time: null }] })
   api.mockResolvedValueOnce({ items: [
@@ -371,8 +377,11 @@ it('provides a collapsible dosage selector with default, countable, and topical 
   await act(async () => toggle.click())
   expect(toggle.getAttribute('aria-expanded')).toBe('true')
 
-  const sachetBtn = [...host.querySelectorAll('#medication-dose-fields button')].find(b => b.textContent === 'ساشه')
-  await act(async () => sachetBtn.click())
+  const select = host.querySelector('#medication-dose-fields select')
+  await act(async () => {
+    select.value = 'sachet'
+    select.dispatchEvent(new Event('change', { bubbles: true }))
+  })
   const twoBtn = [...host.querySelectorAll('#medication-dose-fields button')].find(b => b.textContent === '۲')
   await act(async () => twoBtn.click())
   expect(toggle.textContent).toContain('۲ ساشه')
@@ -384,8 +393,11 @@ it('provides a collapsible dosage selector with default, countable, and topical 
   expect(host.textContent).toContain('۲ ساشه')
 
   await act(async () => toggle.click())
-  const topicalBtn = [...host.querySelectorAll('#medication-dose-fields button')].find(b => b.textContent === 'پماد / مالشی')
-  await act(async () => topicalBtn.click())
+  await act(async () => {
+    const doseSelect = host.querySelector('#medication-dose-fields select')
+    doseSelect.value = 'topical'
+    doseSelect.dispatchEvent(new Event('change', { bubbles: true }))
+  })
   expect(host.querySelector('#medication-dose-amount')).toBeNull()
   expect(toggle.textContent).toContain('پماد / مالشی')
 
@@ -397,6 +409,7 @@ it('provides a collapsible dosage selector with default, countable, and topical 
 })
 
 it('shows whey/creatine nutrient values and container inventory in dose fields and warns at 20% remaining', async () => {
+  await setLang('fa')
   api.mockResolvedValueOnce({ items: [] })
   api.mockResolvedValueOnce({
     items: [{
@@ -416,8 +429,11 @@ it('shows whey/creatine nutrient values and container inventory in dose fields a
   expect(toggle.textContent).toContain('۲۴ گرم پروتئین')
 
   await act(async () => toggle.click())
-  const scoopBtn = [...host.querySelectorAll('#medication-dose-fields button')].find(b => b.textContent === 'اسکوپ')
-  await act(async () => scoopBtn.click())
+  await act(async () => {
+    const scoopSelect = host.querySelector('#medication-dose-fields select')
+    scoopSelect.value = 'scoop'
+    scoopSelect.dispatchEvent(new Event('change', { bubbles: true }))
+  })
   await act(async () => setInput(host.querySelector('#medication-inventory-total'), '60'))
   expect(host.querySelector('input[aria-label="پروتئین در هر واحد"]').value).toBe('24')
 

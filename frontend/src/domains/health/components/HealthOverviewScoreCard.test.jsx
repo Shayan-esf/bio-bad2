@@ -79,7 +79,7 @@ describe('HealthOverviewScoreCard', () => {
     const tabBar = host.querySelector('.rscore-tabs')
     expect(heroCard).toBeTruthy()
     expect(heroCard.compareDocumentPosition(tabBar) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    expect(heroCard.querySelectorAll('.rscore-hero-pill')).toHaveLength(3)
+    expect(heroCard.querySelectorAll('.rscore-chip')).toHaveLength(3)
     expect(dialValues()).toEqual(sample)
     expect(host.textContent).toContain('سقف امروز')
     expect(host.textContent).toContain('چطور بالاتر ببرمش')

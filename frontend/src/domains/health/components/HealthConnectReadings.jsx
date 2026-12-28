@@ -28,7 +28,7 @@ export default function HealthConnectReadings({ records, fields, isFa, title, so
         {title ?? (t("Recorded readings"))} · {number.format(readings.length)}
       </summary>
       <p className="m-0 text-xs text-[var(--label-2)]">
-        {t("Latest reading")}: {latestTime > 0 ? clock.format(latestTime) : '—'}
+        {t("Latest reading")}: {latestTime > 0 ? clock.format(latestTime) : '–'}
         {' · '}{t("Source")}: <b dir="ltr">
           {sourceNames.length ? sourceNames.join('، ') : sourceLabel(latest, isFa)}
         </b>

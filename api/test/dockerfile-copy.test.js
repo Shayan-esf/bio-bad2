@@ -82,9 +82,10 @@ test('every api-root module a directory imports is on the Dockerfile COPY line',
 });
 
 test('challenge seed data is copied to the path resolved inside the image', () => {
-  const source = 'frontend/src/domains/challenges/lib/biopad-official-challenges.json';
+  const source = 'packages/shared/challenges/biopad-official-challenges.json';
   assert.ok(fs.existsSync(path.join(API, '..', source)));
-  assert.ok(read('Dockerfile').split('\n').some(line => line.trim() === `COPY ${source} /${source}`));
+  assert.match(read('Dockerfile'), /^COPY packages\/shared \/packages\/shared$/m);
+  assert.doesNotMatch(read('Dockerfile'), /^COPY frontend\//m);
 });
 
 // Every .js file under the given api-level directories, as paths relative to the api root.

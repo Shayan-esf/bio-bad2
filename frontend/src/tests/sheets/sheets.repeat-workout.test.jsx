@@ -14,7 +14,7 @@ import { todayISO } from '../../shared/lib/i18n/format.js'
 const mounted = []
 const [A, B] = EXDB.filter(e => e.bp !== 'cardio').slice(0, 2).map(e => e.id)
 const workout = () => ({
-  id: 'w-old', d: '2026-09-10', start: 1, end: 2, name: 'Push', prs: [], routineIds: ['r1'],
+  id: 'w-old', d: '2026-09-10', start: 1, end: 2, name: 'Push', prs: [], routineIds: ['r1'], media: [],
   entries: [
     { id: A, rid: 'r1', target: { mode: 'reps', reps: 8, weight: 40 }, sets: [{ w: 45, r: 8, done: true }, { w: 45, r: 7, done: true }] },
     { id: 'deleted-custom', target: { mode: 'reps', reps: 8 }, sets: [{ w: 10, r: 8, done: true }] },
@@ -49,7 +49,7 @@ describe('WorkoutDetail — repeat today', () => {
   it('starts a freestyle session today from this workout and leaves the record alone', () => {
     const saved = workout()
     useStore.setState(s => ({ S: { ...s.S, workouts: [saved] } }))
-    const host = (workoutDetailSheet(saved), renderTop())
+    const host = (workoutDetailSheet(saved, { sheet: true }), renderTop())
     act(() => { button(host, 'Repeat today').click() })
     const active = useStore.getState().S.active
     expect(active).toMatchObject({ d: todayISO(), routineIds: [], name: 'Push', cur: 0, bw: null })
@@ -64,7 +64,7 @@ describe('WorkoutDetail — repeat today', () => {
   it('asks for the weigh-in first when that is on', () => {
     const saved = workout()
     useStore.setState(s => ({ S: { ...s.S, workouts: [saved], weighIn: true } }))
-    const host = (workoutDetailSheet(saved), renderTop())
+    const host = (workoutDetailSheet(saved, { sheet: true }), renderTop())
     act(() => { button(host, 'Repeat today').click() })
     expect(useStore.getState().S.active).toBeNull()
     expect(useUI.getState().sheets.length).toBe(1)
@@ -74,7 +74,7 @@ describe('WorkoutDetail — repeat today', () => {
   it('is disabled while a workout is running', () => {
     const saved = workout()
     useStore.setState(s => ({ S: { ...s.S, workouts: [saved], active: { id: 'x', d: todayISO(), start: 1, entries: [] } } }))
-    const host = (workoutDetailSheet(saved), renderTop())
+    const host = (workoutDetailSheet(saved, { sheet: true }), renderTop())
     expect(button(host, 'Repeat today').disabled).toBe(true)
   })
 })

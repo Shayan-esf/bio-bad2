@@ -96,8 +96,9 @@ describe('CaffeineView & CaffeineTodayCard redesign', () => {
     }
     await mount(<CaffeineTodayCard S={sampleS} />)
 
-    expect(host.textContent).toContain('پنجرهٔ کافئین و خواب')
-    expect(host.textContent).toContain('در خون:')
+    expect(host.querySelector('section').getAttribute('aria-label')).toBe('پنجرهٔ کافئین و خواب')
+    expect(host.textContent).toContain('پنجرهٔ کافئین')
+    expect(host.textContent).toContain('نسبت فعال')
     expect(host.textContent).toContain('پایان پنجره')
     expect(host.textContent).toContain('مانده در خواب')
     expect(host.querySelector('[role="progressbar"]')).not.toBeNull()

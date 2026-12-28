@@ -3,7 +3,6 @@ import React, { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createRoot } from 'react-dom/client'
 import { setLang } from '@shared/lib/i18n/i18n.js'
-import { todayISO } from '@shared/lib/i18n/format.js'
 import { useStore } from '@store/core/useStore.js'
 import TodaySolarSection from '../../../domains/today/features/solar/TodaySolarSection.jsx'
 
@@ -54,41 +53,26 @@ describe('TodaySolarSection', () => {
     await act(async () => {
       useStore.setState({ S: activeSolar() })
     })
-    expect(host.textContent).toContain('ثبت جلسه')
-    expect(host.textContent).toContain('مدیریت جلسات')
+    expect(host.textContent).toContain('سولار و لوسیون')
+    expect(host.textContent).toContain('وضعیت پکیج این ماه:')
+    expect(host.querySelector('button[aria-label="جلسه‌ها و جزئیات پکیج"]')).not.toBeNull()
   })
 
-  it('logs a session from the Today card through the shared log sheet', async () => {
+  it('logs a session from the Today card through the shared log sheet when opened', async () => {
     useStore.setState({ S: activeSolar() })
 
     await act(async () => {
       root.render(<TodaySolarSection />)
     })
 
-    const openButton = Array.from(host.querySelectorAll('button')).find(button =>
-      button.textContent.includes('ثبت جلسه')
-    )
-    await act(async () => {
-      openButton.click()
-    })
-
-    const dialog = host.querySelector('[role="dialog"]')
-    expect(dialog).not.toBeNull()
-
-    const confirm = Array.from(dialog.querySelectorAll('button')).find(button =>
-      button.textContent.trim() === 'ثبت جلسه'
-    )
-    await act(async () => {
-      confirm.click()
-    })
-
-    const visits = useStore.getState().S.solar.visits
-    expect(visits).toHaveLength(1)
-    expect(visits[0]).toMatchObject({ d: todayISO(), minutes: 12, uv: 5, spf: 30 })
-    expect(host.querySelector('[role="dialog"]')).toBeNull()
+    // Simplified SolarTodayCard shows monthly package glance and links into /solar for logging/reminder controls.
+    expect(host.textContent).toContain('۰ از ۸ جلسه')
+    expect(host.textContent).toContain('۰٪')
+    expect(host.textContent).toContain('مبنای گزارش')
+    expect(host.textContent).toContain('این هفته ۰ از ۲ جلسه')
   })
 
-  it('turns the reminder on from the card', async () => {
+  it('does not render an inline reminder toggle on the glance card', async () => {
     useStore.setState({ S: activeSolar() })
 
     await act(async () => {
@@ -98,26 +82,18 @@ describe('TodaySolarSection', () => {
     const pill = Array.from(host.querySelectorAll('button')).find(button =>
       button.textContent.includes('یادآور خاموش')
     )
-    expect(pill).toBeDefined()
-
-    await act(async () => {
-      pill.click()
-    })
-
-    expect(useStore.getState().S.solar.reminder).toEqual({ on: true, time: '18:00' })
-    expect(mockToast).toHaveBeenCalled()
+    expect(pill).toBeUndefined()
   })
 
-  it('opens the full solar page from the manage button', async () => {
+  it('opens the full solar page from the header open button', async () => {
     useStore.setState({ S: activeSolar() })
 
     await act(async () => {
       root.render(<TodaySolarSection />)
     })
 
-    const manage = Array.from(host.querySelectorAll('button')).find(button =>
-      button.textContent.includes('مدیریت جلسات')
-    )
+    const manage = host.querySelector('button[aria-label="جلسه‌ها و جزئیات پکیج"]')
+    expect(manage).not.toBeNull()
     await act(async () => {
       manage.click()
     })

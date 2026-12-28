@@ -48,7 +48,7 @@ describe('SubstitutedWorkoutPanel', () => {
 
   it('keeps one short sentence instead of repeating the badge and the actions', () => {
     const text = render()
-    expect(text).toContain('جایگزین این جلسه')
+    expect(text).toContain('به‌جای امروز رفتی')
     expect(text).toContain('دو ۱۱ آبان')
     expect(text).not.toContain('این جلسه قبلاً انجام شده است')
     expect(text).not.toContain('مشاهده تمرین انجام‌شده')

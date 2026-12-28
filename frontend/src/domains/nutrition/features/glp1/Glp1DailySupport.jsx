@@ -259,7 +259,7 @@ function ProteinCard({ todayProtein, proteinTarget, proteinSources, onAddProtein
                 : 'bg-blue-500/12 text-blue-700 dark:text-blue-300'
             }`}
           >
-            {isMet ? 'تکمیل شد ✓' : proteinTarget > 0 ? `${fa(pct)}٪` : '—'}
+            {isMet ? 'تکمیل شد ✓' : proteinTarget > 0 ? `${fa(pct)}٪` : '–'}
           </span>
         </div>
 

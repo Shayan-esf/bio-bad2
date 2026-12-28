@@ -1,4 +1,5 @@
-import { describe, it, expect } from 'vitest'
+import { afterEach, beforeEach, describe, it, expect } from 'vitest'
+import { _setLangState } from '@shared/lib/i18n/i18n-core.js'
 import {
   FASTING_ADDON_ID,
   FASTING_PROTOCOLS,
@@ -19,6 +20,9 @@ import {
 const at = (...args) => new Date(...args).getTime()
 // Monday 2026-05-11, local time.
 const NOW = at(2026, 4, 11, 22, 30)
+
+beforeEach(() => { _setLangState('fa', null, null, null) })
+afterEach(() => { _setLangState('en', null, null, null) })
 
 describe('fasting protocols', () => {
   it('offers seven protocols, each a full 24-hour day', () => {
@@ -194,6 +198,7 @@ describe('clock formatting', () => {
   it('omits the label for the same day and uses latin digits in English', () => {
     expect(formatClock(at(2026, 4, 11, 8, 5), { nowMs: NOW }).text).toBe('۰۸:۰۵')
     expect(formatClock(at(2026, 4, 11, 8, 5), { nowMs: NOW }).dayLabel).toBe('')
+    _setLangState('en', null, null, null)
     expect(formatClock(at(2026, 4, 12, 12, 0), { nowMs: NOW, isFa: false }).text).toBe('12:00 Tomorrow')
   })
 

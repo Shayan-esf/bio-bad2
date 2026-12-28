@@ -42,7 +42,7 @@ describe('the share card model', () => {
     expect(card.achievement).toBeNull()
     expect(card.show).toMatchObject({ chart: false, achievement: false, metrics: false, note: false, photo: false })
     expect(card.show.hashtags).toBe(true)
-    expect(card.hero.value).toBe('—')
+    expect(card.hero.value).toBe('–')
   })
 
   it('normalizes a rich card and derives the chart extremes', () => {

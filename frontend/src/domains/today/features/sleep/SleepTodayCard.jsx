@@ -135,7 +135,7 @@ export default function SleepTodayCard({ S, today = todayISO() }) {
           <p className="m-0 mt-1 truncate text-xs font-black tabular-nums text-[var(--label)]" dir="ltr">
             {hasRecorded
               ? `${toPersianDigits(sleepEntry.bedTime)}–${toPersianDigits(sleepEntry.wakeTime)}`
-              : '—'}
+              : '–'}
           </p>
         </li>
 

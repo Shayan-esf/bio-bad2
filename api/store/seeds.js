@@ -558,39 +558,34 @@ const AI_CONFIG_SEED = {
   activeProvider: 'gonka',
   providers: {
     gonka: {
-      key: envValue('GONKA_API_KEY', 'sk_c7a5a1df370f46a898ee327e9eec2b3d8e2482a1da6243dba3384b4c5bcbb972'),
+      key: '',
       baseUrl: envValue('GONKA_BASE_URL', 'https://hskyauefqcgbvgvxkluj.supabase.co/functions/v1/gonka'),
       model: 'deepseek-ai/DeepSeek-V4-Flash-0731',
     },
     thk: {
-      key: envValue('THK_API_KEY', 'thk_live_u4y1yFRtDo5GPn9PBOVqvYs6809XNUqyMu33UHHxFi7ouB0csf7lZwqu6zE_1RgY'),
+      key: '',
       baseUrl: 'https://tokenharbor.ai/v1',
       model: 'deepseek-v4-flash:free',
     },
     gemini: {
-      key: envValue('GEMINI_API_KEY', 'sk-96937840db2cb11f-lr26wh-c1077fbd'),
+      key: '',
       baseUrl: envValue('GEMINI_BASE_URL', 'http://127.0.0.1:30128/v1'),
       model: 'gemini-3.8-flash-low',
     },
     openai: {
-      key: envValue('OPENAI_API_KEY', ''),
+      key: '',
       baseUrl: 'https://api.openai.com/v1',
       model: 'gpt-4o-mini',
     },
     anthropic: {
-      key: envValue('ANTHROPIC_API_KEY', ''),
+      key: '',
       baseUrl: 'https://api.anthropic.com/v1',
       model: 'claude-3-5-sonnet-20241022',
     },
     deepseek: {
-      key: envValue('DEEPSEEK_API_KEY', ''),
+      key: '',
       baseUrl: 'https://api.deepseek.com/v1',
       model: 'deepseek-chat',
-    },
-    gonka: {
-      key: envValue('GONKA_API_KEY', 'sk_c7a5a1df370f46a898ee327e9eec2b3d8e2482a1da6243dba3384b4c5bcbb972'),
-      baseUrl: envValue('GONKA_BASE_URL', 'https://hskyauefqcgbvgvxkluj.supabase.co/functions/v1/gonka'),
-      model: 'deepseek-ai/DeepSeek-V4-Flash-0731',
     },
     custom: {
       key: '',
@@ -601,7 +596,7 @@ const AI_CONFIG_SEED = {
   maxTokens: 2048,
   temperature: 0.7,
   dailyCapPerUser: 50,
-  allowGuestAi: true,
+  allowGuestAi: false,
   streamEnabled: true,
   fallbackProvider: 'thk',
   tierLimits: {
@@ -616,16 +611,7 @@ const AI_CONFIG_SEED = {
       plus: 'gonka',
       premium: 'gonka'
     },
-    specialUsers: [
-      {
-        userId: 'shayan',
-        provider: 'gonka',
-        dailyMessageCap: 500,
-        maxTokens: 4096,
-        model: 'shayan',
-        note: 'دسترسی اختصاصی توسعه‌دهنده به API گون‌کا'
-      }
-    ]
+    specialUsers: []
   },
   guardrails: {
     medicalDisclaimer: true,
@@ -936,7 +922,7 @@ export function seedStore(db, { INVITE_ONLY }) {
   db.systemConfig = db.systemConfig || {
     inviteOnly: INVITE_ONLY,
     maintenanceMode: false,
-    allowGuestAi: true,
+    allowGuestAi: false,
     maxMediaUploadMb: 50,
   };
   db.aiConfig = db.aiConfig || AI_CONFIG_SEED;

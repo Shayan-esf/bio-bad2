@@ -164,9 +164,9 @@ export default function CoachPanelEntryCard({ className = '' }) {
 
       {isAdmin ? (
         <span className="relative grid grid-cols-3 gap-2">
-          <Stat icon="users" value={directory ? directory.coaches : '—'} label={t("Coaches")} tone="text-sky-700 dark:text-sky-300" isFa={isFa} />
-          <Stat icon="hourglass" value={directory ? pendingProfiles : '—'} label={t("Pending")} tone="text-amber-700 dark:text-amber-300" isFa={isFa} hot={pendingProfiles > 0} />
-          <Stat icon="checkCircle" value={directory ? directory.published : '—'} label={t("Live")} tone="text-emerald-700 dark:text-emerald-300" isFa={isFa} />
+          <Stat icon="users" value={directory ? directory.coaches : '–'} label={t("Coaches")} tone="text-sky-700 dark:text-sky-300" isFa={isFa} />
+          <Stat icon="hourglass" value={directory ? pendingProfiles : '–'} label={t("Pending")} tone="text-amber-700 dark:text-amber-300" isFa={isFa} hot={pendingProfiles > 0} />
+          <Stat icon="checkCircle" value={directory ? directory.published : '–'} label={t("Live")} tone="text-emerald-700 dark:text-emerald-300" isFa={isFa} />
         </span>
       ) : (
         <>

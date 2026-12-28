@@ -9,9 +9,9 @@ export default function CoachOrderInvoiceSheet({ order, senderSettings = {}, onC
 
   const items = Array.isArray(order.items) ? order.items : []
   const sellerName = senderSettings.senderName || order.seller?.name || 'فروشگاه مربی'
-  const senderPhone = senderSettings.senderPhone || '—'
-  const senderAddress = senderSettings.senderAddress || '—'
-  const senderPostalCode = senderSettings.senderPostalCode || '—'
+  const senderPhone = senderSettings.senderPhone || '–'
+  const senderAddress = senderSettings.senderAddress || '–'
+  const senderPostalCode = senderSettings.senderPostalCode || '–'
 
   const shipping = order.shipping || {}
   const statusMeta = orderStatusMeta(order.status)
@@ -79,8 +79,8 @@ export default function CoachOrderInvoiceSheet({ order, senderSettings = {}, onC
               </div>
               <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/30 p-2.5 space-y-1">
                 <span className="font-black text-[var(--label)]">مشخصات خریدار:</span>
-                <div>نام: <span className="font-bold text-[var(--label-2)]">{shipping.fullName || '—'}</span></div>
-                <div>شماره تماس: <span className="font-bold text-[var(--label-2)]" dir="ltr">{shipping.phone || '—'}</span></div>
+                <div>نام: <span className="font-bold text-[var(--label-2)]">{shipping.fullName || '–'}</span></div>
+                <div>شماره تماس: <span className="font-bold text-[var(--label-2)]" dir="ltr">{shipping.phone || '–'}</span></div>
               </div>
             </div>
 
@@ -164,14 +164,14 @@ export default function CoachOrderInvoiceSheet({ order, senderSettings = {}, onC
               {/* Recipient Box */}
               <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-2.5 space-y-1">
                 <span className="font-black text-sky-600 dark:text-sky-400">گیرنده:</span>
-                <div>نام: <span className="font-bold text-[var(--label)]">{shipping.fullName || '—'}</span></div>
-                <div>تلفن: <span className="font-bold text-[var(--label)]" dir="ltr">{shipping.phone || '—'}</span></div>
+                <div>نام: <span className="font-bold text-[var(--label)]">{shipping.fullName || '–'}</span></div>
+                <div>تلفن: <span className="font-bold text-[var(--label)]" dir="ltr">{shipping.phone || '–'}</span></div>
                 <div>
                   نشانی: <span className="font-medium text-[var(--label-2)]">
                     {[shipping.province, shipping.city, shipping.address].filter(Boolean).join('، ') || 'تحویل حضوری در باشگاه'}
                   </span>
                 </div>
-                <div>کد پستی: <span className="font-black text-[var(--label)]" dir="ltr">{shipping.postalCode || '—'}</span></div>
+                <div>کد پستی: <span className="font-black text-[var(--label)]" dir="ltr">{shipping.postalCode || '–'}</span></div>
               </div>
             </div>
 

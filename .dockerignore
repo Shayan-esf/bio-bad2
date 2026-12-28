@@ -10,6 +10,16 @@ frontend/ios
 data
 coach-auth
 *.log
-.env.local
+**/.env
+**/.env.*
+**/*.pem
+**/*.key
+**/.vitest-tmp
+**/node-compile-cache
+**/coverage
+.scratch
+graphify-out
+**/*.docx
+**/*.pdf
 .DS_Store
 Thumbs.db

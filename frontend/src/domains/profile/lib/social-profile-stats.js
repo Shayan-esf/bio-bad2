@@ -44,10 +44,14 @@ function workoutSetCount(w) {
 
 function workoutDurationSec(w) {
   if (!w) return 0
-  if (typeof w.dur === 'number' && w.dur > 0) return w.dur
-  if (typeof w.durationSec === 'number' && w.durationSec > 0) return w.durationSec
+  if (typeof w.dur === 'number' && w.dur > 0) return w.dur > 86400 ? Math.round(w.dur / 1000) : Math.round(w.dur)
+  if (typeof w.durationSec === 'number' && w.durationSec > 0) return w.durationSec > 86400 ? Math.round(w.durationSec / 1000) : Math.round(w.durationSec)
+  if (typeof w.durationMin === 'number' && w.durationMin > 0) return Math.round(w.durationMin * 60)
   if (typeof w.start === 'number' && typeof w.end === 'number' && w.end > w.start) {
     const diff = w.end - w.start
+    // Epoch millisecond timestamps (e.g. Date.now() > 1e11) must always divide by 1000,
+    // even for short workouts under 100 seconds.
+    if (w.start > 1e11) return Math.max(1, Math.round(diff / 1000))
     return diff > 100000 ? Math.round(diff / 1000) : Math.round(diff)
   }
   // Fallback estimate: ~3 minutes per completed set, min 20m if exercises exist

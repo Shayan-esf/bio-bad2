@@ -19,7 +19,7 @@ export function authRoutes({
   RP_NAME, RP_ID, ORIGIN, INVITE_ONLY, text, phoneTaken, b64uToBuf, publicUser,
   putChallenge, takeChallenge, claimFirstAdmin, isAdmin, saveDb,
   makePairCode, pairings, moreOptions, newPasskey, passkeyCount, LIMIT,
-  addressPaused, strikeAddress
+  addressPaused, strikeAddress, limitAddress
 }) {
   return {
     'POST /api/register/options': async (req, res) => {
@@ -101,18 +101,26 @@ export function authRoutes({
       if (c.referralCode) {
         const referrer = db.users.find(u => u.referralCode && u.referralCode.toUpperCase() === c.referralCode);
         if (referrer && referrer.id !== user.id) {
+          const ip = typeof limitAddress === 'function' ? limitAddress(req) : (req.socket?.remoteAddress || 'unknown');
+          const cutoff = Date.now() - 86400000;
+          const recentFromIp = (db.referrals || []).filter(r => r.referrerId === referrer.id && r.ip === ip && Date.parse(r.createdAt) >= cutoff).length;
+          const rewardAllowed = recentFromIp < 2;
           user.referredBy = referrer.id;
-          user.referralDiscountAvailable = true;
-          referrer.referralTokens = (referrer.referralTokens || 0) + 1;
-          referrer.totalReferredCount = (referrer.totalReferredCount || 0) + 1;
+          if (rewardAllowed) {
+            user.referralDiscountAvailable = true;
+            referrer.referralTokens = (referrer.referralTokens || 0) + 1;
+            referrer.totalReferredCount = (referrer.totalReferredCount || 0) + 1;
+          }
           db.referrals = db.referrals || [];
           db.referrals.push({
             id: 'ref_' + crypto.randomBytes(6).toString('hex'),
             referrerId: referrer.id,
             referredUserId: user.id,
             referralCode: c.referralCode,
+            ip,
+            rewardGranted: rewardAllowed,
             createdAt: user.created,
-            status: 'completed',
+            status: rewardAllowed ? 'completed' : 'rate_limited',
             discountApplied: false
           });
         }

@@ -59,6 +59,6 @@ describe('HealthTimelineCard', () => {
     })
 
     expect(host.textContent).toContain('پایان خواب شبانه')
-    expect(host.textContent).toContain('مشاهده کمتر')
+    expect(host.textContent).toContain('نمایش کمتر')
   })
 })

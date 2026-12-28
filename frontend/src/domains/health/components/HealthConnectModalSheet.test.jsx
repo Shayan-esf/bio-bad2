@@ -3,6 +3,7 @@ import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { setLang } from '@shared/lib/i18n/i18n.js'
 import HealthConnectModalSheet from './HealthConnectModalSheet.jsx'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
@@ -10,15 +11,17 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true
 describe('HealthConnectModalSheet', () => {
   let host, root
 
-  beforeEach(() => {
+  beforeEach(async () => {
+    await setLang('en')
     host = document.createElement('div')
     document.body.appendChild(host)
     root = createRoot(host)
   })
 
-  afterEach(() => {
+  afterEach(async () => {
     act(() => root.unmount())
     host.remove()
+    await setLang('en')
   })
 
   it('does not render when isOpen is false', () => {
@@ -60,7 +63,8 @@ describe('HealthConnectModalSheet', () => {
     expect(state.addons[id]).toBe('active')
   })
 
-  it('renders modal sheet and triggers onClose when close button clicked', () => {
+  it('renders modal sheet and triggers onClose when close button clicked', async () => {
+    await setLang('fa')
     const handleClose = vi.fn()
     act(() => {
       root.render(

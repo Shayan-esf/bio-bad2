@@ -24,12 +24,12 @@ function cleanFeatures(raw) {
 export function adminCoachFeaturePacksRoutes({ audit, crypto, db, json, readBody, requireAdmin, saveDb, text }) {
   return {
     'GET /api/admin/coaches/feature-packs': async (req, res) => {
-      if (!requireAdmin(req, res)) return;
+      if (!requireAdmin(req, res, 'coaches', 'view')) return;
       json(res, 200, { packs: db.coachFeaturePacks || [] });
     },
 
     'POST /api/admin/coaches/feature-packs/save': async (req, res) => {
-      const admin = requireAdmin(req, res); if (!admin) return;
+      const admin = requireAdmin(req, res, 'coaches', 'edit'); if (!admin) return;
       const body = await readBody(req);
       const name = text(body.name || '').trim();
       const features = cleanFeatures(body.features);
@@ -54,7 +54,7 @@ export function adminCoachFeaturePacksRoutes({ audit, crypto, db, json, readBody
     },
 
     'POST /api/admin/coaches/feature-packs/delete': async (req, res) => {
-      const admin = requireAdmin(req, res); if (!admin) return;
+      const admin = requireAdmin(req, res, 'coaches', 'delete'); if (!admin) return;
       const body = await readBody(req);
       const list = Array.isArray(db.coachFeaturePacks) ? db.coachFeaturePacks : [];
       if (!list.some(p => p.id === body.id)) return json(res, 404, { error: 'Pack not found' });

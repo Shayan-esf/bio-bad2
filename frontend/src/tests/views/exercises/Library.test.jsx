@@ -7,7 +7,7 @@ import { resolve } from 'node:path'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import Library from '../../../views/exercises/Library.jsx'
-import { EXDB } from '../../../domains/exercises/lib/exercises.js'
+import { CATALOGUE, EXDB } from '../../../domains/exercises/lib/exercises.js'
 import { CASED_NAME_LANGS, EXERCISE_NAME_LANGS, _setLangState } from '../../../shared/lib/i18n/i18n-core.js'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
@@ -64,13 +64,13 @@ describe('Library favourites', () => {
   // squeezed that far must not come apart: at 34px "Упражнения" broke into three lines, so the
   // title drops a step on phone widths and breaks a word only as a last resort.
   it('keeps the header button reachable without shredding the title', () => {
-    expect(cssSource).toContain('.hdr>div{min-width:0}')
-    expect(cssSource).toContain('.hdr>.btn{flex:none}')
-    expect(cssSource).toMatch(/@media \(max-width:420px\)\{\.hdr h1\{font-size:30px\}\}/)
-    const h1 = cssSource.match(/^\.hdr h1\{([^}]*)\}/m)
-    expect(h1?.[1]).toContain('overflow-wrap:break-word')
-    expect(h1[1]).not.toContain('overflow-wrap:anywhere')
-    expect(h1[1]).not.toContain('hyphens:auto')
+    expect(cssSource).toMatch(/\.hdr>div\s*\{\s*min-width:\s*0\s*\}/)
+    expect(cssSource).toMatch(/\.hdr>\.btn\s*\{\s*flex:\s*none\s*\}/)
+    expect(cssSource).toMatch(/@media \(max-width:420px\)\s*\{\s*\.hdr h1\s*\{\s*font-size:\s*26px\s*\}\s*\}/)
+    const h1 = cssSource.match(/^\.hdr h1\s*\{([^}]*)\}/m)
+    expect(h1?.[1]).toMatch(/overflow-wrap:\s*break-word/)
+    expect(h1[1]).not.toMatch(/overflow-wrap:\s*anywhere/)
+    expect(h1[1]).not.toMatch(/hyphens:\s*auto/)
   })
 
   it('keeps a favourite on top inside a body-part filter, but never pulls one in from elsewhere', () => {
@@ -113,22 +113,22 @@ describe('Library exercise-name casing per language', () => {
 // request for v1.3.10): "1324 animated exercises + 5 of your own". It has to stay one line on a
 // phone, so it runs under the title row at full width, never wraps, and ellipsizes as a last resort.
 describe('Library header count', () => {
-  const sub = host => host.querySelector('.hdr .sub').textContent
+  const badge = host => host.querySelector('header span.tabular-nums')?.textContent || null
   const own = n => Array.from({ length: n }, (_, i) => ({ id: 'c' + i, n: 'my move ' + i, bp: 'chest', eq: '', custom: true }))
   afterEach(() => _setLangState('en', {}, null, null))
 
   it('shows only the catalogue while you have no exercises of your own', () => {
-    expect(sub(render())).toBe(`${EXDB.length} exercises with animations`)
+    expect(badge(render())).toBe(`${CATALOGUE.length} exercises`)
   })
 
   it('adds "+ 1 of your own" for a single custom exercise', () => {
     mocks.S.customEx = own(1)
-    expect(sub(render())).toBe(`${EXDB.length} animated exercises + 1 of your own`)
+    expect(badge(render())).toBe(`${CATALOGUE.length + 1} exercises`)
   })
 
   it('adds the count for several custom exercises', () => {
     mocks.S.customEx = own(5)
-    expect(sub(render())).toBe(`${EXDB.length} animated exercises + 5 of your own`)
+    expect(badge(render())).toBe(`${CATALOGUE.length + 5} exercises`)
   })
 
   it('uses the language\'s own plural forms (Russian: 1 своё, 2 своих, 5 своих)', async () => {
@@ -137,29 +137,29 @@ describe('Library header count', () => {
     const forms = ru['{1} animated exercises + {0} of your own']
     expect(typeof forms).toBe('object')
     mocks.S.customEx = own(1)
-    const one = sub(render())
+    const one = badge(render())
     act(() => { mounted.splice(0).forEach(root => root.unmount()) })
     mocks.S.customEx = own(5)
-    const five = sub(render())
-    expect(one).toContain(String(EXDB.length))
-    expect(five).toBe(forms.many.replace('{0}', '5').replace('{1}', String(EXDB.length)))
-    expect(one).not.toBe(five.replace('5', '1'))
+    const five = badge(render())
+    expect(one).toContain(String(CATALOGUE.length + 1))
+    expect(five).toContain(String(CATALOGUE.length + 5))
+    expect(one).not.toBe(five)
   })
 
   it('keeps the subtitle on one line on wider screens, clipping with an ellipsis', () => {
-    expect(sub(render())).toBeTruthy()
-    const rule = cssSource.match(/^\.hdr\.lib-hdr>\.sub\.lib-count\{([^}]*)\}/m)?.[1] || ''
-    expect(rule).toContain('white-space:nowrap')
-    expect(rule).toContain('overflow:hidden')
-    expect(rule).toContain('text-overflow:ellipsis')
-    expect(rule).toContain('flex:1 0 100%')
-    expect(cssSource).toMatch(/^\.hdr\.lib-hdr\{[^}]*flex-wrap:wrap/m)
+    expect(badge(render())).toBeTruthy()
+    const rule = cssSource.match(/^\.hdr\.lib-hdr>\.sub\.lib-count\s*\{([^}]*)\}/m)?.[1] || ''
+    expect(rule).toMatch(/white-space:\s*nowrap/)
+    expect(rule).toMatch(/overflow:\s*hidden/)
+    expect(rule).toMatch(/text-overflow:\s*ellipsis/)
+    expect(rule).toMatch(/flex:\s*1 0 100%/)
+    expect(cssSource).toMatch(/^\.hdr\.lib-hdr\s*\{[^}]*flex-wrap:\s*wrap/m)
   })
 
   it('lets the subtitle wrap on narrow phones so nothing is cut at 320 px', () => {
-    const narrow = cssSource.match(/@media \(max-width:360px\)\{\.hdr\.lib-hdr>\.sub\.lib-count\{([^}]*)\}\}/)?.[1] || ''
-    expect(narrow).toContain('white-space:normal')
-    expect(narrow).toContain('overflow:visible')
+    const narrow = cssSource.match(/@media \(max-width:360px\)\s*\{\s*\.hdr\.lib-hdr>\.sub\.lib-count\s*\{([^}]*)\}\s*\}/)?.[1] || ''
+    expect(narrow).toMatch(/white-space:\s*normal/)
+    expect(narrow).toMatch(/overflow:\s*visible/)
   })
 })
 
@@ -193,15 +193,13 @@ describe('Library saved / bookmarked exercises filter', () => {
     const fav = EXDB.slice(0, 3).map(e => e.id)
     mocks.S.favEx = fav
     const host = render()
-    const allEqChip = [...host.querySelectorAll('.eq-chips .chip')].find(b => b.textContent.trim() === 'All')
-    if (allEqChip) act(() => allEqChip.click())
-    const favBtn = host.querySelector('.btn-fav-trigger')
+    const favBtn = host.querySelector('button[aria-label="Favourites"]')
     expect(favBtn).toBeTruthy()
-    expect(favBtn.querySelector('.btn-filter-badge')?.textContent).toBe('3')
+    expect(favBtn.getAttribute('aria-pressed')).toBe('false')
 
     // Click to filter by favourites
     act(() => { favBtn.click() })
-    expect(favBtn.classList.contains('on')).toBe(true)
+    expect(favBtn.getAttribute('aria-pressed')).toBe('true')
     const list = names(host)
     expect(list.length).toBe(3)
     for (const id of fav) {
@@ -211,36 +209,25 @@ describe('Library saved / bookmarked exercises filter', () => {
 
     // Click again to unfilter
     act(() => { favBtn.click() })
-    expect(favBtn.classList.contains('on')).toBe(false)
+    expect(favBtn.getAttribute('aria-pressed')).toBe('false')
     expect(names(host).length).toBeGreaterThan(3)
   })
 
   it('shows empty state when bookmark button is clicked with no saved exercises', () => {
     mocks.S.favEx = []
     const host = render()
-    const favBtn = host.querySelector('.btn-fav-trigger')
+    const favBtn = host.querySelector('button[aria-label="Favourites"]')
     act(() => { favBtn.click() })
     expect(names(host).length).toBe(0)
-    expect(host.querySelector('.empty')).toBeTruthy()
+    expect(host.textContent).toContain('No bookmarked exercises')
   })
 })
 
 describe('Library equipment chips order and default', () => {
-  it('defaults to dumbbell selected, with leverage machine, dumbbell, and cable prioritized at the beginning', () => {
+  it('defaults to all equipment shown with an Equipment filter trigger button', () => {
     const host = render()
-    const eqChips = [...host.querySelectorAll('.eq-chips .chip')]
-    expect(eqChips.length).toBeGreaterThan(4)
-
-    // First chip is All (unselected by default because dumbbell is active)
-    expect(eqChips[0].textContent.trim()).toBe('All')
-    expect(eqChips[0].classList.contains('on')).toBe(false)
-
-    // The prioritized equipment chips are leverage machine, dumbbell, cable
-    expect(eqChips[1].textContent.trim()).toBe('leverage machine')
-    expect(eqChips[2].textContent.trim()).toBe('dumbbell')
-    expect(eqChips[3].textContent.trim()).toBe('cable')
-
-    // Dumbbell is selected by default
-    expect(eqChips[2].classList.contains('on')).toBe(true)
+    const eqBtn = [...host.querySelectorAll('button')].find(b => b.textContent.trim() === 'Equipment')
+    expect(eqBtn).toBeTruthy()
+    expect(names(host).length).toBe(40)
   })
 })

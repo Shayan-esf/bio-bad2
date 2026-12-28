@@ -148,14 +148,14 @@ export default function TraineeVisionAnalyticsSection({ selectedTrainee }) {
           <MetricTile
             icon="activity"
             label="نمره میانگین بیومکانیک"
-            value={avgFormScore != null ? `${toPersianDigits(avgFormScore)}٪` : '—'}
+            value={avgFormScore != null ? `${toPersianDigits(avgFormScore)}٪` : '–'}
             hint="کیفیت اجرای تکنیک"
             tone={scoreTone(avgFormScore)}
           />
           <MetricTile
             icon="ruler"
             label="میانگین دامنه حرکت (ROM)"
-            value={avgRomPct != null ? `${toPersianDigits(avgRomPct)}٪` : '—'}
+            value={avgRomPct != null ? `${toPersianDigits(avgRomPct)}٪` : '–'}
             hint="درصد تکمیل دامنه"
             tone="amber"
           />
@@ -307,14 +307,14 @@ export default function TraineeVisionAnalyticsSection({ selectedTrainee }) {
                         {Number.isFinite(log.setIndex) ? `ست ${toPersianDigits(log.setIndex + 1)}` : 'ست —'}
                       </td>
                       <td className="py-2.5 px-3 text-center font-black text-[var(--label)] tabular-nums">
-                        {toPersianDigits(measurement(log.completedReps) ?? '—')} / {toPersianDigits(measurement(log.targetReps) ?? '—')}
+                        {toPersianDigits(measurement(log.completedReps) ?? '–')} / {toPersianDigits(measurement(log.targetReps) ?? '–')}
                       </td>
                       <td className="py-2.5 px-3 text-center text-[var(--amber)] font-bold tabular-nums">
-                        {measurement(log.averageRomPct) == null ? '—' : `${toPersianDigits(Math.round(log.averageRomPct))}٪`}
+                        {measurement(log.averageRomPct) == null ? '–' : `${toPersianDigits(Math.round(log.averageRomPct))}٪`}
                       </td>
                       <td className="py-2.5 px-3 text-center">
                         <span className={`inline-block px-2 py-0.5 rounded-md font-black tabular-nums ${scorePillColor}`}>
-                          {formScore == null ? '—' : `${toPersianDigits(formScore)}٪`}
+                          {formScore == null ? '–' : `${toPersianDigits(formScore)}٪`}
                         </span>
                       </td>
                       <td className="py-2.5 px-3 text-center text-[var(--label-2)] tabular-nums">
@@ -345,11 +345,11 @@ function formScoreTone(score) {
 }
 
 function tempoLabel(tempo) {
-  if (!tempo) return 'تمپو —'
+  if (!tempo) return 'تمپو –'
   const e = measurement(tempo.eccentric)
   const c = measurement(tempo.concentric)
-  if (e == null && c == null) return 'تمپو —'
-  return `${e == null ? '—' : `${toPersianDigits(e)}s`} / ${c == null ? '—' : `${toPersianDigits(c)}s`}`
+  if (e == null && c == null) return 'تمپو –'
+  return `${e == null ? '–' : `${toPersianDigits(e)}s`} / ${c == null ? '–' : `${toPersianDigits(c)}s`}`
 }
 
 function SetLogCards({ logs, reduce }) {
@@ -378,16 +378,16 @@ function SetLogCards({ logs, reduce }) {
 
             <div className="flex flex-wrap items-center gap-1.5 text-[11px] tabular-nums">
               <span className="whitespace-nowrap rounded-lg border border-[var(--sep)] bg-[var(--surface-2)] px-2 py-0.5 text-[var(--label)]">
-                {toPersianDigits(measurement(log.completedReps) ?? '—')} / {toPersianDigits(measurement(log.targetReps) ?? '—')} تکرار
+                {toPersianDigits(measurement(log.completedReps) ?? '–')} / {toPersianDigits(measurement(log.targetReps) ?? '–')} تکرار
               </span>
               <span className="whitespace-nowrap rounded-lg border border-[var(--sep)] bg-[var(--surface-2)] px-2 py-0.5 text-[var(--label-2)]">
-                ROM {measurement(log.averageRomPct) == null ? '—' : `${toPersianDigits(Math.round(log.averageRomPct))}٪`}
+                ROM {measurement(log.averageRomPct) == null ? '–' : `${toPersianDigits(Math.round(log.averageRomPct))}٪`}
               </span>
               <span className="whitespace-nowrap rounded-lg border border-[var(--sep)] bg-[var(--surface-2)] px-2 py-0.5 text-[var(--label-2)]">
                 {tempoLabel(log.tempo)}
               </span>
               <span className={`whitespace-nowrap rounded-lg px-2 py-0.5 font-black ${formScoreTone(formScore)}`}>
-                {formScore == null ? '—' : `${toPersianDigits(formScore)}٪`}
+                {formScore == null ? '–' : `${toPersianDigits(formScore)}٪`}
               </span>
             </div>
           </motion.div>

@@ -77,6 +77,7 @@ const until = async (cond, ms = 4000) => {
 }
 const row = text => [...host.querySelectorAll('.lrow')].find(r => r.textContent.includes(text))
 const stateWithPhoto = () => ({
+  lang: 'en',
   unit: 'kg', restSec: 90, restPauseSec: 15, sound: false, effort: 'none', gifSize: 'full', workouts: [], routines: [], exWeights: {},
   customEx: [{ id: 'c1', n: 'Sandbag carry', bp: 'back', custom: true, media: { kind: 'image', hash: HASH, mime: 'image/jpeg', size: PHOTO.length, width: 640, height: 480, at: 1 } }]
 })
@@ -97,6 +98,7 @@ beforeEach(async () => {
   root = createRoot(host)
 })
 afterEach(() => {
+  vi.restoreAllMocks()
   act(() => root.unmount())
   host.remove()
   _setMediaStore(null)
@@ -165,6 +167,25 @@ describe('Settings — photos and videos', () => {
       await until(() => created.mock.calls.length > 0)
       expect(mocks.toast).toHaveBeenCalledWith('1 file could not be included')
     } finally { vi.restoreAllMocks() }
+  })
+
+  it.each([
+    [0, { mode: 'merge', local: true }],
+    [1, null],
+    [2, undefined],
+  ])('Persian backup menu waits for a decision and respects option %i', async (index, mergeWith) => {
+    mocks.S.lang = 'fa'
+    await mount()
+    const input = host.querySelector('input[type="file"][accept^=".json"]')
+    Object.defineProperty(input, 'files', { value: [new File([JSON.stringify(mocks.S)], 'backup.json')] })
+    act(() => input.dispatchEvent(new Event('change', { bubbles: true })))
+    await until(() => mocks.menuSheet.mock.calls.length > 0)
+    expect(mocks.importBackup).not.toHaveBeenCalled()
+    const { items } = mocks.menuSheet.mock.calls[0][0]
+    expect(items[1].danger).toBe(true)
+    await act(async () => { await items[index].onClick() })
+    if (index === 2) expect(mocks.importBackup).not.toHaveBeenCalled()
+    else expect(mocks.importBackup).toHaveBeenCalledWith(expect.any(Object), { mergeWith })
   })
 
   it('importing a zip keeps its photo as pending, once confirmed', async () => {

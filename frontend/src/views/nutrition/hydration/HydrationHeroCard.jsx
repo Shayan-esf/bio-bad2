@@ -149,7 +149,7 @@ export function HydrationHeroCard({
           <button
             type="button"
             onClick={onOpenSettings}
-            className="cursor-pointer border-0 bg-transparent p-0 text-[11px] font-bold text-sky-700 hover:underline dark:text-sky-300"
+            className="min-h-8 cursor-pointer border-0 bg-transparent px-1 py-0.5 text-[11px] font-bold text-sky-700 hover:underline dark:text-sky-300"
           >
             {isFa ? `هدف: ${toPersianDigits(hyd.target)} ml` : `Goal: ${hyd.target} ml`}
           </button>
@@ -158,17 +158,17 @@ export function HydrationHeroCard({
 
       {/* Smart METs Workout Hydration Adjustment Banner */}
       {hyd.workoutBonus?.bonusMl > 0 && (
-        <div className="mt-2.5 flex items-center justify-between gap-2 rounded-xl border border-orange-500/20 bg-gradient-to-l from-orange-500/[0.08] via-sky-500/[0.05] to-transparent px-3 py-2 text-[11px]">
-          <span className="flex items-center gap-1.5 font-bold text-(--label) min-w-0 truncate">
+        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 rounded-xl border border-orange-500/20 bg-gradient-to-l from-orange-500/[0.08] via-sky-500/[0.05] to-transparent px-3 py-2 text-[11px]">
+          <span className="flex min-w-0 items-center gap-1.5 font-bold leading-snug text-(--label)">
             <Icon name="flame" size={13} className="shrink-0 text-orange-500" />
-            <span className="truncate">
+            <span>
               {isFa
                 ? `آب جبرانی تمرین امروز (+${toPersianDigits(hyd.workoutBonus.bonusMl)} ml)`
                 : `Workout sweat bonus (+${hyd.workoutBonus.bonusMl} ml)`}
             </span>
           </span>
           {hyd.workoutBonus.hasDetailedWorkout && hyd.workoutBonus.netActiveKcal > 0 && (
-            <span className="shrink-0 font-mono text-[10.5px] font-extrabold text-orange-700 dark:text-orange-300 tabular-nums" dir="ltr">
+            <span className="ms-auto shrink-0 font-mono text-[10.5px] font-extrabold text-orange-700 dark:text-orange-300 tabular-nums" dir="ltr">
               {isFa
                 ? `${toPersianDigits(hyd.workoutBonus.netActiveKcal)} kcal · ${toPersianDigits(hyd.workoutBonus.effectiveAvgMet)} MET`
                 : `${hyd.workoutBonus.netActiveKcal} kcal · ${hyd.workoutBonus.effectiveAvgMet} MET`}

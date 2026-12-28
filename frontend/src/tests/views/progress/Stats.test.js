@@ -30,7 +30,7 @@ describe('Stats mixed-entry metric contract', () => {
     expect((muscleCard.match(/muscleExercises\.length \? muscleExercises\.map\(row =>/g) || []).length).toBe(1)
     expect(muscleCard).toContain('{...tappable(() => exerciseHistorySheet(row.id))}')
     expect(muscleCard).not.toContain('onExercise')
-    expect((page.match(/<MuscleBalanceCard /g) || []).length).toBe(1)
+    expect((page.match(/<MuscleBalanceCard\b/g) || []).length).toBe(1)
   })
 
   it('uses the shared metric mode and occurrence helpers rather than entryMode as a chart gate', () => {

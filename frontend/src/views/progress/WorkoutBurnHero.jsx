@@ -130,15 +130,15 @@ export default function WorkoutBurnHero({
           <>
             <span>
               {t("Avg MET")}
-              <b dir="ltr">{analytics.avgMet > 0 ? `${num(analytics.avgMet)}` : '—'}</b>
+              <b dir="ltr">{analytics.avgMet > 0 ? `${num(analytics.avgMet)}` : '–'}</b>
             </span>
             <span>
               {t("Avg / Sess")}
-              <b>{analytics.avgPerSession > 0 ? num(analytics.avgPerSession) : '—'}</b>
+              <b>{analytics.avgPerSession > 0 ? num(analytics.avgPerSession) : '–'}</b>
             </span>
             <span>
               {t("Active")}
-              <b>{analytics.activePct > 0 ? pctStr(analytics.activePct) : '—'}</b>
+              <b>{analytics.activePct > 0 ? pctStr(analytics.activePct) : '–'}</b>
             </span>
           </>
         )}

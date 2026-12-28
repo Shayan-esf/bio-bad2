@@ -53,7 +53,7 @@ export function compactHeroTitle(name, isFa = true) {
     })
     if (items.length >= 3) {
       const rest = items.length - 2
-      const sep = t(", ")
+      const sep = isFa ? '، ' : ', '
       const suffix = isFa ? `+${toPersianDigits(rest)}` : `+${rest}`
       return { title: `${items[0]}${sep}${items[1]} ${suffix}`, prefix: null }
     }
@@ -65,7 +65,7 @@ export function compactHeroTitle(name, isFa = true) {
 
   if (items.length >= 3) {
     const rest = items.length - 2
-    const sep = t(", ")
+    const sep = isFa ? '، ' : ', '
     const suffix = isFa ? `+${toPersianDigits(rest)}` : `+${rest}`
     return {
       title: `${items[0]}${sep}${items[1]} ${suffix}`,

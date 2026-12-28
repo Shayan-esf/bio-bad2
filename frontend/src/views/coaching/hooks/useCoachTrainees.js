@@ -17,8 +17,6 @@ import { api } from '@shared/api/api.js'
 import { DEFAULT_AVATAR_ID, profileOf } from '@shared/lib/profile/profile-model.js'
 import { ensureTrainerState, getGhostCoach, isCoachUser } from '@domains/coaching/lib/trainer/trainer.js'
 
-import { DEFAULT_COACHES } from '@domains/coaching/components/CoachBrowsePanel.jsx'
-
 import { EMPTY_LOGS, EMPTY_SUB, INITIAL_CLASSES, INITIAL_TRAINEES } from '@domains/coaching/lib/coach-trainees-data.js'
 
 import { filterTrainees, mergeServerTrainee } from '@domains/coaching/lib/coach-trainees-model.js'
@@ -39,7 +37,7 @@ export function useCoachTrainees() {
 
   // Ghost Mode state & listener
   const [ghostCoach, setGhostCoachState] = useState(() => getGhostCoach())
-  const [availableCoaches, setAvailableCoaches] = useState(DEFAULT_COACHES)
+  const [availableCoaches, setAvailableCoaches] = useState([])
   const [showCoachSwitchModal, setShowCoachSwitchModal] = useState(false)
   const [showProfileModal, setShowProfileModal] = useState(false)
   const [showChallengeModal, setShowChallengeModal] = useState(false)

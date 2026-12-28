@@ -6,14 +6,14 @@ import { weekStartOf, MONDAY, SUNDAY, SATURDAY, fmtPlate } from '@shared/lib/i18
 import { t, LANGS, baseLang, dateLocale } from '@shared/lib/i18n/i18n.js'
 import { effectiveLang } from '@shared/lib/i18n/default-lang.js'
 import { DEMO } from '@app/lib/demo.js'
-import { MOBILE, isAndroid, shareExport, shareExportBlob } from '@app/lib/mobile.js'
+import { MOBILE, isAndroid } from '@app/lib/mobile.js'
 import { referencedFiles } from '@domains/media/lib/media-refs.js'
 import { checkServerUpdate as checkForUpdate, downloadAndInstall } from '@app/lib/update.js'
 import { REST_MAX, fmtRest } from '@domains/workout/lib/progression/duration.js'
 import { confirmSheet } from '@app/sheets.jsx'
 import PageHeader from '@shared/ui/PageHeader.jsx'
 import { useBackupFolder } from '@domains/sync/components/BackupFolderRow.jsx'
-import { leaveServer } from '@domains/sync/components/ServerSync.jsx'
+import { leaveServer, useBackupExport } from '@domains/sync/index.js'
 import { passwordOn } from '@domains/auth/components/PasswordAuth.jsx'
 import { usePasskeys } from '@domains/auth/components/Passkeys.jsx'
 import SubscriptionManagementView from '../subscription/SubscriptionManagementView.jsx'
@@ -140,6 +140,7 @@ export default function Settings({ page = null, find = null, via = null }) {
     const el = body.current
     const named = label => [...el.querySelectorAll('.lrow')].find(r => r.querySelector('.lrow-t')?.textContent === label)
       || [...el.querySelectorAll('.btn')].find(b => b.textContent.trim() === label)
+      || [...el.querySelectorAll('h3')].find(h => h.textContent.trim() === label)?.closest('.rounded-\\[24px\\], .card, section')
     let tm = null
     const flash = row => {
       row.classList.add('sp-flash')
@@ -223,7 +224,8 @@ export default function Settings({ page = null, find = null, via = null }) {
 
   const kept = t('The changes your server has not seen are kept on this device, and added back when it connects as this account again.')
   const running = () => S.active ? ' ' + t('You have a workout running. It waits on this device until you’re back on this account.') : ''
-  const leave = (kind, after) => leaveServer(kind, { done: r => { nav('/home'); if (r.stashed) toast(kept); else if (after) toast(after) } })
+  const { doExport, doExportZip } = useBackupExport(lang, toast)
+  const leave = (kind, after) => leaveServer(kind, { exportBackup: doExport, exportBackupZip: doExportZip, done: r => { nav('/home'); if (r.stashed) toast(kept); else if (after) toast(after) } })
 
   const disconnect = () => confirmSheet({
     title: t('Disconnect from your server?'),

@@ -119,10 +119,10 @@ export function StaminaGrowthCard({ stamina, tr, isFa }) {
     : null
 
   const quickStats = [
-    { label: tr('جلسات هفته', 'Sessions'), val: load.weeklySessions != null ? fmtNum(load.weeklySessions) : '—' },
-    { label: tr('دقیقه تمرین', 'Minutes'), val: load.weeklyMinutes != null ? fmtNum(load.weeklyMinutes) : '—' },
-    { label: tr('ست‌های موثر', 'Hard sets'), val: load.weeklyHardSets != null ? fmtNum(load.weeklyHardSets) : '—' },
-    { label: tr('روزهای پویا', 'Active days'), val: load.activeDays7 != null ? fmtNum(load.activeDays7) : '—' },
+    { label: tr('جلسات هفته', 'Sessions'), val: load.weeklySessions != null ? fmtNum(load.weeklySessions) : '–' },
+    { label: tr('دقیقه تمرین', 'Minutes'), val: load.weeklyMinutes != null ? fmtNum(load.weeklyMinutes) : '–' },
+    { label: tr('ست‌های موثر', 'Hard sets'), val: load.weeklyHardSets != null ? fmtNum(load.weeklyHardSets) : '–' },
+    { label: tr('روزهای پویا', 'Active days'), val: load.activeDays7 != null ? fmtNum(load.activeDays7) : '–' },
   ]
 
   return (
@@ -137,7 +137,7 @@ export function StaminaGrowthCard({ stamina, tr, isFa }) {
       <div className="flex items-baseline justify-between gap-2 mt-3">
         <div className="flex items-baseline gap-1.5">
           <strong className="text-[24px] font-black tabular-nums text-[var(--rscore-ink)]">
-            {load.acute != null ? fmtNum(load.acute) : '—'}
+            {load.acute != null ? fmtNum(load.acute) : '–'}
           </strong>
           <span className="text-[10.5px] font-semibold text-[var(--rscore-muted)]">
             {tr('میانگین بار روزانه', 'avg daily load')}
@@ -197,7 +197,7 @@ export function StaminaGrowthCard({ stamina, tr, isFa }) {
             <span>{tr('فشار حرکات (ACWR)', 'Load ratio (ACWR)')}</span>
           </div>
           <div className="text-[16px] font-black tabular-nums mt-1" style={{ color: load.color || 'var(--rscore-ink)' }}>
-            {load.acwr != null ? fmtNum(load.acwr) : '—'}
+            {load.acwr != null ? fmtNum(load.acwr) : '–'}
           </div>
           <div className="rscore-acwr-track mt-2" aria-hidden="true">
             <span className="rscore-acwr-seg--low" />
@@ -221,7 +221,7 @@ export function StaminaGrowthCard({ stamina, tr, isFa }) {
             <span>{tr('کالری فعال (میانگین)', 'Avg active burn')}</span>
           </div>
           <div className="text-[16px] font-black tabular-nums text-[#F97316] mt-1">
-            {cal.avgDaily != null ? fmtNum(cal.avgDaily) : '—'}
+            {cal.avgDaily != null ? fmtNum(cal.avgDaily) : '–'}
           </div>
           {weekSeries.length > 0 && (
             <div className="rscore-cal-bars mt-1.5" aria-hidden="true">

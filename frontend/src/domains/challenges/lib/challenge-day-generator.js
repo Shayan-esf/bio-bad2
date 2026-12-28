@@ -6,7 +6,7 @@
 
 import { EXIDX, exOr } from '../../exercises/lib/exercises.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import biopadChallengeData from './biopad-official-challenges.json'
+import biopadChallengeData from '@shared-core/challenges/biopad-official-challenges.json'
 
 // Standard warm-up routines bank using verified catalogue IDs
 export const CATALOGUE_WARMUPS = [

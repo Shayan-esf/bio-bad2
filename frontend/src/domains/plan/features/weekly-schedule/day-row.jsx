@@ -12,6 +12,7 @@ import { setsDone, workoutDay } from '@domains/workout/lib/history/history.js'
 import { findRoutineSubstitution } from '@domains/today/features/week-strip/lib/routine-substitution.js'
 import { buildRoutineExercises, estimateWorkoutMinutes } from '@domains/today/features/workout-hero/lib/hero-plan.js'
 import { isWeeklyPlanWorkout } from '@domains/workout/lib/independent-program.js'
+import { MUSCLE_NAME } from '@domains/exercises/lib/muscles.js'
 
 const DAY_STATUS_STYLES = {
   substituted: {
@@ -319,7 +320,7 @@ export const dayRow = (d, rs, { S, checkCardio, checkWarmup, expandedDays, froze
                       key={m}
                       className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-[var(--surface-2)] text-[var(--label-2)] border border-[var(--sep)]"
                     >
-                      {t(m)}
+                      {t(MUSCLE_NAME[m] || m)}
                     </span>
                   ))}
                 </div>

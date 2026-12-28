@@ -49,7 +49,7 @@ export default function ReadinessDetailView() {
         {Object.values(readiness.pillars).map(p => <div key={p.titleFa}>
           <div className="flex items-center justify-between gap-2 text-xs">
             <span className="font-bold text-[var(--label)]">{p.title}</span>
-            <span className="font-black tabular-nums" style={{ color: p.tone }}>{p.score == null ? '—' : fmtNum(p.score) + ' / 100'}</span>
+            <span className="font-black tabular-nums" style={{ color: p.tone }}>{p.score == null ? '–' : fmtNum(p.score) + ' / 100'}</span>
           </div>
           <div className="h-1.5 rounded-full bg-[var(--surface-2)] mt-1.5 overflow-hidden"><div className="h-full rounded-full" style={{ width: (p.score ?? 0) + '%', backgroundColor: p.tone }} /></div>
           <div className="text-[11px] text-[var(--label-2)] mt-1">{p.details}</div>

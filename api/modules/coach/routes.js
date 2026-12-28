@@ -142,7 +142,7 @@ export function coachRoutes({ json, readBody, readSession, requireAdmin }) {
     /* ------------------------------ admin ------------------------------ */
 
     'GET /api/admin/coach': async (req, res) => {
-      if (!requireAdmin(req, res)) return;
+      if (!requireAdmin(req, res, 'system', 'view')) return;
       const cfg = cfgStore.load();
       const adapter = adapterFor(cfg.provider);
       // For the runtime-backed providers this asks "is the runtime there"; for an HTTPS one it
@@ -207,7 +207,7 @@ export function coachRoutes({ json, readBody, readSession, requireAdmin }) {
     },
 
     'POST /api/admin/coach/config': async (req, res) => {
-      if (!requireAdmin(req, res)) return;
+      if (!requireAdmin(req, res, 'system', 'edit')) return;
       const body = await readBody(req);
       const patch = {};
       if (body.enabled !== undefined) patch.enabled = !!body.enabled;
@@ -266,7 +266,7 @@ export function coachRoutes({ json, readBody, readSession, requireAdmin }) {
     },
 
     'POST /api/admin/coach/test': async (req, res) => {
-      if (!requireAdmin(req, res)) return;
+      if (!requireAdmin(req, res, 'system', 'edit')) return;
       const r = await jobs.testRun();
       json(res, 200, r);
     },
@@ -274,7 +274,7 @@ export function coachRoutes({ json, readBody, readSession, requireAdmin }) {
     /* The models the configured endpoint serves, so the card can offer a list rather than a
        text field that goes stale with every model release. HTTPS providers only. */
     'POST /api/admin/coach/models': async (req, res) => {
-      if (!requireAdmin(req, res)) return;
+      if (!requireAdmin(req, res, 'system', 'edit')) return;
       const cfg = cfgStore.load();
       const adapter = adapterFor(cfg.provider);
       if (!adapter || typeof adapter.models !== 'function') return json(res, 200, { ok: false, error: 'this provider does not list models', models: [] });
@@ -292,7 +292,7 @@ export function coachRoutes({ json, readBody, readSession, requireAdmin }) {
        the configured provider actually declares, so a Codex key cannot be filed under Claude
        and then silently go nowhere at job time. */
     'POST /api/admin/coach/connect': async (req, res) => {
-      if (!requireAdmin(req, res)) return;
+      if (!requireAdmin(req, res, 'system', 'edit')) return;
       const body = await readBody(req);
       const cfg = cfgStore.load();
       // A key may be filed for a provider that is not the active one, so the chips can be
@@ -315,7 +315,7 @@ export function coachRoutes({ json, readBody, readSession, requireAdmin }) {
     },
 
     'POST /api/admin/coach/disconnect': async (req, res) => {
-      if (!requireAdmin(req, res)) return;
+      if (!requireAdmin(req, res, 'system', 'edit')) return;
       const body = await readBody(req);
       const provider = body.provider !== undefined ? String(body.provider) : cfgStore.load().provider;
       if (!cfgStore.PROVIDERS[provider]) return json(res, 400, { error: 'unknown provider' });

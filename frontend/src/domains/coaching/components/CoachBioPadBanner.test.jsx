@@ -248,7 +248,7 @@ describe('CoachBioPadBanner', () => {
     expect(text).toContain('خوابی برای این شاگرد ثبت نشده است')
     expect(text).toContain('ترکیب بدنی این شاگرد ثبت نشده است')
     expect(text).toContain('ثبت نشده')
-    expect(text).toContain('—')
+    expect(text).toContain('–')
 
     // A zero from an empty sensor batch must not masquerade as a reading.
     expect(text).not.toContain('۰ BPM')

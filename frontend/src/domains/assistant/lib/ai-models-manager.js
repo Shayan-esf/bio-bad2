@@ -184,24 +184,30 @@ export const AI_MODELS_CATALOG = [
   }
 ];
 
+import { MOBILE } from '@app/lib/mobile.js'
+
 /**
- * Check if the active session is run by an admin or running on localhost
+ * Check if the active session is run by an admin or running on localhost dev
  */
 export function isDevOrAdmin(user = null) {
-  if (typeof window === 'undefined') return true;
-  const isLocalhost = Boolean(
-    window.location.hostname === 'localhost' ||
-    window.location.hostname === '127.0.0.1' ||
-    window.location.hostname === '::1' ||
-    window.location.hostname.endsWith('.local')
-  );
   const isAdminUser = Boolean(
     user?.isAdmin ||
     user?.role === 'admin' ||
     user?.is_admin ||
     user?.admin
   );
-  return isLocalhost || isAdminUser;
+  if (typeof window === 'undefined') return isAdminUser;
+  const isDevLocalhost = Boolean(
+    import.meta.env?.DEV === true &&
+    !MOBILE &&
+    (
+      window.location.hostname === 'localhost' ||
+      window.location.hostname === '127.0.0.1' ||
+      window.location.hostname === '::1' ||
+      window.location.hostname.endsWith('.local')
+    )
+  );
+  return isDevLocalhost || isAdminUser;
 }
 
 /**

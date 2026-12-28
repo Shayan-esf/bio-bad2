@@ -98,7 +98,7 @@ export default function WeightScaleMetrics({ date, isFa, isAdmin, unit }) {
                 <span>{isFa ? fa : en}</span>
               </dt>
               <dd className="mx-0 mb-0 mt-2 text-base font-black">
-                {value == null ? '—' : <>{number.format(isPounds ? value * 2.2046226218 : value)} <span className="text-xs font-medium">{label}</span></>}
+                {value == null ? '–' : <>{number.format(isPounds ? value * 2.2046226218 : value)} <span className="text-xs font-medium">{label}</span></>}
                 <span className="mt-1 block text-[10px] font-medium text-[var(--label-2)]">
                   {day ? fmtDate(day) : !preview && (t("No reading"))}
                 </span>

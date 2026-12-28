@@ -101,7 +101,7 @@ export default function SendPlanReviewSheet({
         <StatTile
           icon="bolt"
           label="فاز فعال"
-          value={phase?.shortName || '—'}
+          value={phase?.shortName || '–'}
           accent={accent}
           reduce={reduce}
           delay={0.12}
@@ -134,13 +134,13 @@ export default function SendPlanReviewSheet({
 
         <div className="mt-2.5 flex flex-wrap gap-1.5">
           <span className="rounded-lg bg-[var(--surface)] px-2 py-1 font-mono text-[10px] font-bold text-[var(--label-2)]">
-            RPE {phase?.rpeRange || '—'}
+            RPE {phase?.rpeRange || '–'}
           </span>
           <span className="rounded-lg bg-[var(--surface)] px-2 py-1 text-[10px] font-bold text-[var(--label-2)]">
-            {phase?.repRange || '—'}
+            {phase?.repRange || '–'}
           </span>
           <span className="rounded-lg bg-[var(--surface)] px-2 py-1 text-[10px] font-bold text-[var(--label-3)]">
-            استراحت {phase?.restSec || '—'}
+            استراحت {phase?.restSec || '–'}
           </span>
           {split ? (
             <span className="max-w-full truncate rounded-lg bg-[var(--surface)] px-2 py-1 text-[10px] font-bold text-[var(--label-3)]">

@@ -217,7 +217,7 @@ export default function CoachStudentRequestsSection({
                           {r.userName}
                         </div>
                         <div className="text-[11px] font-mono text-[var(--label-3)] mt-0.5" dir="ltr">
-                          {r.userPhone || '—'}
+                          {r.userPhone || '–'}
                         </div>
                       </div>
                     </div>

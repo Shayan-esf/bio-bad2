@@ -78,7 +78,7 @@ describe('Blood Oxygen Details Card Headers, Squircle Icons & Tabs', () => {
     })
 
     expect(host.textContent).toContain('زیر ۹۰٪')
-    expect(host.textContent).toContain('دفعات افت')
+    expect(host.textContent).toContain('دراپ‌ها')
     expect(host.textContent).toContain('کمترین')
     const headerRows = [...host.querySelectorAll('.grid > div > div:first-child')]
     expect(headerRows).toHaveLength(3)

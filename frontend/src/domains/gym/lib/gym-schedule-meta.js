@@ -56,5 +56,5 @@ export const DAY_STATE_LABEL = {
   women: 'بانوان',
   men: 'آقایان',
   general: 'عمومی',
-  unknown: '—',
+  unknown: '–',
 }

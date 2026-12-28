@@ -81,7 +81,7 @@ describe('TraineeCheckinsSection data honesty', () => {
   it('never invents adherence, energy or sleep-quality when the trainee left them blank', async () => {
     const text = await renderSection([sparseCheckin])
     expect(text).toContain('ارزیابی هفته ۲')
-    expect(text).toContain('—')
+    expect(text).toContain('–')
     expect(text).toContain('ثبت نشده')
     expect(text).not.toContain('٪۹۰')
     expect(text).not.toContain('٪۹۵')

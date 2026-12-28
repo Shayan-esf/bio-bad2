@@ -11,6 +11,7 @@ const manifest = read('AndroidManifest.xml')
 const legacy = read('res/xml/backup_rules.xml')
 const modern = read('res/xml/data_extraction_rules.xml')
 const EXCLUDE = /<exclude\s+domain="file"\s+path="opengym-media\/"\s*\/>/
+const EXCLUDE_REMOTE = /<exclude\s+domain="file"\s+path="opengym-remote\.json"\s*\/>/
 
 describe('Android backup rules', () => {
   it('the manifest names both rule files', () => {
@@ -19,7 +20,7 @@ describe('Android backup rules', () => {
     expect(manifest).toMatch(/android:allowBackup="true"/)
   })
 
-  it('both leave the media folder out of the cloud backup, and only that', () => {
+  it('cloud backups exclude media and all transfers exclude device push settings and remote auth file', () => {
     expect(legacy).toMatch(/<full-backup-content>[\s\S]*<\/full-backup-content>/)
     expect(legacy).toMatch(EXCLUDE)
     const cloud = modern.match(/<cloud-backup>([\s\S]*?)<\/cloud-backup>/)?.[1] || ''
@@ -27,8 +28,12 @@ describe('Android backup rules', () => {
     // An <include> would turn either list into an allowlist and drop everything else.
     expect(legacy).not.toMatch(/<include/)
     expect(modern).not.toMatch(/<include/)
-    // Device transfer is left alone, so it takes everything.
-    expect(modern).not.toMatch(/<device-transfer/)
+    const transfer = modern.match(/<device-transfer>([\s\S]*?)<\/device-transfer>/)?.[1] || ''
+    for (const rules of [legacy, cloud, transfer]) {
+      expect(rules).toMatch(/<exclude\s+domain="sharedpref"\s+path="biopad-push\.xml"\s*\/>/)
+      expect(rules).toMatch(EXCLUDE_REMOTE)
+    }
+    expect(transfer).not.toMatch(EXCLUDE)
   })
 
   it('no comment carries a double dash, which breaks the Android build (v1.3.6)', () => {

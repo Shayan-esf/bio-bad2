@@ -8,7 +8,7 @@ export function adminGymsRoutes({
 }) {
   return {
     'POST /api/admin/gyms/hero/save': async (req, res) => {
-      const admin = requireAdmin(req, res); if (!admin) return;
+      const admin = requireAdmin(req, res, 'gyms', 'edit'); if (!admin) return;
       const body = await readBody(req);
       const existing = db.gymsHero && typeof db.gymsHero === 'object' ? db.gymsHero : {};
   
@@ -37,13 +37,13 @@ export function adminGymsRoutes({
     },
 
     'GET /api/admin/gyms': async (req, res) => {
-      if (!requireAdmin(req, res)) return;
+      if (!requireAdmin(req, res, 'gyms', 'view')) return;
       db.gyms = db.gyms || [];
       json(res, 200, { gyms: db.gyms || [] });
     },
 
     'POST /api/admin/gyms/save': async (req, res) => {
-      const admin = requireAdmin(req, res); if (!admin) return;
+      const admin = requireAdmin(req, res, 'gyms', 'edit'); if (!admin) return;
       const body = await readBody(req);
       if (!body.name) return json(res, 400, { error: 'نام مجموعه ورزشی الزامی است' });
   
@@ -113,7 +113,7 @@ export function adminGymsRoutes({
     },
 
     'POST /api/admin/gyms/status': async (req, res) => {
-      const admin = requireAdmin(req, res); if (!admin) return;
+      const admin = requireAdmin(req, res, 'gyms', 'edit'); if (!admin) return;
       const body = await readBody(req);
       db.gyms = db.gyms || [];
       const gym = db.gyms.find(g => g.id === body.id);
@@ -127,7 +127,7 @@ export function adminGymsRoutes({
     },
 
     'POST /api/admin/gyms/delete': async (req, res) => {
-      const admin = requireAdmin(req, res); if (!admin) return;
+      const admin = requireAdmin(req, res, 'gyms', 'delete'); if (!admin) return;
       const body = await readBody(req);
       db.gyms = db.gyms || [];
       const gym = db.gyms.find(g => g.id === body.id);
@@ -139,7 +139,7 @@ export function adminGymsRoutes({
     },
 
     'POST /api/admin/gyms/sample': async (req, res) => {
-      const admin = requireAdmin(req, res); if (!admin) return;
+      const admin = requireAdmin(req, res, 'gyms', 'edit'); if (!admin) return;
       const body = await readBody(req);
       db.gyms = db.gyms || [];
       const id = body?.id || null;
@@ -154,7 +154,7 @@ export function adminGymsRoutes({
     },
 
     'GET /api/admin/gyms/pending-edits': async (req, res) => {
-      if (!requireAdmin(req, res)) return;
+      if (!requireAdmin(req, res, 'gyms', 'view')) return;
       db.gyms = db.gyms || [];
       const pendingGyms = db.gyms
         .filter(g => g.approvalStatus === 'pending_review' && g.pendingDraft)
@@ -186,7 +186,7 @@ export function adminGymsRoutes({
     },
 
     'POST /api/admin/gyms/approve-draft': async (req, res) => {
-      const admin = requireAdmin(req, res); if (!admin) return;
+      const admin = requireAdmin(req, res, 'gyms', 'edit'); if (!admin) return;
       const body = await readBody(req);
       const { id } = body;
       db.gyms = db.gyms || [];
@@ -220,7 +220,7 @@ export function adminGymsRoutes({
     },
 
     'POST /api/admin/gyms/reject-draft': async (req, res) => {
-      const admin = requireAdmin(req, res); if (!admin) return;
+      const admin = requireAdmin(req, res, 'gyms', 'edit'); if (!admin) return;
       const body = await readBody(req);
       const { id, reason } = body;
       db.gyms = db.gyms || [];

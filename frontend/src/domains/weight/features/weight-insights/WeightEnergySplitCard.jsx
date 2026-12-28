@@ -180,7 +180,7 @@ export default function WeightEnergySplitCard({ S, isFa = true, onOpenCalories }
           }`}>
             {summary.foodLoggedDays > 0
               ? `${num(Math.abs(summary.dietDeficit7d))} ${t("kcal")}`
-              : '—'}
+              : '–'}
           </strong>
           <span className="text-[10px] text-(--label-3)">
             {summary.foodLoggedDays > 0

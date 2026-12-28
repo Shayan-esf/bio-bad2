@@ -52,7 +52,7 @@ export default function ChallengeHeroCard({
               : 'هنوز در چالشی عضو نشده‌ای'}
           </span>
           <strong className="shrink-0 font-black tabular-nums text-blue-700 dark:text-blue-300">
-            {hasActive ? `${toPersianDigits(overallPct)}٪ میانگین` : '—'}
+            {hasActive ? `${toPersianDigits(overallPct)}٪ میانگین` : '–'}
           </strong>
         </div>
       </section>

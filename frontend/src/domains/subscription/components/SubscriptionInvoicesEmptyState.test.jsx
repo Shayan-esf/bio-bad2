@@ -2,23 +2,26 @@
 import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { setLang } from '@shared/lib/i18n/i18n.js'
 import SubscriptionInvoicesEmptyState from './SubscriptionInvoicesEmptyState.jsx'
 
 describe('SubscriptionInvoicesEmptyState', () => {
   let container
   let root
 
-  beforeEach(() => {
+  beforeEach(async () => {
+    await setLang('fa')
     container = document.createElement('div')
     document.body.appendChild(container)
     root = createRoot(container)
   })
 
-  afterEach(() => {
+  afterEach(async () => {
     act(() => {
       root.unmount()
     })
     container.remove()
+    await setLang('en')
   })
 
   it('renders the Persian empty state text', () => {

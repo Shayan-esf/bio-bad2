@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
-import { ASK_FOR_HELP_MESSAGES, MOCK_COMPANIONS } from '../../lib/womens/womens-model.js'
+import { ASK_FOR_HELP_MESSAGES } from '../../lib/womens/womens-model.js'
 
 /**
  * CycleAskHelpModal («از کی کمک می‌خوای؟»)
@@ -10,16 +10,15 @@ import { ASK_FOR_HELP_MESSAGES, MOCK_COMPANIONS } from '../../lib/womens/womens-
  */
 export default function CycleAskHelpModal({
   isOpen = false,
-  companions = MOCK_COMPANIONS,
+  companions = [],
   onClose = () => {},
   onSend = () => {}
 }) {
   const isFa = baseLang(getLang()) === 'fa'
-  const reachable = useMemo(
+  const recipients = useMemo(
     () => (companions || []).filter((c) => !c.pending),
     [companions]
   )
-  const recipients = reachable.length > 0 ? reachable : MOCK_COMPANIONS.filter((c) => !c.pending)
 
   const [selectedId, setSelectedId] = useState(recipients[0]?.id || '')
   const [selectedMsg, setSelectedMsg] = useState(null)
@@ -65,7 +64,13 @@ export default function CycleAskHelpModal({
           </h4>
 
           <div className="flex flex-wrap gap-[7px] mb-4">
-            {recipients.map((comp) => {
+            {recipients.length === 0 ? (
+              <div className="w-full rounded-[14px] bg-[#F7F7F7] dark:bg-slate-800/80 px-3.5 py-3 text-[11px] font-medium text-[#777677] dark:text-slate-300">
+                {isFa
+                  ? 'هنوز همراه فعالی اضافه نکرده‌ای. ابتدا از بخش «اشتراک و همراهی» یک همراه دعوت کن.'
+                  : 'No active companions yet. Invite a companion from Sharing & Companions first.'}
+              </div>
+            ) : recipients.map((comp) => {
               const isSelected = comp.id === activeRecipient?.id
               return (
                 <button

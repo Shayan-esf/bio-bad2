@@ -73,7 +73,7 @@ export default function useBiopadMetrics({
       const mins = telemetry.sleep.durationMinutes
       const hours = Number((mins / 60).toFixed(1))
       const raw = telemetry.sleep.score
-      const score = typeof raw === 'object' ? finiteOrNull(raw.score) : finiteOrNull(raw)
+      const score = raw && typeof raw === 'object' ? finiteOrNull(raw.score) : finiteOrNull(raw)
       return {
         hours,
         mins,

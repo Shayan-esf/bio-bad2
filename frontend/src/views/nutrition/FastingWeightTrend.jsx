@@ -53,7 +53,7 @@ export default function FastingWeightTrend({ weights, unit, from, to, days, isFa
             {[
               [t("First"), number.format(first.w * displayFactor)],
               [t("Latest"), number.format(last.w * displayFactor)],
-              [t("Change"), delta === null ? '—' : signed.format(delta * displayFactor)],
+              [t("Change"), delta === null ? '–' : signed.format(delta * displayFactor)],
             ].map(([label, value]) => (
               <div key={label}>
                 <span className="block text-[var(--label-2)]">{label}</span>

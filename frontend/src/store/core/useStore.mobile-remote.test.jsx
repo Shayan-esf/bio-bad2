@@ -161,7 +161,7 @@ describe('boot when the server refuses the pairing token', () => {
     await useStore.getState().boot()
     const st = useStore.getState()
 
-    expect(readFile('opengym-remote.json')).toEqual({ mode: 'remote', base: BASE, token: 'TOKEN-OLD', user: USER })
+    expect(readFile('opengym-remote.json')).toEqual({ mode: 'remote', base: BASE, tokenInSecureStorage: true, user: USER })
     expect(st.user).toEqual(USER)
     expect(st.isGuest()).toBe(false)
     expect(st.sync).toMatchObject({ status: 'auth', auth: true, lastError: { status: 401, code: 'auth' }, server: BASE })
@@ -277,7 +277,8 @@ describe('a phone an earlier version already unpaired', () => {
     expect(srv.puts.at(-1).baseRev).toBe(5)
     expect(ids(srv.doc.workouts)).toEqual(['w1', 'w-week'])
     expect(useStore.getState().sync).toMatchObject({ status: 'ok', server: BASE, auth: false })
-    expect(readFile('opengym-remote.json')).toMatchObject({ mode: 'remote', base: BASE, token: 'TOKEN-NEW' })
+    expect(readFile('opengym-remote.json')).toMatchObject({ mode: 'remote', base: BASE, tokenInSecureStorage: true })
+    expect(readFile('opengym-remote.json').token).toBeUndefined()
   })
 
   it('Disconnect does not wipe the week the server never saw', async () => {
@@ -561,7 +562,7 @@ describe('a token the server renews', () => {
     const useStore = await freshStore()
     await useStore.getState().boot()
 
-    expect(readFile('opengym-remote.json')).toEqual({ mode: 'remote', base: BASE, token: 'TOKEN-RENEWED', user: USER })
+    expect(readFile('opengym-remote.json')).toEqual({ mode: 'remote', base: BASE, tokenInSecureStorage: true, user: USER })
     h.calls = []
     useStore.getState().update(s => { s.workouts.push(workout('w2', '2026-09-15')) })
     await useStore.getState().pushState()
@@ -573,7 +574,8 @@ describe('a token the server renews', () => {
     serverWith(SERVER_STATE)
     const useStore = await freshStore()
     await useStore.getState().boot()
-    expect(readFile('opengym-remote.json')).toMatchObject({ token: 'TOKEN-OLD' })
+    expect(readFile('opengym-remote.json')).toMatchObject({ tokenInSecureStorage: true })
+    expect(readFile('opengym-remote.json').token).toBeUndefined()
     expect(serverCalls().every(c => c.auth === 'Bearer TOKEN-OLD')).toBe(true)
   })
 })

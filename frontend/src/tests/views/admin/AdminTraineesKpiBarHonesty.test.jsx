@@ -7,7 +7,7 @@ import AdminTraineesKpiBar from '../../../views/admin/tabs/trainees/AdminTrainee
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
-const DASH = String.fromCharCode(0x2014)
+const DASH = String.fromCharCode(0x2013)
 const PERCENT = String.fromCharCode(0x066a)
 const pct = n => toPersianDigits(n) + PERCENT
 

@@ -12,20 +12,21 @@ import { MOCK_OXYGEN_DROPS } from '../../lib/oxygen/oxygen-helper.js'
  * and floating dark #1F1F1F tooltip with downward caret.
  */
 export default function OxygenDropsCard({
-  drops = MOCK_OXYGEN_DROPS,
+  drops = [],
   totalMinutes = null,
   nightsCount = null,
-  hasData = true
+  hasData = true,
+  sample = false
 }) {
   const isFa = baseLang(getLang()) === 'fa'
   const [selectedPeriod, setSelectedPeriod] = useState('30d') // '7d' | '30d' | '180d'
   const [selectedId, setSelectedId] = useState(null)
 
-  // Resolve raw source items
+  // Resolve raw source items (never leak sample drops into live user mode)
   const sourceDrops = useMemo(() => {
     if (Array.isArray(drops) && drops.length > 0) return drops
-    return hasData ? MOCK_OXYGEN_DROPS : []
-  }, [drops, hasData])
+    return sample && hasData ? MOCK_OXYGEN_DROPS : []
+  }, [drops, hasData, sample])
 
   // Filter drops based on selected period
   const filteredDrops = useMemo(() => {

@@ -7,7 +7,7 @@ export function readInitialUser() {
     if (stored) return stored
     // Auto default admin on localhost dev (never on Capacitor mobile builds or automated Vitest runs)
     const isTest = import.meta.env?.MODE === 'test' || Boolean(import.meta.env?.VITEST)
-    const isLocal = !MOBILE && !isTest && typeof window !== 'undefined' && (
+    const isLocal = import.meta.env?.DEV === true && !MOBILE && !isTest && typeof window !== 'undefined' && (
       window.location.hostname === 'localhost' ||
       window.location.hostname === '127.0.0.1' ||
       window.location.hostname.endsWith('.local') ||

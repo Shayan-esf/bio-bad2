@@ -42,7 +42,7 @@ export function WeightStat({ label, value, highlight = false }) {
           highlight ? 'text-blue-600 dark:text-blue-400' : 'text-[var(--label)]'
         }`}
       >
-        {value != null ? toPersianDigits(fmtNum(value)) : '—'}
+        {value != null ? toPersianDigits(fmtNum(value)) : '–'}
         <span className="text-[9px] font-bold text-[var(--label-3)]"> کگ</span>
       </div>
     </div>

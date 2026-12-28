@@ -74,7 +74,7 @@ describe('logging a missed planned day', () => {
     expect(offered('2026-09-15')).toBe(false)                // Tuesday, a rest day
     expect(offered('2026-09-16')).toBe(false)                // today: that is still a Start
     expect(offered('2026-09-18')).toBe(false)                // Friday, still to come
-    install({ workouts: [{ id: 'w', d: '2026-09-11', start: 1, end: 2, name: 'Push', entries: [], prs: [] }] })
+    install({ workouts: [{ id: 'w', d: '2026-09-11', start: 1, end: 2, name: 'Push', routineIds: ['A'], entries: [], prs: [] }] })
     expect(offered('2026-09-11')).toBe(false)                // last Friday, logged
     install({ dayPlan: { '2026-09-14': 'rest' } })
     expect(offered('2026-09-14')).toBe(false)                // Monday moved to rest
@@ -182,6 +182,6 @@ describe('badges on a workout logged into the past', () => {
     expect(byDay['2026-09-15']).not.toContain(BENCH)   // 52.5 no longer leads what came before it
     expect(byDay['2026-09-11']).toContain(BENCH)
     // The summary names it.
-    expect(mountTopSheet().textContent).toContain('New PR:')
+    expect(mountTopSheet().textContent).toContain('New PR')
   })
 })

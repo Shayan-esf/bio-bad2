@@ -7,7 +7,7 @@ export function adminWorkoutsRoutes({
 }) {
   return {
     'GET /api/admin/system-routines': async (req, res) => {
-      if (!requireAdmin(req, res)) return;
+      if (!requireAdmin(req, res, 'routines', 'view')) return;
       db.systemRoutines = db.systemRoutines || [];
       json(res, 200, {
         systemRoutines: db.systemRoutines,
@@ -107,7 +107,7 @@ export function adminWorkoutsRoutes({
     },
 
     'GET /api/admin/workout-hub/stats': async (req, res) => {
-      if (!requireAdmin(req, res)) return;
+      if (!requireAdmin(req, res, 'routines', 'view')) return;
       db.systemRoutines = db.systemRoutines || [];
       db.workoutCategories = db.workoutCategories || [];
       db.trainees = db.trainees || [];
@@ -127,7 +127,7 @@ export function adminWorkoutsRoutes({
     },
 
     'GET /api/admin/workout-categories': async (req, res) => {
-      if (!requireAdmin(req, res)) return;
+      if (!requireAdmin(req, res, 'routines', 'view')) return;
       if (!Array.isArray(db.workoutCategories) || db.workoutCategories.length === 0) {
         db.workoutCategories = [
           { id: 'cat_hypertrophy', nameFa: 'هایپرتروفی و حجم عضلانی', nameEn: 'Hypertrophy & Muscle Gain', slug: 'hypertrophy', desc: 'برنامه‌های متمرکز بر افزایش حداکثری حجم فیبرهای عضلانی و هایپرتروفی سارکوپلاسمی', color: '#8b5cf6', icon: 'dumbbell', routineCount: 6, exCount: 420 },
@@ -192,7 +192,7 @@ export function adminWorkoutsRoutes({
     },
 
     'GET /api/admin/assigned-workouts': async (req, res) => {
-      if (!requireAdmin(req, res)) return;
+      if (!requireAdmin(req, res, 'routines', 'view')) return;
       db.assignedWorkouts = db.assignedWorkouts || [];
       db.trainees = db.trainees || [];
   

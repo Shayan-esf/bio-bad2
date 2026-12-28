@@ -87,7 +87,7 @@ export function adminExercisesRoutes({
 }) {
   return {
     'GET /api/admin/exercises': async (req, res) => {
-      if (!requireAdmin(req, res)) return;
+      if (!requireAdmin(req, res, 'exercises', 'view')) return;
       db.exercises = db.exercises || [];
       const { coachExercises, coachCatalog } = collectCoachExercises({ DATA, db, fs, readStateCached, text });
       json(res, 200, {
@@ -182,7 +182,7 @@ export function adminExercisesRoutes({
     },
 
     'POST /api/admin/media/upload': async (req, res) => {
-      const admin = requireAdmin(req, res); if (!admin) return;
+      const admin = requireAdmin(req, res, 'exercises', 'edit'); if (!admin) return;
       const body = await readBody(req, 60 * 1024 * 1024);
       const dataUri = body.data || body.file;
       if (!dataUri || typeof dataUri !== 'string') {

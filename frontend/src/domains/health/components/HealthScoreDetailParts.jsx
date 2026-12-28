@@ -139,7 +139,7 @@ export function ScoreFactorsCard({ title, subtitle, factors = [], accent = '#0F9
                 <div className="flex items-baseline justify-between gap-2">
                   <span className="text-[12px] font-bold text-[var(--rscore-ink)] truncate">{f.title}</span>
                   <span className="text-[12.5px] font-black tabular-nums shrink-0 text-[var(--rscore-ink)]">
-                    {f.value != null ? <>{fmtNum(f.value)} <small className="text-[9.5px] font-semibold text-[var(--rscore-muted)]">{f.unit}</small></> : '—'}
+                    {f.value != null ? <>{fmtNum(f.value)} <small className="text-[9.5px] font-semibold text-[var(--rscore-muted)]">{f.unit}</small></> : '–'}
                   </span>
                 </div>
                 <div className="h-[5px] rounded-full bg-[var(--rscore-track)] mt-1.5 overflow-hidden">
@@ -181,7 +181,7 @@ export function ScoreTrendCard({ title, values = [], accent = '#0F9F7A', tr }) {
         <div className="mt-3">
           <div className="flex items-baseline gap-2">
             <strong className="text-[22px] font-black tabular-nums text-[var(--rscore-ink)]">
-              {current?.value != null ? fmtNum(current.value) : '—'}
+              {current?.value != null ? fmtNum(current.value) : '–'}
             </strong>
             <span className="text-[11px] font-bold text-[var(--rscore-muted)]">{current?.label}</span>
           </div>
@@ -195,7 +195,7 @@ export function ScoreTrendCard({ title, values = [], accent = '#0F9F7A', tr }) {
                   type="button"
                   className="flex-1 flex flex-col items-center justify-end gap-1.5 h-full border-0 bg-transparent p-0 cursor-pointer"
                   onClick={() => setSelected(idx)}
-                  aria-label={`${item.label}: ${item.value ?? '—'}`}
+                  aria-label={`${item.label}: ${item.value ?? '–'}`}
                 >
                   <span
                     className="w-full max-w-[30px] rounded-[7px] transition-all duration-200"

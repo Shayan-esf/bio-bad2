@@ -41,7 +41,7 @@ export default function OxygenMiniMetricsRow({
     },
     {
       id: 'min',
-      title: t("Min"),
+      title: isFa ? 'کمترین' : 'Min',
       value: minToday != null
         ? `${toPersianDigits(minToday)}٪`
         : '--',

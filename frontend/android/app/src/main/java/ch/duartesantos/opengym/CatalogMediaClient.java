@@ -195,7 +195,9 @@ final class CatalogMediaClient extends BridgeWebViewClient {
                 return empty(502, "Bad Gateway");
             }
             // For full 200 responses, cache to disk when within size limit so repeat views are instant.
-            long contentLength = connection.getContentLengthLong();
+            long contentLength = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.N
+                    ? connection.getContentLengthLong()
+                    : connection.getContentLength();
             if (status == 200 && cacheTarget != null && contentLength <= MAX_CACHE_FILE_BYTES) {
                 if (downloadToCache(connection.getInputStream(), cacheTarget)) {
                     WebResourceResponse cached = serveFromCache(cacheTarget, mime, null);

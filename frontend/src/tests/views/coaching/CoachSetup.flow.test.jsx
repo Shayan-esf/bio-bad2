@@ -17,8 +17,8 @@ import CoachSetup from '../../../views/coaching/CoachSetup.jsx'
 import { getApiKey, setApiKey, clearApiKey } from '../../../domains/coaching/lib/coach/coach-secrets.js'
 import { localModels, localForget } from '../../../domains/coaching/lib/coach/coach-local.js'
 import { CATEGORY_TEXT } from '../../../domains/coaching/lib/coach/coach.js'
-import { HTTP_PROVIDERS } from '@server/modules/coach/core/providers.js'
-import { DATA_CATEGORIES } from '@server/modules/coach/core/categories.js'
+import { HTTP_PROVIDERS } from '@shared-core/coach/providers.js'
+import { DATA_CATEGORIES } from '@shared-core/coach/categories.js'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
@@ -155,7 +155,7 @@ describe('CoachSetup — "use my self-hosted openGym"', () => {
 
   it('Back returns to Settings', async () => {
     await mount()
-    await click(host.querySelector('.hdr .iconbtn') || host.querySelector('button[aria-label="Back"]'))
+    await click(host.querySelector('button[aria-label="Settings"]'))
     expect(mocks.nav).toHaveBeenCalledWith('/settings')
   })
 })

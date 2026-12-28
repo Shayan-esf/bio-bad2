@@ -2,23 +2,24 @@
 import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { _setLangState } from '@shared/lib/i18n/i18n-core.js'
+import { setLang } from '@shared/lib/i18n/i18n.js'
 import ActivityStatsDetailModal from './ActivityStatsDetailModal.jsx'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
 let host, root
 
-beforeEach(() => {
-  _setLangState('fa', null, null, null)
+beforeEach(async () => {
+  await setLang('fa')
   host = document.createElement('div')
   document.body.appendChild(host)
   root = createRoot(host)
 })
 
-afterEach(() => {
+afterEach(async () => {
   act(() => root.unmount())
   host.remove()
+  await setLang('en')
   vi.restoreAllMocks()
 })
 
@@ -58,7 +59,7 @@ describe('ActivityStatsDetailModal', () => {
       )
     })
 
-    expect(host.textContent).toContain('کل جلسات تمرین')
+    expect(host.textContent).toContain('کل تمرین‌ها')
     expect(host.textContent).toContain('جلسه کامل‌شده')
     expect(host.querySelector('svg')).toBeTruthy()
   })
@@ -83,8 +84,8 @@ describe('ActivityStatsDetailModal', () => {
       adherenceTab.click()
     })
 
-    expect(host.textContent).toContain('پیوستگی و وفاداری به اسپلیت')
-    expect(host.textContent).toContain('شاخص تعهد و انضباط')
+    expect(host.textContent).toContain('تداوم و پایبندی به برنامه')
+    expect(host.textContent).toContain('شاخص تعهد')
   })
 
   it('calls onNavigateHistory when view history is clicked', () => {

@@ -356,9 +356,25 @@ export function parseTcx(xmlString, opts = {}) {
     const sportMatch = str.match(/<Activity\s+Sport="([^"]+)"/i)
     if (sportMatch) {
       const s = sportMatch[1].toLowerCase()
-      if (s.includes('bike') || s.includes('cycl')) sportType = 'cycling'
-      else if (s.includes('walk')) sportType = 'walking'
+      if (s.includes('biking') || s.includes('bike') || s.includes('cycl')) sportType = 'cycling'
+      else if (s.includes('walk') || s.includes('hike')) sportType = 'walking'
       else if (s.includes('swim')) sportType = 'swimming'
+      else if (s.includes('other')) sportType = 'cardio'
+    }
+
+    const creatorMatch = str.match(/<Creator[\s\S]*?<Name>([^<]+)<\/Name>/i)
+    if (creatorMatch) manufacturer = detectManufacturer(creatorMatch[1])
+
+    const lapRegex = /<Lap\b[\s\S]*?<\/Lap>/gi
+    let lapMatch
+    while ((lapMatch = lapRegex.exec(str)) !== null) {
+      const lapChunk = lapMatch[0]
+      const timeSecMatch = lapChunk.match(/<TotalTimeSeconds>([^<]+)<\/TotalTimeSeconds>/i)
+      const distMatch = lapChunk.match(/<DistanceMeters>([^<]+)<\/DistanceMeters>/i)
+      const calMatch = lapChunk.match(/<Calories>([^<]+)<\/Calories>/i)
+      if (timeSecMatch) totalTimeSeconds += parseFloat(timeSecMatch[1]) || 0
+      if (distMatch) totalDistanceMeters += parseFloat(distMatch[1]) || 0
+      if (calMatch) totalCalories += parseInt(calMatch[1], 10) || 0
     }
 
     const tpRegex = /<Trackpoint>([\s\S]*?)<\/Trackpoint>/gi

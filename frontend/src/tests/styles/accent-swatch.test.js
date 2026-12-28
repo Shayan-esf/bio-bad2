@@ -7,8 +7,8 @@ describe('the own colour swatch takes the tap', () => {
   // input, so once an own colour was set a tap on its swatch never opened the picker.
   it('the selection ring lets taps through to the colour input under it', () => {
     const css = readFileSync(resolve(process.cwd(), 'src/app/styles/index.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
-    const rule = css.match(/\.swatch\.on::after\{([^}]*)\}/)?.[1] || ''
-    expect(rule).toMatch(/position:absolute/)
-    expect(rule).toMatch(/pointer-events:none/)
+    const rule = css.match(/\.swatch\.on::after\s*\{([^}]*)\}/)?.[1] || ''
+    expect(rule).toMatch(/position:\s*absolute/)
+    expect(rule).toMatch(/pointer-events:\s*none/)
   })
 })

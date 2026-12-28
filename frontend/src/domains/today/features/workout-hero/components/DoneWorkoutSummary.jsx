@@ -3,7 +3,7 @@ import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { fmtNum } from '@shared/lib/i18n/format.js'
 
 function parseDurationParts(raw, isFa) {
-  if (!raw) return [{ val: '—', unit: '' }]
+  if (!raw) return [{ val: '–', unit: '' }]
   const str = String(raw).trim()
   if (!isFa) {
     const m = str.match(/^(\d+)\s*h(?:\s*(\d+)\s*m)?$/i)
@@ -40,7 +40,7 @@ export default function DoneWorkoutSummary({ isFa, doneKcal = 0, doneSetsCount, 
   const hasKcal = Number.isFinite(doneKcal) && doneKcal > 0
   const kcalValue = hasKcal
     ? (isFa ? toPersianDigits(fmtNum(Math.round(doneKcal))) : fmtNum(Math.round(doneKcal)))
-    : '—'
+    : '–'
   const setsValue = isFa ? toPersianDigits(doneSetsCount) : String(doneSetsCount)
   const durParts = parseDurationParts(doneDuration, isFa)
 

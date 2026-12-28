@@ -31,7 +31,7 @@ export function FinishMetricsGrid({ w, doneSets, isFa }) {
   const hours = Math.floor(minutes / 60)
   const minuteText = hours ? String(minutes % 60).padStart(2, '0') : String(minutes)
   const secondText = String(seconds % 60).padStart(2, '0')
-  const clock = seconds ? [hours || null, minuteText, secondText].filter(Boolean).join(':') : '—'
+  const clock = seconds ? [hours || null, minuteText, secondText].filter(Boolean).join(':') : '–'
 
   return (
     <dl className="workout-recap-metrics">
@@ -64,10 +64,10 @@ export function FinishMetricsGrid({ w, doneSets, isFa }) {
         <dd className={`text-center ${totalReps > 0 ? '' : 'is-muted'}`.trim()}>
           {totalReps > 0 ? (
             <span className="inline-flex items-baseline justify-center gap-1" dir={isFa ? 'rtl' : 'ltr'}>
-              <span className="text-[11px] font-bold text-[var(--label-2)]" dir="ltr">reps</span>
               <bdi dir="ltr">{fmtNum(totalReps)}</bdi>
+              <span className="text-[11px] font-bold text-[var(--label-2)]">{isFa ? 'تکرار' : t('reps')}</span>
             </span>
-          ) : '—'}
+          ) : '–'}
         </dd>
       </div>
     </dl>

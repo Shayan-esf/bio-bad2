@@ -12,7 +12,10 @@ import { startFlow, beginWorkout, dayOverrideSheet } from '../../../app/sheets.j
 import Home from '../../../views/today/Home.jsx'
 
 const nav = vi.fn()
-vi.mock('react-router-dom', () => ({ useNavigate: () => nav }))
+vi.mock('react-router-dom', () => ({
+  useNavigate: () => nav,
+  Link: ({ to, children, ...rest }) => <a href={to} {...rest}>{children}</a>,
+}))
 vi.mock('../../../app/sheets.jsx', () => ({
   starterPlanSheet: vi.fn(), bwSheet: vi.fn(), goalSheet: vi.fn(), dayOverrideSheet: vi.fn(),
   calendarSheet: vi.fn(), startFlow: vi.fn(), beginWorkout: vi.fn(), bwDeltaColor: () => '', weighInsSheet: vi.fn(),
@@ -40,7 +43,7 @@ const setS = (over = {}) => useStore.setState(s => ({
   user: null,
 }))
 const mount = () => act(() => root.render(<Home />))
-const door = () => [...host.querySelectorAll('button')].find(b => b.textContent.includes('Choose a different workout'))
+const door = () => [...host.querySelectorAll('button')].find(b => b.getAttribute('aria-label') === 'More options')
 
 describe('Home — the way to the Start screen when a plan already owns today', () => {
   it('offers the door on a planned day, where the Start button would start the plan', () => {
@@ -56,9 +59,9 @@ describe('Home — the way to the Start screen when a plan already owns today', 
   })
 
   it('is not there on a rest day, where only routine selection is offered', () => {
-    setS({ week: {} }); mount()
+    setS({ week: { [(new Date().getDay() + 1) % 7]: ['r1'] } }); mount()
     expect(door()).toBeFalsy()
-    const pickBtn = [...host.querySelectorAll('button')].find(b => b.textContent.includes('Choose routine & start workout') || b.textContent.includes('انتخاب روتین و شروع تمرین'))
+    const pickBtn = [...host.querySelectorAll('button')].find(b => b.getAttribute('aria-label') === 'Choose workout')
     expect(pickBtn).toBeTruthy()
     act(() => { pickBtn.click() })
     expect(dayOverrideSheet).toHaveBeenCalled()

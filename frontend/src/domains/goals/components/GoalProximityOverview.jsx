@@ -151,10 +151,10 @@ export default function GoalProximityOverview({ onSelectTab }) {
 
               <div className="flex items-baseline justify-between text-[11px] text-[var(--label-2)] tabular-nums">
                 <span>
-                  فعلی: {toPersianDigits(curW || '—')} کیلو
+                  فعلی: {toPersianDigits(curW || '–')} کیلو
                 </span>
                 <span className="font-bold text-[var(--label)]">
-                  هدف: {toPersianDigits(targetW || '—')} کیلو
+                  هدف: {toPersianDigits(targetW || '–')} کیلو
                 </span>
               </div>
 

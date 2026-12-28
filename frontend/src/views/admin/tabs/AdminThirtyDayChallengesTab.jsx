@@ -305,7 +305,7 @@ export default function AdminThirtyDayChallengesTab() {
 
                   <div style={{ padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: 9, flex: 1 }}>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, fontSize: 11, fontWeight: 700 }}>
-                      <span style={{ color: 'var(--label-2)' }}>مربی: {submission.coachName || '—'}</span>
+                      <span style={{ color: 'var(--label-2)' }}>مربی: {submission.coachName || '–'}</span>
                       <span style={{ color: '#059669', fontWeight: 900 }}>
                         {toPersianDigits(Number(submission.price) || 0)} تومان
                       </span>

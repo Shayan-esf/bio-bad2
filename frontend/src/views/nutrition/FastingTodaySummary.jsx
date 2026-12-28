@@ -24,7 +24,7 @@ export default function FastingTodaySummary({ entries, now, isFa, onOpenTrends }
         <div className="mt-3 grid grid-cols-3 gap-2">
           {[
             [t("Fasts"), number.format(recent.length)],
-            [t("Goals met"), known.length ? `${number.format(reached)} / ${number.format(known.length)}` : '—'],
+            [t("Goals met"), known.length ? `${number.format(reached)} / ${number.format(known.length)}` : '–'],
             [t("Latest duration"), fmtHM(recent[0].duration, isFa)],
           ].map(([label, value]) => <div key={label} className="min-w-0 rounded-xl bg-blue-500/[0.08] px-2 py-2.5 text-center">
             <span className="block text-[10px] text-[var(--label-2)]">{label}</span>

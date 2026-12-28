@@ -67,7 +67,7 @@ export default function CoachSubscriptionTraineesPanel({ coachId }) {
       </div>
 
       {items.map((item, index) => {
-        const status = STATUS[item.status] || { label: item.status || '—', className: 'bg-[var(--surface-3)] text-[var(--label-2)]' }
+        const status = STATUS[item.status] || { label: item.status || '–', className: 'bg-[var(--surface-3)] text-[var(--label-2)]' }
         return (
           <div
             key={item.id || index}
@@ -80,7 +80,7 @@ export default function CoachSubscriptionTraineesPanel({ coachId }) {
                 </div>
                 <div className="mt-0.5 text-[10px] font-bold text-[var(--label-3)]">
                   شاگرد: <span className="text-[var(--label-2)]">{item.traineeName || 'کاربر'}</span>
-                  {item.traineePhone && item.traineePhone !== '—' ? ` · ${toPersianDigits(item.traineePhone)}` : ''}
+                  {item.traineePhone && item.traineePhone !== '–' ? ` · ${toPersianDigits(item.traineePhone)}` : ''}
                 </div>
               </div>
               <div className="flex items-center gap-2">
@@ -96,7 +96,7 @@ export default function CoachSubscriptionTraineesPanel({ coachId }) {
             {(item.startDate || item.endDate) && (
               <div className="mt-1 flex flex-wrap gap-x-3 text-[9.5px] font-bold text-[var(--label-3)]">
                 {item.startDate && <span className="tabular-nums">شروع {formatSubscriptionDay(item.startDate)}</span>}
-                {item.endDate && item.endDate !== '—' && <span className="tabular-nums">پایان {formatSubscriptionDay(item.endDate)}</span>}
+                {item.endDate && item.endDate !== '–' && <span className="tabular-nums">پایان {formatSubscriptionDay(item.endDate)}</span>}
               </div>
             )}
           </div>

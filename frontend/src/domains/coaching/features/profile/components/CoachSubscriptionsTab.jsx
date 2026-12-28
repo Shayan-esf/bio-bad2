@@ -127,7 +127,7 @@ export default function CoachSubscriptionsTab({
               <div>
                 <span>شماره تماس: </span>
                 <span dir="ltr" className="font-mono text-[var(--label)]">
-                  {sub.traineePhone || '—'}
+                  {sub.traineePhone || '–'}
                 </span>
               </div>
               <div>

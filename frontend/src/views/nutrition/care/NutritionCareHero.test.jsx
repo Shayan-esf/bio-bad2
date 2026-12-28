@@ -3,6 +3,7 @@ import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { setLang } from '@shared/lib/i18n/i18n.js'
 import NutritionCareHero from './NutritionCareHero.jsx'
 import { useUI } from '@store/ui/useUI.js'
 import { GoalSettingSheet } from '@domains/goals/index.js'
@@ -12,15 +13,17 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true
 describe('NutritionCareHero', () => {
   let host, root
 
-  beforeEach(() => {
+  beforeEach(async () => {
+    await setLang('fa')
     host = document.createElement('div')
     document.body.appendChild(host)
     root = createRoot(host)
   })
 
-  afterEach(() => {
+  afterEach(async () => {
     act(() => root.unmount())
     host.remove()
+    await setLang('en')
   })
 
   it('uses CardHeader with edit button that opens GoalSettingSheet on habits tab', () => {

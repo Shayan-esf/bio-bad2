@@ -100,7 +100,7 @@ export default function ChallengesView({ onClose, isSheet = false }) {
     <div className={`narrow pb-24 select-none text-start relative isolate min-h-screen ${isSheet ? 'px-1' : ''}`} dir="rtl">
       {/* 1. Standard Page Header */}
       <PageHeader
-        title="چالش‌های ورزشی"
+        title="چالش‌ها"
         subtitle="چالش‌های روزانه و رتبه‌بندی"
         icon="trophy"
         iconColor="amber"

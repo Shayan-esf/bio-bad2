@@ -10,7 +10,10 @@ import { starterPlanSheet } from '../../../app/sheets.jsx'
 import Home from '../../../views/today/Home.jsx'
 import Plan from '../../../views/plan/Plan.jsx'
 
-vi.mock('react-router-dom', () => ({ useNavigate: () => () => {} }))
+vi.mock('react-router-dom', () => ({
+  useNavigate: () => () => {},
+  Link: ({ to, children, ...rest }) => <a href={typeof to === 'string' ? to : '#'} {...rest}>{children}</a>,
+}))
 vi.mock('../../../app/sheets.jsx', () => ({
   starterPlanSheet: vi.fn(), bwSheet: vi.fn(), goalSheet: vi.fn(), dayOverrideSheet: vi.fn(),
   calendarSheet: vi.fn(), startFlow: vi.fn(), bwDeltaColor: () => '', weighInsSheet: vi.fn(),
@@ -31,21 +34,21 @@ afterEach(() => {
   host.remove()
 })
 
-const starterButton = () => [...host.querySelectorAll('button')].find(b => b.textContent === 'Load starter plan')
+const createPlanButton = () => [...host.querySelectorAll('button')].find(b => b.textContent === 'Create my plan')
 
 describe.each([['Home', Home], ['Plan', Plan]])('%s empty state', (_name, View) => {
-  it('opens the starter plan chooser instead of loading one plan blind', () => {
+  it('opens the plan builder dialog from the empty state', () => {
     act(() => root.render(<View />))
-    const button = starterButton()
+    const button = createPlanButton()
     expect(button).toBeTruthy()
 
     act(() => { button.click() })
-    expect(starterPlanSheet).toHaveBeenCalledTimes(1)
+    expect(document.body.querySelector('dialog[aria-label="Create plan"]')).toBeTruthy()
   })
 
-  it('drops the offer once the user has routines', () => {
-    useStore.setState(s => ({ S: { ...s.S, routines: [{ id: 'r', name: 'Mine', emoji: 'star', ex: [] }] } }))
+  it('drops the offer once the user has scheduled routines', () => {
+    useStore.setState(s => ({ S: { ...s.S, routines: [{ id: 'r', name: 'Mine', emoji: 'star', ex: [] }], week: { 1: ['r'] } } }))
     act(() => root.render(<View />))
-    expect(starterButton()).toBeFalsy()
+    expect(createPlanButton()).toBeFalsy()
   })
 })

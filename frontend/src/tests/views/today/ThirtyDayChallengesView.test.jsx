@@ -7,7 +7,7 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
 const CATALOG = [
   { id: 'a', title: 'چالش کات', subtitle: 'کاهش چربی', category: 'fat_loss', categoryLabel: 'چربی‌سوزی', badge: 'محبوب', level: 'متوسط', durationDays: 30, daysPerWeek: 4, sessionMinutes: 35, equipment: 'دمبل', image: 'https://img/a.jpg', accentColor: '#f59e0b', participantsCount: 1840, tags: ['HIIT', 'کات', 'اضافه'], highlights: ['هسته‌ای', 'دومی', 'سومی', 'چهارمی'] },
-  { id: 'b', title: 'چالش میان‌تنه', subtitle: 'شکم و پهلو', category: 'core', categoryLabel: 'میان‌تنه', durationDays: 30, daysPerWeek: 3, sessionMinutes: 20, image: 'https://img/b.jpg', highlights: [] },
+  { id: 'b', title: 'چالش میان‌تنه', subtitle: 'شکم و پهلو', category: 'core', categoryLabel: 'میان‌تنه', durationDays: 30, daysPerWeek: 3, sessionMinutes: 20, equipment: 'وزن بدن', image: 'https://img/b.jpg', highlights: [] },
 ]
 
 const navigated = []
@@ -62,21 +62,21 @@ describe('ThirtyDayChallengesView', () => {
 
   const mount = async () => { await act(async () => { root.render(<ThirtyDayChallengesView />) }) }
 
-  it('lists every catalog challenge with its cover, meta and three highlights', async () => {
+  it('lists every catalog challenge with its cover and schedule meta', async () => {
     await mount()
     expect(host.textContent).toContain('چالش‌های ۳۰ روزه')
     expect(host.textContent).toContain('چالش کات')
     expect(host.textContent).toContain('چالش میان‌تنه')
-    expect(host.querySelectorAll('img')).toHaveLength(2)
-    expect(host.textContent).toContain('۳۰ روز')
-    expect(host.textContent).toContain('۱٬۸۴۰ شرکت‌کننده')
-    // Four highlights on the data, three shown.
-    expect(host.querySelectorAll('li')).toHaveLength(3)
+    expect(host.querySelectorAll('img[src^="https://img/"]')).toHaveLength(2)
+    expect(host.textContent).toContain('۴ روز در هفته')
+    expect(host.textContent).toContain('۳۵ دقیقه')
+    expect(host.textContent).toContain('۳ روز در هفته')
+    expect(host.textContent).toContain('۲۰ دقیقه')
   })
 
   it('opens the presentation first and the day plan only after joining', async () => {
     await mount()
-    const card = [...host.querySelectorAll('div')].filter(d => d.className.includes('rounded-[24px]'))[0]
+    const card = host.querySelector('[role="button"][aria-label="جزئیات چالش چالش کات"]')
     expect(card.textContent).toContain('چالش کات')
     await act(async () => { card.click(); await new Promise(r => setTimeout(r, 0)) })
     expect(host.querySelector('[data-testid="presentation"]').textContent).toContain('معرفی چالش کات')
@@ -112,6 +112,8 @@ describe('ThirtyDayChallengesView', () => {
     const { api } = await import('../../../shared/api/api.js')
     api.mockResolvedValueOnce({ challenges: [] })
     await mount()
+    const homeFilter = [...host.querySelectorAll('button')].find(b => b.textContent.trim() === 'خانه')
+    await act(async () => { homeFilter.click() })
     expect(host.textContent).toContain('در حال حاضر چالش ۳۰ روزه‌ای')
   })
 
@@ -119,7 +121,7 @@ describe('ThirtyDayChallengesView', () => {
     viewer.user = { id: 'u_coach', role: 'coach' }
     await mount()
 
-    expect(host.textContent).toContain('پکیج اختصاصی خودت را بساز')
+    expect(host.textContent).toContain('پکیج اختصاصی بسازید')
     const cta = [...host.querySelectorAll('button')].find(b => b.textContent.includes('ساخت پکیج'))
     await act(async () => { cta.click() })
     expect(navigated).toContain('/coach/trainees?tab=challenge_studio&new=1')
@@ -129,6 +131,6 @@ describe('ThirtyDayChallengesView', () => {
     viewer.user = { id: 'u_trainee', role: 'trainee' }
     await mount()
 
-    expect(host.textContent).not.toContain('پکیج اختصاصی خودت را بساز')
+    expect(host.textContent).not.toContain('پکیج اختصاصی بسازید')
   })
 })

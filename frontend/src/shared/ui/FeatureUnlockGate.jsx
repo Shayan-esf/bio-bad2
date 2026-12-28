@@ -40,28 +40,31 @@ export default function FeatureUnlockGate({
       <motion.div
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        className="p-5 rounded-[26px] bg-gradient-to-br from-amber-500/10 via-[var(--surface-card)] to-sky-500/10 border border-amber-500/30 dark:border-amber-400/25 shadow-sm text-start relative overflow-hidden"
+        transition={{ duration: 0.18 }}
+        className="p-5 rounded-[26px] bg-[var(--surface-card)] bg-gradient-to-br from-amber-500/10 via-transparent to-sky-500/10 border border-amber-500/30 dark:border-amber-400/25 shadow-sm text-start relative overflow-hidden"
       >
         {/* Subtle Ambient Glow */}
         <div className="absolute top-0 right-0 w-32 h-32 bg-amber-400/10 rounded-full blur-2xl pointer-events-none" />
 
-        <div className="flex items-center justify-between gap-2 mb-3">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-amber-400/20 text-amber-500 flex items-center justify-center shrink-0">
+        <div className="flex flex-wrap items-start justify-between gap-2 mb-3">
+          <div className="flex min-w-0 flex-1 items-center gap-2.5">
+            <div className="w-9 h-9 rounded-xl bg-amber-400/20 text-amber-500 flex items-center justify-center shrink-0">
               <Icon name={icon} style={{ fontSize: 16 }} />
             </div>
-            <div>
-              <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/20">
-                {featureBadge}
-              </span>
-              <h3 className="text-[14.5px] font-black text-[var(--label)] m-0 mt-0.5">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-1.5 mb-0.5">
+                <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+                  {featureBadge}
+                </span>
+                <span className="text-[10.5px] font-extrabold text-[var(--label-3)]">
+                  {featureName}
+                </span>
+              </div>
+              <h3 className="text-[14.5px] font-black leading-snug text-[var(--label)] m-0 mt-0.5">
                 {title}
               </h3>
             </div>
           </div>
-          <span className="text-[11px] font-extrabold text-[var(--label-3)]">
-            {featureName}
-          </span>
         </div>
 
         <p className="text-[12px] text-[var(--label-2)] leading-relaxed mb-4 font-medium">
@@ -70,7 +73,7 @@ export default function FeatureUnlockGate({
 
         {/* Options grid / Chips */}
         {options.length > 0 && (
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-4">
+          <div className={`grid gap-2 mb-4 ${options.length === 3 ? 'grid-cols-3' : 'grid-cols-2 sm:grid-cols-3'}`}>
             {options.map(opt => {
               const isSelected = selectedVal === opt.value
               return (

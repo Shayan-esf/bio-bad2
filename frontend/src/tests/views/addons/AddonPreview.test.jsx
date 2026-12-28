@@ -81,8 +81,10 @@ describe('AddonPreview Component', () => {
       )
     })
 
-    expect(host.textContent).toContain('رژیم غذایی')
-    expect(host.textContent).toContain('صبحانه')
-    expect(host.textContent).toContain('ناهار')
+    expect(host.textContent).toContain('برنامه غذایی')
+    expect(host.textContent).toContain('مشاهده برنامه غذایی')
+    expect(host.textContent).toContain('پروتئین')
+    expect(host.textContent).toContain('کربوهیدرات')
+    expect(host.textContent).toContain('چربی')
   })
 })

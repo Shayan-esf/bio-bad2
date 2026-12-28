@@ -102,16 +102,16 @@ export default function ShopListingView() {
                 key={tile.key}
                 type="button"
                 onClick={tile.onClick}
-                className="flex min-w-0 items-center gap-2.5 rounded-2xl border border-[var(--border)] bg-white p-3 text-start shadow-xs transition-colors hover:border-emerald-400 hover:shadow-md active:scale-[0.99] dark:bg-[var(--surface-2)]"
+                className="flex min-w-0 items-center gap-2 rounded-2xl border border-[var(--border)] bg-white p-2.5 sm:p-3 text-start shadow-xs transition-colors hover:border-emerald-400 hover:shadow-md active:scale-[0.99] dark:bg-[var(--surface-2)]"
               >
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
-                  <IllustratedIcon name={tile.icon} size={29} />
+                <span className="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
+                  <IllustratedIcon name={tile.icon} size={24} />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[11.5px] font-black text-[var(--label)]">{tile.title}</span>
-                  <span className="block truncate text-[9.5px] font-medium text-[var(--label-3)]">{tile.subtitle}</span>
+                  <span className="block text-[11.5px] font-black leading-tight text-[var(--label)]">{tile.title}</span>
+                  <span className="mt-0.5 block text-[9.5px] font-medium leading-tight text-[var(--label-3)]">{tile.subtitle}</span>
                 </span>
-                <Icon name="chevronLeft" size={13} className="shrink-0 text-[var(--label-3)]" />
+                <Icon name="chevronLeft" size={13} className="hidden sm:block shrink-0 text-[var(--label-3)]" />
               </button>
             ))}
           </div>

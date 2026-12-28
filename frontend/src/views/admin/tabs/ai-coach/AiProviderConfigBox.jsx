@@ -8,7 +8,7 @@ export default function AiProviderConfigBox({
   currentBaseUrl, setCurrentBaseUrl, currentModel, setCurrentModel, testResult, testing, saving,
   onTest, onSave,
 }) {
-  const hasSavedKey = !!config?.providers?.[selectedProvider]?.key
+  const hasSavedKey = Boolean(config?.providers?.[selectedProvider]?.hasKey || config?.providers?.[selectedProvider]?.key)
 
   return (
     <div
@@ -70,7 +70,7 @@ export default function AiProviderConfigBox({
               type={showKey ? 'text' : 'password'}
               value={currentKey}
               onChange={e => setCurrentKey(e.target.value)}
-              placeholder={selectedMeta.keyPlaceholder}
+              placeholder={hasSavedKey ? 'برای حفظ کلید فعلی خالی بگذارید' : selectedMeta.keyPlaceholder}
               className="w-full text-start py-2.5 px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/40 text-slate-900 dark:text-slate-100 font-mono text-sm tracking-wide direction-ltr focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
             />
           </div>

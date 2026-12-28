@@ -164,8 +164,8 @@ function StravaDashboard() {
       trend: filtered.length > 0 ? 'up' : 'flat',
     },
     metrics: [
-      { label: copy('زمان حرکت', 'Moving time'), value: filtered.length ? format(totals.minutes) : '—', sub: copy('دقیقه', 'min'), tone: 'accent' },
-      { label: copy('صعود کل', 'Elevation'), value: filtered.length ? format(totals.ascent) : '—', sub: copy('متر', 'm'), tone: 'info' },
+      { label: copy('زمان حرکت', 'Moving time'), value: filtered.length ? format(totals.minutes) : '–', sub: copy('دقیقه', 'min'), tone: 'accent' },
+      { label: copy('صعود کل', 'Elevation'), value: filtered.length ? format(totals.ascent) : '–', sub: copy('متر', 'm'), tone: 'info' },
       { label: copy('فعالیت‌ها', 'Activities'), value: format(filtered.length), sub: copy('جلسه', 'sessions'), tone: 'success' },
     ],
     quote: copy('هر کیلومتر ثبت‌شده، استقامت هوازی و آمادگی قلبی را یک پله جلوتر می‌برد.', 'Every logged kilometer builds lasting aerobic endurance.'),
@@ -217,7 +217,7 @@ function StravaDashboard() {
           </div>
           <div className="grid grid-cols-3 gap-2 text-center">
             {[[totals.distance / 1000, copy('کیلومتر', 'km')], [totals.minutes, copy('دقیقه حرکت', 'moving min')], [totals.ascent, copy('متر صعود', 'm ascent')]].map(([value, label]) => (
-              <div key={label} className="rounded-xl bg-[var(--surface-2)] p-2"><strong className="block">{filtered.length ? format(value) : '—'}</strong><span className="text-xs text-[var(--label-2)]">{label}</span></div>
+              <div key={label} className="rounded-xl bg-[var(--surface-2)] p-2"><strong className="block">{filtered.length ? format(value) : '–'}</strong><span className="text-xs text-[var(--label-2)]">{label}</span></div>
             ))}
           </div>
           {sports.length > 1 && <select aria-label={copy('نوع ورزش', 'Sport type')} className="input w-full" value={sport} onChange={event => setSport(event.target.value)}><option value="">{copy('همهٔ ورزش‌ها', 'All sports')}</option>{sports.map(type => <option key={type} value={type}>{isFa ? sportFa[type] || type : type}</option>)}</select>}

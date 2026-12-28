@@ -1459,7 +1459,7 @@ body.is-coach-panel #app {
   gap: 8px;
   padding-top: 10px;
   border-top: 1px solid var(--sep);
-  padding-bottom: max(4px, env(safe-area-inset-bottom, 0px));
+  padding-bottom: max(4px, var(--sab, 0px));
 }
 
 .sheet-shell__foot .btn {

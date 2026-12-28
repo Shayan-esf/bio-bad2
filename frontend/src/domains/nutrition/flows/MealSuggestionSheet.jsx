@@ -4,11 +4,7 @@ import { toFaNum, MEAL_SLOTS } from '@domains/nutrition/features/calories/calori
 import { checkFoodConflicts } from '@domains/nutrition/features/calories/calorie-cross-sync.js'
 import Icon from '@shared/ui/Icon.jsx'
 import CardIcon from '@shared/ui/CardIcon.jsx'
-import { appBase } from '@shared/api/app-base.js'
-
-// Where this copy of the app is served from (shared/api/app-base.js). A bare '/api/...' reached the
-// reverse proxy's own root under a subpath deployment instead of the app's own API.
-const suggestUrl = () => appBase().replace(/\/$/, '') + '/api/calorie/suggest'
+import { api } from '@shared/api/api.js'
 
 export default function MealSuggestionSheet({
   remainingKcal = 600,
@@ -25,30 +21,29 @@ export default function MealSuggestionSheet({
   useEffect(() => {
     let cancel = false
     setLoading(true)
+    setError('')
 
-    fetch(suggestUrl(), {
+    api('/api/calorie/suggest', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         targetKcal: 600,
         remainingKcal,
         mealSlot: selectedSlot,
       }),
     })
-      .then(res => res.json())
       .then(data => {
         if (!cancel) {
-          if (data.ok) {
+          if (data?.ok) {
             setSuggestions(data.suggestions || [])
           } else {
-            setError(data.error || 'خطا در بارگذاری پیشنهادها')
+            setError(data?.error || 'خطا در بارگذاری پیشنهادها')
           }
           setLoading(false)
         }
       })
-      .catch(() => {
+      .catch(err => {
         if (!cancel) {
-          setError('عدم ارتباط با سرویس هوش مصنوعی')
+          setError(err?.status === 401 ? 'برای دریافت پیشنهاد هوشمند وارد حساب شوید' : 'عدم ارتباط با سرویس هوش مصنوعی')
           setLoading(false)
         }
       })

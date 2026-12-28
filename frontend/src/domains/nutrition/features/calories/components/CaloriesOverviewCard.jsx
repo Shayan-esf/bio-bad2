@@ -88,12 +88,12 @@ export default function CaloriesOverviewCard({
       ) : (
         <>
           {activeBurn > 0 && (
-            <div className="mb-3 flex items-center justify-between gap-2 rounded-2xl border border-orange-500/20 bg-gradient-to-l from-orange-500/[0.09] via-amber-500/[0.04] to-transparent px-3 py-2 text-[11px]">
-              <div className="flex items-center gap-2 min-w-0">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 rounded-2xl border border-orange-500/20 bg-gradient-to-l from-orange-500/[0.09] via-amber-500/[0.04] to-transparent px-3 py-2 text-[11px]">
+              <div className="flex min-w-0 flex-1 items-center gap-2">
                 <span className="grid size-6 shrink-0 place-items-center rounded-lg bg-orange-500/15 text-orange-600 dark:text-orange-300">
                   <Icon name="flame" size={13} />
                 </span>
-                <span className="font-bold text-[var(--label)] truncate">
+                <span className="font-bold leading-snug text-[var(--label)]">
                   امروز <strong className="text-orange-700 dark:text-orange-300 tabular-nums">+{formatFa(activeBurn)} کالری</strong> خالص فعال سوزاندی
                   {workoutBurnSummary?.effectiveAvgMet > 0 && (
                     <span className="text-[var(--label-2)] font-semibold">
@@ -102,7 +102,7 @@ export default function CaloriesOverviewCard({
                   )}
                 </span>
               </div>
-              <span className="shrink-0 rounded-lg bg-white/70 dark:bg-black/25 px-2 py-0.5 text-[10.5px] font-extrabold text-(--label) tabular-nums">
+              <span className="ms-auto shrink-0 rounded-lg bg-white/70 dark:bg-black/25 px-2 py-0.5 text-[10.5px] font-extrabold text-(--label) tabular-nums">
                 بودجه {formatFa(adjustedBudget)}
               </span>
             </div>

@@ -21,7 +21,7 @@ export function useAccountProfileState({ S, user, update }) {
   const [city, setCity] = useState(currentProfile.city || '')
   const [avatarId, setAvatarId] = useState(currentProfile.avatarId || DEFAULT_AVATAR_ID)
   const [photoUrl, setPhotoUrl] = useState(currentProfile.photoUrl || '')
-  const [mascotName, setMascotName] = useState(currentProfile.mascotName || 'فندق')
+  const [mascotName, setMascotName] = useState(currentProfile.mascotName || '')
   const [mascotColor, setMascotColor] = useState(currentProfile.mascotColor || 'blue')
 
   // 2. Physical Metrics & Measurements
@@ -75,7 +75,7 @@ export function useAccountProfileState({ S, user, update }) {
     setCity(p.city || '')
     setAvatarId(p.avatarId || DEFAULT_AVATAR_ID)
     setPhotoUrl(p.photoUrl || '')
-    setMascotName(p.mascotName || 'فندق')
+    setMascotName(p.mascotName || '')
     setMascotColor(p.mascotColor || 'blue')
     setHeightCm(p.heightCm || '')
     setWeightKg(p.weightKg || '')

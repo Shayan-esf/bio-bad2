@@ -69,12 +69,12 @@ export function adminAccessRoutes({
     },
 
     'GET /api/admin/auth-methods': async (req, res) => {
-      if (!requireAdmin(req, res)) return;
+      if (!requireAdmin(req, res, 'system', 'view')) return;
       json(res, 200, { config: db.authMethods });
     },
 
     'POST /api/admin/auth-methods': async (req, res) => {
-      const admin = requireAdmin(req, res); if (!admin) return;
+      const admin = requireAdmin(req, res, 'system', 'edit'); if (!admin) return;
       const body = await readBody(req);
       const incoming = body.config || {};
       db.authMethods = {
@@ -89,7 +89,7 @@ export function adminAccessRoutes({
     },
 
     'GET /api/admin/invites': async (req, res) => {
-      if (!requireAdmin(req, res)) return;
+      if (!requireAdmin(req, res, 'invites', 'view')) return;
       // resolve usedBy uid → name for display
       const invites = db.invites.map(i => ({
         ...i, usedByName: i.usedBy ? (db.users.find(u => u.id === i.usedBy) || {}).name || null : null
@@ -98,7 +98,7 @@ export function adminAccessRoutes({
     },
 
     'POST /api/admin/invites/new': async (req, res) => {
-      const admin = requireAdmin(req, res); if (!admin) return;
+      const admin = requireAdmin(req, res, 'invites', 'edit'); if (!admin) return;
       const body = await readBody(req);
       let code;
       // 16 hex chars = 64 bits, up from 8 chars / 32 bits. Passkey signup has no rate limiting by
@@ -114,7 +114,7 @@ export function adminAccessRoutes({
     },
 
     'POST /api/admin/invites/revoke': async (req, res) => {
-      const admin = requireAdmin(req, res); if (!admin) return;
+      const admin = requireAdmin(req, res, 'invites', 'delete'); if (!admin) return;
       const body = await readBody(req);
       const inv = db.invites.find(i => i.code === text(body.code).toUpperCase());
       if (!inv) return json(res, 404, { error: 'no such code' });

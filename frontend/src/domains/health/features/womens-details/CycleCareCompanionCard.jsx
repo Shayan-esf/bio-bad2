@@ -8,8 +8,7 @@ import {
   CYCLE_PHASES,
   DAY_LOADS,
   getReliefFor as reliefFor,
-  CYCLE_RED_FLAGS,
-  MOCK_COMPANIONS
+  CYCLE_RED_FLAGS
 } from '../../lib/womens/womens-model.js'
 
 /**
@@ -22,7 +21,7 @@ export default function CycleCareCompanionCard({
   cycleLength = 28,
   activeLoad = null,
   doneRelief,
-  companions = MOCK_COMPANIONS,
+  companions = [],
   onSelectLoad = () => {},
   onToggleRelief,
   onOpenAskHelp = () => {}

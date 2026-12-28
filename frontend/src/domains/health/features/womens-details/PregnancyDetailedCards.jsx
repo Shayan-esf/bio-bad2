@@ -241,7 +241,7 @@ export function PregnancyTemperatureCard({ week = 22, trimester = 2 }) {
             <div className="flex items-baseline gap-2">
               <span className="text-[26px] font-black leading-none text-[#0A090A] dark:text-white tracking-tight">
                 {reading.average === null
-                  ? '—'
+                  ? '–'
                   : `${reading.average >= 0 ? '+' : '−'}${toPersianDigits(
                       Math.abs(reading.average).toFixed(2)
                     )}°`}

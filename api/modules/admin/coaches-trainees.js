@@ -1,13 +1,13 @@
 export function adminCoachesTraineeRoutes({ audit, crypto, db, json, readBody, requireAdmin, saveDb, sessions, text }) {
   return {
     'GET /api/admin/coach-requests': async (req, res) => {
-      if (!requireAdmin(req, res)) return;
+      if (!requireAdmin(req, res, 'coaches', 'view')) return;
       const requests = (db.coachRequests || []).slice().reverse();
       json(res, 200, { requests });
     },
 
     'POST /api/admin/coach-requests/action': async (req, res) => {
-      const admin = requireAdmin(req, res); if (!admin) return;
+      const admin = requireAdmin(req, res, 'coaches', 'edit'); if (!admin) return;
       const body = await readBody(req);
       const { requestId, action, note } = body;
       db.coachRequests = db.coachRequests || [];
@@ -89,13 +89,13 @@ export function adminCoachesTraineeRoutes({ audit, crypto, db, json, readBody, r
     },
 
     'GET /api/admin/trainees': async (req, res) => {
-      if (!requireAdmin(req, res)) return;
+      if (!requireAdmin(req, res, 'coaches', 'view')) return;
       const trainees = db.trainees || [];
       json(res, 200, { trainees });
     },
 
     'POST /api/admin/trainees/update-plan': async (req, res) => {
-      const admin = requireAdmin(req, res); if (!admin) return;
+      const admin = requireAdmin(req, res, 'coaches', 'edit'); if (!admin) return;
       const body = await readBody(req);
       const { traineeId, planName, split, daysPerWeek, workoutDays, nutrition, periodizationPhase, changeNotes } = body;
       if (!traineeId) return json(res, 400, { error: 'Trainee ID is required' });
@@ -146,7 +146,7 @@ export function adminCoachesTraineeRoutes({ audit, crypto, db, json, readBody, r
     },
 
     'POST /api/admin/trainees/extend': async (req, res) => {
-      const admin = requireAdmin(req, res); if (!admin) return;
+      const admin = requireAdmin(req, res, 'coaches', 'edit'); if (!admin) return;
       const body = await readBody(req);
       const { traineeId, days = 28, sessions = 12 } = body;
       db.trainees = db.trainees || [];
@@ -168,7 +168,7 @@ export function adminCoachesTraineeRoutes({ audit, crypto, db, json, readBody, r
     },
 
     'POST /api/admin/trainees/reassign-coach': async (req, res) => {
-      const admin = requireAdmin(req, res); if (!admin) return;
+      const admin = requireAdmin(req, res, 'coaches', 'edit'); if (!admin) return;
       const body = await readBody(req);
       const { traineeId, coachId, coachName } = body;
       db.trainees = db.trainees || [];
@@ -183,7 +183,7 @@ export function adminCoachesTraineeRoutes({ audit, crypto, db, json, readBody, r
     },
 
     'POST /api/admin/trainees/remind': async (req, res) => {
-      const admin = requireAdmin(req, res); if (!admin) return;
+      const admin = requireAdmin(req, res, 'coaches', 'edit'); if (!admin) return;
       const body = await readBody(req);
       const { traineeId, phone, traineeName } = body;
       audit(req, 'admin.trainee.renewal_reminder', { user: admin, msg: `${traineeName || traineeId} (${phone || ''})` });
@@ -191,14 +191,14 @@ export function adminCoachesTraineeRoutes({ audit, crypto, db, json, readBody, r
     },
 
     'GET /api/admin/coach-profile-requests': async (req, res) => {
-      if (!requireAdmin(req, res)) return;
+      if (!requireAdmin(req, res, 'coaches', 'view')) return;
       db.coachProfileRequests = db.coachProfileRequests || [];
       const requests = db.coachProfileRequests.slice().reverse();
       json(res, 200, { requests });
     },
 
     'POST /api/admin/coach-profile-requests/action': async (req, res) => {
-      const admin = requireAdmin(req, res); if (!admin) return;
+      const admin = requireAdmin(req, res, 'coaches', 'edit'); if (!admin) return;
       const body = await readBody(req);
       const { requestId, action, note } = body;
       db.coachProfileRequests = db.coachProfileRequests || [];
@@ -273,12 +273,12 @@ export function adminCoachesTraineeRoutes({ audit, crypto, db, json, readBody, r
     },
 
     'GET /api/admin/coach-packages': async (req, res) => {
-      if (!requireAdmin(req, res)) return;
+      if (!requireAdmin(req, res, 'coaches', 'view')) return;
       json(res, 200, { ok: true, config: db.coachPackageConfig || null });
     },
 
     'POST /api/admin/coach-packages/save': async (req, res) => {
-      const admin = requireAdmin(req, res); if (!admin) return;
+      const admin = requireAdmin(req, res, 'coaches', 'edit'); if (!admin) return;
       const body = await readBody(req);
       if (!body.config || typeof body.config !== 'object') {
         return json(res, 400, { error: 'config object is required' });
@@ -290,7 +290,7 @@ export function adminCoachesTraineeRoutes({ audit, crypto, db, json, readBody, r
     },
 
     'POST /api/admin/coach/subscription': async (req, res) => {
-      const admin = requireAdmin(req, res); if (!admin) return;
+      const admin = requireAdmin(req, res, 'coaches', 'edit'); if (!admin) return;
       const body = await readBody(req);
       const coach = (db.coaches || []).find(c => c.id === body.coachId);
       if (!coach) return json(res, 404, { error: 'Coach not found' });

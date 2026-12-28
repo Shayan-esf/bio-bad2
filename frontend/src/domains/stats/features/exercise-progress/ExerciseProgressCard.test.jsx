@@ -2,7 +2,7 @@
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
-import { beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { setLang } from '@shared/lib/i18n/i18n.js'
 import ExerciseProgressCard from './ExerciseProgressCard.jsx'
 
@@ -51,11 +51,15 @@ describe('ExerciseProgressCard — the compact stats card', () => {
     await setLang('fa')
   })
 
+  afterAll(async () => {
+    await setLang('en')
+  })
+
   it('summarises the tracked lifts in one screenful: count, heaviest lift and one curve', async () => {
     const { host, root } = await renderCard(S)
     const text = host.textContent
 
-    expect(text).toContain('پیشرفت تمرینی')
+    expect(text).toContain('پیشرفت حرکت')
     expect(text).toContain('حرکت')
     expect(text).toContain('پرس سینه')
     expect(text).toContain('۹۵')
@@ -121,8 +125,8 @@ describe('ExerciseProgressCard — the compact stats card', () => {
   it('keeps the empty state short when nothing is logged yet', async () => {
     const { host, root } = await renderCard({ unit: 'kg', workouts: [] })
 
-    expect(host.textContent).toContain('هنوز رکوردی ثبت نشده است')
-    expect(host.textContent).toContain('رفتن به تمرین امروز')
+    expect(host.textContent).toContain('هنوز رکورد حرکتی ثبت نشده است')
+    expect(host.textContent).toContain('شروع تمرین')
     expect(host.querySelectorAll('.card-spec-chart').length).toBe(0)
 
     root.unmount()

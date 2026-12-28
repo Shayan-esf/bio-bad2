@@ -76,7 +76,7 @@ export default function PlanView() {
   const isFa = baseLang(getLang()) === 'fa'
 
   return (
-    <div className="narrow plan page-sections pb-20">
+    <div className="narrow plan page-sections pb-28">
       {/* Header Row */}
       <PageHeader
         title={t("Plan")}

@@ -64,7 +64,7 @@ describe('HydrationView & WaterTrackerCard redesign', () => {
     await act(async () => {
       buttons[2].click()
     })
-    expect(host.textContent).toContain('روش محاسبهٔ هدف روزانه')
+    expect(host.textContent).toContain('روش محاسبهٔ هدف')
     expect(host.textContent).toContain('ذخیرهٔ تنظیمات هیدراتاسیون')
   })
 
@@ -76,8 +76,9 @@ describe('HydrationView & WaterTrackerCard redesign', () => {
     }
     await mount(<WaterTrackerCard S={sampleS} />)
 
-    expect(host.textContent).toContain('مصرف آب و هیدراتاسیون')
-    expect(host.textContent).toContain('باقیمانده')
+    expect(host.querySelector('section').getAttribute('aria-label')).toBe('مصرف آب و هیدراتاسیون')
+    expect(host.textContent).toContain('مصرف آب')
+    expect(host.textContent).toContain('باقی‌مانده')
     expect(host.textContent).toContain('ریتم الان')
     expect(host.querySelector('[role="progressbar"]')).not.toBeNull()
   })

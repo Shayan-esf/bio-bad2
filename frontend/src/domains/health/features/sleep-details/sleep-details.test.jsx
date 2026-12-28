@@ -14,6 +14,24 @@ import {
 import SleepMetricDetailView from '../../components/SleepMetricDetailView.jsx'
 import { _setLangState } from '@shared/lib/i18n/i18n-core.js'
 
+vi.mock('../../platform/health-detail-data.js', () => ({
+  fetchHealthDetailRecords: vi.fn(async () => ({
+    ok: true,
+    records: [{
+      durationMinutes: 465,
+      sleepEfficiency: 92,
+      deepMinutes: 110,
+      remMinutes: 95,
+      lightMinutes: 240,
+      awakeMinutes: 20,
+      score: 88,
+      bedTime: '23:30',
+      wakeTime: '07:15',
+    }],
+    history: {},
+  })),
+}))
+
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
 describe('Sleep Details Modular Components', () => {
@@ -74,17 +92,17 @@ describe('Sleep Details Modular Components', () => {
 
     const text = host.textContent
     expect(text).toContain('پارامترهای کلیدی خواب')
-    expect(text).toContain('مدت کل خواب')
-    expect(text).toContain('پیوستگی و راندمان')
+    expect(text).toContain('مدت خواب')
+    expect(text).toContain('پیوستگی و راندمان خواب')
     expect(text).toContain('خواب عمیق (Deep)')
     expect(text).toContain('فاز رؤیا (REM)')
     expect(text).toContain('خواب سبک (Light)')
-    expect(text).toContain('بیداری شبانه (WASO)')
+    expect(text).toContain('بیداری حین خواب (WASO)')
 
     // Legend items
     expect(text).toContain('خوب')
     expect(text).toContain('متوسط')
-    expect(text).toContain('ضعیف')
+    expect(text).toContain('نیاز به تقویت')
   })
 
   it('triggers onSelectMetric when clicking a metric row in SleepMetricGrid', () => {
@@ -104,7 +122,7 @@ describe('Sleep Details Modular Components', () => {
 
     // Click on Duration row
     const durationRow = Array.from(host.querySelectorAll('div[role="button"]')).find(el =>
-      el.textContent.includes('مدت کل خواب')
+      el.textContent.includes('مدت خواب')
     )
     expect(durationRow).toBeDefined()
 
@@ -115,8 +133,8 @@ describe('Sleep Details Modular Components', () => {
     expect(handleSelect).toHaveBeenCalledWith('duration')
   })
 
-  it('renders dedicated SleepMetricDetailView with hero cards and Recharts trend', () => {
-    act(() => {
+  it('renders dedicated SleepMetricDetailView with hero cards and Recharts trend', async () => {
+    await act(async () => {
       root.render(
         <MemoryRouter initialEntries={['/sleep/metric/duration']}>
           <Routes>
@@ -129,7 +147,7 @@ describe('Sleep Details Modular Components', () => {
     const text = host.textContent
     expect(text).toContain('مدت خواب')
     expect(text).toContain('ساعت و ۴۵ دقیقه')
-    expect(text).toContain('هدف شبانه: ۸ ساعت')
+    expect(text).toContain('هدف خواب: ۸ ساعت')
     expect(text).toContain('روند تاریخی شاخص')
     expect(text).toContain('چرا مدت خواب مهم است؟')
   })
@@ -269,7 +287,7 @@ describe('Sleep Details Modular Components', () => {
     expect(host.textContent).toContain('ساعت')
 
     // Find reset button and click it
-    const resetBtn = Array.from(host.querySelectorAll('button')).find(b => b.textContent.includes('میانگین'))
+    const resetBtn = Array.from(host.querySelectorAll('button')).find(b => b.textContent.includes('بازنشانی'))
     expect(resetBtn).toBeDefined()
     act(() => {
       resetBtn.dispatchEvent(new MouseEvent('click', { bubbles: true }))

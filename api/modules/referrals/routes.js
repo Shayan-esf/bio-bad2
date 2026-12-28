@@ -47,29 +47,20 @@ export function generateReferralCode() {
 }
 
 export function referralRoutes({
-  db, saveDb, json, readBody, readSession, localAdmin, requireAdmin, audit,
+  db, saveDb, json, readBody, readSession, requireAdmin, audit, limitAddress,
   stateFile, readStateStrict, atomicWrite, UNREADABLE
 }) {
-  function resolveUser(req) {
-    let sessionUser = readSession(req);
-    if (!sessionUser && typeof localAdmin === 'function') {
-      sessionUser = localAdmin(req);
-    }
-    if (!sessionUser) {
-      const addr = req.socket?.remoteAddress || '';
-      const isLocal = addr === '127.0.0.1' || addr === '::1' || addr === '::ffff:127.0.0.1';
-      if (isLocal) {
-        db.users = db.users || [];
-        sessionUser = db.users.find(u => u.admin) || db.users[0];
-        if (!sessionUser) {
-          sessionUser = { id: 'usr_dev_local', name: 'کاربر محلی', admin: true, referralTokens: 0, created: new Date().toISOString() };
-          db.users.push(sessionUser);
-          saveDb();
-        }
-      }
-    }
-    return sessionUser;
-  }
+  const resolveUser = req => readSession(req);
+  const DAY_MS = 86400000;
+  const MAX_REF_REWARDS_PER_IP_DAY = 2;
+  const callerIp = req => (typeof limitAddress === 'function' ? limitAddress(req) : (req.socket?.remoteAddress || 'unknown'));
+  const canGrantReferralReward = (referrerId, ip) => {
+    const cutoff = Date.now() - DAY_MS;
+    const recent = (db.referrals || []).filter(r =>
+      r.referrerId === referrerId && r.ip === ip && Date.parse(r.createdAt) >= cutoff
+    ).length;
+    return recent < MAX_REF_REWARDS_PER_IP_DAY;
+  };
   function getOffers() {
     if (!Array.isArray(db.referralOffers) || db.referralOffers.length === 0) {
       db.referralOffers = [...DEFAULT_REFERRAL_OFFERS];
@@ -173,10 +164,14 @@ export function referralRoutes({
         return json(res, 400, { error: 'امکان استفاده از کد معرف خودتان وجود ندارد' });
       }
 
+      const ip = callerIp(req);
+      const rewardAllowed = canGrantReferralReward(referrer.id, ip);
       user.referredBy = referrer.id;
-      user.referralDiscountAvailable = true;
-      referrer.referralTokens = (referrer.referralTokens || 0) + 1;
-      referrer.totalReferredCount = (referrer.totalReferredCount || 0) + 1;
+      if (rewardAllowed) {
+        user.referralDiscountAvailable = true;
+        referrer.referralTokens = (referrer.referralTokens || 0) + 1;
+        referrer.totalReferredCount = (referrer.totalReferredCount || 0) + 1;
+      }
 
       db.referrals = db.referrals || [];
       const refRecord = {
@@ -184,18 +179,22 @@ export function referralRoutes({
         referrerId: referrer.id,
         referredUserId: user.id,
         referralCode: refCode,
+        ip,
+        rewardGranted: rewardAllowed,
         createdAt: new Date().toISOString(),
-        status: 'completed',
+        status: rewardAllowed ? 'completed' : 'rate_limited',
         discountApplied: false
       };
       db.referrals.push(refRecord);
       saveDb();
-      audit(req, 'referrals.apply_code', { userId: user.id, referrerId: referrer.id, referralCode: refCode });
+      audit(req, 'referrals.apply_code', { userId: user.id, referrerId: referrer.id, referralCode: refCode, rewardGranted: rewardAllowed });
 
       json(res, 200, {
         ok: true,
-        message: 'کد معرف با موفقیت ثبت و تخفیف برای شما فعال شد',
-        referralDiscountAvailable: true
+        message: rewardAllowed
+          ? 'کد معرف با موفقیت ثبت و تخفیف برای شما فعال شد'
+          : 'کد معرف ثبت شد (سقف پاداش روزانه برای این آدرس تکمیل شده است)',
+        referralDiscountAvailable: rewardAllowed
       });
     },
 

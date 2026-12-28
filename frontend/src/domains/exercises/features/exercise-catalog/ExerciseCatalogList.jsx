@@ -105,7 +105,7 @@ export default function ExerciseCatalogList({ S, exercises, shown, moreRef, onMo
         })}
       </div>
 
-      {exercises.length === 0 && (
+      {exercises.length === 0 && similar.length === 0 && (
         <div
           className="mt-3 flex flex-col items-center justify-center rounded-2xl border-[1.5px] border-dashed border-blue-500/35 dark:border-blue-400/35 bg-white dark:bg-[var(--surface-2)] px-6 py-10 text-center shadow-xs"
           dir={isFa ? 'rtl' : 'ltr'}
@@ -141,7 +141,7 @@ export default function ExerciseCatalogList({ S, exercises, shown, moreRef, onMo
 
       {similar.length > 0 && (
         <div style={{ marginTop: 24 }}>
-          <h4 className="sec">{t('Similar exercises')}</h4>
+          <h4 className="sec similar-label">{exercises.length ? t('Similar exercises') : t('No exact match. These come close:')}</h4>
           <div className="list">
             {similar.map(e => (
               <div key={e.id} className="item" {...tappable(() => exerciseDetailSheet(e))}>

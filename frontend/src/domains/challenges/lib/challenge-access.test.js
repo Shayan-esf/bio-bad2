@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { canAccessChallenge, requiresChallengeSubscription } from './challenge-access.js'
-import challenges from './biopad-official-challenges.json'
+import challenges from '@shared-core/challenges/biopad-official-challenges.json'
 
 describe('challenge subscription access', () => {
   it('reserves exactly two official challenges in each location', () => {

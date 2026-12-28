@@ -153,7 +153,7 @@ export default function Glp1TrendsTab({
                 <div>
                   <strong className="block text-(--label)">{course.drugName || course.courseTitle}</strong>
                   <span className="text-(--label-2)">
-                    {course.startDate ? formatDate(course.startDate) : '—'} تا {course.archivedAt ? formatDate(course.archivedAt) : '—'}
+                    {course.startDate ? formatDate(course.startDate) : '–'} تا {course.archivedAt ? formatDate(course.archivedAt) : '–'}
                   </span>
                 </div>
                 <span className="font-bold text-blue-700 dark:text-blue-300">

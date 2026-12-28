@@ -43,7 +43,7 @@ export const ARTICLE_SEED = [
     readTime: 22,
     duration: '۲۲ دقیقه',
     coverImage: 'https://images.unsplash.com/photo-1541534741688-6078c6bfb5c5?auto=format&fit=crop&w=800&q=80',
-    audioUrl: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3',
+    audioUrl: '',
     summary: 'در این پادکست به بررسی تاثیر نور خورشید اول صبح، کاهش دمای اتاق خواب و بهینه‌سازی ترشح هورمون رشد و تستوسترون می‌پردازیم.',
     content: `### سرفصل‌های این پادکست:
 - چرا خواب REM برای حافظه حرکتی و خواب امواج آهسته (Slow-wave) برای ترشح هورمون رشد حیاتی است؟

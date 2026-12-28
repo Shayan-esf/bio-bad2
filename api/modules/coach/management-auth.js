@@ -5,9 +5,8 @@ export function isAdminUser(user) {
 export function isCoachOwner(user, coach) {
   if (!user || !coach) return false;
   return Boolean(
-    user.coachId === coach.id ||
-    coach.userId === user.id ||
-    (user.phone && coach.phone && coach.phone === user.phone)
+    (user.coachId && coach.id && user.coachId === coach.id) ||
+    (coach.userId && user.id && coach.userId === user.id)
   );
 }
 

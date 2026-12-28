@@ -60,7 +60,6 @@ COPY packages/shared /packages/shared
 COPY api/bootstrap ./bootstrap
 COPY api/store ./store
 COPY api/modules ./modules
-COPY frontend/src/domains/challenges/lib/biopad-official-challenges.json /frontend/src/domains/challenges/lib/biopad-official-challenges.json
 ENV NODE_ENV=production
 ENV PORT=3000
 EXPOSE 3000
@@ -69,7 +68,7 @@ CMD ["node", "server.js"]
 HEALTHCHECK --interval=5m \
             --timeout=5s \
             --retries=3 \
-            CMD wget --spider -q "http://127.0.0.1:${PORT}/api/health" || exit 1
+            CMD wget -qO /dev/null "http://127.0.0.1:${PORT}/api/health" || exit 1
 
 # ---------------------------------------------------------------------------------------------
 # The opt-in target. Dropping --omit=optional is the whole difference: it pulls in

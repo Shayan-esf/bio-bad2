@@ -91,7 +91,7 @@ export function ProgressionCard({
                 row.next.w != null
                   ? (isFa ? `${toPersianDigits(fmtNum(row.next.w))} ${st.unit}` : `${fmtNum(row.next.w)} ${st.unit}`)
                   : (isFa ? `${toPersianDigits(row.next.r)} تکرار` : `${row.next.r} reps`)
-              ) : '—'}
+              ) : '–'}
             </span>
           </div>
         </div>

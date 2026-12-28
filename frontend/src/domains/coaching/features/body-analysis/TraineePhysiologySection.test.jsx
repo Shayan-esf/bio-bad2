@@ -50,7 +50,7 @@ describe('TraineePhysiologySection data honesty', () => {
 
     expect(text).toContain('شاگرد تازه‌وارد')
     expect(text).toContain('ثبت نشده')
-    expect(text).toContain('قد: — · وزن جاری: — · سن: ثبت نشده')
+    expect(text).toContain('قد: – · وزن جاری: – · سن: ثبت نشده')
     expect(text).toContain('مقادیر وزن، قد، سن، جنسیت برای این شاگرد ثبت نشده است')
     expect(text).not.toContain('۷۵')
     expect(text).not.toContain('۱۷۸')

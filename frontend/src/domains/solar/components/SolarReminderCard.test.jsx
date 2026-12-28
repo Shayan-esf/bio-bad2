@@ -1,10 +1,19 @@
 // @vitest-environment happy-dom
 import React, { act } from 'react'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createRoot } from 'react-dom/client'
+import { setLang } from '@shared/lib/i18n/i18n.js'
 import SolarReminderCard from './SolarReminderCard.jsx'
 
 let host, root
+
+beforeAll(async () => {
+  await setLang('fa')
+})
+
+afterAll(async () => {
+  await setLang('en')
+})
 
 beforeEach(() => {
   globalThis.IS_REACT_ACT_ENVIRONMENT = true
@@ -34,11 +43,10 @@ describe('SolarReminderCard', () => {
     })
 
     expect(host.textContent).toContain('زمان‌بندی جلسه سولار بعدی')
-    expect(host.textContent).toContain('فاصله ۴۸h پوست')
-    expect(host.textContent).toContain('روشن کردن یادآور')
+    expect(host.textContent).toContain('یادآور خاموش')
     expect(host.textContent).toContain('جلسه بعدی آماده است')
     // Time picker should not be visible when off
-    expect(host.textContent).not.toContain('ساعت‌های پیشنهادی سولار')
+    expect(host.textContent).not.toContain('ساعت‌های پرکاربرد')
 
     // Click toggle button
     const toggleBtn = host.querySelector('button[aria-pressed="false"]')
@@ -60,15 +68,27 @@ describe('SolarReminderCard', () => {
 
     expect(host.textContent).toContain('با مربی سهراب')
     expect(host.textContent).toContain('یادآور ۱۸:۰۰')
-    expect(host.textContent).toContain('ساعت‌های پیشنهادی سولار')
-    expect(host.textContent).toContain('زمان هشدار پیش از جلسه')
-    expect(host.textContent).toContain('فاصله محافظت و ریکاوری پوست')
+
+    // Open time presets drawer
+    const changeBtn = Array.from(host.querySelectorAll('button')).find(b => b.textContent.includes('تغییر'))
+    expect(changeBtn).toBeDefined()
+    act(() => changeBtn.click())
+    expect(host.textContent).toContain('ساعت‌های پرکاربرد')
 
     // Click preset chip '14:00'
     const preset14 = Array.from(host.querySelectorAll('button')).find(b => b.textContent.includes('۱۴:۰۰'))
     expect(preset14).toBeDefined()
     act(() => preset14.click())
     expect(onTimeChange).toHaveBeenCalledWith(expect.objectContaining({ time: '14:00' }))
+
+    // Open advanced intervals & alert timing drawer
+    const advBtn = Array.from(host.querySelectorAll('button')).find(b =>
+      b.textContent.includes('تنظیم فاصله جلسات و زمان هشدار')
+    )
+    expect(advBtn).toBeDefined()
+    act(() => advBtn.click())
+    expect(host.textContent).toContain('زمان هشدار لوسیون و آب:')
+    expect(host.textContent).toContain('فاصله استراحت بین جلسات:')
 
     // Click lead-time chip '15m before'
     const leadTime15 = Array.from(host.querySelectorAll('button')).find(b => b.textContent.includes('۱۵ دقیقه قبل'))
@@ -83,7 +103,7 @@ describe('SolarReminderCard', () => {
     expect(onTimeChange).toHaveBeenCalledWith(expect.objectContaining({ intervalDays: 3 }))
   })
 
-  it('expands steppers drawer on tapping time strip and steps hours/minutes', async () => {
+  it('expands steppers drawer on tapping change and steps hours/minutes', async () => {
     const onTimeChange = vi.fn()
     await renderCard({
       isFa: true,
@@ -94,10 +114,10 @@ describe('SolarReminderCard', () => {
     // Stepper drawer should be closed initially
     expect(host.querySelector('button[aria-label="افزایش ساعت"]')).toBeNull()
 
-    // Tap time strip to open drawer
-    const timeStripBtn = host.querySelector('button[aria-label="تنظیم دقیق ساعت و یادآور"]')
-    expect(timeStripBtn).not.toBeNull()
-    act(() => timeStripBtn.click())
+    // Tap change button to open drawer
+    const changeBtn = Array.from(host.querySelectorAll('button')).find(b => b.textContent.includes('تغییر'))
+    expect(changeBtn).toBeDefined()
+    act(() => changeBtn.click())
 
     // Now stepper buttons are visible
     const incHourBtn = host.querySelector('button[aria-label="افزایش ساعت"]')
@@ -109,8 +129,8 @@ describe('SolarReminderCard', () => {
     const decMinBtn = host.querySelector('button[aria-label="کاهش دقیقه"]')
     expect(decMinBtn).not.toBeNull()
     act(() => decMinBtn.click())
-    // 0 - 5 = 55 min, hour 18 - 1 = 17
-    expect(onTimeChange).toHaveBeenCalledWith(expect.objectContaining({ time: '17:55' }))
+    // 0 - 5 wraps to 55 min on the current hour (18)
+    expect(onTimeChange).toHaveBeenCalledWith(expect.objectContaining({ time: '18:55' }))
   })
 
   it('toggles smart pre-session checklist drawer', async () => {

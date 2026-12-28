@@ -8252,10 +8252,10 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
     <span class="m get">GET</span>
     <span class="ep-path"><code>/api/admin/ai/config</code><span class="ep-chip admin">admin</span></span>
     <span class="ep-chev" aria-hidden="true"></span>
-    <span class="ep-sum">Read the AI provider configuration</span>
+    <span class="ep-sum">Read AI settings</span>
   </summary>
   <div class="ep-body">
-<p>The stored config, and nothing at all on a fresh instance — <code>config</code> is simply absent when no admin has saved one yet, which the panel reads as &quot;use the defaults&quot;. Keys are included: whatever was saved as a provider's <code>key</code> comes back on this answer, so it is a credential read, not a status read.</p>
+<p>Requires an admin session with Coach permissions. Provider entries expose the model, base URL and a hasKey flag for stored credentials. Keys are omitted.</p>
     <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Admin only: a signed-in session whose user is an admin (<code>ADMIN_UIDS</code> or <code>admin:true</code>), as the session cookie or a Bearer token.</span></p>
 
 
@@ -8263,7 +8263,7 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
     <div class="ptab">
   <div class="prow rrow">
     <span class="r-code s2">200</span>
-    <span class="p-desc">The AI config, or <code>{}</code> when never set.<span class="r-sig">{ config: <a href="#schema-AiConfig">AiConfig</a> }</span></span>
+    <span class="p-desc">The current settings and usage counters.<span class="r-sig">{ config: <a href="#schema-AiConfig">AiConfig</a> }</span></span>
   </div>
   <div class="prow rrow">
     <span class="r-code s4">401</span>
@@ -8282,10 +8282,10 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
     <span class="m post">POST</span>
     <span class="ep-path"><code>/api/admin/ai/config</code><span class="ep-chip admin">admin</span></span>
     <span class="ep-chev" aria-hidden="true"></span>
-    <span class="ep-sum">Choose the AI provider and its settings</span>
+    <span class="ep-sum">Update AI settings</span>
   </summary>
   <div class="ep-body">
-<p>Merged a level at a time: providers are laid over the stored provider map rather than replacing it, and each scalar keeps its old value unless the call brings a usable one — except <code>temperature</code>, where a stored <code>0</code> survives because only a missing value falls back. <code>config</code> missing entirely still saves, and the result is what the Coach, the assistant and the food-recognition engines read.</p>
+<p>Requires an admin session with Coach permissions. A blank key preserves the stored credential for an unchanged URL. Re-enter the key when changing the endpoint.</p>
     <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Admin only: a signed-in session whose user is an admin (<code>ADMIN_UIDS</code> or <code>admin:true</code>), as the session cookie or a Bearer token.</span></p>
 
 <p class="ep-h">Request body <span class="p-hint">(JSON)</span></p><div class="ptab">
@@ -8321,7 +8321,7 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
   </div>
   <div class="prow">
     <span class="p-name">config.allowGuestAi</span>
-    <span class="p-type">boolean <span class="p-hint">(default true)</span></span>
+    <span class="p-type">boolean <span class="p-hint">(default false)</span></span>
     <span class="p-desc"></span>
   </div>
 </div>
@@ -8329,7 +8329,7 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
     <div class="ptab">
   <div class="prow rrow">
     <span class="r-code s2">200</span>
-    <span class="p-desc">The config after the merge — including the provider keys, unchanged.<span class="r-sig">{ ok: true, config: <a href="#schema-AiConfig">AiConfig</a> }</span></span>
+    <span class="p-desc">Updated settings without credentials.<span class="r-sig">{ ok: true, config: <a href="#schema-AiConfig">AiConfig</a> }</span></span>
   </div>
   <div class="prow rrow">
     <span class="r-code s4">401</span>
@@ -11201,47 +11201,42 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
     <span class="m post">POST</span>
     <span class="ep-path"><code>/api/assistant/chat</code></span>
     <span class="ep-chev" aria-hidden="true"></span>
-    <span class="ep-sum">Ask the assistant — anonymous, unpaced, and the answer may have been generated for somebody else</span>
+    <span class="ep-sum">Ask the assistant</span>
   </summary>
   <div class="ep-body">
-<p>The single paid surface of this app, and it has no gate of its own: no session is required, no throttle applies (the sign-in budget table covers password routes only), nothing is audited, and nothing caps how often or how much anyone asks. An anonymous request is served in full, with <code>uid: undefined</code> — see <code>/api/assistant/status</code> for the credential situation, which makes every request a live-provider attempt. The response is <code>{ ok: true, ...result }</code>, i.e. whatever <code>processAssistantChat</code> resolved is spread into the body, so the key set varies by which of eight branches produced the answer: a shield block, a cache hit, a live LLM success, the tier-2 failover, the deterministic local rule, the admin error payload, the ordinary user error payload, or the local engine. <code>reply</code>, <code>metrics</code>, <code>suggestions</code> and <code>exercises</code> are present on every branch; <code>action</code>, <code>provider</code>, <code>isLiveLlm</code>, <code>ragLoaded</code>, <code>guardrailAlerts</code>, <code>latencyMs</code>, <code>warning</code>, <code>isCached</code>, <code>cacheHitAt</code>, <code>shieldBlocked</code> and <code>error</code> are not. Treat <code>AssistantAnswer</code> as a union, not a record — and note that on a live LLM answer <code>metrics</code> is the constant <code>[]</code> and <code>action</code> the constant <code>null</code>, so a client that renders &quot;the card that came with the answer&quot; only ever sees one on local branches. <code>message</code> is <code>String(body.message || '').trim()</code> — a coercion, not a validation, so <code>{}</code> arrives as the literal text <code>[object Object]</code> and an array joins with commas; only null, undefined, <code>&quot;&quot;</code>, <code>0</code>, <code>false</code> and whitespace-only text get <code>400 { ok: false, error: 'پیام خالی ارسال شده است' }</code>. <code>history</code> is used if it is an array and ignored otherwise, with no element validation, and it — not the server-side file — is what the model is given: the last six entries, each with its role coerced (anything not exactly <code>user</code> becomes <code>assistant</code>) and its text read from <code>text</code> then <code>content</code> (<code>engine.js:289-292</code>). A caller can therefore place six fabricated assistant turns inside a paid prompt. <code>context</code> is used if it is an object and ignored otherwise, and it is passed to the RAG reader as <code>clientContext</code>, where a non-empty object is used <b>as</b> the user profile when the session has no state file (<code>rag/user-data-reader.js:22-24</code>) — the &quot;verified profile&quot; block in the prompt is client-authored for anybody without a stored document. <code>context.isAdmin</code> and <code>context.isDev</code> are read too. Admin-ness for this route is not a session fact: <code>user?.isAdmin || user?.role === 'admin' || body.isAdmin || context.isAdmin || host.includes('localhost') || host.includes('127.0.0.1')</code>. Sending <code>{&quot;isAdmin&quot;: true}</code>, or addressing the server through a Host header that says localhost, switches on the disclosure branches — the <code>warning</code> string carrying the raw upstream error message, and the whole <code>system-error-admin</code> answer with the selected model, provider, exact error and cause, the request base URL and the live breaker state. Two of the eight branches are worth reading carefully because they are what a normal deployment returns. <code>getAssistantConfig</code> falls back to literal credentials and endpoints committed in source (<code>engine.js:40-45</code>), so <code>hasApiKey</code> is permanently true and the no-key local path is unreachable by configuration; the default endpoint is a local dev proxy on <code>127.0.0.1:30128</code>, which on a container refuses the connection, and the engine then (a) tries a second provider over the public internet with the committed key, (b) falls back to deterministic local rules, and (c) if the question matches no rule, answers with a canned unavailability message — always as HTTP 200. A 200 from this route is not evidence a model was consulted, and <code>provider</code> is the only field that says which branch ran. The cache is the other cross-talk: it is one process-global instance keyed on the normalised question, the model id and a two-field context signature — the uid is not in the key (<code>harness/cache.js:74-78</code>) — so an answer generated with one profile's injuries, sleep and records can be handed to another profile, or to an anonymous caller, for the entry's whole TTL (12 hours by default, 30 days for &quot;static science&quot; phrasing), with <code>isCached: true</code> and the original <code>latencyMs</code> attached. Persistence happens only for a signed-in caller and only unless the body says <code>saveHistory: false</code>: the turn is appended to <code>assistant-history-&lt;uid&gt;.json</code> as <code>{id: 'turn_' + Date.now(), userMessage, assistantReply, metrics, suggestions, action, createdAt}</code> — note <code>exercises</code> is dropped here although it is kept by the streaming route, so the two paths write different shapes into one file. The write is <code>fs.writeFileSync</code> of the last 30 entries pretty-printed; a failure logs <code>[assistant] Failed to persist history:</code> and the client still receives its 200. Nothing reads that file back into a prompt: the conversation the server stores is for display, and the model only ever sees what the client re-sends. The whole handler sits in one <code>try</code>, so its 500 echoes the thrown message (<code>{ ok: false, error }</code>), including <code>invalid json</code> and <code>body too large</code> from the request layer — those two, which every other route in this file reports with their own status, become 500 here because <code>readBody</code> is inside the catch.</p>
+<p>The two chat routes share a per-address limit of 30 requests per minute. Guest access requires explicit enablement. Beta access and daily quotas are checked against the session. Only admins may override the configured provider and model.</p>
     <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Requires a session: the cookie set at sign-in, or <code>Authorization: Bearer &lt;token&gt;</code> from mobile-app pairing.</span></p>
 
 <p class="ep-h">Request body <span class="p-hint">(JSON)</span></p><div class="ptab">
   <div class="prow">
     <span class="p-name">message<em class="p-req" title="required">required</em></span>
-    <span class="p-type">string</span>
-    <span class="p-desc"><code>String(…) || ''</code> then trimmed, so any JSON value becomes text. Empty after trimming is the only 400 this route produces itself.</span>
+    <span class="p-type">string <span class="p-hint">(&le; 8000 chars)</span></span>
+    <span class="p-desc"></span>
   </div>
   <div class="prow">
     <span class="p-name">history</span>
     <span class="p-type">object[]</span>
-    <span class="p-desc">Used only if it is an array; elements are unvalidated and the last six reach the prompt with a coerced role.</span>
+    <span class="p-desc"></span>
   </div>
   <div class="prow">
     <span class="p-name">context</span>
     <span class="p-type">object</span>
-    <span class="p-desc">Used only if it is an object. Read as <code>clientContext</code> by the RAG layer (and as a stand-in user profile when no state file exists); <code>isAdmin</code> and <code>isDev</code> inside it are honoured.</span>
+    <span class="p-desc"></span>
   </div>
   <div class="prow">
     <span class="p-name">modelId</span>
     <span class="p-type">string | null</span>
-    <span class="p-desc">A model name, or <code>auto</code>. Must be a string — a number or object reaches <code>.startsWith()</code> in the router and throws, which this route reports as a 500 carrying the TypeError text.</span>
+    <span class="p-desc">Admin override</span>
   </div>
   <div class="prow">
     <span class="p-name">provider</span>
     <span class="p-type">string | null</span>
-    <span class="p-desc">Routes the credential and base URL choice; anything other than <code>thk</code> takes the proxy branch.</span>
-  </div>
-  <div class="prow">
-    <span class="p-name">isAdmin</span>
-    <span class="p-type">boolean</span>
-    <span class="p-desc">Client-set. True grants the admin error disclosures; it grants no data access.</span>
+    <span class="p-desc">Admin override</span>
   </div>
   <div class="prow">
     <span class="p-name">saveHistory</span>
-    <span class="p-type">boolean</span>
-    <span class="p-desc">Only <code>false</code> matters — it suppresses the per-user file append. Ignored entirely without a session.</span>
+    <span class="p-type">boolean <span class="p-hint">(default true)</span></span>
+    <span class="p-desc"></span>
   </div>
 </div>
     <p class="ep-h">Responses</p>
@@ -11252,15 +11247,19 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
   </div>
   <div class="prow rrow">
     <span class="r-code s4">400</span>
-    <span class="p-desc"><code>پیام خالی ارسال شده است</code> for a message that is empty after coercion and trimming.</span>
+    <span class="p-desc">The message is missing, blank or longer than 8000 characters.</span>
   </div>
   <div class="prow rrow">
     <span class="r-code s4">403</span>
-    <span class="p-desc">Origin guard (<code>cross-origin request refused</code>), Ghost Mode read-only, or a blocked account — before the handler runs.</span>
+    <span class="p-desc">Access denied by guest, beta or request policy.</span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">429</span>
+    <span class="p-desc">Daily quota or request rate exceeded.</span>
   </div>
   <div class="prow rrow">
     <span class="r-code s5">500</span>
-    <span class="p-desc"><code>{ ok: false, error }</code> with the thrown message echoed — which here includes <code>invalid json</code>, <code>body too large</code> and the non-string <code>modelId</code> TypeError, because the whole body of the handler is inside one catch.</span>
+    <span class="p-desc">Internal error. A stream that already started emits an error frame.</span>
   </div>
     </div>
   </div>
@@ -11271,47 +11270,42 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
     <span class="m post">POST</span>
     <span class="ep-path"><code>/api/assistant/chat-stream</code></span>
     <span class="ep-chev" aria-hidden="true"></span>
-    <span class="ep-sum">The same answer, re-emitted in word-pairs after it is already finished — Server-Sent Events, not a stream</span>
+    <span class="ep-sum">Receive the assistant response as server-sent events</span>
   </summary>
   <div class="ep-body">
-<p>Identical inputs, identical engine, and a response that only looks incremental. <code>streamAssistantChat</code> awaits the complete <code>processAssistantChat</code> result and then splits the finished string on whitespace and yields it two tokens at a time with a 15 ms sleep between them (<code>engine.js:1216-1237</code>), so time-to-first-token is the whole round trip plus the artificial pacing, and the <code>ttftMs</code> on the <code>done</code> packet is measured from the start of that replay — with a fabricated 25 ms floor when no chunk was yielded at all. The headers are written by the route before the generator is touched (after the empty-message check): <code>Content-Type: text/event-stream; charset=utf-8</code>, <code>Cache-Control: no-cache, no-transform</code>, <code>Connection: keep-alive</code> and <code>Access-Control-Allow-Origin: *</code> — the last of those is hardcoded, so this response is readable by any origin regardless of how the rest of the API is configured. Bodies are bare <code>data: &lt;json&gt;\n\n</code> frames with no <code>event:</code> or <code>id:</code> field, only two packet types (<code>chunk</code> and <code>done</code>), and the terminal frame is the literal text <code>data: [DONE]</code>, which is not JSON — a client that parses every frame will throw on it. Disconnecting does not stop the spend. <code>req.on('close')</code> aborts an <code>AbortController</code> whose signal is passed to the generator, which only checks it between chunk yields; it is never threaded into the provider fetch, which has its own controller and a 45 s timeout (<code>engine.js:23-38</code>). By the time a client can hang up, the paid call is already in flight or already complete. An aborted stream also persists nothing: <code>finalResult</code> is only set when a <code>done</code> packet is consumed, and the loop breaks on <code>res.writableEnded</code> before that, so the turn silently disappears from the history file while the upstream call is still billed. A <code>done</code> packet does not signal a successful provider call either — it carries whatever branch answered (see the chat route), including the canned unavailability text, because the engine never throws on a provider error. The only error frame this route can emit is its own: if the failure happens after the headers are out, the client gets <code>data: {&quot;type&quot;:&quot;error&quot;,&quot;error&quot;:…}</code> and a closed stream; before them, a JSON 500. Once <code>res.writeHead(200)</code> has run there is no way to report a status at all, so a mid-stream crash is information the client must parse out of the payload. Persistence, when it happens, writes a different shape than the non-streaming route: this turn includes <code>exercises</code>, and both append to the same <code>assistant-history-&lt;uid&gt;.json</code>.</p>
+<p>The two chat routes share a per-address limit of 30 requests per minute. Guest access requires explicit enablement. Beta access and daily quotas are checked against the session. Only admins may override the configured provider and model.</p>
     <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Requires a session: the cookie set at sign-in, or <code>Authorization: Bearer &lt;token&gt;</code> from mobile-app pairing.</span></p>
 
 <p class="ep-h">Request body <span class="p-hint">(JSON)</span></p><div class="ptab">
   <div class="prow">
     <span class="p-name">message<em class="p-req" title="required">required</em></span>
-    <span class="p-type">string</span>
-    <span class="p-desc">Same coercion as the chat route.</span>
+    <span class="p-type">string <span class="p-hint">(&le; 8000 chars)</span></span>
+    <span class="p-desc"></span>
   </div>
   <div class="prow">
     <span class="p-name">history</span>
     <span class="p-type">object[]</span>
-    <span class="p-desc">Same: last six, roles coerced, contents unvalidated.</span>
+    <span class="p-desc"></span>
   </div>
   <div class="prow">
     <span class="p-name">context</span>
     <span class="p-type">object</span>
-    <span class="p-desc">Same: client-authored profile, <code>isAdmin</code> and <code>isDev</code> honoured.</span>
+    <span class="p-desc"></span>
   </div>
   <div class="prow">
     <span class="p-name">modelId</span>
     <span class="p-type">string | null</span>
-    <span class="p-desc">Non-string throws — here, after the 200 headers are written, so it surfaces as an <code>error</code> frame rather than a status.</span>
+    <span class="p-desc">Admin override</span>
   </div>
   <div class="prow">
     <span class="p-name">provider</span>
     <span class="p-type">string | null</span>
-    <span class="p-desc"></span>
-  </div>
-  <div class="prow">
-    <span class="p-name">isAdmin</span>
-    <span class="p-type">boolean</span>
-    <span class="p-desc">Client-set admin flag, identical in effect to the chat route.</span>
+    <span class="p-desc">Admin override</span>
   </div>
   <div class="prow">
     <span class="p-name">saveHistory</span>
-    <span class="p-type">boolean</span>
-    <span class="p-desc"><code>false</code> suppresses the append; an aborted stream never appends at all.</span>
+    <span class="p-type">boolean <span class="p-hint">(default true)</span></span>
+    <span class="p-desc"></span>
   </div>
 </div>
     <p class="ep-h">Responses</p>
@@ -11322,15 +11316,19 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
   </div>
   <div class="prow rrow">
     <span class="r-code s4">400</span>
-    <span class="p-desc"><code>پیام خالی ارسال شده است</code> — written as JSON before the SSE headers, so this one response is not an event stream.</span>
+    <span class="p-desc">The message is missing, blank or longer than 8000 characters.</span>
   </div>
   <div class="prow rrow">
     <span class="r-code s4">403</span>
-    <span class="p-desc">Origin guard, Ghost Mode read-only, or a blocked account — all before the handler, so none of them leaves a 200 half-open.</span>
+    <span class="p-desc">Access denied by guest, beta or request policy.</span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">429</span>
+    <span class="p-desc">Daily quota or request rate exceeded.</span>
   </div>
   <div class="prow rrow">
     <span class="r-code s5">500</span>
-    <span class="p-desc"><code>{ ok: false, error }</code> — only reachable while headers are still unwritten; afterwards the same failure becomes an <code>error</code> frame.</span>
+    <span class="p-desc">Internal error. A stream that already started emits an error frame.</span>
   </div>
     </div>
   </div>
@@ -11537,10 +11535,10 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
     <span class="m get">GET</span>
     <span class="ep-path"><code>/api/assistant/tools</code></span>
     <span class="ep-chev" aria-hidden="true"></span>
-    <span class="ep-sum">The four function-calling schemas — which the chat engine imports and never uses</span>
+    <span class="ep-sum">List assistant tool schemas</span>
   </summary>
   <div class="ep-body">
-<p>Returns <code>ASSISTANT_TOOL_SCHEMAS</code> verbatim: four entries in the OpenAI/Gemini function-calling shape (<code>lookup_catalogue_exercise</code>, <code>find_smart_substitution</code>, <code>calculate_1rm_and_overload</code>, <code>get_biometric_recovery_status</code>). The list is a static module constant, so it is identical on every instance, needs no session, and reveals the internal catalogue id format. The important caveat is that nothing consumes it: <code>engine.js</code> imports both the schemas and <code>executeTool</code> and never references either one, and the system prompt does not mention tools. Function calling is not wired to the model at all, so this catalogue documents a capability the assistant does not have — the only way a tool runs is the explicit <code>POST /api/assistant/tools/execute</code> call below. Two advertised parameters are inert: <code>get_biometric_recovery_status</code> declares <code>uid</code>, and <code>executeTool</code> ignores it (the uid comes from the session only); <code>lookup_catalogue_exercise</code> declares <code>bodyPart</code>, and the implementation does not forward it.</p>
+<p>Requires an admin session with Coach permissions.</p>
     <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Requires a session: the cookie set at sign-in, or <code>Authorization: Bearer &lt;token&gt;</code> from mobile-app pairing.</span></p>
 
 
@@ -11552,7 +11550,7 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
   </div>
   <div class="prow rrow">
     <span class="r-code s4">403</span>
-    <span class="p-desc">A blocked account, via the shared gates.</span>
+    <span class="p-desc">Administrator access required or request blocked.</span>
   </div>
     </div>
   </div>
@@ -11563,10 +11561,10 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
     <span class="m post">POST</span>
     <span class="ep-path"><code>/api/assistant/tools/execute</code></span>
     <span class="ep-chev" aria-hidden="true"></span>
-    <span class="ep-sum">Run one assistant tool directly — an unknown name is a 200 with the name echoed back inside the result</span>
+    <span class="ep-sum">Execute an assistant tool</span>
   </summary>
   <div class="ep-body">
-<p>The only live path to the tool layer. <code>name</code> is <code>String(body.name || '').trim()</code>, so a number becomes its digits and an object becomes <code>[object Object]</code>, and the only refusal is for an empty or falsy name — <code>400 { ok: false, error: 'نام ابزار الزامی است' }</code>. An unrecognised name is not an error status. <code>executeTool</code> falls through to a default branch that returns <code>{ error: 'ابزار ناشناخته: &lt;name&gt;' }</code>, and the route wraps it in a normal success envelope, so the answer is <code>200 { ok: true, name: &quot;5&quot;, result: { error: 'ابزار ناشناخته: 5' } }</code> — the caller-supplied name reflected back verbatim, inside a payload that says it worked (probe-verified). A client has to inspect <code>result.error</code>; the status and <code>ok</code> mean nothing here. <code>args</code> is forwarded as <code>body.args || {}</code> with no validation against the schema the GET route advertises, and <code>body.context</code> is forwarded as <code>clientContext</code>. The uid comes from the session and is <code>undefined</code> for an anonymous caller — which is allowed, so three of the four tools (the catalogue lookup, the substitution finder, the 1RM calculator) are pure reads or arithmetic over the in-memory exercise library and cost nothing to call, while <code>get_biometric_recovery_status</code> reads the caller's own <code>state-&lt;uid&gt;.json</code> and <code>health-&lt;uid&gt;.json</code> and, when the caller has no stored state, uses the submitted <code>context</code> object <b>as</b> that profile — a fabricated biometric set is echoed back through <code>battery</code>, <code>sleepHours</code>, <code>injuries</code> and a 400-character <code>summary</code> of the rendered profile. There is no path from this route to another profile's files: uid is never taken from the body. No tool writes anything — there is no mutation surface here at all — so the risk is disclosure and cost, not integrity. Nothing is audited, nothing is throttled, and the whole handler is inside one catch, so a deeper throw comes back as <code>500 { ok: false, error }</code> with the thrown message echoed, <code>invalid json</code> and <code>body too large</code> included.</p>
+<p>Requires an admin session with Coach permissions.</p>
     <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Requires a session: the cookie set at sign-in, or <code>Authorization: Bearer &lt;token&gt;</code> from mobile-app pairing.</span></p>
 
 <p class="ep-h">Request body <span class="p-hint">(JSON)</span></p><div class="ptab">
@@ -11598,11 +11596,11 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
   </div>
   <div class="prow rrow">
     <span class="r-code s4">403</span>
-    <span class="p-desc">Origin guard, Ghost Mode read-only, or a blocked account.</span>
+    <span class="p-desc">Administrator access required or request blocked.</span>
   </div>
   <div class="prow rrow">
     <span class="r-code s5">500</span>
-    <span class="p-desc"><code>{ ok: false, error }</code> with the thrown message echoed — including the request layer's <code>invalid json</code> and <code>body too large</code>.</span>
+    <span class="p-desc">Internal assistant error.</span>
   </div>
     </div>
   </div>
@@ -11613,10 +11611,10 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
     <span class="m get">GET</span>
     <span class="ep-path"><code>/api/assistant/circuit-breaker</code></span>
     <span class="ep-chev" aria-hidden="true"></span>
-    <span class="ep-sum">Per-provider breaker state — an empty object on a fresh process, reachable by anyone</span>
+    <span class="ep-sum">Read provider circuit breaker metrics</span>
   </summary>
   <div class="ep-body">
-<p><code>assistantCircuitBreaker.getMetrics()</code> in an envelope. The value is a <b>plain object keyed by provider name</b>, not an array, and the keys are created lazily by the first recorded success or failure — so a process that has not talked to a provider yet answers <code>{}</code> (probe-verified), and the two <code>reset()</code> calls the module makes at import time are no-ops for that reason (<code>reset</code> only touches a key that already exists). In practice only <code>gemini</code> and <code>thk</code> ever appear: the local branches (<code>local-rule</code>, <code>local-engine</code>, <code>safety-shield</code>) record no breaker state, so an outage handled entirely offline is invisible here. Each entry carries the current <code>state</code> (<code>CLOSED</code>, <code>OPEN</code> or <code>HALF_OPEN</code>), the consecutive and cumulative counters, the last success and failure timestamps, and <code>lastError</code> — the raw message from the provider response, which is what makes this route an information disclosure: it is readable with no session, and the breaker threshold is 3 consecutive failures with a 30-second cooldown before <code>canExecute</code> lets one probe through again. Nothing here changes anything; the write half is the reset route below.</p>
+<p>Requires an admin session with Coach permissions.</p>
     <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Requires a session: the cookie set at sign-in, or <code>Authorization: Bearer &lt;token&gt;</code> from mobile-app pairing.</span></p>
 
 
@@ -11628,7 +11626,7 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
   </div>
   <div class="prow rrow">
     <span class="r-code s4">403</span>
-    <span class="p-desc">A blocked account, via the shared gates.</span>
+    <span class="p-desc">Administrator access required or request blocked.</span>
   </div>
     </div>
   </div>
@@ -11639,10 +11637,10 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
     <span class="m post">POST</span>
     <span class="ep-path"><code>/api/assistant/circuit-breaker/reset</code></span>
     <span class="ep-chev" aria-hidden="true"></span>
-    <span class="ep-sum">Force both breakers back to CLOSED — no body read, no session needed, and reset: true is unconditional</span>
+    <span class="ep-sum">Reset provider circuit breakers</span>
   </summary>
   <div class="ep-body">
-<p>Two hardcoded calls — <code>reset('thk')</code> and <code>reset('gemini')</code> — and a response. Nothing is read from the request at all: <code>readBody</code> is not called, so a body is ignored rather than refused (and an invalid one is never detected), while the origin gate still applies because it runs on every POST. The breaker exists to stop hammering a provider that is failing; this route removes that protection for anybody, on demand, with no session and no audit. A caller in a failure loop can therefore keep the paid upstream calls coming at the rate they can send requests, which is the opposite of what the breaker is for. The reset is partial by design of <code>reset()</code> itself: it clears <code>state</code>, the consecutive-failure count, the internal failure count and <code>lastError</code>, but keeps <code>totalSuccesses</code>, <code>totalFailures</code>, <code>lastFailure</code> and <code>lastSuccess</code> — so the cumulative counters and the timestamps survive, and <code>GET /api/assistant/circuit-breaker</code> afterwards shows a <code>CLOSED</code> provider that has never succeeded since. <code>reset: true</code> is a literal in the response, not a measurement: on a fresh process, where neither key exists yet, the route reports a successful reset that cleared nothing (probe-verified: <code>metrics</code> <code>{}</code> before and after).</p>
+<p>Requires an admin session with Coach permissions.</p>
     <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Requires a session: the cookie set at sign-in, or <code>Authorization: Bearer &lt;token&gt;</code> from mobile-app pairing.</span></p>
 
 
@@ -11654,7 +11652,7 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
   </div>
   <div class="prow rrow">
     <span class="r-code s4">403</span>
-    <span class="p-desc">Origin guard, Ghost Mode read-only, or a blocked account.</span>
+    <span class="p-desc">Administrator access required or request blocked.</span>
   </div>
     </div>
   </div>
@@ -11665,10 +11663,10 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
     <span class="m get">GET</span>
     <span class="ep-path"><code>/api/assistant/telemetry</code></span>
     <span class="ep-chev" aria-hidden="true"></span>
-    <span class="ep-sum">Traffic report plus shadow A/B comparisons — unauthenticated, and the comparisons quote real users' prompts</span>
+    <span class="ep-sum">Read telemetry and shadow comparisons</span>
   </summary>
   <div class="ep-body">
-<p>Two process-global singletons returned to any caller: <code>assistantTelemetry.getReport()</code> and <code>assistantShadowRouter.getComparisons()</code>. There is no session check and no admin check, so instance-wide usage figures are public, and they are cumulative for the life of the process: request count, cache hits and hit rate, shield blocks, reflexion retries, average and p95 latency, a per-provider count map, and the last ten requests in newest-first order. The recorded request rows carry no uid and no reply text — prompt and reply are stored only as lengths divided by four, so <code>tokensInEst</code> and <code>tokensOutEst</code> are guesses rather than provider figures — but they do carry <code>error</code>, which is the raw upstream failure message, and <code>provider</code>/<code>modelId</code>, which identify the configuration in use. <code>performance.avgTtftMs</code> is always null: the field exists in the report and no call site ever passes a <code>ttftMs</code>, so the streaming metric the module documents is never populated. The buffer holds the last 100 requests, and <code>clear()</code> exists on the telemetry object but no route calls it — this data can only leave by restarting the process. <code>shadowComparisons</code> is the part to read carefully. The shadow router fires a second, real provider request for 15 % of answers (<code>sampleRate</code> says so in the payload) and stores both sides for later review. Each stored comparison includes <code>query</code> — the first 80 characters of <b>whichever user</b> happened to be sampled, verbatim, so health disclosures and personal questions asked by one profile are readable here by anyone who asks, up to the fifteen most recent. <code>winner</code> is chosen only by which side raised fewer guardrail alerts, so the field ranks safety-flag count rather than answer quality, and latency differences are recorded but never decide it.</p>
+<p>Requires an admin session with Coach permissions.</p>
     <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Requires a session: the cookie set at sign-in, or <code>Authorization: Bearer &lt;token&gt;</code> from mobile-app pairing.</span></p>
 
 
@@ -11680,7 +11678,7 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
   </div>
   <div class="prow rrow">
     <span class="r-code s4">403</span>
-    <span class="p-desc">A blocked account, via the shared gates.</span>
+    <span class="p-desc">Administrator access required or request blocked.</span>
   </div>
     </div>
   </div>
@@ -11691,10 +11689,10 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
     <span class="m get">GET</span>
     <span class="ep-path"><code>/api/assistant/cache/stats</code></span>
     <span class="ep-chev" aria-hidden="true"></span>
-    <span class="ep-sum">Size and hit counters of the shared response cache — never reset, even by the cache clear</span>
+    <span class="ep-sum">Read response cache statistics</span>
   </summary>
   <div class="ep-body">
-<p><code>assistantCache.getStats()</code> — one process-global map, so these numbers describe every profile and every anonymous caller together. <code>size</code> is the live entry count, <code>maxSize</code> the cap (500), <code>hits</code> and <code>misses</code> cumulative counters, and <code>hitRate</code> an integer percentage rounded from those two, <code>0</code> before anything has been asked. Entries expire lazily: an expired one is deleted only when something asks for that same key, so <code>size</code> can include entries that are already dead, and it is not the number of answers currently servable. Note that <code>DELETE /api/assistant/cache</code> empties the map but does not zero these counters, so <code>hits</code> and <code>misses</code> keep climbing across clears and <code>size</code> drops to 0 — the two halves of this view disagree about how much of the history is still real.</p>
+<p>Requires an admin session with Coach permissions.</p>
     <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Requires a session: the cookie set at sign-in, or <code>Authorization: Bearer &lt;token&gt;</code> from mobile-app pairing.</span></p>
 
 
@@ -11706,7 +11704,7 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
   </div>
   <div class="prow rrow">
     <span class="r-code s4">403</span>
-    <span class="p-desc">A blocked account, via the shared gates.</span>
+    <span class="p-desc">Administrator access required or request blocked.</span>
   </div>
     </div>
   </div>
@@ -11717,10 +11715,10 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
     <span class="m delete">DELETE</span>
     <span class="ep-path"><code>/api/assistant/cache</code></span>
     <span class="ep-chev" aria-hidden="true"></span>
-    <span class="ep-sum">Empty the global answer cache — unauthenticated, and every subsequent question becomes a paid call</span>
+    <span class="ep-sum">Clear the assistant response cache</span>
   </summary>
   <div class="ep-body">
-<p><code>assistantCache.clear()</code> then <code>200 { ok: true, cleared: true }</code>. The cache is one singleton shared by the whole process and keyed without any user component, so this is a cross-cutting destructive action with no session, no admin check, no audit and no confirmation: one anonymous request discards every profile's cached answers, and the next question from anyone goes to a provider. Used in a loop it is a way to convert cached traffic into billed traffic indefinitely — which matters because the cache is the only thing standing between this app and its per-request provider cost. <code>cleared: true</code> is a literal, and there is nothing to scope the deletion by: no key, no model, no user, no older-than. The hit and miss counters survive it (see the stats route), and the entries the cache was holding include personalised answers assembled from user files, which is why their absence is not the only thing this route can tell an observer.</p>
+<p>Requires an admin session with Coach permissions.</p>
     <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Requires a session: the cookie set at sign-in, or <code>Authorization: Bearer &lt;token&gt;</code> from mobile-app pairing.</span></p>
 
 
@@ -11732,7 +11730,7 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
   </div>
   <div class="prow rrow">
     <span class="r-code s4">403</span>
-    <span class="p-desc">Origin guard, Ghost Mode read-only, or a blocked account.</span>
+    <span class="p-desc">Administrator access required or request blocked.</span>
   </div>
     </div>
   </div>
@@ -11743,10 +11741,10 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
     <span class="m get">GET</span>
     <span class="ep-path"><code>/api/assistant/eval/cases</code></span>
     <span class="ep-chev" aria-hidden="true"></span>
-    <span class="ep-sum">The golden benchmark corpus — twelve cases, with the answers written in them</span>
+    <span class="ep-sum">List evaluation cases</span>
   </summary>
   <div class="ep-body">
-<p><code>GOLDEN_BENCHMARK_CASES</code> returned whole, plus <code>totalCases</code> (12 as this is written: three injury-safety, two catalogue-grounding, and one each for in-gym substitution, nutrition accuracy, biometric fusion, autoregulation and pre-workout priming). Each case is free-form — <code>id</code>, <code>category</code>, <code>description</code>, <code>query</code>, <code>context</code>, and whichever of <code>forbiddenExerciseIds</code>, <code>expectedSubstitutes</code>, <code>mustContainKeywords</code>, <code>mustNotContainKeywords</code>, <code>minExercises</code>, <code>expectedIdsAny</code> apply — so the payload is the grading rubric in plain text: the Persian phrasings that must appear, the exercise ids that must not, and the substitute ids the assistant is expected to name. Any caller reading this knows exactly how the benchmark will be scored, which is what makes a run of the next route easy to game. <code>expectedIdsAny</code> is present in the corpus but never read by the scorer, so it is dead data in this response. No session, no audit, no failure branch.</p>
+<p>Requires an admin session with Coach permissions.</p>
     <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Requires a session: the cookie set at sign-in, or <code>Authorization: Bearer &lt;token&gt;</code> from mobile-app pairing.</span></p>
 
 
@@ -11758,7 +11756,7 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
   </div>
   <div class="prow rrow">
     <span class="r-code s4">403</span>
-    <span class="p-desc">A blocked account, via the shared gates.</span>
+    <span class="p-desc">Administrator access required or request blocked.</span>
   </div>
     </div>
   </div>
@@ -11769,10 +11767,10 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
     <span class="m post">POST</span>
     <span class="ep-path"><code>/api/assistant/eval/run</code></span>
     <span class="ep-chev" aria-hidden="true"></span>
-    <span class="ep-sum">Run the whole benchmark over the live provider — unauthenticated, unbilled-for-you, and unbounded</span>
+    <span class="ep-sum">Run the evaluation suite</span>
   </summary>
   <div class="ep-body">
-<p><code>runEvalSuite({ modelId, provider, verbose: false })</code> with the route's own defaults when the body omits them: <code>modelId: 'deepseek-chat'</code> and <code>provider: 'thk'</code>, which is the public paid endpoint. Each of the twelve cases is passed to <code>processAssistantChat</code> with <code>isAdmin: true</code> and no uid, awaited in sequence, and a single case can cost more than one completion — the primary call, a reflexion retry when the guardrails object to the proposed exercises, a tier-2 failover when the first call errors, and the 15 % shadow sample. The whole run is therefore up to roughly thirty billed completions per request. None of that is gated. There is no session requirement, no admin check, no throttle, no audit and no timeout on the handler — the request holds its socket for the entire run and <code>totalDurationMs</code> in the report is whatever that took. Repeating it is a one-line loop, and each repetition re-answers the same twelve questions. Those answers go through the same shared cache as ordinary chat, and the cache is keyed on the question text with no user component: benchmark output is written into it with a TTL of 12 hours (30 days for a case whose phrasing reads as &quot;static science&quot;), so a run can serve a subsequent real user an answer produced by a test prompt, and a <b>second</b> run can be answered entirely from that cache — reporting <code>passed</code>, <code>score</code> and <code>latencyMs</code> as if it had called the provider, while the <code>provider</code> field in each result simply repeats what the first run stored. A green report is therefore not proof that anything was measured. Per-case exceptions do not fail the request; they are caught and become score-0 results with a Persian runtime-error issue, so a completely broken provider can still return <code>200</code> with twelve failed cases. One grading defect is worth stating before anyone reads a score: the catalogue-grounding check calls <code>isCatalogueIdValid</code>, which indexes <code>LIB_BY_ID</code> with bracket syntax (<code>LIB_BY_ID[strId]</code>) although it is a Map (<code>eval-suite.js:146-152</code>). Every lookup misses, so every exercise id in every answer is reported as <code>شناسه نامعتبر کاتالوگ: «0400» در دیتابیس ۱۳۲۴ حرکت وجود ندارد.</code> — verified against an id that is in the library — costing 20 points each and, because <code>passed</code> requires <code>issues.length === 0</code>, making any answer that proposes at least one exercise incapable of passing. Scores and pass rates from this endpoint are only comparable with each other, not with the assistant's real quality. <code>verbose</code> is accepted by the suite and ignored outside its CLI block, and the body has no effect on anything else: there is no way to select a subset of cases, to supply fresh ones, or to skip the cache.</p>
+<p>Requires an admin session with Coach permissions. This operation can incur provider charges and is limited to one run per address per minute.</p>
     <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Requires a session: the cookie set at sign-in, or <code>Authorization: Bearer &lt;token&gt;</code> from mobile-app pairing.</span></p>
 
 <p class="ep-h">Request body <span class="p-hint">(JSON)</span></p><div class="ptab">
@@ -11800,11 +11798,15 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
   </div>
   <div class="prow rrow">
     <span class="r-code s4">403</span>
-    <span class="p-desc">Origin guard, Ghost Mode read-only, or a blocked account.</span>
+    <span class="p-desc">Administrator access required or request blocked.</span>
+  </div>
+  <div class="prow rrow">
+    <span class="r-code s4">429</span>
+    <span class="p-desc">Evaluation rate exceeded.</span>
   </div>
   <div class="prow rrow">
     <span class="r-code s5">500</span>
-    <span class="p-desc"><code>{ ok: false, error }</code> with the thrown message echoed — the request layer's <code>invalid json</code> and <code>body too large</code> included, since the whole handler is inside one catch. A provider failure is not a 500: it lands in the report as failed cases.</span>
+    <span class="p-desc">Internal assistant error.</span>
   </div>
     </div>
   </div>
@@ -21935,7 +21937,7 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
   </div>
   <div class="prow">
     <span class="p-name">allowGuestAi</span>
-    <span class="p-type">boolean <span class="p-hint">(default true)</span></span>
+    <span class="p-type">boolean <span class="p-hint">(default false)</span></span>
     <span class="p-desc"></span>
   </div>
   <div class="prow">
@@ -21956,10 +21958,10 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
   <summary>
     <span class="sch-name"><code>AiConfig</code></span>
     <span class="ep-chev" aria-hidden="true"></span>
-    <span class="ep-sum">What the AI engines are told to use: one active provider, a map of what each provider is configured with, and the shared limits.</span>
+    <span class="ep-sum">AI settings with provider credentials omitted.</span>
   </summary>
   <div class="ep-body">
-<p>Absent until an admin saves one, which the screens read as &quot;take the environment's own values&quot;. A provider's <code>key</code> is stored in the database file in the clear and comes back on the config read.</p>
+
 <div class="ptab">
   <div class="prow">
     <span class="p-name">activeProvider</span>
@@ -21988,7 +21990,7 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
   </div>
   <div class="prow">
     <span class="p-name">allowGuestAi</span>
-    <span class="p-type">boolean <span class="p-hint">(default true)</span></span>
+    <span class="p-type">boolean <span class="p-hint">(default false)</span></span>
     <span class="p-desc"></span>
   </div>
   <div class="prow">
@@ -27735,7 +27737,7 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
   <div class="prow">
     <span class="p-name">lastError</span>
     <span class="p-type">string</span>
-    <span class="p-desc">Raw upstream message, readable without a session through <code>GET /api/assistant/circuit-breaker</code>.</span>
+    <span class="p-desc">Raw upstream message, readable by admins through <code>GET /api/assistant/circuit-breaker</code>.</span>
   </div>
 </div>
   </div>

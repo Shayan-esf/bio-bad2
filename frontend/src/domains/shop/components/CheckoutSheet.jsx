@@ -58,10 +58,8 @@ export default function CheckoutSheet({
   const [error, setError] = useState('')
   const [placedOrder, setPlacedOrder] = useState(null)
 
-  // Payment method: 'online' | 'offline'
+  // Payment method: offline card-to-card (online gateway disabled until live PSP is wired)
   const [paymentMethod, setPaymentMethod] = useState('offline')
-  const [gatewayOpen, setGatewayOpen] = useState(false)
-  const [gatewaySimulating, setGatewaySimulating] = useState(false)
 
   // Coupons
   const [couponCode, setCouponCode] = useState('')
@@ -177,7 +175,6 @@ export default function CheckoutSheet({
       })
 
       setPlacedOrder(order)
-      setGatewayOpen(false)
       toast?.('سفارش شما با موفقیت ثبت شد', 'success')
       onSuccess?.(order)
     } catch (err) {
@@ -195,25 +192,9 @@ export default function CheckoutSheet({
       return
     }
 
-    if (paymentMethod === 'online') {
-      setGatewayOpen(true)
-    } else {
-      await handleOrderSubmission({
-        note: 'تسویه به صورت کارت‌به‌کارت پس از هماهنگی'
-      })
-    }
-  }
-
-  const simulateGatewaySuccess = async () => {
-    setGatewaySimulating(true)
-    setTimeout(async () => {
-      const ref = `SHP-${Math.floor(100000 + Math.random() * 900000)}`
-      await handleOrderSubmission({
-        trackingCode: ref,
-        note: `پرداخت موفق از درگاه شاپرک با کد پیگیری ${ref}`
-      })
-      setGatewaySimulating(false)
-    }, 600)
+    await handleOrderSubmission({
+      note: 'تسویه به صورت کارت‌به‌کارت پس از هماهنگی'
+    })
   }
 
   return (
@@ -253,12 +234,10 @@ export default function CheckoutSheet({
               <IllustratedIcon name="checkCircle" size={55} className="mx-auto mb-2 text-emerald-600 dark:text-emerald-400" />
               <div className="text-[13px] font-black text-[var(--label)]">سفارش {placedOrder.number} با موفقیت ثبت شد</div>
               <p className="mt-1.5 text-[11px] leading-relaxed text-[var(--label-2)]">
-                {paymentMethod === 'online'
-                  ? 'پرداخت شما تأیید شد. فروشنده کالا را آماده و با پست پیشتاز ارسال می‌کند.'
-                  : 'درخواست سفارش شما در صف بررسی فروشنده قرار گرفت. پس از بررسی و تأیید فروشنده، اطلاعات حساب بانکی جهت واریز وجه و بارگذاری فیش در صفحه پیگیری سفارش‌ها برای شما فعال خواهد شد.'}
+                درخواست سفارش شما در صف بررسی فروشنده قرار گرفت. پس از بررسی و تأیید فروشنده، اطلاعات حساب بانکی جهت واریز وجه و بارگذاری فیش در صفحه پیگیری سفارش‌ها برای شما فعال خواهد شد.
               </p>
               <div className="mt-3 rounded-xl bg-[var(--surface)] p-2.5 text-[11px] font-bold text-[var(--label)]">
-                {paymentMethod === 'online' ? 'مبلغ پرداخت شده: ' : 'مبلغ قابل پرداخت: '}
+                مبلغ قابل پرداخت: 
                 <span className="text-emerald-600 dark:text-emerald-400">{fmtToman(placedOrder.total)}</span>
               </div>
             </div>
@@ -586,67 +565,6 @@ export default function CheckoutSheet({
           </>
         )}
       </div>
-
-      {/* Simulated Online Payment Gateway Modal */}
-      {gatewayOpen && (
-        <div className="fixed inset-0 z-60 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm" dir="rtl">
-          <div className="w-full max-w-sm rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-2xl text-center space-y-4">
-            <div className="flex items-center justify-between border-b border-[var(--border)] pb-3">
-              <div className="flex items-center gap-2">
-                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-blue-600 text-white font-black text-[12px]">
-                  ش
-                </span>
-                <div className="text-start">
-                  <div className="text-[12px] font-black text-[var(--label)]">درگاه پرداخت اینترنتی شاپرک</div>
-                  <div className="text-[9.5px] text-[var(--label-3)]">محیط آزمایشی امن شتاب</div>
-                </div>
-              </div>
-              <span className="rounded-md bg-emerald-500/10 px-2 py-0.5 text-[9.5px] font-black text-emerald-600">
-                شاپرک ۲
-              </span>
-            </div>
-
-            <div className="rounded-2xl bg-[var(--surface-2)] p-3 text-start space-y-1.5">
-              <div className="flex justify-between text-[11px] text-[var(--label-2)]">
-                <span>پذیرنده:</span>
-                <span className="font-bold text-[var(--label)]">فروشگاه بیوپاد (ورزشی و مکمل)</span>
-              </div>
-              <div className="flex justify-between text-[11px] text-[var(--label-2)]">
-                <span>مبلغ تراکنش:</span>
-                <span className="text-[13px] font-black text-emerald-600 dark:text-emerald-400">{fmtToman(total)}</span>
-              </div>
-              <div className="flex justify-between text-[11px] text-[var(--label-2)]">
-                <span>شماره کارت شتاب:</span>
-                <span className="font-mono font-bold text-[var(--label)]" dir="ltr">۶۰۳۷-۹۹**-****-۵۴۲۱</span>
-              </div>
-            </div>
-
-            <p className="text-[10px] text-[var(--label-3)] leading-relaxed">
-              این یک شبیه‌ساز پرداخت آنلاین است. با کلیک روی دکمه زیر، پرداخت شما با موفقیت شبیه‌سازی و سفارش نهایی می‌شود.
-            </p>
-
-            <div className="flex gap-2 pt-1">
-              <button
-                type="button"
-                onClick={simulateGatewaySuccess}
-                disabled={gatewaySimulating}
-                className="flex h-11 flex-1 items-center justify-center gap-1.5 rounded-2xl bg-emerald-600 text-[12px] font-black text-white shadow-md shadow-emerald-600/25 active:scale-98 disabled:opacity-50"
-              >
-                <Icon name="check" size={15} />
-                <span>{gatewaySimulating ? 'در حال تایید پرداخت...' : 'تایید و پرداخت موفق'}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setGatewayOpen(false)}
-                disabled={gatewaySimulating}
-                className="h-11 rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] px-4 text-[12px] font-bold text-[var(--label-2)]"
-              >
-                انصراف
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   )
 }

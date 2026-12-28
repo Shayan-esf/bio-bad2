@@ -47,8 +47,8 @@ export function WorkoutDetailHero({ w = {}, st = {}, dur, totalSets, routineGlyp
             <IllustratedIcon name="workoutDuration" className="shrink-0" size={23} />
             <span className="truncate">{t('Duration')}</span>
           </div>
-          <div className="wd-tile-val text-xs sm:text-sm font-extrabold text-slate-900 dark:text-slate-100 leading-tight break-words min-w-0" title={dur || '—'}>
-            {dur || '—'}
+          <div className="wd-tile-val text-xs sm:text-sm font-extrabold text-slate-900 dark:text-slate-100 leading-tight break-words min-w-0" title={dur || '–'}>
+            {dur || '–'}
           </div>
         </div>
 
@@ -79,7 +79,7 @@ export function WorkoutDetailHero({ w = {}, st = {}, dur, totalSets, routineGlyp
             <span className="truncate">{t('Sets')}</span>
           </div>
           <div className="wd-tile-val text-[15px] sm:text-[17px] font-extrabold text-slate-900 dark:text-slate-100 min-w-0 leading-tight">
-            {totalSets ? (isFa ? toPersianDigits(totalSets) : fmtNum(totalSets)) : '—'}
+            {totalSets ? (isFa ? toPersianDigits(totalSets) : fmtNum(totalSets)) : '–'}
           </div>
         </div>
 

@@ -5,12 +5,12 @@ import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { useUI } from '@store/ui/useUI.js'
 
 function formatToman(n) {
-  if (!n && n !== 0) return '—'
+  if (!n && n !== 0) return '–'
   return toPersianDigits(Number(n).toLocaleString('fa-IR')) + ' تومان'
 }
 
 function formatCardNumber(card) {
-  if (!card) return '—'
+  if (!card) return '–'
   const digits = String(card).replace(/\D/g, '')
   if (digits.length === 16) {
     return `${digits.slice(0, 4)}   ${digits.slice(4, 8)}   ${digits.slice(8, 12)}   ${digits.slice(12, 16)}`

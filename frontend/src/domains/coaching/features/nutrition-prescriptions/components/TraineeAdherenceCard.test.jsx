@@ -28,7 +28,7 @@ describe('TraineeAdherenceCard', () => {
     const text = host.textContent
     expect(text).toContain("ثبت نشده")
     expect(text).toContain("برای این شاگرد لاگ غذایی ثبت نشده است")
-    expect(text).toContain("—")
+    expect(text).toContain("–")
     expect(text).not.toContain("۹۱٪")
     expect(text).not.toContain("۹۵٪")
     expect(text).not.toContain("۶ از ۷ روز")
@@ -55,7 +55,7 @@ describe('TraineeAdherenceCard', () => {
     expect(text).toContain("۱۴۴g / ۱۶۰g")
     expect(text).toContain("۲۲۸۰ / ۲۴۰۰ kcal")
     expect(text).toContain("۵ از ۷ روز")
-    expect(text).not.toContain("—")
+    expect(text).not.toContain("–")
     expect(text).not.toContain("ثبت نشده")
   })
 })

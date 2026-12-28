@@ -52,7 +52,7 @@ vi.mock('../../../app/lib/mobile.js', () => ({
 }))
 vi.mock('../../../app/lib/update.js', () => ({
   checkForUpdate: (...a) => mocks.checkForUpdate(...a),
-  checkServerUpdate: vi.fn(() => Promise.resolve(null)),
+  checkServerUpdate: (...a) => mocks.checkForUpdate(...a),
   downloadAndInstall: vi.fn(),
 }))
 vi.mock('../../../views/auth/MobileOnboarding.jsx', () => ({ ConnectSheet: () => null }))
@@ -66,7 +66,7 @@ globalThis.__APP_VERSION__ ??= 'test'
 let host, root
 beforeEach(() => {
   mocks.S = {
-    unit: 'kg', restSec: 90, restPauseSec: 15, sound: false, effort: 'none',
+    unit: 'kg', lang: 'en', restSec: 90, restPauseSec: 15, sound: false, effort: 'none',
     gifSize: 'full', workouts: [], routines: [], exWeights: {},
   }
   mocks.MOBILE = false

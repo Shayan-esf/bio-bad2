@@ -13,14 +13,6 @@ import {
   calcTotalCounts,
 } from '@domains/nutrition/lib/temptations/temptations-model.js'
 
-// Realistic starter logs for demo trainee (سهراب مرادی) if no actual logs exist yet
-const DEMO_TRAINEE_LOGS = [
-  { id: 'demo_1', date: todayISO(), time: '13:45', itemId: 'fast_food', points: 15, label: 'فست‌فود یا پیتزا' },
-  { id: 'demo_2', date: todayISO(), time: '17:20', itemId: 'sweets', points: 15, label: 'شیرینی یا دسر' },
-  { id: 'demo_3', date: '2026-11-28', time: '20:10', itemId: 'greasy_food', points: 15, label: 'غذای چرب' },
-  { id: 'demo_4', date: '2026-11-27', time: '15:30', itemId: 'snacks', points: 15, label: 'تنقلات ناسالم' },
-]
-
 export default function TraineeTemptationReportCard({
   selectedTrainee,
   todayIso = todayISO(),
@@ -60,11 +52,6 @@ export default function TraineeTemptationReportCard({
       if (Array.isArray(S?.temptations?.logs) && S.temptations.logs.length > 0) {
         return S.temptations.logs
       }
-    }
-
-    // 5. Fallback demo data for default demo trainee (سهراب مرادی)
-    if (selectedTrainee?.id === 'tr_1') {
-      return DEMO_TRAINEE_LOGS
     }
 
     return []

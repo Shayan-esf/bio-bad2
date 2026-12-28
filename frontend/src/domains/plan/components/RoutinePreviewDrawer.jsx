@@ -108,7 +108,7 @@ export default function RoutinePreviewDrawer({ routine, nav, logged = false }) {
           const def = EXIDX[item.id] || S?.customEx?.find(ex => ex.id === item.id)
           const name = def ? exerciseNameFor(def) : (item.name || item.n || item.id)
           const sets = logged ? setsDone({ entries: [item] }) : countItemSets(item)
-          const reps = item.reps ?? item.targetReps ?? '—'
+          const reps = item.reps ?? item.targetReps ?? '–'
           const weight = item.weight != null ? item.weight : null
           const rest = item.restSec ? fmtRest(item.restSec) : null
 

@@ -65,12 +65,13 @@ describe('Subscription Domain Logic', () => {
     expect(premHalfYear.discountPct).toBe(20)
   })
 
-  it('applies promotional discount coupons correctly', () => {
+  it('does not apply unvalidated client-side coupons (coupons are server-authoritative)', () => {
     const withoutCoupon = calcPlanPrice('plus', 'monthly')
     const withCoupon = calcPlanPrice('plus', 'monthly', 'BIOPAD20')
 
-    expect(withCoupon.couponDiscountPct).toBe(20)
-    expect(withCoupon.total).toBe(Math.round(withoutCoupon.total * 0.8))
+    expect(KNOWN_COUPONS).toEqual({})
+    expect(withCoupon.couponDiscountPct).toBe(0)
+    expect(withCoupon.total).toBe(withoutCoupon.total)
   })
 
   it('provides free basic default subscription state without active paid tier', () => {

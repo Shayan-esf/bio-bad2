@@ -43,8 +43,8 @@ export default function WorkoutBurnDetail() {
 
   const tr = (fa, en) => (isFa ? fa : en)
   const locale = t("en")
-  const num = v => (v == null ? '—' : isFa ? toPersianDigits(fmtNum(v)) : fmtNum(v))
-  const fmtInt = v => (v == null ? '—' : Math.round(v).toLocaleString(locale))
+  const num = v => (v == null ? '–' : isFa ? toPersianDigits(fmtNum(v)) : fmtNum(v))
+  const fmtInt = v => (v == null ? '–' : Math.round(v).toLocaleString(locale))
   const pctStr = v => (isFa ? `${toPersianDigits(fmtNum(v))}٪` : `${fmtNum(v)}%`)
   const dateLabel = (iso, options) => new Date(iso + 'T12:00:00').toLocaleDateString(locale, options)
   const unit = t("kcal")
@@ -165,18 +165,18 @@ export default function WorkoutBurnDetail() {
       metrics: [
         {
           label: t("Avg MET"),
-          value: analytics.avgMet > 0 ? `${num(analytics.avgMet)} MET` : '—',
+          value: analytics.avgMet > 0 ? `${num(analytics.avgMet)} MET` : '–',
           tone: 'info',
         },
         {
           label: t("Avg / Session"),
-          value: analytics.avgPerSession > 0 ? num(analytics.avgPerSession) : '—',
+          value: analytics.avgPerSession > 0 ? num(analytics.avgPerSession) : '–',
           sub: unit,
           tone: 'info',
         },
         {
           label: t("Burn Rate"),
-          value: analytics.avgKcalPerMin > 0 ? num(analytics.avgKcalPerMin) : '—',
+          value: analytics.avgKcalPerMin > 0 ? num(analytics.avgKcalPerMin) : '–',
           sub: t("kcal/m"),
           tone: 'info',
         },
@@ -348,7 +348,7 @@ export default function WorkoutBurnDetail() {
                     aria-pressed={isSelected}
                   >
                     {weeksCount <= 4 && (
-                      <b>{b.grossKcal > 0 ? num(b.grossKcal) : '—'}</b>
+                      <b>{b.grossKcal > 0 ? num(b.grossKcal) : '–'}</b>
                     )}
                     <span>
                       <i style={{ height: `${hPct}%` }} />
@@ -369,11 +369,11 @@ export default function WorkoutBurnDetail() {
                 </div>
                 <div>
                   <span>{t("Week MET")}</span>
-                  <b dir="ltr">{activeBucket.avgMet > 0 ? `${num(activeBucket.avgMet)} MET` : '—'}</b>
+                  <b dir="ltr">{activeBucket.avgMet > 0 ? `${num(activeBucket.avgMet)} MET` : '–'}</b>
                 </div>
                 <div>
                   <span>{t("Burn Rate")}</span>
-                  <b>{analytics.avgKcalPerMin > 0 ? `${num(analytics.avgKcalPerMin)} ${t("kcal/m")}` : '—'}</b>
+                  <b>{analytics.avgKcalPerMin > 0 ? `${num(analytics.avgKcalPerMin)} ${t("kcal/m")}` : '–'}</b>
                 </div>
               </div>
             )}

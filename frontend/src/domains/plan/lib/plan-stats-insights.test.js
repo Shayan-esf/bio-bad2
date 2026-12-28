@@ -1,5 +1,9 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { _setLangState } from '@shared/lib/i18n/i18n-core.js'
 import { getPlanStatInsight, MASCOT_STATES, STAT_KEYS } from './plan-stats-insights.js'
+
+beforeEach(() => { _setLangState('fa', null, null, null) })
+afterEach(() => { _setLangState('en', null, null, null) })
 
 describe('plan-stats-insights', () => {
   const sampleStats = {

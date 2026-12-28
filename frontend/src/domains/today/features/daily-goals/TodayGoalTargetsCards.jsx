@@ -85,7 +85,7 @@ export function TodayGoalStrengthCard({ strengthTargets, unit, onEdit }) {
                 هدف {fa(fmtNum(t.targetKg))} <span className="text-[9px]">{unit}</span>
               </span>
               <span className="font-bold text-[var(--label-2)]">
-                فعلی {t.currentKg > 0 ? fa(fmtNum(t.currentKg)) : '—'}
+                فعلی {t.currentKg > 0 ? fa(fmtNum(t.currentKg)) : '–'}
               </span>
             </div>
             <div className="mt-1.5 h-1 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
@@ -128,7 +128,7 @@ export function TodayGoalMeasurementsCard({ measurementItems, onEdit }) {
                 هدف {fa(fmtNum(it.target))} <span className="text-[9px]">{it.unit}</span>
               </span>
               <span className="font-bold text-[var(--label-2)]">
-                فعلی {it.cur != null ? fa(fmtNum(it.cur)) : '—'}
+                فعلی {it.cur != null ? fa(fmtNum(it.cur)) : '–'}
               </span>
             </div>
             <div className="mt-1.5 h-1 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">

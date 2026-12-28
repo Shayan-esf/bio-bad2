@@ -230,8 +230,11 @@ describe('a workout\'s photos and videos', () => {
     expect(document.activeElement).toBe(buttons.at(-1))
     document.documentElement.dir = 'rtl'
     try {
-      key('ArrowRight')
-      expect(count()).toBe('2 / 3')
+      openWorkoutMediaViewer(S().workouts[0], 2)
+      const rtlHost = renderTop()
+      const rtlKey = k => act(() => { document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true })) })
+      rtlKey('ArrowRight')
+      expect(rtlHost.querySelector('.mviewer-count').textContent).toBe('2 / 3')
     } finally { document.documentElement.dir = 'ltr' }
   })
 

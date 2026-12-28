@@ -15,7 +15,7 @@ const TONE_BADGE = {
 function statusLine(meta) {
   if (meta.isPro) {
     if (!meta.hasExpiry) return 'اشتراک PRO فعال بدون تاریخ انقضا'
-    return `اعتبار تا ${meta.expiresAtJalali || '—'} · ${toPersianDigits(meta.daysRemaining)} روز مانده`
+    return `اعتبار تا ${meta.expiresAtJalali || '–'} · ${toPersianDigits(meta.daysRemaining)} روز مانده`
   }
   if (meta.isExpired) {
     return meta.expiresAtJalali ? `منقضی شده در ${meta.expiresAtJalali}` : 'اشتراک منقضی شده است'

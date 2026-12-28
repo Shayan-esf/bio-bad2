@@ -217,7 +217,7 @@ export default function NutritionQuickAdd({ isFa, presets, onAdd }) {
                         ].map(([label, value, unit]) => (
                           <div key={label} className="rounded-lg bg-[var(--surface)] px-1 py-1.5 text-center text-xs">
                             <dt className="text-[var(--label-2)]">{label} / {per100Label}</dt>
-                            <dd className="m-0 font-bold text-[var(--label)]">{value == null ? '—' : number(value)}{value == null ? '' : unit}</dd>
+                            <dd className="m-0 font-bold text-[var(--label)]">{value == null ? '–' : number(value)}{value == null ? '' : unit}</dd>
                           </div>
                         ))}
                       </dl>

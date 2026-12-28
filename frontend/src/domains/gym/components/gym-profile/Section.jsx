@@ -10,6 +10,7 @@ export function Section({ icon, title, hint, children, tone = 'blue' }) {
         <CardHeader
           title={title}
           subtitle={hint}
+          showSubtitle={Boolean(hint)}
           icon={icon}
           tone={resolvedTone}
           showOpen={false}

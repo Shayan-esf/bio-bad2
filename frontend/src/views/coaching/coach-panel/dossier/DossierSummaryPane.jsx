@@ -211,7 +211,7 @@ export default function DossierSummaryPane({
 
         <SummaryRow label="آخرین اندازه‌ها">
           {chest !== null || waist !== null
-            ? `سینه ${chest !== null ? fa(chest) : '—'} · کمر ${waist !== null ? fa(waist) : '—'} سانتی‌متر`
+            ? `سینه ${chest !== null ? fa(chest) : '–'} · کمر ${waist !== null ? fa(waist) : '–'} سانتی‌متر`
             : 'ثبتی ندارد'}
         </SummaryRow>
       </SummaryGroup>
@@ -264,7 +264,7 @@ export default function DossierSummaryPane({
       <SummaryGroup {...fade(0.16)} title="دوره و مالی">
         <SummaryRow label="وضعیت دوره">
           {billing.subscriptionStatus === 'active'
-            ? `${fa(billing.daysRemaining || 0)} روز تا ${billing.cycleEndDate || '—'}`
+            ? `${fa(billing.daysRemaining || 0)} روز تا ${billing.cycleEndDate || '–'}`
             : 'نیازمند تمدید'}
           <button
             type="button"

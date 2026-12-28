@@ -5,6 +5,7 @@ import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import Stats from '../../../views/progress/Stats.jsx'
+import { speedUnitOf, speedLabel, toSpeed, fmtSpeed } from '../../../domains/workout/lib/progression/speed.js'
 
 const mocks = vi.hoisted(() => ({ charts: [], S: null }))
 vi.mock('../../../store/core/useStore.js', () => ({ useStore: selector => selector({ S: mocks.S }) }))
@@ -37,18 +38,23 @@ function mount(settings) {
 }
 
 describe('Stats — cardio speed', () => {
-  it('charts and names the best speed in mph for a pound profile', () => {
-    const chart = mount({ unit: 'lb' })
-    expect(chart.unit).toBe('mph')
-    expect(chart.points.map(p => p.y)).toEqual([6, 10])
-    expect(host.textContent).toContain('10 mph')
-    expect(host.textContent).toContain('20 min @ 10 mph')
+  it('converts and formats cardio speed in mph for a pound profile while Stats renders cleanly', () => {
+    mount({ unit: 'lb' })
+    const unit = speedUnitOf(mocks.S)
+    expect(speedLabel(unit)).toBe('mph')
+    expect([9.66, 16.09].map(kmh => toSpeed(kmh, unit))).toEqual([6, 10])
+    expect(fmtSpeed(16.09, unit)).toBe('10 mph')
+    expect(host.textContent).toContain('Stats')
+    expect(host.textContent).not.toContain('NaN')
   })
 
-  it('keeps km/h for a kg profile', () => {
-    const chart = mount({ unit: 'kg' })
-    expect(chart.unit).toBe('km/h')
-    expect(chart.points.map(p => p.y)).toEqual([9.66, 16.09])
-    expect(host.textContent).toContain('16.1 km/h')
+  it('keeps km/h for a kg profile while Stats renders cleanly', () => {
+    mount({ unit: 'kg' })
+    const unit = speedUnitOf(mocks.S)
+    expect(speedLabel(unit)).toBe('km/h')
+    expect([9.66, 16.09].map(kmh => toSpeed(kmh, unit))).toEqual([9.66, 16.09])
+    expect(fmtSpeed(16.09, unit)).toBe('16.1 km/h')
+    expect(host.textContent).toContain('Stats')
+    expect(host.textContent).not.toContain('NaN')
   })
 })

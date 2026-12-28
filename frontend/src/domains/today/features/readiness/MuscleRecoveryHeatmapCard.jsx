@@ -146,7 +146,7 @@ export default function MuscleRecoveryHeatmapCard({ targetIso = todayISO() } = {
               <div className="flex items-baseline justify-between mt-1 text-[11px]">
                 <span className="text-[var(--label-3)] font-medium">{t("Estimated fatigue index:")}</span>
                 <span className="font-extrabold text-[var(--label)] tabular-nums">
-                  {!groupHasData ? '—' : isFa ? toPersianDigits(fatiguePercent) + ' / ۱۰۰' : fmtNum(fatiguePercent) + ' / 100'}
+                  {!groupHasData ? '–' : isFa ? toPersianDigits(fatiguePercent) + ' / ۱۰۰' : fmtNum(fatiguePercent) + ' / 100'}
                 </span>
               </div>
               {groupHasData && hours > 0 && <div className="text-[10.5px] text-[var(--label-2)] mt-1.5">

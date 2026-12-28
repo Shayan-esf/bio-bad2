@@ -70,12 +70,12 @@ public final class LiveWorkoutNotifier {
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
                 .setContentTitle(title)
                 .setContentText(detail)
-                .setContentIntent(open)
-                .setCustomContentView(small)
-                .setCustomBigContentView(big);
+                .setContentIntent(open);
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            b.setStyle(new Notification.DecoratedCustomViewStyle());
+            b.setCustomContentView(small)
+                    .setCustomBigContentView(big)
+                    .setStyle(new Notification.DecoratedCustomViewStyle());
         }
 
         JSArray actions = data.optJSONArray("actions") != null

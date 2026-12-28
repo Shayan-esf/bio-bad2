@@ -1,8 +1,10 @@
 package ch.duartesantos.opengym;
 
+import android.annotation.SuppressLint;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
+import androidx.annotation.RequiresApi;
 import androidx.activity.result.ActivityResult;
 import androidx.activity.result.contract.ActivityResultContract;
 import androidx.health.connect.client.HealthConnectClient;
@@ -178,8 +180,10 @@ public class HealthConnectPlugin extends Plugin {
     }
 
     private static boolean hasReadPermission(Set<String> granted) {
-        return granted.stream().anyMatch(permission ->
-            permission.startsWith("android.permission.health.READ_"));
+        for (String permission : granted) {
+            if (permission.startsWith("android.permission.health.READ_")) return true;
+        }
+        return false;
     }
 
     private String sdkStatus() {
@@ -276,7 +280,7 @@ public class HealthConnectPlugin extends Plugin {
 
     @PluginMethod
     public void write(PluginCall call) {
-        if (!"available".equals(sdkStatus())) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P || !"available".equals(sdkStatus())) {
             call.reject("Health Connect is not available", "unavailable");
             return;
         }
@@ -332,7 +336,7 @@ public class HealthConnectPlugin extends Plugin {
 
     @PluginMethod
     public void readRecords(PluginCall call) {
-        if (!"available".equals(sdkStatus())) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P || !"available".equals(sdkStatus())) {
             call.reject("Health Connect is not available", "unavailable");
             return;
         }
@@ -727,7 +731,7 @@ public class HealthConnectPlugin extends Plugin {
 
     @PluginMethod
     public void readAggregates(PluginCall call) {
-        if (!"available".equals(sdkStatus())) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P || !"available".equals(sdkStatus())) {
             call.reject("Health Connect is not available", "unavailable");
             return;
         }
@@ -868,7 +872,7 @@ public class HealthConnectPlugin extends Plugin {
 
     @PluginMethod
     public void getChanges(PluginCall call) {
-        if (!"available".equals(sdkStatus())) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P || !"available".equals(sdkStatus())) {
             call.reject("Health Connect is not available", "unavailable");
             return;
         }
@@ -1032,6 +1036,7 @@ public class HealthConnectPlugin extends Plugin {
 
     // The offset in force at that moment where the phone is now: what Health Connect shows the
     // session's local time with.
+    @RequiresApi(api = Build.VERSION_CODES.O)
     private static ZoneOffset offsetAt(Instant at) {
         return ZoneId.systemDefault().getRules().getOffset(at);
     }
@@ -1050,6 +1055,7 @@ public class HealthConnectPlugin extends Plugin {
         } catch (Exception ignored) {}
     }
 
+    @RequiresApi(api = Build.VERSION_CODES.O)
     private static ExerciseSessionRecord session(JSONObject s, long version) throws JSONException {
         Instant start = Instant.ofEpochMilli(s.getLong("start"));
         Instant end = Instant.ofEpochMilli(s.getLong("end"));
@@ -1063,12 +1069,14 @@ public class HealthConnectPlugin extends Plugin {
                 notes.isEmpty() ? null : notes);
     }
 
+    @RequiresApi(api = Build.VERSION_CODES.O)
     private static WeightRecord weight(JSONObject w, long version) throws JSONException {
         Instant time = Instant.ofEpochMilli(w.getLong("time"));
         return new WeightRecord(time, offsetAt(time), Mass.kilograms(w.getDouble("kg")),
                 Metadata.manualEntry(w.getString("id"), version));
     }
 
+    @SuppressLint({"RestrictedApi", "UnsafeOptInUsageError"})
     static <T extends Record> List<T> readHealthRecords(
             HealthConnectClient client, ReadRecordsRequest<T> request) throws InterruptedException {
         List<T> records = new ArrayList<>();
@@ -1085,6 +1093,7 @@ public class HealthConnectPlugin extends Plugin {
         return records;
     }
 
+    @RequiresApi(api = Build.VERSION_CODES.O)
     private static NutritionRecord nutrition(JSONObject n, long version) throws JSONException {
         Instant start = Instant.ofEpochMilli(n.getLong("start"));
         Instant end = Instant.ofEpochMilli(n.optLong("end", n.getLong("start") + 60000L));
@@ -1112,6 +1121,7 @@ public class HealthConnectPlugin extends Plugin {
                 name.isEmpty() ? null : name, MealType.MEAL_TYPE_UNKNOWN);
     }
 
+    @RequiresApi(api = Build.VERSION_CODES.O)
     private static HydrationRecord hydration(JSONObject h, long version) throws JSONException {
         Instant start = Instant.ofEpochMilli(h.getLong("start"));
         Instant end = Instant.ofEpochMilli(h.optLong("end", h.getLong("start") + 60000L));

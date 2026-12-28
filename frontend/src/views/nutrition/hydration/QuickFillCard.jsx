@@ -73,7 +73,7 @@ export function QuickFillCard({ hyd, defaultCupMl = 250, isFa, onAddWater, onUnd
       />
 
       {/* Beverage Type Selector with Illustrated Icons */}
-      <div className="mb-3 flex gap-1.5 overflow-x-auto pb-1">
+      <div className="mb-3 flex flex-wrap gap-1.5 pb-0.5">
         {HYDRATION_BEVERAGES.map(bev => {
           const active = bev.id === selectedBevId
           return (

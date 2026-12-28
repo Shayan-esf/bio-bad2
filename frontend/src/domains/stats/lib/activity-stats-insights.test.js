@@ -1,10 +1,14 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { _setLangState } from '@shared/lib/i18n/i18n-core.js'
 import {
   getActivityStatInsight,
   getConsistencyCardInsight,
   MASCOT_STATES,
   ACTIVITY_STAT_KEYS,
 } from './activity-stats-insights.js'
+
+beforeEach(() => { _setLangState('fa', null, null, null) })
+afterEach(() => { _setLangState('en', null, null, null) })
 
 describe('activity-stats-insights', () => {
   const sampleParams = {

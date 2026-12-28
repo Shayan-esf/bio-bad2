@@ -136,9 +136,12 @@ export function calorieRoutes({ json, readBody, readSession }) {
     },
 
     'POST /api/calorie/scan': async (req, res) => {
+      const user = readSession(req);
+      if (!user) return json(res, 401, { ok: false, error: 'لطفاً ابتدا وارد حساب کاربری خود شوید', code: 'auth_required' });
       try {
         const body = await readBody(req);
         const imageBase64 = body.image || body.imageBase64 || '';
+        if (typeof imageBase64 !== 'string' || imageBase64.length > 4 * 1024 * 1024) return json(res, 413, { ok: false, error: 'حجم تصویر بیش از حد مجاز است', code: 'image_too_large' });
         const mealSlot = body.mealSlot || 'lunch';
         const hint = body.hint || '';
 
@@ -154,9 +157,12 @@ export function calorieRoutes({ json, readBody, readSession }) {
     },
 
     'POST /api/calorie/scan-label': async (req, res) => {
+      const user = readSession(req);
+      if (!user) return json(res, 401, { ok: false, error: 'لطفاً ابتدا وارد حساب کاربری خود شوید', code: 'auth_required' });
       try {
         const body = await readBody(req);
         const imageBase64 = body.image || body.imageBase64 || '';
+        if (typeof imageBase64 !== 'string' || imageBase64.length > 4 * 1024 * 1024) return json(res, 413, { ok: false, error: 'حجم تصویر بیش از حد مجاز است', code: 'image_too_large' });
         const hint = body.hint || '';
 
         const result = await analyzeFoodLabelImage({ imageBase64, hint });
@@ -188,6 +194,8 @@ export function calorieRoutes({ json, readBody, readSession }) {
     },
 
     'POST /api/calorie/suggest': async (req, res) => {
+      const user = readSession(req);
+      if (!user) return json(res, 401, { ok: false, error: 'لطفاً ابتدا وارد حساب کاربری خود شوید', code: 'auth_required' });
       try {
         const body = await readBody(req);
         const targetKcal = Number(body.targetKcal) || 600;
@@ -312,19 +320,20 @@ export function calorieRoutes({ json, readBody, readSession }) {
     },
 
     'POST /api/calorie/barcode': async (req, res) => {
+      const user = readSession(req);
+      if (!user) return json(res, 401, { ok: false, error: 'لطفاً ابتدا وارد حساب کاربری خود شوید', code: 'auth_required' });
       try {
         const body = await readBody(req);
         const barcode = String(body.barcode || '').trim().replace(/[^0-9]/g, '');
-        if (!barcode) {
-          return json(res, 400, { ok: false, error: 'بارکد الزامی است' });
-        }
-        if (!body.nameFa || !String(body.nameFa).trim()) {
-          return json(res, 400, { ok: false, error: 'نام محصول الزامی است' });
-        }
-
+        if (!barcode || barcode.length < 6 || barcode.length > 20) return json(res, 400, { ok: false, error: 'بارکد نامعتبر است' });
+        const nameFa = String(body.nameFa || '').trim().slice(0, 120);
+        if (!nameFa) return json(res, 400, { ok: false, error: 'نام محصول الزامی است' });
+        const existing = loadCrowdsourceBarcodes();
+        if (existing[barcode] && !user.admin) return json(res, 409, { ok: false, error: 'این بارکد قبلاً ثبت شده است', code: 'barcode_exists' });
+        if (!existing[barcode] && Object.keys(existing).length >= 20000) return json(res, 429, { ok: false, error: 'ظرفیت ثبت بارکد تکمیل شده است', code: 'barcode_capacity_reached' });
         const product = {
-          nameFa: String(body.nameFa).trim(),
-          brand: String(body.brand || '').trim(),
+          nameFa,
+          brand: String(body.brand || '').trim().slice(0, 80),
           kcalPer100g: Math.max(0, Number(body.kcalPer100g) || 0),
           proteinPer100g: Math.max(0, Number(body.proteinPer100g) || 0),
           carbsPer100g: Math.max(0, Number(body.carbsPer100g) || 0),

@@ -364,7 +364,7 @@ export default function TodayGoalDetailSheet({ close }) {
                   زمان تخمینی
                 </div>
                 <div className="text-xs font-black text-[var(--label)] mt-0.5 tabular-nums">
-                  {goal.reached ? 'رسیدید' : eta?.weeks > 0 ? `${fa(eta.weeks)} هفته` : '—'}
+                  {goal.reached ? 'رسیدید' : eta?.weeks > 0 ? `${fa(eta.weeks)} هفته` : '–'}
                 </div>
                 {!goal.reached && (goals.targetDate || eta?.targetDateFa) ? (
                   <div className="text-[10px] text-[var(--label-3)] mt-0.5">
@@ -555,7 +555,7 @@ export default function TodayGoalDetailSheet({ close }) {
               <div key={item.id} className={`${TILE} px-1.5 py-2 text-center`}>
                 <div className="text-[10px] text-[var(--label-3)]">{item.label}</div>
                 <div className="text-sm font-black text-[var(--label)] tabular-nums mt-0.5 leading-tight">
-                  {item.value ? fa(fmtNum(item.value)) : '—'}
+                  {item.value ? fa(fmtNum(item.value)) : '–'}
                 </div>
                 <div className="text-[9px] text-[var(--label-3)] mt-0.5">{item.value ? item.unit : 'تعیین نشده'}</div>
               </div>
@@ -573,7 +573,7 @@ export default function TodayGoalDetailSheet({ close }) {
               <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-blue-500/10 text-blue-700 dark:text-blue-300"><IllustratedIcon name="coffee" size={22} /></span>
               <div className="min-w-0">
                 <div className="text-[10px] text-[var(--label-3)]">{'\u0633\u0642\u0641 \u06a9\u0627\u0641\u0626\u06cc\u0646'}</div>
-                <div className="truncate text-[11px] font-black tabular-nums text-[var(--label)]">{dailyTargets.maxCaffeineMg ? `${fa(dailyTargets.maxCaffeineMg)} mg` : '—'}</div>
+                <div className="truncate text-[11px] font-black tabular-nums text-[var(--label)]">{dailyTargets.maxCaffeineMg ? `${fa(dailyTargets.maxCaffeineMg)} mg` : '–'}</div>
               </div>
             </div>
           </div>

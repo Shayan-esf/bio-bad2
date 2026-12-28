@@ -93,13 +93,13 @@ export function ReferralLogsTab({ recentReferrals = [] }) {
               {recentReferrals.map((log, idx) => (
                 <tr key={log.id || idx} className="hover:bg-[var(--surface-2)]/40 transition-colors">
                   <td className="py-3 px-4 text-[var(--label-2)] font-mono text-[11px]">
-                    {log.createdAt ? new Date(log.createdAt).toLocaleString('fa-IR') : '—'}
+                    {log.createdAt ? new Date(log.createdAt).toLocaleString('fa-IR') : '–'}
                   </td>
                   <td className="py-3 px-4 font-bold text-[var(--label)]">
-                    {log.referrerName || '—'}
+                    {log.referrerName || '–'}
                   </td>
                   <td className="py-3 px-4 font-bold text-sky-600 dark:text-sky-400">
-                    {log.referredUserName || '—'}
+                    {log.referredUserName || '–'}
                   </td>
                   <td className="py-3 px-4 font-mono font-bold text-amber-500">
                     {log.referralCode}

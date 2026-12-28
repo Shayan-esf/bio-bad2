@@ -30,16 +30,7 @@ const DEFAULT_USER_ACCESS_RULES = {
     plus: 'gonka',
     premium: 'gonka'
   },
-  specialUsers: [
-    {
-      userId: 'shayan',
-      provider: 'gonka',
-      dailyMessageCap: 500,
-      maxTokens: 4096,
-      model: 'deepseek-ai/DeepSeek-V4-Flash-0731',
-      note: 'دسترسی اختصاصی توسعه‌دهنده به API گون‌کا'
-    }
-  ]
+  specialUsers: []
 }
 
 export function useAiCoachConfig({ toast }) {
@@ -77,7 +68,7 @@ export function useAiCoachConfig({ toast }) {
   const [maxTokens, setMaxTokens] = useState(2048)
   const [temperature, setTemperature] = useState(0.7)
   const [dailyCap, setDailyCap] = useState(50)
-  const [allowGuestAi, setAllowGuestAi] = useState(true)
+  const [allowGuestAi, setAllowGuestAi] = useState(false)
   const [streamEnabled, setStreamEnabled] = useState(true)
   const [fallbackProvider, setFallbackProvider] = useState('thk')
 
@@ -110,7 +101,7 @@ export function useAiCoachConfig({ toast }) {
         setMaxTokens(res.config.maxTokens || 2048)
         setTemperature(res.config.temperature ?? 0.7)
         setDailyCap(res.config.dailyCapPerUser || 50)
-        setAllowGuestAi(res.config.allowGuestAi ?? true)
+        setAllowGuestAi(res.config.allowGuestAi ?? false)
         setStreamEnabled(res.config.streamEnabled ?? true)
         setFallbackProvider(res.config.fallbackProvider || 'thk')
 

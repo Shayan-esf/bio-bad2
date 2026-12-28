@@ -30,7 +30,7 @@ export function supplementRoutes({ json, readBody, readSession, localAdmin, requ
 
     // GET /api/admin/supplement-stacks: Admin list including unpublished drafts
     'GET /api/admin/supplement-stacks': async (req, res) => {
-      if (!requireAdmin(req, res)) return;
+      if (!requireAdmin(req, res, 'program_bank', 'view')) return;
 
       try {
         const stacks = loadSupplementStacks();

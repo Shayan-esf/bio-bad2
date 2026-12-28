@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client'
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { DEF, useStore } from '../../../store/core/useStore.js'
 import Plan from '../../../views/plan/Plan.jsx'
+import PlanRoutineUpdateNudgeCard from '../../../domains/plan/components/PlanRoutineUpdateNudgeCard.jsx'
 
 // What the catalogue answers to the note, swapped per test. An empty object is what no usable
 // answer looks like from the client side, and it is the case the first test runs with.
@@ -249,32 +250,37 @@ describe('Plan View Import Modal Integration', () => {
   })
 
   it('renders empty-state CTA nudge card when user has no routines and opens modal on click', () => {
-    // S without routines
-    useStore.setState({ S: { ...JSON.parse(JSON.stringify(DEF)), routines: [] }, user: null })
-    act(() => root.render(<Plan />))
+    // PlanRoutineUpdateNudgeCard is currently commented out in Plan.jsx; mount it directly to keep it verified.
+    const onOpenImport = vi.fn()
+    act(() => root.render(
+      <PlanRoutineUpdateNudgeCard
+        S={{ ...JSON.parse(JSON.stringify(DEF)), routines: [] }}
+        user={null}
+        onOpenImport={onOpenImport}
+      />
+    ))
 
     expect(host.textContent).toContain('هنوز برنامه تمرینی ثبت نکرده‌اید؟')
     const ctaBtn = Array.from(host.querySelectorAll('button')).find(b => b.textContent.includes('ساخت برنامه از روی متن'))
     expect(ctaBtn).toBeTruthy()
     act(() => ctaBtn.click())
 
-    expect(host.textContent).toContain('درون‌ریزی برنامه تمرینی')
+    expect(onOpenImport).toHaveBeenCalledTimes(1)
   })
 
   it('renders 2-week update prompt for dev/admin user even when user has routines', () => {
-    // User with routines + dev/admin
-    useStore.setState({
-      S: {
-        ...JSON.parse(JSON.stringify(DEF)),
-        routines: [{ id: 'r1', name: 'سینه', ex: [] }]
-      },
-      user: { isAdmin: true }
-    })
-    act(() => root.render(<Plan />))
+    act(() => root.render(
+      <PlanRoutineUpdateNudgeCard
+        S={{
+          ...JSON.parse(JSON.stringify(DEF)),
+          routines: [{ id: 'r1', name: 'سینه', ex: [] }]
+        }}
+        user={{ isAdmin: true }}
+        onOpenImport={vi.fn()}
+      />
+    ))
 
     expect(host.textContent).toContain('پیشنهاد تغییر دوره تمرینی')
-    // The card used to carry a «لوکال‌هاست / ادمین» badge; no such label exists in the view any
-    // more, so what is asserted here is the prompt itself and the entry point it offers.
     expect(host.textContent).toContain('به‌روزرسانی سریع با متن')
   })
 })

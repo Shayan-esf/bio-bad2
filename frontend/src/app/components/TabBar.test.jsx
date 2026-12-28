@@ -86,16 +86,16 @@ describe('the connection dot on Home', () => {
 
 describe('the tab icons and labels', () => {
   const icon = el => el.querySelector('svg')?.getAttribute('data-icon')
-  const startLabel = el => el.querySelector('.tab-start-label').textContent
-  it('uses workout artwork for Start and preserves the five tab icons and labels', () => {
+  const centerLabel = el => (el.querySelector('.tab-time') || el.lastElementChild).textContent
+  it('uses the Smart Assistant icon for the center button and preserves the five tab icons and labels', () => {
     act(() => { root.render(<TabBar onStart={() => {}} />) })
-    const [home, plan, start, health, stats, exercises] = tabs()
+    const [home, plan, center, health, stats, exercises] = tabs()
     const links = [home, plan, health, stats, exercises]
     expect(links.map(icon)).toEqual(['today', 'calendar', 'heart', 'chart', 'dumbbell'])
     expect(links.map(el => el.lastElementChild.textContent)).toEqual(['Home', 'Plan', 'Health', 'Stats', 'Exercises'])
-    expect(start.querySelector('img').getAttribute('src')).toContain('dumbbell-3d.webp')
-    expect(startLabel(start)).toBe('Start')
-    expect(start.getAttribute('aria-label')).toBe('Start workout')
+    expect(icon(center)).toBe('sparkles')
+    expect(centerLabel(center)).toBe('Smart Assistant')
+    expect(center.getAttribute('aria-label')).toBe('Smart Assistant')
   })
 
   it('shows a minimized session’s running time, still named Resume', () => {
@@ -104,17 +104,17 @@ describe('the tab icons and labels', () => {
       vi.setSystemTime(new Date(2026, 9, 5, 18, 0, 0))
       act(() => { useStore.getState().update(s => { s.active = { id: 'a', entries: [], cur: 0, start: Date.now() - 754_000 } }, false) })
       act(() => { root.render(<TabBar onStart={() => {}} />) })
-      const start = tabs()[2]
-      expect(startLabel(start)).toBe('12:34')
-      expect(start.getAttribute('aria-label')).toBe('Resume')
+      const center = tabs()[2]
+      expect(centerLabel(center)).toBe('12:34')
+      expect(center.getAttribute('aria-label')).toBe('Resume')
       act(() => { vi.advanceTimersByTime(2000) })
-      expect(startLabel(start)).toBe('12:36')
-      expect(tabs()[2]).toBe(start)   // the same button, only its text ticks
+      expect(centerLabel(center)).toBe('12:36')
+      expect(tabs()[2]).toBe(center)   // the same button, only its text ticks
 
       // a past workout being edited has no clock running
       act(() => { useStore.getState().update(s => { s.active.editingWorkoutId = 'w1' }, false) })
-      expect(startLabel(start)).toBe('Edit')
-      expect(start.getAttribute('aria-label')).toBe('Edit workout')
+      expect(centerLabel(center)).toBe('Smart Assistant')
+      expect(center.getAttribute('aria-label')).toBe('Smart Assistant')
     } finally { vi.useRealTimers() }
   })
 
@@ -125,34 +125,30 @@ describe('the tab icons and labels', () => {
   })
 })
 
-describe('the start workout button', () => {
-  it('starts the scheduled workout with the assigned nonempty routines', () => {
+describe('the center Smart Assistant button', () => {
+  it('opens the assistant with a fresh navigation state', () => {
     const onStart = vi.fn()
     act(() => {
-      useStore.getState().update(s => {
-        const weekday = new Date(todayISO() + 'T12:00:00').getDay()
-        s.routines = [{ id: 'a', ex: [{ id: 'exercise' }] }, { id: 'empty', ex: [] }, { id: 'b', ex: [{ id: 'exercise' }] }]
-        s.week = { [weekday]: ['a', 'empty', 'b'] }
-      }, false)
       root.render(<TabBar onStart={onStart} />)
     })
     act(() => { tabs()[2].querySelector('.cir').click() })
-    expect(onStart).toHaveBeenCalledExactlyOnceWith(['a', 'b'])
-    expect(mockNav).not.toHaveBeenCalled()
+    expect(mockNav).toHaveBeenCalledOnce()
+    expect(mockNav.mock.calls[0][0]).toBe('/assistant')
+    expect(onStart).not.toHaveBeenCalled()
   })
 
-  it('opens the workout picker on a rest day and resumes an existing session', () => {
+  it('opens the assistant on a rest day and while a session is active', () => {
     const onStart = vi.fn()
     act(() => {
       useStore.getState().update(s => { s.dayPlan = { [todayISO()]: 'rest' } }, false)
       root.render(<TabBar onStart={onStart} />)
     })
     act(() => { tabs()[2].click() })
-    expect(mockNav).toHaveBeenCalledExactlyOnceWith('/workout')
+    expect(mockNav.mock.calls[0][0]).toBe('/assistant')
     mockNav.mockClear()
     act(() => { useStore.getState().update(s => { s.active = { id: 'a', entries: [], cur: 0, start: Date.now() } }, false) })
     act(() => { tabs()[2].click() })
-    expect(mockNav).toHaveBeenCalledExactlyOnceWith('/workout')
+    expect(mockNav.mock.calls[0][0]).toBe('/assistant')
     expect(onStart).not.toHaveBeenCalled()
   })
 })

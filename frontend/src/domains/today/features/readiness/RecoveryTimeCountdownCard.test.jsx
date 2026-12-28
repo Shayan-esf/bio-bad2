@@ -37,7 +37,7 @@ describe('RecoveryTimeCountdownCard', () => {
 
     const text = host.textContent
     expect(text).toContain('زمان تخمینی ریکاوری عضلات')
-    expect(text).toContain('داده کافی از تمرین ثبت نشده')
+    expect(text).toContain('دادهٔ تمرینی ثبت‌شده کافی نیست')
     expect(text).toContain('اتصال داده‌های سلامت')
   })
 
@@ -53,7 +53,7 @@ describe('RecoveryTimeCountdownCard', () => {
     render()
 
     expect(host.textContent).toContain('تخمینی')
-    expect(host.textContent).toContain('داده کافی از تمرین ثبت نشده')
+    expect(host.textContent).toContain('دادهٔ تمرینی ثبت‌شده کافی نیست')
     expect(host.textContent).not.toContain('اتصال داده‌های سلامت')
   })
 })

@@ -48,8 +48,9 @@ test('GET /api/health-metrics/womens returns aligned default doc', async () => {
   assert.equal(res.body.data.cycle.cycleLength, 28);
   assert.equal(res.body.data.modulesConfig.cycle_protocol, true);
   assert.equal(res.body.data.modulesConfig.pregnancy_brief, true);
-  assert.equal(res.body.data.companions[0].pending, false);
-  assert.ok(res.body.data.companions[0].scopes.includes('prediction'));
+  assert.deepEqual(res.body.data.logs, []);
+  assert.deepEqual(res.body.data.companions, []);
+  assert.deepEqual(res.body.data.friends, []);
 });
 
 test('POST /api/health-metrics/womens patches cycle, todayLog, relief, prep, and clamps invalid ranges', async () => {
@@ -102,6 +103,11 @@ test('POST and DELETE /api/health-metrics/womens/log preserves note & notes and 
 
 test('POST /api/health-metrics/womens/companions supports newCompanion and full companions array replacement', async () => {
   const { call } = createHarness();
+  await call('POST /api/health-metrics/womens/companions', {
+    body: {
+      newCompanion: { id: 'comp_a', name: 'سارا', relation: 'دوست', scopes: ['phase', 'prediction'] }
+    }
+  });
   const inviteRes = await call('POST /api/health-metrics/womens/companions', {
     body: {
       newCompanion: { id: 'comp_new', name: 'نیلوفر', relation: 'دوست', scopes: ['phase', 'prediction'] }
@@ -115,14 +121,14 @@ test('POST /api/health-metrics/womens/companions supports newCompanion and full 
 
   // Toggle scope and remove via companions array (as frontend sends)
   const filtered = inviteRes.body.data.companions
-    .filter(c => c.id !== 'comp_2')
-    .map(c => (c.id === 'comp_1' ? { ...c, scopes: ['phase'] } : c));
+    .filter(c => c.id !== 'comp_new')
+    .map(c => (c.id === 'comp_a' ? { ...c, scopes: ['phase'] } : c));
   const updateRes = await call('POST /api/health-metrics/womens/companions', {
     body: { companions: filtered }
   });
   assert.equal(updateRes.status, 200);
-  assert.equal(updateRes.body.data.companions.find(c => c.id === 'comp_2'), undefined);
-  assert.deepEqual(updateRes.body.data.companions.find(c => c.id === 'comp_1').scopes, ['phase']);
+  assert.equal(updateRes.body.data.companions.find(c => c.id === 'comp_new'), undefined);
+  assert.deepEqual(updateRes.body.data.companions.find(c => c.id === 'comp_a').scopes, ['phase']);
 });
 
 test('start-period, nudge, and reset endpoints persist properly', async () => {

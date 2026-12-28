@@ -5,16 +5,7 @@ import { loadUserMemory, saveUserMemory, clearUserMemory } from './context/memor
  * Factory taking server.js's helpers (json, readBody, readSession).
  */
 
-import { getAssistantConfig } from './provider-client.js';
 import { processAssistantChat, streamAssistantChat } from './engine.js';
-import { buildRagPrompt } from './rag/orchestrator.js';
-import { SPORTS_SCIENCE_KB, searchSportsScienceKB, getSportsScienceEntry } from './rag/sports-science-kb.js';
-import { assistantCircuitBreaker } from './circuit-breaker.js';
-import { ASSISTANT_TOOL_SCHEMAS, executeTool } from './tools.js';
-import { assistantCache } from './harness/cache.js';
-import { assistantTelemetry } from './harness/telemetry.js';
-import { assistantShadowRouter } from './harness/shadow.js';
-import { runEvalSuite, GOLDEN_BENCHMARK_CASES } from './eval/eval-suite.js';
 import { dataDir } from '../../kernel/config.js';
 import { createDocumentStore } from '../../store/document.js';
 import { log } from '../../kernel/log.js';
@@ -46,18 +37,16 @@ function saveHistory(uid, history) {
   historyStore.save(uid, history);
 }
 
-export function assistantRoutes({ json, readBody, readSession, readHealthStore, isAdmin, localAdmin, db, readState }) {
+export function assistantRoutes({ json, readBody, readSession, readHealthStore, isAdmin, localAdmin, db, readState, limitAddress, hasAdminPermission, sessionOf }) {
+  function ruleFor(user) {
+    const rules = db?.aiConfig?.userAccessRules?.specialUsers;
+    if (!user?.id || !Array.isArray(rules)) return null;
+    return rules.find(rule => rule?.userId === user.id);
+  }
+
   function checkAndIncrementTierQuota(req, user, isAdminUser, skipUsage = false) {
     const userAccessRules = db?.aiConfig?.userAccessRules || {};
-    const specialUsers = Array.isArray(userAccessRules.specialUsers) ? userAccessRules.specialUsers : [];
-    const specialRule = specialUsers.find(u =>
-      u.userId && (
-        u.userId === user?.id ||
-        u.userId === user?.username ||
-        (user?.name && u.userId.toLowerCase() === user.name.toLowerCase()) ||
-        (user && (u.userId === 'shayan' || u.userId === 'admin') && (user.id === 'shayan' || user.username === 'shayan' || user.role === 'admin' || isAdminUser))
-      )
-    );
+    const specialRule = ruleFor(user);
 
     const userState = (readState && user?.id) ? readState(user.id) : null;
     const userTier = isAdminUser ? 'admin' : (userState?.subscription?.tier || user?.subscriptionTier || 'basic');
@@ -67,7 +56,7 @@ export function assistantRoutes({ json, readBody, readSession, readHealthStore, 
       premium: { dailyMessageCap: 200, maxTokens: 4096, monthlyCredit: 500000, allowAiCoach: true }
     };
 
-    const baseTierConfig = tierLimits[userTier] || tierLimits.premium || tierLimits.basic || { dailyMessageCap: 10, maxTokens: 1024 };
+    const baseTierConfig = tierLimits[userTier] || tierLimits.basic || { dailyMessageCap: 10, maxTokens: 1024 };
     const betaMode = !!userAccessRules.betaMode;
     const isSpecialUser = !!specialRule;
 
@@ -99,7 +88,7 @@ export function assistantRoutes({ json, readBody, readSession, readHealthStore, 
       return { ok: true, tier: 'admin', maxTokens: tierConfig.maxTokens || 4096, tierConfig };
     }
 
-    const allowGuest = db?.aiConfig?.allowGuestAi !== undefined ? db.aiConfig.allowGuestAi : true;
+    const allowGuest = db?.aiConfig?.allowGuestAi === true;
     if (!user && !allowGuest) {
       return {
         ok: false,
@@ -112,7 +101,7 @@ export function assistantRoutes({ json, readBody, readSession, readHealthStore, 
     if (skipUsage) return { ok: true, tier: userTier, maxTokens: tierConfig.maxTokens, tierConfig };
 
     const todayDate = new Date().toISOString().slice(0, 10);
-    const trackingId = user?.id || `anon_${req.headers?.['x-forwarded-for'] || req.socket?.remoteAddress || 'guest'}`;
+    const trackingId = user?.id || `anon_${limitAddress?.(req) || req.socket?.remoteAddress || 'guest'}`;
     const usageKey = `${todayDate}:${trackingId}`;
 
     if (db) {
@@ -149,15 +138,17 @@ export function assistantRoutes({ json, readBody, readSession, readHealthStore, 
      the API makes: a signed-in admin, or the loopback dev user when ADMIN_LOCAL_AUTH is on. */
   function callerIsAdmin(req) {
     const user = (readSession ? readSession(req) : null) || (localAdmin ? localAdmin(req) : null);
-    return Boolean(user && isAdmin && isAdmin(user));
+    if (!user || !isAdmin?.(user) || sessionOf?.(req)?.isGhost) return false;
+    const action = req.method === 'GET' ? 'view' : 'edit';
+    return hasAdminPermission ? hasAdminPermission(user, 'coach', action) : true;
   }
   return {
     'POST /api/assistant/chat': async (req, res) => {
       try {
         const body = await readBody(req);
-        const message = String(body.message || '').trim();
-        if (!message) {
-          return json(res, 400, { ok: false, error: 'پیام خالی ارسال شده است' });
+        const message = typeof body?.message === 'string' ? body.message.trim() : '';
+        if (!message || message.length > 8000) {
+          return json(res, 400, { ok: false, error: 'پیام باید بین ۱ تا ۸۰۰۰ نویسه باشد' });
         }
 
         const history = Array.isArray(body.history) ? body.history : [];
@@ -169,8 +160,8 @@ export function assistantRoutes({ json, readBody, readSession, readHealthStore, 
           return json(res, quotaCheck.status || 429, { ok: false, error: quotaCheck.error, code: quotaCheck.code, ...quotaCheck });
         }
 
-        const effectiveProvider = body.provider || quotaCheck.tierConfig?.provider || null;
-        const effectiveModel = body.modelId || quotaCheck.tierConfig?.model || null;
+        const effectiveProvider = (adminCaller && body.provider) || quotaCheck.tierConfig?.provider || null;
+        const effectiveModel = (adminCaller && body.modelId) || quotaCheck.tierConfig?.model || null;
 
         const result = await processAssistantChat({
           uid: user?.id,
@@ -203,18 +194,18 @@ export function assistantRoutes({ json, readBody, readSession, readHealthStore, 
         }
 
         json(res, 200, { ok: true, ...result });
-      } catch (err) {
-        log.error('[assistant] Chat error:', err);
-        json(res, 500, { ok: false, error: err.message || 'خطای داخلی در دستیار هوشمند' });
+      } catch {
+        log.error('[assistant] Chat error');
+        json(res, 500, { ok: false, error: 'خطای داخلی در دستیار هوشمند' });
       }
     },
 
     'POST /api/assistant/chat-stream': async (req, res) => {
       try {
         const body = await readBody(req);
-        const message = String(body.message || '').trim();
-        if (!message) {
-          return json(res, 400, { ok: false, error: 'پیام خالی ارسال شده است' });
+        const message = typeof body?.message === 'string' ? body.message.trim() : '';
+        if (!message || message.length > 8000) {
+          return json(res, 400, { ok: false, error: 'پیام باید بین ۱ تا ۸۰۰۰ نویسه باشد' });
         }
 
         const history = Array.isArray(body.history) ? body.history : [];
@@ -231,7 +222,7 @@ export function assistantRoutes({ json, readBody, readSession, readHealthStore, 
           'Content-Type': 'text/event-stream; charset=utf-8',
           'Cache-Control': 'no-cache, no-transform',
           'Connection': 'keep-alive',
-          'Access-Control-Allow-Origin': '*'
+          'X-Accel-Buffering': 'no'
         });
 
         const abortController = new AbortController();
@@ -239,8 +230,8 @@ export function assistantRoutes({ json, readBody, readSession, readHealthStore, 
           abortController.abort();
         });
 
-        const effectiveProvider = body.provider || quotaCheck.tierConfig?.provider || null;
-        const effectiveModel = body.modelId || quotaCheck.tierConfig?.model || null;
+        const effectiveProvider = (adminCaller && body.provider) || quotaCheck.tierConfig?.provider || null;
+        const effectiveModel = (adminCaller && body.modelId) || quotaCheck.tierConfig?.model || null;
 
         let finalResult = null;
         for await (const packet of streamAssistantChat({
@@ -280,13 +271,13 @@ export function assistantRoutes({ json, readBody, readSession, readHealthStore, 
           res.write('data: [DONE]\n\n');
           res.end();
         }
-      } catch (err) {
-        log.error('[assistant] Stream error:', err);
+      } catch {
+        log.error('[assistant] Stream error');
         if (res.destroyed) return;
         if (!res.headersSent) {
-          json(res, 500, { ok: false, error: err.message || 'خطای سرور در پخش زنده' });
+          json(res, 500, { ok: false, error: 'خطای سرور در پخش زنده' });
         } else if (!res.writableEnded) {
-          res.write(`data: ${JSON.stringify({ type: 'error', error: err.message })}\n\n`);
+          res.write(`data: ${JSON.stringify({ type: 'error', error: 'stream_failed' })}\n\n`);
           res.end();
         }
       }
@@ -315,6 +306,6 @@ export function assistantRoutes({ json, readBody, readSession, readHealthStore, 
       return json(res, 200, { ok: true, memory: clearUserMemory(user.id) });
     },
 
-    ...assistantAdminRoutes({ json, readBody, readSession, isAdmin, localAdmin, callerIsAdmin, readHealthStore, db, loadHistory, saveHistory }),
+    ...assistantAdminRoutes({ json, readBody, readSession, callerIsAdmin, ruleFor, readHealthStore, db, loadHistory, saveHistory, historyStore, feedbackStore }),
   };
 }

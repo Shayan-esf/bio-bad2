@@ -63,7 +63,7 @@ const FALLBACK_HISTORY = () => [
     finalPrice: 1300000,
     status: 'pending',
     startDate: '۱۴۰۴/۱۱/۰۵',
-    endDate: '—',
+    endDate: '–',
     createdAt: new Date().toISOString(),
   },
 ]
@@ -204,7 +204,7 @@ export default function AdminSubscriptionHistoryPanel() {
                   </div>
                 </div>
                 <div style={{ background: 'var(--surface-2)', borderRadius: 10, padding: '8px 12px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, fontSize: 11.5, color: 'var(--label-3)' }}>
-                  <div><span>شماره تماس شاگرد: </span><span style={{ color: 'var(--label)', direction: 'ltr', display: 'inline-block' }}>{sub.traineePhone || '—'}</span></div>
+                  <div><span>شماره تماس شاگرد: </span><span style={{ color: 'var(--label)', direction: 'ltr', display: 'inline-block' }}>{sub.traineePhone || '–'}</span></div>
                   <div><span>دوره زمانی: </span><span style={{ color: 'var(--label)' }}>{toPersianDigits(sub.startDate)} تا {toPersianDigits(sub.endDate)}</span></div>
                 </div>
               </div>

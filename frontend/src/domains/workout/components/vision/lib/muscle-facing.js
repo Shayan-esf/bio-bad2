@@ -1,7 +1,7 @@
 /* Body-facing detection and muscle visibility hints from MediaPipe landmarks (pure). */
 import { t } from '@shared/lib/i18n/i18n.js'
-const POSTERIOR_ONLY = new Set(['glutes', 'hamstrings', 'lats', 'upperback', 'lowerback', 'traps', 'calves', 'rear_delts'])
-const ANTERIOR_ONLY = new Set(['chest', 'abs', 'quads', 'biceps', 'front_delts', 'hip_flexors'])
+const POSTERIOR_ONLY = new Set(['gluteal', 'glutes', 'hamstring', 'hamstrings', 'lats', 'upper-back', 'upperback', 'lower-back', 'lowerback', 'calves', 'rear_delts'])
+const ANTERIOR_ONLY = new Set(['chest', 'abs', 'quadriceps', 'quads', 'biceps', 'front_delts', 'hip-flexors', 'hip_flexors', 'serratus', 'tibialis'])
 
 export function detectBodyFacing(landmarks) {
   if (!landmarks) return 'unknown'

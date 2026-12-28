@@ -223,7 +223,7 @@ export default function TraineeMilestoneRoadmapSection({
       { id: 'm2', label: 'اجرای ۳ هفته متوالی برنامه تمرینی بدون غیبت', done: false },
       { id: 'm3', label: diffKg == null ? 'رسیدن به میانه مسیر' : `رسیدن به میانه مسیر (${toPersianDigits(Math.round(diffKg / 2))} کیلوگرم تغییر)`, done: false },
       { id: 'm4', label: 'ثبت رکورد جدید در حرکت اسکوات یا پرس سینه', done: false },
-      { id: 'm5', label: targetWeightNum == null ? 'دستیابی به وزن و درصد چربی هدف' : `دستیابی به وزن نهایی ${toPersianDigits(targetWeightNum)}kg و درصد چربی ${toPersianDigits(targetBfp || '—')}٪`, done: false },
+      { id: 'm5', label: targetWeightNum == null ? 'دستیابی به وزن و درصد چربی هدف' : `دستیابی به وزن نهایی ${toPersianDigits(targetWeightNum)}kg و درصد چربی ${toPersianDigits(targetBfp || '–')}٪`, done: false },
     ]
   )
 

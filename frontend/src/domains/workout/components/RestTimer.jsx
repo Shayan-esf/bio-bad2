@@ -182,7 +182,7 @@ export default function RestTimer({ inline = false }) {
             <span className="rt-stat-val">
               {hasElapsed
                 ? <Elapsed start={active.start} end={completedAt ?? active.pausedAt} showHours />
-                : '—'}
+                : '–'}
             </span>
             <span className="rt-stat-lbl">{elapsedLabel}</span>
           </div>
@@ -205,7 +205,7 @@ export default function RestTimer({ inline = false }) {
 
           <div className="rt-stat">
             <span className="rt-stat-val" dir="ltr">
-              {totalSets > 0 ? `${doneSets}/${totalSets}` : '—'}
+              {totalSets > 0 ? `${doneSets}/${totalSets}` : '–'}
             </span>
             <span className="rt-stat-lbl">{setsLabel}</span>
           </div>

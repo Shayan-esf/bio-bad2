@@ -29,7 +29,7 @@ export function createAntiCrawl({
 
   function recordViolation(req, ip, uid, code, details) {
     const retryAfter = budgets.strike(ip, uid);
-    log.warn('[anti-crawl]', code, `ip=${ip}`, uid ? `uid=${uid}` : '', details || '');
+    log.warn('[anti-crawl]', code);
     try { audit?.(req, 'security.anticrawl.blocked', { msg: `مسدودسازی خزش خودکار (${code}): ${details || ''}`.slice(0, 180), code }); } catch {}
     return retryAfter;
   }

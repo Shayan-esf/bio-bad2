@@ -63,7 +63,7 @@ export default function BodyCompositionTargetCard({
             <input
               type="number"
               step="0.5"
-              placeholder="—"
+              placeholder="–"
               value={targetBfp}
               onChange={e => onTargetBfpChange(e.target.value)}
               className="w-16 text-sm font-black text-center text-blue-600 dark:text-blue-400 bg-transparent border-0 focus:outline-none tabular-nums"

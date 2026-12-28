@@ -1,4 +1,5 @@
-import { describe, it, expect } from 'vitest'
+import { afterEach, beforeEach, describe, it, expect } from 'vitest'
+import { _setLangState } from '@shared/lib/i18n/i18n-core.js'
 import {
   STREAK_MILESTONES,
   STARTER_MILESTONE,
@@ -6,6 +7,9 @@ import {
   computeStreakExtraMetrics,
   buildStreakShareCalendar,
 } from './streak-milestones.js'
+
+beforeEach(() => { _setLangState('fa', null, null, null) })
+afterEach(() => { _setLangState('en', null, null, null) })
 
 describe('streak-milestones', () => {
   it('exports 52 local calendar weeks with workouts, freezes, and future days distinguished', () => {

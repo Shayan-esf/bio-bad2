@@ -143,7 +143,7 @@ export default function ManualEntryFoodList({
                             : 'text-[var(--label)]'
                         }`}
                       >
-                        {value == null ? '—' : toPersianDigitsOrFa(value, unit)}
+                        {value == null ? '–' : toPersianDigitsOrFa(value, unit)}
                       </dd>
                     </div>
                   ))}

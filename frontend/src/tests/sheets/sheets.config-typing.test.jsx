@@ -14,9 +14,9 @@ import { exConfigSheet } from '../../app/sheets.jsx'
 const ex = EXDB.find(e => e.id === '0009')   // a weighted machine exercise: Epley deload applies
 const mounted = []
 
-function renderConfig(cfg) {
+function renderConfig(cfg, targetEx = ex) {
   const onSave = vi.fn()
-  exConfigSheet(ex, { sets: 3, reps: 10, weight: 40, mode: 'reps', ...cfg }, onSave)
+  exConfigSheet(targetEx, { sets: 3, reps: 10, weight: 40, mode: 'reps', ...cfg }, onSave)
   const sheet = useUI.getState().sheets.at(-1)
   const host = document.createElement('div')
   document.body.appendChild(host)
@@ -103,8 +103,10 @@ describe('exercise settings: a timed bodyweight hold', () => {
   afterEach(() => { act(() => { mounted.splice(0).forEach(root => root.unmount()) }) })
   const labels = host => [...host.querySelectorAll('.stp-l')].map(l => l.textContent)
 
+  const holdEx = EXDB.find(e => e.id === '0025')   // non-machine weighted exercise (barbell bench press)
+
   it('has one weight field, the added load, and talks about the hold', () => {
-    const { host } = renderConfig({ mode: 'time', sec: 45, weight: 0, bodyweight: true })
+    const { host } = renderConfig({ mode: 'time', sec: 45, weight: 0, bodyweight: true }, holdEx)
     expect(labels(host)).not.toContain('Weight (kg)')
     expect(labels(host).filter(l => l === 'Added (kg)')).toHaveLength(1)
     expect(host.textContent).toContain('No weight to enter. Just time the hold.')
@@ -112,7 +114,7 @@ describe('exercise settings: a timed bodyweight hold', () => {
   })
 
   it('keeps the one weight field on a loaded hold', () => {
-    const { host } = renderConfig({ mode: 'time', sec: 45, weight: 10, bodyweight: false })
+    const { host } = renderConfig({ mode: 'time', sec: 45, weight: 10, bodyweight: false }, holdEx)
     expect(labels(host)).toContain('Weight (kg)')
     expect(labels(host)).not.toContain('Added (kg)')
   })

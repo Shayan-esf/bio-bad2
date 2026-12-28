@@ -23,7 +23,7 @@ function num(value) {
 
 function mdash(value, unit = '') {
   const n = num(value)
-  return n == null ? '—' : `${toPersianDigits(n)}${unit ? ` ${unit}` : ''}`
+  return n == null ? '–' : `${toPersianDigits(n)}${unit ? ` ${unit}` : ''}`
 }
 
 // ── Jackson-Pollock 3-Site Skinfold Caliper Calculation ──────────────────────
@@ -404,7 +404,7 @@ export default function ProgressPhotosReviewSection({
             delay={0.04}
             status={
               <StatusPill tone={bodyComp.bodyFatPct == null ? 'neutral' : 'amber'}>
-                درصد چربی: {bodyComp.bodyFatPct == null ? '—' : `${toPersianDigits(bodyComp.bodyFatPct)}٪`}
+                درصد چربی: {bodyComp.bodyFatPct == null ? '–' : `${toPersianDigits(bodyComp.bodyFatPct)}٪`}
               </StatusPill>
             }
             actions={
@@ -520,7 +520,7 @@ export default function ProgressPhotosReviewSection({
             <div className="grid grid-cols-2 gap-2 min-[560px]:grid-cols-4">
               <MetricTile
                 label="درصد چربی بدنی (Body Fat)"
-                value={bodyComp.bodyFatPct == null ? '—' : `٪${toPersianDigits(bodyComp.bodyFatPct)}`}
+                value={bodyComp.bodyFatPct == null ? '–' : `٪${toPersianDigits(bodyComp.bodyFatPct)}`}
                 hint={bodyComp.bodyFatPct == null ? 'کالیپر ثبت نشده' : 'فرمول کالیپر ۳ نقطه‌ای'}
               />
 
@@ -538,7 +538,7 @@ export default function ProgressPhotosReviewSection({
 
               <MetricTile
                 label="نسبت کمر به باسن (WHR)"
-                value={whrResult.ratio == null ? '—' : toPersianDigits(whrResult.ratio)}
+                value={whrResult.ratio == null ? '–' : toPersianDigits(whrResult.ratio)}
                 attention={whrResult.isOptimal === false}
                 hint={
                   whrResult.isOptimal == null

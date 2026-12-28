@@ -25,6 +25,7 @@ describe('coach panel navigation metadata', () => {
       'students',
       'classes',
       'requests',
+      'packages',
       'gym',
       'shop',
       'challenge_studio',

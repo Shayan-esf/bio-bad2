@@ -9,7 +9,7 @@ import { setNav } from '../../app/lib/nav.js'
 
 const mounted = []
 const workout = () => ({
-  id: 'w-routine', d: '2026-09-10', start: 1, end: 2, name: 'Push', prs: [],
+  id: 'w-routine', d: '2026-09-10', start: 1, end: 2, name: 'Push', prs: [], media: [],
   entries: [
     { id: 'bench', target: { mode: 'reps', reps: 5, weight: 40, side: true, sg: 'source' }, sets: [{ phase: 'warmup', w: 20, r: 5 }, { w: 45, r: 8, done: true }] },
     { id: 'row', target: { mode: 'reps', reps: 8, weight: 30, sg: 'source' }, sets: [{ w: 35, r: 9, done: true }] },
@@ -45,7 +45,7 @@ describe('WorkoutDetail — save as routine', () => {
   it('requires an explicit confirmation, then creates a flat routine and keeps history unchanged', () => {
     const saved = workout()
     useStore.setState(s => ({ S: { ...s.S, workouts: [saved] } }))
-    const host = (workoutDetailSheet(saved), renderTop())
+    const host = (workoutDetailSheet(saved, { sheet: true }), renderTop())
     expect(button(host, 'Save as routine')).toBeTruthy()
 
     act(() => { button(host, 'Save as routine').click() })

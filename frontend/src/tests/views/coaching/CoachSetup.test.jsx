@@ -10,15 +10,15 @@ const statics = [...src.matchAll(/^import .* from '([^']+)'/gm)].map(m => m[1])
 
 describe('CoachSetup keeps the core out until a mode is chosen', () => {
   it('imports only the provider table and the category names from the core', () => {
-    const core = statics.filter(p => p.includes('modules/coach/core'))
-    expect(core.sort()).toEqual(['@server/modules/coach/core/categories.js', '@server/modules/coach/core/providers.js'])
+    const core = statics.filter(p => p.includes('@shared-core/coach/') || p.startsWith('@server/'))
+    expect(core.sort()).toEqual(['@shared-core/coach/categories.js', '@shared-core/coach/providers.js'])
   })
   it('never statically imports the phone pipeline', () => {
     expect(statics.some(p => p.includes('coach-local'))).toBe(false)
     expect(src).toMatch(/import\('@domains\/coaching\/lib\/coach\/coach-local\.js'\)/)
   })
   it('the categories module carries no catalogue', () => {
-    const cat = readFileSync(new URL('../../../../../api/modules/coach/core/categories.js', import.meta.url), 'utf8')
+    const cat = readFileSync(new URL('../../../../../packages/shared/coach/categories.js', import.meta.url), 'utf8')
     expect(cat).not.toMatch(/^import /m)
     expect(cat.length).toBeLessThan(1500)
   })

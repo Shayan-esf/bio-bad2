@@ -98,7 +98,7 @@ it('starts the challenge with the selected exercises and prescriptions in round 
 })
 
 it('provides complete calendars and executable exercises for the official challenges', () => {
-  expect(THIRTY_DAY_CHALLENGES).toHaveLength(11)
+  expect(THIRTY_DAY_CHALLENGES).toHaveLength(15)
   for (const official of THIRTY_DAY_CHALLENGES) {
     expect(official.program.days).toHaveLength(30)
     expect(official.program.days.filter(day => !day.rest)).toHaveLength(official.totalSessions)

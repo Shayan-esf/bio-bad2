@@ -180,8 +180,10 @@ describe('goals-model tests', () => {
     expect(res.targetWaterMl).toBeGreaterThanOrEqual(2500)
     expect(res.pillars.find(p => p.id === 'workout').statusText).toBe('روز ریکاوری')
     expect(res.pillars.find(p => p.id === 'supps').done).toBe(true)
-    expect(res.doneCount).toBe(3) // workout (rest auto-done) + water + supps
-    expect(res.allCompleted).toBe(true)
+    expect(res.pillars.find(p => p.id === 'sleep').done).toBe(false)
+    expect(res.doneCount).toBe(3) // workout (rest auto-done) + water + supps; sleep remains pending until logged
+    expect(res.totalCount).toBe(4)
+    expect(res.allCompleted).toBe(false)
   })
 
   it('falls back to the glasses mirror when hydration store has no entry', () => {

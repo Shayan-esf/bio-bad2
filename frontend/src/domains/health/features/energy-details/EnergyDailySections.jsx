@@ -24,7 +24,7 @@ export default function EnergyDailySections({
 }) {
   const tr = (fa, en) => (isFa ? fa : en)
   const locale = t("en")
-  const fmt = (n) => (n == null ? '—' : Math.round(n).toLocaleString(locale))
+  const fmt = (n) => (n == null ? '–' : Math.round(n).toLocaleString(locale))
   const dateLabel = (iso, options) => new Date(iso + 'T12:00:00').toLocaleDateString(locale, options)
 
   const { active, rest, total, goal, source, rows } = day

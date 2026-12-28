@@ -39,7 +39,7 @@ function SessionsPerWeekPicker({ total, value, max, days, onChange }) {
       <div className="text-[10px] text-[var(--label-2)] leading-relaxed">
         <span>روزهای تمرین: </span>
         <span className="font-bold text-[var(--label)]">
-          {daysLabel([...new Set(days)]) || '—'}
+          {daysLabel([...new Set(days)]) || '–'}
         </span>
         {extra > 0 && (
           <div className="mt-0.5 text-amber-700 dark:text-amber-300">

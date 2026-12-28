@@ -26,7 +26,7 @@ function num(value) {
 
 function mdash(value, unit = '') {
   const n = num(value)
-  return n == null ? '—' : `${toPersianDigits(n)}${unit ? ` ${unit}` : ''}`
+  return n == null ? '–' : `${toPersianDigits(n)}${unit ? ` ${unit}` : ''}`
 }
 
 const CIRC_KEYS = ['chest', 'waist', 'hips', 'armRight', 'armLeft', 'thighRight', 'thighLeft', 'calfRight', 'calfLeft']
@@ -134,7 +134,7 @@ export default function TraineePhysiologySection({
 
   const displayCirc = (key, unit) => {
     const v = sizeValue(key)
-    return v == null ? '—' : `${toPersianDigits(v)} ${unit}`
+    return v == null ? '–' : `${toPersianDigits(v)} ${unit}`
   }
 
   return (
@@ -188,7 +188,7 @@ export default function TraineePhysiologySection({
                 )}
               </span>
             }
-            value={bmiData ? toPersianDigits(bmiData.bmi) : '—'}
+            value={bmiData ? toPersianDigits(bmiData.bmi) : '–'}
             hint={bmiData ? 'محدوده سلامت نرمال: ۱۸.۵ الی ۲۴.۹' : 'نیازمند ثبت قد و وزن'}
           />
 
@@ -211,14 +211,14 @@ export default function TraineePhysiologySection({
                 )}
               </span>
             }
-            value={bfpData ? `${toPersianDigits(bfpData.bfp)}٪` : '—'}
+            value={bfpData ? `${toPersianDigits(bfpData.bfp)}٪` : '–'}
             hint={bfpData ? 'تخمین فرمول دورنبرگ فیزیولوژیک' : 'نیازمند ثبت سن و جنسیت'}
           />
 
           <MetricTile
             icon="flame"
             label="متابولیسم پایه (BMR)"
-            value={bmr == null ? '—' : toPersianDigits(bmr)}
+            value={bmr == null ? '–' : toPersianDigits(bmr)}
             unit={bmr == null ? undefined : 'kcal'}
             hint={bmr == null ? NOT_LOGGED : 'کالری بقا و کارکرد بیولوژیک در حالت استراحت'}
           />
@@ -226,7 +226,7 @@ export default function TraineePhysiologySection({
           <MetricTile
             icon="bolt"
             label="مصرف روزانه (TDEE)"
-            value={tdee == null ? '—' : toPersianDigits(tdee)}
+            value={tdee == null ? '–' : toPersianDigits(tdee)}
             unit={tdee == null ? undefined : 'kcal'}
             tone={tdee == null ? undefined : 'amber'}
             hint={tdee == null ? 'بر اساس ضریب فعالیت ۱.۵۵ محاسبه می‌شود' : 'نقطه تثبیت وزن بر اساس سطح فعالیت ورزشی'}
@@ -315,7 +315,7 @@ export default function TraineePhysiologySection({
                 <div key={row.label} className="flex items-center justify-between gap-2 text-[var(--label-3)]">
                   <span className="min-w-0">{row.label}:</span>
                   <span className={`shrink-0 whitespace-nowrap font-bold ${row.tone}`}>
-                    {tdee == null ? '—' : `${toPersianDigits(tdee + row.offset)} kcal`}
+                    {tdee == null ? '–' : `${toPersianDigits(tdee + row.offset)} kcal`}
                   </span>
                 </div>
               ))}

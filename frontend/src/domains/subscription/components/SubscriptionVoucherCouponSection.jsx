@@ -63,7 +63,7 @@ export default function SubscriptionVoucherCouponSection({
             type="text"
             value={voucherCode}
             onChange={e => setVoucherCode(e.target.value.toUpperCase())}
-            placeholder={t("e.g. BIO-PLUS-30")}
+            placeholder="BIO-PLUS-30"
             style={{
               flex: 1,
               padding: '10px 14px',

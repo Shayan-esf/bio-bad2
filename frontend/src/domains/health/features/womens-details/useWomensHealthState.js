@@ -9,9 +9,6 @@ import {
   saveWomensLocalState,
   loadWomensModulesConfig,
   saveWomensModulesConfig,
-  DEFAULT_CYCLE_LOGS,
-  MOCK_COMPANIONS,
-  MOCK_FRIENDS,
   cyclePersianDate
 } from '../../lib/womens/womens-model.js'
 import {
@@ -57,27 +54,27 @@ export function useWomensHealthState() {
   const [cycleLength, setCycleLength] = useState(defaultCycleLength)
   const [periodLength, setPeriodLength] = useState(defaultPeriodLength)
   const [mode, setMode] = useState(initialLocal.mode || 'track')
-  const [pregnancyWeek, setPregnancyWeek] = useState(initialLocal.pregnancyWeek || 22)
-  const [pregnancyDay, setPregnancyDay] = useState(initialLocal.pregnancyDay ?? 4)
-  const [dueDate, setDueDate] = useState(initialLocal.dueDate || '۲۲ مرداد ۱۴۰۵')
-  const [pregnancyTags, setPregnancyTags] = useState(initialLocal.pregnancyTags || ['پرانرژی', 'آفتاب عصرگاهی'])
+  const [pregnancyWeek, setPregnancyWeek] = useState(initialLocal.pregnancyWeek ?? null)
+  const [pregnancyDay, setPregnancyDay] = useState(initialLocal.pregnancyDay ?? null)
+  const [dueDate, setDueDate] = useState(initialLocal.dueDate || '')
+  const [pregnancyTags, setPregnancyTags] = useState(initialLocal.pregnancyTags || [])
 
-  const [currentFlow, setCurrentFlow] = useState(initialLocal.flow || 'heavy')
-  const [selectedSymptoms, setSelectedSymptoms] = useState(initialLocal.symptoms || ['cramps', 'fatigue'])
+  const [currentFlow, setCurrentFlow] = useState(initialLocal.flow || '')
+  const [selectedSymptoms, setSelectedSymptoms] = useState(initialLocal.symptoms || [])
   const [takenSupplements, setTakenSupplements] = useState(initialLocal.supplements || [])
   const [doneRelief, setDoneRelief] = useState(initialLocal.doneRelief || [])
   const [logs, setLogs] = useState(() =>
-    Array.isArray(initialLocal.logs) && initialLocal.logs.length > 0 ? initialLocal.logs : DEFAULT_CYCLE_LOGS
+    Array.isArray(initialLocal.logs) ? initialLocal.logs : []
   )
   const [companions, setCompanions] = useState(() =>
-    Array.isArray(initialLocal.companions) && initialLocal.companions.length > 0 ? initialLocal.companions : MOCK_COMPANIONS
+    Array.isArray(initialLocal.companions) ? initialLocal.companions : []
   )
   const [friends, setFriends] = useState(() =>
-    Array.isArray(initialLocal.friends) && initialLocal.friends.length > 0 ? initialLocal.friends : MOCK_FRIENDS
+    Array.isArray(initialLocal.friends) ? initialLocal.friends : []
   )
-  const [conceptionAttempts, setConceptionAttempts] = useState(initialLocal.attempts || [13, 15])
+  const [conceptionAttempts, setConceptionAttempts] = useState(initialLocal.attempts || [])
   const [protectionMethod, setProtectionMethod] = useState(initialLocal.protection || 'condom')
-  const [lutealPrepState, setLutealPrepState] = useState(initialLocal.prep || { painkiller: true })
+  const [lutealPrepState, setLutealPrepState] = useState(initialLocal.prep || {})
   const [pmsIntensity, setPmsIntensity] = useState(initialLocal.pmsIntensity ?? null)
   const [activeLoad, setActiveLoad] = useState(initialLocal.dayLoad || null)
   const [healthConnectPeriodStart, setHealthConnectPeriodStart] = useState(initialLocal.periodStartIso || null)

@@ -1,5 +1,6 @@
 package ch.duartesantos.opengym;
 
+import android.annotation.SuppressLint;
 import android.app.PendingIntent;
 import android.content.Intent;
 import android.os.Build;
@@ -25,6 +26,8 @@ public class GymPassTileService extends TileService {
     }
 
     @Override
+    @SuppressLint("StartActivityAndCollapseDeprecated")
+    @SuppressWarnings("deprecation")
     public void onClick() {
         super.onClick();
         Intent intent = new Intent(this, MainActivity.class);

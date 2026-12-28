@@ -150,12 +150,8 @@ export function createGymHelpers({
       const target = db.gyms.find(g => g.id === gymIdOverride);
       if (target) return { gym: target, user, isAdminActing: true };
     }
-    // Otherwise find gym matching managerUserId, managerPhone, or managerEmail:
-    let gym = db.gyms.find(g =>
-      (g.managerUserId && g.managerUserId === user.id) ||
-      (user.phone && g.managerPhone && user.phone === g.managerPhone) ||
-      (user.email && g.managerEmail && user.email.toLowerCase() === g.managerEmail.toLowerCase())
-    );
+    // Match strictly by verified managerUserId (never by unverified phone or email):
+    let gym = db.gyms.find(g => g.managerUserId && g.managerUserId === user.id);
     // An admin with no gym linked to their profile manages the first one in the list.
     if (!gym && isAdmin(user)) {
       gym = db.gyms[0] || null;

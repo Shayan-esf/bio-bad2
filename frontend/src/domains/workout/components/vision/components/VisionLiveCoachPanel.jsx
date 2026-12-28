@@ -6,7 +6,7 @@ import { dateLocale, getLang, RTL_LANGS, t, useLang } from '@shared/lib/i18n/i18
 import './vision-live.css';
 
 const fmt = value => {
-  if (!Number.isFinite(value)) return '—';
+  if (!Number.isFinite(value)) return '–';
   return new Intl.NumberFormat(dateLocale(), { maximumFractionDigits: 1 }).format(value);
 };
 
@@ -117,8 +117,8 @@ export default function VisionLiveCoachPanel({
       </div>
       {timed ? (
         <div className="my-2 flex items-center justify-between gap-2 text-sm font-bold">
-          <span>{rule.angleLabel ? t(rule.angleLabel) : t('Joint angle')} <bdi>{p.poseVisible ? fmt(p.currentAngle) + '°' : '—'}</bdi></span>
-          <span>{!live ? '—' : p.isHolding ? t('Holding ✓') : t('Timer paused')}</span>
+          <span>{rule.angleLabel ? t(rule.angleLabel) : t('Joint angle')} <bdi>{p.poseVisible ? fmt(p.currentAngle) + '°' : '–'}</bdi></span>
+          <span>{!live ? '–' : p.isHolding ? t('Holding ✓') : t('Timer paused')}</span>
         </div>
       ) : (
         <button type="button" className="vision-phases" aria-label={t('Form and tempo details')} aria-expanded={details}
@@ -144,7 +144,7 @@ export default function VisionLiveCoachPanel({
           <div className="flex justify-between gap-1 text-sky-200">
             {plan.labels.map((label, i) => <span key={label}>{t(label)} {fmt(latest?.[i])}</span>)}
           </div>
-          <p>{rule.angleLabel ? t(rule.angleLabel) : t('Joint angle')} <bdi>{p.poseVisible ? fmt(p.currentAngle) + '°' : '—'}</bdi>
+          <p>{rule.angleLabel ? t(rule.angleLabel) : t('Joint angle')} <bdi>{p.poseVisible ? fmt(p.currentAngle) + '°' : '–'}</bdi>
             {p.poseVisible && p.form?.hipAngle != null && <> · {t('Hip angle')} <bdi>{fmt(p.form.hipAngle)}°</bdi></>}</p>
           {checks?.length ? checks.map(c => <p key={c.id}>{t(c.label)} · {c.available
             ? p.activeFaults.includes(c.id) ? t('Needs adjustment') : t('Checking') : t('Unavailable, {0}', t(c.reason))}</p>)

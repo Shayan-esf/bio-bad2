@@ -54,7 +54,7 @@ globalThis.__APP_VERSION__ ??= 'test'
 let host, root
 beforeEach(() => {
   mocks.S = {
-    unit: 'kg', restSec: 90, restPauseSec: 15, sound: false, effort: 'none',
+    unit: 'kg', lang: 'en', restSec: 90, restPauseSec: 15, sound: false, effort: 'none',
     gifSize: 'full', workouts: [], routines: [], exWeights: {}, week: {}, dayPlan: {},
   }
   host = document.createElement('div')
@@ -95,11 +95,13 @@ describe('Plan — the week schedule follows the setting', () => {
   const planDays = () => [...host.querySelectorAll('.plan-day')].map(e => e.getAttribute('aria-label'))
 
   it('runs Monday to Sunday by default', () => {
+    mocks.S.routines = [{ id: 'r1', name: 'Push', emoji: null, ex: [] }]
     mount()
     expect(planDays()).toEqual(['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'])
   })
 
   it('runs Sunday to Saturday for a Sunday profile', () => {
+    mocks.S.routines = [{ id: 'r1', name: 'Push', emoji: null, ex: [] }]
     mocks.S.weekStart = 0
     mount()
     expect(planDays()).toEqual(['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'])
@@ -140,8 +142,9 @@ describe('Plan — a combined day (combine routines)', () => {
     mocks.S.week = {}
     mount()
     const tue = day('Tuesday')
-    expect(tue.querySelector('.tt').textContent).toBe('Rest day')
+    expect(tue.querySelector('.ss').textContent).toBe('Tap to plan something')
     expect(tue.getAttribute('role')).toBe('button')
-    expect(tue.querySelectorAll('button').length).toBe(0)
+    expect(tue.querySelectorAll('button').length).toBe(1)
+    expect(tue.querySelector('button').getAttribute('aria-label')).toBe('Day details')
   })
 })

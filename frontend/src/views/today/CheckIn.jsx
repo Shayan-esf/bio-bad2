@@ -63,6 +63,7 @@ export default function CheckIn() {
     <PageHeader
       title={t('Check in')}
       subtitle={cards.length ? t('Show this at the gym') : t('Add your gym card')}
+      showSubtitle
       icon="key"
       iconColor="slate"
       onBack={() => nav('/home')}

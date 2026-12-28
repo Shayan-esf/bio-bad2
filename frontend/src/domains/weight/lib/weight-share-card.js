@@ -86,7 +86,7 @@ export function buildWeightShareCard({
     title: t("My weight journey"),
     hero: {
       label: t("Current weight"),
-      value: latest != null ? num(latest) : '—',
+      value: latest != null ? num(latest) : '–',
       unit,
       caption: totalDelta != null
         ? `${signed(totalDelta)} ${unit} ${t("since the start")}`

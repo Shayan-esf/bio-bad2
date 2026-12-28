@@ -73,7 +73,7 @@ export default function SleepHeroCard({
           <strong className="shrink-0 font-black tabular-nums text-purple-700 dark:text-purple-300">
             {hasData
               ? (isFa ? formatDurationFa(dur) : formatDuration(dur))
-              : (isFa ? '—' : '—')}
+              : (isFa ? '–' : '–')}
           </strong>
         </div>
       </section>

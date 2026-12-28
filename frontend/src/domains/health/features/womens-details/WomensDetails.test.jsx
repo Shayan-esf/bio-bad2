@@ -293,10 +293,13 @@ describe('WomensDetails modular cards', () => {
   })
 
   it('renders CycleSharingCard (with friends cycle strip) and CycleLogCard (with chips and empty CTA)', () => {
+    const fixtureFriends = [
+      { id: 'f1', name: 'نیلوفر', relation: 'دوست', day: 2, cycleLength: 28, phase: 'period', scopes: ['phase', 'prediction', 'symptoms'], symptoms: ['درد شکم'] },
+    ]
     act(() => {
       root.render(
         <>
-          <CycleSharingCard />
+          <CycleSharingCard friends={fixtureFriends} />
           <CycleLogCard
             day={14}
             logs={[{ id: '1', day: 2, date: '۱۵ مرداد', answers: { physical: ['cramps', 'fatigue'], mood: ['low'] }, note: 'صبح بهتر شد' }]}
@@ -433,7 +436,7 @@ describe('WomensDetails modular cards', () => {
       )
     })
     const text = host.textContent
-    expect(text).toContain('سلامت و چرخه فیزیولوژیک بانوان')
+    expect(text).toContain('سلامت زنان و چرخه فیزیولوژیک')
     expect(text).toContain('نسخه پیش‌نمایش')
     expect(text).toContain('مشاهده نسخه آزمایشی بانوان')
     const btn = host.querySelector('button')

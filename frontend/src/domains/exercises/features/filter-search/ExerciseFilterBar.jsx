@@ -129,7 +129,7 @@ export default function ExerciseFilterBar({
             : 'max-h-0 opacity-0 transform -translate-y-2 pointer-events-none'
         }`}
       >
-        <div className="search relative flex items-center w-full">
+        <div className={'search relative flex items-center w-full' + (narrowed ? ' has-count' : '') + (q ? ' has-clear' : '')}>
           <span className="absolute start-3.5 top-1/2 -translate-y-1/2 text-[var(--label-3)] flex items-center pointer-events-none">
             <Icon name="magnifier" style={{ fontSize: 15 }} />
           </span>

@@ -39,7 +39,7 @@ export function coachManagementRoutes({
     const coach = (db.coaches || []).find(c => c.id === coachId);
     if (!coach) return { status: 404, error: 'Coach not found' };
     const isAdmin = user.admin === true;
-    const ownsCoach = user.coachId === coach.id || coach.userId === user.id || (user.phone && coach.phone === user.phone);
+    const ownsCoach = (user.coachId && user.coachId === coach.id) || (coach.userId && coach.userId === user.id);
     if (!isAdmin && !ownsCoach) return { status: 403, error: 'not your coach panel' };
     if (!isAdmin && !coach.solarEnabled) return { status: 403, error: 'solar service not enabled' };
     return { coach };

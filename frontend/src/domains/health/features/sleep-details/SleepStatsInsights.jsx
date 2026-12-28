@@ -140,7 +140,7 @@ export default function SleepStatsInsights({ S, currentIso }) {
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         <StatTile
           label={t("Avg Sleep")}
-          value={summary.avgDuration > 0 ? (isFa ? formatDurationFa(summary.avgDuration) : formatDuration(summary.avgDuration)) : '—'}
+          value={summary.avgDuration > 0 ? (isFa ? formatDurationFa(summary.avgDuration) : formatDuration(summary.avgDuration)) : '–'}
         />
         <StatTile
           label={t("Goal Hit")}

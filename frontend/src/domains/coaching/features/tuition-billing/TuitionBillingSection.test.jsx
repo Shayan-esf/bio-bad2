@@ -83,7 +83,7 @@ describe('TuitionBillingSection data honesty', () => {
     expect(text).toContain('TRX-991')
     expect(text).toContain('تأیید شده')
     expect(text).toContain('در انتظار بررسی')
-    expect(text).toContain('—')
+    expect(text).toContain('–')
     expect(text).toContain('۱۲ روز')
   })
 

@@ -1,4 +1,5 @@
-import { describe, it, expect } from 'vitest'
+import { afterEach, beforeEach, describe, it, expect } from 'vitest'
+import { _setLangState } from '@shared/lib/i18n/i18n-core.js'
 import {
   MOVEMENT_PATTERNS,
   getMovementPattern,
@@ -6,6 +7,9 @@ import {
   getSwapReasonBadge,
   getSmartExerciseSwaps
 } from './smart-swap.js'
+
+beforeEach(() => { _setLangState('fa', null, null, null) })
+afterEach(() => { _setLangState('en', null, null, null) })
 
 describe('Smart Exercise Swap Engine', () => {
   const benchBarbell = { id: '0025', n: 'barbell bench press', tg: 'pectorals', bp: 'chest', eq: 'barbell' }
@@ -85,7 +89,11 @@ describe('Smart Exercise Swap Engine', () => {
       expect(faBadge).toContain('دمبل')
 
       const jointBadge = getSwapReasonBadge(benchBarbell, benchDumbbell, 'joint', true)
-      expect(jointBadge).toContain('مفصل')
+      expect(jointBadge).toContain('مچ و شانه')
+
+      _setLangState('en', null, null, null)
+      const enJointBadge = getSwapReasonBadge(benchBarbell, benchDumbbell, 'joint', false)
+      expect(enJointBadge).toContain('joint')
     })
   })
 })

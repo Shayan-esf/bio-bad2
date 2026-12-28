@@ -2,6 +2,7 @@
 import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { setLang } from '../../../shared/lib/i18n/i18n.js'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
@@ -46,11 +47,12 @@ const COACH = { id: 'c1', name: 'استاد امینی' }
 
 describe('CoachChallengesCarousel', () => {
   let host, root
-  beforeEach(() => {
+  beforeEach(async () => {
+    await setLang('fa')
     navigated.length = 0
     host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host)
   })
-  afterEach(() => { act(() => root.unmount()); host.remove() })
+  afterEach(async () => { act(() => root.unmount()); host.remove(); await setLang('en') })
 
   const mount = async (coach = COACH) => {
     await act(async () => { root.render(<CoachChallengesCarousel coach={coach} isFa />) })

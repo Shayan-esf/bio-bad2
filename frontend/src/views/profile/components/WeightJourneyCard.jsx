@@ -40,7 +40,7 @@ export default function WeightJourneyCard({
         <div>
           <div className="flex items-baseline gap-1.5">
             <span className="text-[30px] font-black text-[var(--label)] leading-none tabular-nums">
-              {currentWeight ? mask(fmt(currentWeight)) : '—'}
+              {currentWeight ? mask(fmt(currentWeight)) : '–'}
             </span>
             <span className="text-[13px] font-semibold text-[var(--label-2)]">
               {currentWeight ? unit : ''}
@@ -108,10 +108,10 @@ export default function WeightJourneyCard({
         </div>
         <div className="mt-2 flex items-center justify-between text-[11px] font-bold text-[var(--label-3)] tabular-nums">
           <span>
-            {t("Start:")} {startWeight ? mask(fmt(startWeight)) : '—'}
+            {t("Start:")} {startWeight ? mask(fmt(startWeight)) : '–'}
           </span>
           <span>
-            {t("Goal:")} {targetWeight ? mask(fmt(targetWeight)) : '—'}
+            {t("Goal:")} {targetWeight ? mask(fmt(targetWeight)) : '–'}
           </span>
         </div>
       </div>

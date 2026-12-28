@@ -7,7 +7,6 @@ import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { exerciseArt } from './scripts/exercise-art.mjs'
 import { lazyAssets, stampSw } from './scripts/sw-stamp.mjs'
-import { handleCalorieRequest } from '../api/modules/calories/csv-loader.js'
 
 // The layers the source is split into (see frontend/src/app, shared, domains, views, data,
 // store). A specifier that crosses a layer names the layer instead of counting `../`:
@@ -92,6 +91,8 @@ const swStamp = {
   closeBundle() {
     const html = join(outDir, 'index.html'), sw = join(outDir, 'sw.js')
     if (!existsSync(html) || !existsSync(sw)) return
+    // Some empty chunks disappear after generateBundle.
+    lazy = lazy.filter(file => existsSync(join(outDir, file)))
     const stamp = createHash('sha256').update(readFileSync(html)).digest('hex').slice(0, 10)
     writeFileSync(sw, stampSw(readFileSync(sw, 'utf8'), { stamp, lazy }))
     writeFileSync(join(outDir, 'version.json'), JSON.stringify({
@@ -143,7 +144,9 @@ const versionDev = {
 
 const calorieApiDev = {
   name: 'opengym-calorie-api-dev',
-  configureServer(server) {
+  async configureServer(server) {
+    const loader = new URL('../api/modules/calories/csv-loader.js', import.meta.url)
+    const { handleCalorieRequest } = await import(loader.href)
     server.middlewares.use((req, res, next) => {
       if (!req.url.startsWith('/api/calorie/')) return next()
       try {

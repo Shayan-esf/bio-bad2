@@ -38,7 +38,7 @@ describe('BloodPressureCard', () => {
     expect(text).toContain('۱۲۰') // systolic
     expect(text).toContain('۸۰') // diastolic
     expect(text).toContain('۶۵') // pulse
-    expect(text).toContain('فشار خون ایده‌آل')
+    expect(text).toContain('بهینه')
   })
 
   it('triggers onClick callback on details button and container click', () => {
@@ -67,7 +67,7 @@ describe('BloodPressureCard', () => {
     })
     const text = host.textContent
     expect(text).toContain('--')
-    expect(text).toContain('بدون داده')
+    expect(text).toContain('داده‌ای نیست')
     expect(host.querySelector('header p')).toBeNull()
   })
 })

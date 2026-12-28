@@ -45,7 +45,7 @@ export function buildWeightTrendShareCard({
     subtitle: targetW ? (isFa ? `هدف: ${num(targetW)} ${unit}` : `Goal: ${targetW} ${unit}`) : (t("Consistent body tracking")),
     hero: {
       label: t("Current Weight"),
-      value: latest ? num(latestW) : '—',
+      value: latest ? num(latestW) : '–',
       unit,
       caption: deltaTotal != null
         ? (isFa

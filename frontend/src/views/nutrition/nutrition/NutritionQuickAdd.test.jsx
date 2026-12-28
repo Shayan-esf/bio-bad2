@@ -2,6 +2,7 @@
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { setLang } from '@shared/lib/i18n/i18n.js'
 import { fetchFoods } from '@domains/nutrition/lib/calorie/calorie-api.js'
 import NutritionQuickAdd from './NutritionQuickAdd.jsx'
 
@@ -9,16 +10,18 @@ vi.mock('@domains/nutrition/lib/calorie/calorie-api.js', () => ({ fetchFoods: vi
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
 let host, root
-beforeEach(() => {
+beforeEach(async () => {
+  await setLang('fa')
   vi.useFakeTimers()
   host = document.createElement('div')
   document.body.appendChild(host)
   root = createRoot(host)
 })
-afterEach(() => {
+afterEach(async () => {
   act(() => root.unmount())
   host.remove()
   vi.useRealTimers()
+  await setLang('en')
 })
 
 const button = label => [...host.querySelectorAll('button')].find(item => item.textContent.trim() === label)
@@ -56,7 +59,7 @@ it('logs a shortcut immediately and scales a searched food to the entered portio
   act(() => host.querySelector('button[aria-label="انتخاب مقدار مرغ"]').click())
   input(host.querySelector('input[inputmode="decimal"]'), '۱۵۰')
   expect(host.textContent).toContain('۴۵ گرم پروتئین')
-  act(() => button('ثبت غذا').click())
+  act(() => button('ثبت کالری').click())
   expect(onAdd).toHaveBeenLastCalledWith({
     foodId: 'chicken', title: 'مرغ (۱۵۰ گرم)', type: 'protein', amount: 150, unit: 'گرم', proteinGrams: 45,
   })

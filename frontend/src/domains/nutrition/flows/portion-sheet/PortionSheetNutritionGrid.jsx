@@ -73,7 +73,7 @@ export default function PortionSheetNutritionGrid({ nutrients, children }) {
             <span className="grid size-9 place-items-center rounded-full bg-orange-300/15 text-orange-300">
               <Icon name="flame" size={24} />
             </span>
-            <strong className="text-3xl font-black">{toFaNum(nutrients.kcal ?? '—')}</strong>
+            <strong className="text-3xl font-black">{toFaNum(nutrients.kcal ?? '–')}</strong>
             <span className="text-sm font-bold">کالری</span>
           </div>
           <span className="flex items-center gap-1.5 text-sm font-bold text-blue-100">
@@ -90,7 +90,7 @@ export default function PortionSheetNutritionGrid({ nutrients, children }) {
                   {label}
                 </dt>
                 <dd className="m-0 text-base font-black">
-                  {nutrients[key] == null ? '—' : <>{toFaNum(nutrients[key])} <span className="text-xs font-medium text-blue-100">گرم</span></>}
+                  {nutrients[key] == null ? '–' : <>{toFaNum(nutrients[key])} <span className="text-xs font-medium text-blue-100">گرم</span></>}
                 </dd>
               </div>
             ))}

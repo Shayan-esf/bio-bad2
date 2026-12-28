@@ -162,7 +162,7 @@ export function resetAdminSubscriptionConfig(update) {
 export function formatToman(amount, isFa = true) {
   if (amount == null) return ''
   const num = Number(amount) || 0
-  if (num === 0) return t("Free")
+  if (num === 0) return isFa ? 'رایگان' : 'Free'
 
   const formatted = num.toLocaleString('en-US')
   if (isFa) {

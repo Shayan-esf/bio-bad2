@@ -52,7 +52,7 @@ export default function DailyNoteInsightsSection({ selectedIso, historyEntries =
           <div className="text-[10px] font-semibold text-[var(--label-2)]">{isFa ? '\u0631\u0648\u0632 \u062b\u0628\u062a' : t('Logged days')}</div>
         </div>
         <div className="rounded-xl bg-blue-500/[0.07] p-2.5 text-center">
-          <div className="text-lg font-black text-blue-700 dark:text-blue-300">{averageEnergy == null ? '—' : number(averageEnergy.toFixed(1))}<span className="text-xs font-bold">/{number(5)}</span></div>
+          <div className="text-lg font-black text-blue-700 dark:text-blue-300">{averageEnergy == null ? '–' : number(averageEnergy.toFixed(1))}<span className="text-xs font-bold">/{number(5)}</span></div>
           <div className="text-[10px] font-semibold text-[var(--label-2)]">{isFa ? '\u0645\u06cc\u0627\u0646\u06af\u06cc\u0646 \u0627\u0646\u0631\u0698\u06cc' : t('Average energy')}</div>
         </div>
         <div className="rounded-xl bg-blue-500/[0.07] p-2.5 text-center">

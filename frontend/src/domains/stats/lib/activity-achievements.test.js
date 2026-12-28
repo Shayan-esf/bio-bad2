@@ -1,10 +1,14 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { _setLangState } from '@shared/lib/i18n/i18n-core.js'
 import {
   ACTIVITY_LADDERS,
   activityMetricValue,
   getActivityAchievement,
   weightControlScore,
 } from './activity-achievements.js'
+
+beforeEach(() => { _setLangState('fa', null, null, null) })
+afterEach(() => { _setLangState('en', null, null, null) })
 
 describe('activity achievements', () => {
   it('covers every activity metric with five ascending stages', () => {
@@ -59,6 +63,7 @@ describe('activity achievements', () => {
   })
 
   it('switches copy to English without Persian digits', () => {
+    _setLangState('en', null, null, null)
     const res = getActivityAchievement({ statKey: 'total', workouts: new Array(35).fill({ id: 1 }), isFa: false })
     expect(res.stageLabel).toBe('Silver')
     expect(res.nextHint).toBe('25 sessions to Gold')

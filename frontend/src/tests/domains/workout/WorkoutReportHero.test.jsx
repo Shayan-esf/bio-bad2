@@ -2,6 +2,7 @@
 import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { setLang } from '@shared/lib/i18n/i18n.js'
 import { WorkoutReportHero } from '@domains/workout/components/workout-report/WorkoutReportHero.jsx'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
@@ -15,12 +16,14 @@ describe('WorkoutReportHero mobile layout and Persian formatting', () => {
     root = createRoot(host)
   })
 
-  afterEach(() => {
+  afterEach(async () => {
     act(() => root.unmount())
     host.remove()
+    await setLang('en')
   })
 
   it('renders long routine title, 10 PR badge, long duration and full volume without truncation', async () => {
+    await setLang('fa')
     const workout = {
       name: 'روز دوم: زیربغل، پشت، کول، شکم و هوازی',
       d: '2026-10-19',
@@ -44,6 +47,7 @@ describe('WorkoutReportHero mobile layout and Persian formatting', () => {
           totalSets={totalSets}
           routineGlyph={routineGlyph}
           isFa={isFa}
+          prCount={workout.prs.length}
           scoreFormatted={scoreFormatted}
         />
       )
@@ -53,36 +57,26 @@ describe('WorkoutReportHero mobile layout and Persian formatting', () => {
 
     // Title & PR
     expect(text).toContain('روز دوم: زیربغل، پشت، کول، شکم و هوازی')
-    expect(text).toContain('PR')
+    expect(text).toContain('۱۰ رکورد جدید')
 
-    // Duration value rendered completely
-    expect(text).toContain('1 ساعت و 46 دقیقه')
+    // Exercise count chip rendered
+    expect(text).toContain('۰ حرکت')
 
-    // Full volume number and unit must NOT be truncated into ۲۳٬۷...
-    expect(text).toContain('۲۳')
-    expect(text).toContain('۷۵۰')
-    expect(text).toContain('کیلوگرم')
-
-    // Total sets & Score
-    expect(text).toContain('۴۳')
+    // Score
     expect(text).toContain('۱۰')
-    expect(text).toContain('از ۱۰')
+    expect(text).toContain('/۱۰')
 
     // Check DOM structure for mobile responsiveness
-    const card = host.querySelector('.wd-hero-card')
+    const card = host.querySelector('.workout-recap-hero')
     expect(card).toBeTruthy()
 
-    // Title should not have rigid inline fontSize: 20
-    const titleEl = host.querySelector('h3')
+    // Title uses class styling without rigid inline fontSize
+    const titleEl = host.querySelector('h2')
     expect(titleEl.style.fontSize).toBe('')
-    expect(titleEl.className).toContain('font-bold')
+    expect(titleEl.className).toContain('workout-recap-hero-title')
 
-    // Volume element should allow responsive wrapping or separate unit without nowrap ellipsis truncation
-    const volTile = host.querySelectorAll('.wd-stat-tile')[1]
-    const volVal = volTile.querySelector('.wd-tile-val')
-    expect(volVal).toBeTruthy()
-    expect(volVal.textContent).toMatch(/۲۳[,٬]۷۵۰/)
-    expect(volVal.textContent).toContain('کیلوگرم')
+    // Status pill marks PR state
+    expect(host.querySelector('.workout-recap-status-pill.is-pr')).toBeTruthy()
   })
 
   it('renders gracefully with English locale and missing optional stats', async () => {
@@ -111,13 +105,10 @@ describe('WorkoutReportHero mobile layout and Persian formatting', () => {
     const text = host.textContent
     expect(text).toContain('Leg Day')
     expect(text).not.toContain('PR')
-    expect(text).toContain('15,400')
-    expect(text).toContain('kg')
+    expect(text).toContain('Workout logged')
+    expect(text).toContain('0 exercises')
 
-    // Empty stats should display dash fallback
-    const tiles = host.querySelectorAll('.wd-stat-tile')
-    expect(tiles[0].textContent).toContain('—') // duration
-    expect(tiles[2].textContent).toContain('—') // sets
-    expect(tiles[3].textContent).toContain('—') // score
+    // Missing optional score hides the score box
+    expect(host.querySelector('.workout-recap-score-box')).toBeNull()
   })
 })

@@ -104,7 +104,7 @@ export default function CycleDialCenterReadout({
             className="flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#F7F7F7] dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-[#0A090A] dark:text-white text-[8.5px] font-extrabold cursor-pointer transition-all active:scale-95 shadow-2xs"
           >
             <Icon name="target" size={9} />
-            <span>{t("Back to Today")}</span>
+            <span>{isFa ? 'بازگشت به امروز' : 'Back to Today'}</span>
           </button>
         )}
       </div>

@@ -15,8 +15,7 @@ export function ownedCoachIdsFor(db, user) {
     if (!coach) continue;
     const owns =
       (user.coachId && String(coach.id) === String(user.coachId)) ||
-      (coach.userId && String(coach.userId) === String(user.id)) ||
-      (user.phone && coach.phone && String(coach.phone) === String(user.phone));
+      (coach.userId && String(coach.userId) === String(user.id));
     if (owns && coach.id) ids.add(String(coach.id));
   }
   return ids;

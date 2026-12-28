@@ -171,7 +171,7 @@ export default function CaffeineTraceChart({
             {isFa ? 'پاکسازی' : 'Cleared'}
           </div>
           <div className="mt-0.5 text-[13px] font-black tabular-nums text-(--label)">
-            {clearedStr || '—'}
+            {clearedStr || '–'}
           </div>
         </div>
       </div>

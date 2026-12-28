@@ -18,7 +18,7 @@ const amberBtn =
 
 function money(toman) {
   const n = Number(toman)
-  return Number.isFinite(n) && n > 0 ? n.toLocaleString('fa-IR') : '—'
+  return Number.isFinite(n) && n > 0 ? n.toLocaleString('fa-IR') : '–'
 }
 
 export default function TuitionBillingSection({
@@ -119,19 +119,19 @@ export default function TuitionBillingSection({
             icon="creditCard"
             label="شهریه مصوب دوره"
             value={money(billing.monthlyTuitionToman)}
-            unit={money(billing.monthlyTuitionToman) === '—' ? undefined : 'تومان'}
+            unit={money(billing.monthlyTuitionToman) === '–' ? undefined : 'تومان'}
             valueClassName="text-[14px]"
           />
           <MetricTile
             icon="calendar"
             label="تاریخ پایان دوره جاری"
-            value={billing.cycleEndDate || '—'}
+            value={billing.cycleEndDate || '–'}
             valueClassName="text-[14px]"
           />
           <MetricTile
             icon="timer"
             label="مهلت تا تسویه حساب بعدی"
-            value={billing.daysRemaining == null || billing.daysRemaining === '' ? '—' : `${toPersianDigits(billing.daysRemaining)} روز`}
+            value={billing.daysRemaining == null || billing.daysRemaining === '' ? '–' : `${toPersianDigits(billing.daysRemaining)} روز`}
             tone="amber"
           />
         </div>
@@ -235,15 +235,15 @@ export default function TuitionBillingSection({
                 <tbody className="divide-y divide-[var(--sep)]">
                   {(billing.receipts || []).map((rcp, idx) => (
                     <tr key={rcp.receiptId || idx} className="transition-colors hover:bg-black/5 dark:hover:bg-white/5">
-                      <td className="p-3 font-mono font-bold text-[var(--label)]">{rcp.receiptId || '—'}</td>
+                      <td className="p-3 font-mono font-bold text-[var(--label)]">{rcp.receiptId || '–'}</td>
                       <td className="whitespace-nowrap p-3">{rcp.date || NOT_LOGGED}</td>
                       <td className="whitespace-nowrap p-3 font-mono font-bold">
                         {money(rcp.amountToman)} <span className="text-[10.5px] font-normal text-[var(--label-3)]">تومان</span>
                       </td>
                       <td className="p-3">
-                        {rcp.method || '—'} {rcp.bank ? `(${rcp.bank})` : ''}
+                        {rcp.method || '–'} {rcp.bank ? `(${rcp.bank})` : ''}
                       </td>
-                      <td className="p-3 font-mono text-[11px] text-[var(--label-2)]">{rcp.trackingCode || '—'}</td>
+                      <td className="p-3 font-mono text-[11px] text-[var(--label-2)]">{rcp.trackingCode || '–'}</td>
                       <td className="p-3">
                         <StatusPill tone={rcp.status === 'verified' ? 'ok' : 'neutral'} icon={rcp.status === 'verified' ? 'checkCircle' : 'clock'}>
                           {rcp.status === 'verified' ? 'تأیید شده' : 'در انتظار بررسی'}
@@ -276,7 +276,7 @@ export default function TuitionBillingSection({
                   <div className="flex items-center justify-between gap-2">
                     <span className="flex min-w-0 items-center gap-1.5">
                       <Icon name="note" size={13} className="shrink-0 text-[var(--amber)]" />
-                      <span className="truncate font-mono text-[12px] font-black text-[var(--label)]">{rcp.receiptId || '—'}</span>
+                      <span className="truncate font-mono text-[12px] font-black text-[var(--label)]">{rcp.receiptId || '–'}</span>
                     </span>
                     <StatusPill tone={rcp.status === 'verified' ? 'ok' : 'neutral'}>
                       {rcp.status === 'verified' ? 'تأیید شده' : 'در انتظار'}
@@ -284,7 +284,7 @@ export default function TuitionBillingSection({
                   </div>
 
                   <div className="flex items-center justify-between gap-2 text-[11px]">
-                    <span className="min-w-0 truncate text-[var(--label-2)]">{rcp.method || '—'} {rcp.bank ? `(${rcp.bank})` : ''}</span>
+                    <span className="min-w-0 truncate text-[var(--label-2)]">{rcp.method || '–'} {rcp.bank ? `(${rcp.bank})` : ''}</span>
                     <span className="shrink-0 whitespace-nowrap font-mono text-[12px] font-black text-[var(--label)]">
                       {money(rcp.amountToman)} تومان
                     </span>

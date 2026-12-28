@@ -74,15 +74,14 @@ afterEach(() => {
 })
 
 describe('the routines list', () => {
-  it('rows stay keyboard buttons that open the routine, with both panes out of reach while shut', () => {
+  it('rows stay keyboard-accessible buttons that open the routine, with both panes out of reach while shut', () => {
     mount('routines')
     expect(swrows()).toHaveLength(3)
-    const r = rowOf('Pull A').querySelector('.item')
-    expect(r.getAttribute('role')).toBe('button')
-    expect(r.tabIndex).toBe(0)
-    act(() => { r.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })) })
+    const r = rowOf('Pull A').querySelector('button.tt')
+    expect(r).toBeTruthy()
+    click(r)
     expect(nav).toHaveBeenLastCalledWith('/plan/r/b')
-    click(rowOf('Push A').querySelector('.item'))
+    click(rowOf('Push A').querySelector('button.tt'))
     expect(nav).toHaveBeenLastCalledWith('/plan/r/a')
     const panes = rowOf('Push A').querySelectorAll('.swpane')
     expect(panes).toHaveLength(2)
@@ -147,7 +146,7 @@ describe('the routines list', () => {
 
   it('Edit’s minus deletes the same way, with the Undo in place of the confirm', () => {
     mount('routines')
-    click(host.querySelector('.plan-textbtn'))
+    click([...host.querySelectorAll('button')].find(b => b.textContent.trim() === 'Edit'))
     click(host.querySelector('button[aria-label="Delete Legs"]'))
     expect(confirmSheet).not.toHaveBeenCalled()
     expect(S().routines.map(r => r.id)).toEqual(['a', 'b'])
@@ -159,7 +158,7 @@ describe('the routines list', () => {
   it('is a plain list with the setting off', () => {
     mount('routines', { wc: { ...DEF.wc, swipeSets: false } })
     expect(swrows()).toHaveLength(0)
-    expect(host.querySelectorAll('.item.plan-routine')).toHaveLength(3)
+    expect(host.querySelectorAll('.plan-routine')).toHaveLength(3)
   })
 })
 
@@ -252,7 +251,7 @@ describe('the loop', () => {
 
   it('the edit-mode minus has the same Undo, and weekday rows never swipe', () => {
     mount('schedule', { ...clone(loop), week: { 1: ['c'], 2: ['a'] } })
-    click([...host.querySelectorAll('.plan-textbtn')].find(b => b.textContent === 'Edit'))
+    click([...host.querySelectorAll('button')].find(b => b.textContent.trim() === 'Edit'))
     click(host.querySelector('button[aria-label="Remove Legs"]'))
     expect(S().queue.ids).toEqual(['a', 'b'])
     undo()

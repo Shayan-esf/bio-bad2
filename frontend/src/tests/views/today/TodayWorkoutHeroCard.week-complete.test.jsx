@@ -51,8 +51,8 @@ const render = props => {
 describe('TodayWorkoutHeroCard — completed week', () => {
   it('replaces the substitution / planned state with an all-done message and no CTA', () => {
     const text = render({ weekComplete: true })
-    expect(text).toContain('همه جلسات این هفته انجام شد')
-    expect(text).toContain('همه جلسات این هفته را انجام دادی')
+    expect(text).toContain('تمام جلسات این هفته انجام شده است')
+    expect(text).toContain('برنامه هفتگی‌ات کامل شد')
     expect(text).toContain('دیگه تمرین بیشتری لازم نیست')
     expect(text).not.toContain('شروع تمرین')
     expect(text).not.toContain('انتخاب تمرین دیگر')
@@ -67,7 +67,7 @@ describe('TodayWorkoutHeroCard — completed week', () => {
       doneSetsCount: 12,
       doneDuration: '۴۵د',
     })
-    expect(text).toContain('همه جلسات این هفته را انجام دادی')
+    expect(text).toContain('برنامه هفتگی‌ات کامل شد')
     expect(text).toContain('مشاهده خلاصه تمرین')
     expect(text).not.toContain('انتخاب تمرین دیگر')
   })

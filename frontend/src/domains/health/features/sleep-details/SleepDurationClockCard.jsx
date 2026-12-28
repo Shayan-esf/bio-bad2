@@ -90,7 +90,7 @@ export default function SleepDurationClockCard({
         <div className="flex-1 min-w-0 text-start w-full sm:w-auto">
           <div className="flex items-baseline gap-1.5">
             <span className="text-[36px] sm:text-[42px] font-black text-slate-900 dark:text-white tracking-tight leading-none tabular-nums">
-              {score == null ? '—' : fmt(score)}
+              {score == null ? '–' : fmt(score)}
             </span>
             <span className="text-[15px] sm:text-[17px] font-bold text-slate-400 dark:text-slate-500 tabular-nums">
               {t("/ 100")}

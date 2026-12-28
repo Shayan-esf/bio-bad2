@@ -240,7 +240,15 @@ export function billingRoutes({
         return json(res, quote.status || 400, { error: quote.error, code: quote.code });
       }
 
+      const receiptImage = typeof body.receiptImage === 'string' ? body.receiptImage : '';
+      if (receiptImage.length > 512 * 1024) {
+        return json(res, 413, { error: 'حجم تصویر رسید بیش از حد مجاز است (حداکثر ۵۱۲ کیلوبایت)', code: 'receipt_image_too_large' });
+      }
       db.subscriptionReceipts = db.subscriptionReceipts || [];
+      const pendingCount = db.subscriptionReceipts.filter(r => r.userId === user.id && r.status === 'pending').length;
+      if (pendingCount >= 3) {
+        return json(res, 429, { error: 'شما در حال حاضر ۳ رسید در انتظار بررسی دارید', code: 'too_many_pending_receipts' });
+      }
       const newReq = {
         id: 'srec_' + crypto.randomBytes(4).toString('hex'),
         userId: user.id,
@@ -260,7 +268,7 @@ export function billingRoutes({
         refNumber: refNumber.slice(0, 100),
         senderCardLast4: text(body.senderCardLast4 || '').trim().slice(0, 4),
         note: text(body.note || '').trim().slice(0, 500),
-        receiptImage: typeof body.receiptImage === 'string' ? body.receiptImage : '',
+        receiptImage,
         couponCode,
         status: 'pending',
         createdAt: new Date().toISOString(),

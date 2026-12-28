@@ -5,6 +5,12 @@
 import { describe, expect, it, beforeEach, afterEach, vi } from 'vitest'
 import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
+
+vi.mock('../../shared/ui/pickers/PersianDateField.jsx', () => ({
+  default: ({ value, max, className, onChange }) => (
+    <input type="date" className={className} value={value} max={max} onChange={onChange} />
+  ),
+}))
 import { useStore } from '../../store/core/useStore.js'
 import { useUI } from '../../store/ui/useUI.js'
 import { workoutDateSheet, workoutDetailSheet, workoutDurationSheet } from '../../app/sheets.jsx'
@@ -32,7 +38,7 @@ const unmountAll = () => act(() => { mounted.splice(0).forEach(r => r.unmount())
 const entry = (id, w) => ({ id, sets: [{ w, r: 5, done: true }] })
 const workout = (id, d, time, min, entries, prs = []) => {
   const start = backfillStart(d, time)
-  return { id, d, start, end: start + min * 60000, name: id, vol: 100, entries, prs }
+  return { id, d, start, end: start + min * 60000, name: id, vol: 100, entries, prs, media: [] }
 }
 const history = () => useStore.getState().S.workouts
 const setHistory = workouts => useStore.setState(s => ({ S: { ...s.S, workouts } }))

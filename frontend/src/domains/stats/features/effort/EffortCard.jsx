@@ -96,6 +96,7 @@ export default function EffortCard({ S, nav }) {
       <CardHeader
         title={t("Effort")}
         subtitle={t("Proximity to failure")}
+        badge={blend && sum.est > 0 ? <span className="pill small">{t('estimated')}</span> : undefined}
         icon="gauge"
         tone="blue"
         openLabel={nav ? t('History') : undefined}
@@ -125,7 +126,7 @@ export default function EffortCard({ S, nav }) {
               <div className="text-xs text-[var(--label-2)]">{t("Average effort")}</div>
               <div className="mt-1 flex items-baseline gap-1.5">
                 <span className="text-2xl font-black leading-none tabular-nums text-[var(--label-1)]">
-                  {avgShown == null ? '—' : num(avgShown)}
+                  {avgShown == null ? '–' : num(avgShown)}
                 </span>
                 <span className="text-xs font-bold text-[var(--label-3)]">{hd}</span>
               </div>
@@ -188,7 +189,7 @@ export default function EffortCard({ S, nav }) {
                 </span>
               </span>
               <span className="flex-none text-base font-black tabular-nums text-[var(--label-1)]">
-                {hardPct == null ? '—' : isFa ? toPersianDigits(hardPct) + '٪' : hardPct + '%'}
+                {hardPct == null ? '–' : isFa ? toPersianDigits(hardPct) + '٪' : hardPct + '%'}
               </span>
             </div>
             {hardPct != null && (
@@ -207,6 +208,11 @@ export default function EffortCard({ S, nav }) {
 
           {/* One plain sentence reading both numbers together */}
           <div className="mt-2.5 text-[11px] leading-relaxed text-[var(--label-2)]">{reading}</div>
+          {blend && sum.est > 0 && (
+            <div className="mt-1.5 text-[10.5px] font-medium text-[var(--label-3)]">
+              {t('{0} rated · {1} estimated of {2} sets', num(sum.rated), num(sum.est), num(sum.done))}
+            </div>
+          )}
         </div>
       )}
       {!hasData ? (

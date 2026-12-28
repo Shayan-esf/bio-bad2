@@ -40,6 +40,7 @@ describe('PageHeader core UI', () => {
       <PageHeader
         title="دمای پوست"
         subtitle="آخرین محاسبه در ۱۲:۴۵"
+        showSubtitle
         icon="thermometer"
         iconColor="amber"
       />,
@@ -52,7 +53,7 @@ describe('PageHeader core UI', () => {
     const badge = host.querySelector('.page-header-icon-badge')
     expect(badge).not.toBeNull()
     expect(badge.getAttribute('data-tone')).toBe('amber')
-    expect(badge.querySelector('img[src$="/thermometer.svg"]')).not.toBeNull()
+    expect(badge.querySelector('img[src$="/skin-thermometer.webp"]')).not.toBeNull()
 
     const h1 = host.querySelector('h1.page-header-title')
     expect(h1?.textContent).toBe('دمای پوست')

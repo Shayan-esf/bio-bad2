@@ -41,9 +41,8 @@ describe('RoutineEdit — Add exercise at the top', () => {
     const add = addButton()
     const firstRow = host.querySelector('[data-routine-row]')
     expect(add.compareDocumentPosition(firstRow) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    expect(add.closest('.routine-ex-h').querySelector('h4').textContent).toBe('Exercises')
-    expect(add.closest('.routine-ex-h').querySelector('.routine-ex-count').textContent).toBe('2')
-    expect(add.closest('.routine-ex-h').querySelector('.routine-ex-duration').textContent).toContain('min')
+    expect(add.closest('.routine-hero-panel').textContent).toContain('2 exercises')
+    expect(add.closest('.routine-hero-panel').textContent).toContain('min')
     // and there is only the one
     expect([...host.querySelectorAll('button')].filter(b => b.textContent.trim() === 'Add exercise').length).toBe(1)
   })

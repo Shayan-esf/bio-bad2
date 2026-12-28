@@ -203,7 +203,7 @@ export default function PageHeader({
         <div className="min-w-0 flex-1 text-start">
           <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
             <h1
-              className="page-header-title text-[22px] font-black text-[var(--label)] m-0 truncate tracking-tight leading-[1.2] min-w-0"
+              className="page-header-title text-[18px] sm:text-[22px] font-black text-[var(--label)] m-0 truncate tracking-tight leading-[1.2] min-w-0"
             >
               {title}
             </h1>

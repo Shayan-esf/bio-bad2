@@ -198,7 +198,7 @@ export function getActivityStatInsight({
       const deltaFormatted =
         deltaVal !== null
           ? `${deltaVal > 0 ? '+' : ''}${isFa ? toPersianDigits(fmtNum(deltaVal)) : fmtNum(deltaVal)}`
-          : '—'
+          : '–'
 
       const statusText =
         deltaVal === null

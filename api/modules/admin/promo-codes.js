@@ -7,12 +7,12 @@ export function adminPromoCodesRoutes({
 }) {
   return {
     'GET /api/admin/subscription-codes': async (req, res) => {
-      if (!requireAdmin(req, res)) return;
+      if (!requireAdmin(req, res, 'subscriptions', 'view')) return;
       json(res, 200, { codes: db.subscriptionCodes || [] });
     },
 
     'POST /api/admin/subscription-codes/new': async (req, res) => {
-      const admin = requireAdmin(req, res); if (!admin) return;
+      const admin = requireAdmin(req, res, 'subscriptions', 'edit'); if (!admin) return;
       const body = await readBody(req);
       let codeStr = (body.code || '').trim().toUpperCase();
       if (!codeStr) {
@@ -44,7 +44,7 @@ export function adminPromoCodesRoutes({
     },
 
     'POST /api/admin/subscription-codes/delete': async (req, res) => {
-      const admin = requireAdmin(req, res); if (!admin) return;
+      const admin = requireAdmin(req, res, 'subscriptions', 'delete'); if (!admin) return;
       const body = await readBody(req);
       const code = (db.subscriptionCodes || []).find(c => c.id === body.id || c.code === body.code);
       if (!code) return json(res, 404, { error: 'کد اشتراک یافت نشد' });
@@ -55,7 +55,7 @@ export function adminPromoCodesRoutes({
     },
 
     'POST /api/admin/subscription-codes/status': async (req, res) => {
-      const admin = requireAdmin(req, res); if (!admin) return;
+      const admin = requireAdmin(req, res, 'subscriptions', 'edit'); if (!admin) return;
       const body = await readBody(req);
       const code = (db.subscriptionCodes || []).find(c => c.id === body.id);
       if (!code) return json(res, 404, { error: 'کد اشتراک یافت نشد' });
@@ -66,7 +66,7 @@ export function adminPromoCodesRoutes({
     },
 
     'GET /api/admin/coupons': async (req, res) => {
-      if (!requireAdmin(req, res)) return;
+      if (!requireAdmin(req, res, 'coupons', 'view')) return;
       db.coupons = db.coupons || [];
       json(res, 200, {
         coupons: db.coupons,

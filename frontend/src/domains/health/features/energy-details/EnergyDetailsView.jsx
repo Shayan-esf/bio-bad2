@@ -30,7 +30,7 @@ export default function EnergyDetailsView() {
   const isFa = baseLang(getLang()) === 'fa'
   const tr = (fa, en) => (isFa ? fa : en)
   const locale = t("en")
-  const fmt = (n) => (n == null ? '—' : Math.round(n).toLocaleString(locale))
+  const fmt = (n) => (n == null ? '–' : Math.round(n).toLocaleString(locale))
   const dateLabel = (iso, options) => new Date(iso + 'T12:00:00').toLocaleDateString(locale, options)
   const label = dateLabel(date, { day: 'numeric', month: 'long', year: 'numeric' })
   const share = useShareCard()

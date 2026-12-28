@@ -10,7 +10,7 @@ services:
     command: ["node", "--watch", "server.js"]
     volumes:
       - ./api:/app
-      - ./frontend/src/domains/challenges/lib/biopad-official-challenges.json:/frontend/src/domains/challenges/lib/biopad-official-challenges.json:ro
+      - ./packages/shared:/packages/shared:ro
       - /app/node_modules
       - ./data:/data
       - ./coach-auth:/coach-auth

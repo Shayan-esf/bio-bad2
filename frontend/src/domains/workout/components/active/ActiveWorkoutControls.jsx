@@ -124,6 +124,7 @@ export default function ActiveWorkoutControls({
     <button
       type="button"
       className={'btn-workout-finish' + (editing ? ' is-editor' : allDone ? ' all-done' : ' early')}
+      aria-label={editing ? t('Save changes') : undefined}
       onClick={onFinish}
     >
       {editing ? (

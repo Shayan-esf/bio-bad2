@@ -116,61 +116,14 @@ export function sanitizeWorkouts(workouts) {
   return workouts
 }
 
-export function sanitizeWeeklyPlan(s) {
-  if (!s || typeof s !== 'object') return s
-  const week = s.week
-  const dayPlan = s.dayPlan
-
-  if (week && typeof week === 'object') {
-    // If Thursday (4) has routines, ensure Wednesday (3) doesn't duplicate them
-    const thuIds = [].concat(week[4] || [])
-    if (thuIds.length && week[3]) {
-      const remainingWed = [].concat(week[3] || []).filter(id => !thuIds.includes(id))
-      if (remainingWed.length) week[3] = remainingWed
-      else delete week[3]
-    }
-
-    // Keep routine assignments exclusive across weekdays in S.week
-    // Order: Sat(6), Sun(0), Mon(1), Tue(2), Thu(4), Fri(5), Wed(3) (Thursday has priority over Wednesday)
-    const seen = new Set()
-    const checkOrder = [6, 0, 1, 2, 4, 5, 3]
-    for (const d of checkOrder) {
-      if (week[d]) {
-        const ids = [].concat(week[d] || [])
-        const clean = ids.filter(id => {
-          if (seen.has(id)) return false
-          seen.add(id)
-          return true
-        })
-        if (clean.length) week[d] = clean
-        else delete week[d]
-      }
-    }
-  }
-
-  // If dayPlan has duplicate routine assignments within 7 days, keep the latest date
-  if (dayPlan && typeof dayPlan === 'object') {
-    const entries = Object.entries(dayPlan).filter(([, val]) => val && val !== 'rest')
-    const byRid = {}
-    for (const [iso, rid] of entries) {
-      if (!byRid[rid]) byRid[rid] = []
-      byRid[rid].push(iso)
-    }
-    for (const [, isos] of Object.entries(byRid)) {
-      if (isos.length > 1) {
-        isos.sort()
-        const latestIso = isos[isos.length - 1]
-        for (let i = 0; i < isos.length - 1; i++) {
-          const earlierIso = isos[i]
-          const diff = (new Date(latestIso + 'T12:00:00').getTime() - new Date(earlierIso + 'T12:00:00').getTime()) / 86400000
-          if (diff < 7) {
-            delete dayPlan[earlierIso]
-          }
-        }
-      }
-    }
-  }
-  return s
+// The same routine can be planned on several days. Only duplicate slots
+// within one day are redundant. Preserve scalar IDs from older sync clients.
+function sanitizeWeeklyPlan(state) {
+  const { week } = state
+  if (!week || typeof week !== 'object') return
+  state.week = Object.fromEntries(Object.entries(week).map(([day, ids]) =>
+    [day, Array.isArray(ids) ? [...new Set(ids)] : ids]
+  ))
 }
 
 export function loadState() {

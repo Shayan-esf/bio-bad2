@@ -52,7 +52,7 @@ export default function Measurements() {
     handleMetricSelect,
   } = useMeasurements({})
 
-  return <div className="narrow relative isolate min-h-screen">
+  return <div className="narrow relative isolate min-h-screen pb-28">
     <MeasurementsHeader
       nav={nav}
       isFa={isFa}

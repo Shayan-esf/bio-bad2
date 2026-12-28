@@ -8,7 +8,8 @@ import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import Plan from '../../../views/plan/Plan.jsx'
-import { dayAssignSheet, menuSheet, workoutDetailSheet } from '../../../app/sheets.jsx'
+import { dayAssignSheet, workoutDetailSheet } from '../../../app/sheets.jsx'
+import { todayISO, startOfWeek, weekDayOffset, isoOf, weekStartOf } from '../../../shared/lib/i18n/format.js'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
@@ -61,21 +62,27 @@ afterEach(() => {
 
 const mount = () => act(() => root.render(<Plan />))
 const day = name => host.querySelector(`.plan-day[aria-label="${name}"]`)
+const isoForWeekday = wd => {
+  const ws = startOfWeek(todayISO(), weekStartOf(mocks.S))
+  const d = new Date(ws)
+  d.setDate(ws.getDate() + weekDayOffset(wd, weekStartOf(mocks.S)))
+  return isoOf(d)
+}
 
 describe('Plan — the weekday rows', () => {
-  it('a planned day is one row with no buttons of its own; a tap opens the day’s picker', () => {
+  it('a planned day opens the day’s picker on tap and keeps only the details toggle button', () => {
     mount()
     const monday = day('Monday')
     expect(monday.querySelector('.tt').textContent).toBe('Push')
-    expect(monday.querySelectorAll('button').length).toBe(0)
+    expect(monday.querySelectorAll('button').length).toBe(1)
+    expect(monday.querySelector('button').getAttribute('aria-label')).toBe('Day details')
     act(() => monday.click())
     expect(dayAssignSheet).toHaveBeenCalledWith(1)
   })
 
-  it('an empty day is a rest day that asks to be planned, and opens the same picker', () => {
+  it('an empty day asks to be planned, and opens the same picker', () => {
     mount()
     const tuesday = day('Tuesday')
-    expect(tuesday.textContent).toContain('Rest day')
     expect(tuesday.textContent).toContain('Tap to plan something')
     act(() => tuesday.click())
     expect(dayAssignSheet).toHaveBeenCalledWith(2)
@@ -89,15 +96,15 @@ describe('Plan — the weekday rows', () => {
 
   it('shows completion confirmation and report button when a workout is completed and details are toggled', () => {
     mocks.S.workouts = [
-      { id: 'w1', d: '2026-11-02', routineId: 'r1', routineIds: ['r1'], entries: [{ id: 'e1', sets: [{ done: true, w: 50, r: 10 }] }] }
+      { id: 'w1', d: isoForWeekday(1), routineId: 'r1', routineIds: ['r1'], entries: [{ id: 'e1', sets: [{ done: true, w: 50, r: 10 }] }] }
     ]
     mount()
     const monday = day('Monday')
     // Header should indicate completion
     expect(monday.textContent).toMatch(/Completed|تکمیل شد/)
 
-    // Toggle day details via the chevron
-    const chevron = monday.querySelector('span[title*="preview"], span[title*="جزئیات"]')
+    // Toggle day details via the chevron button
+    const chevron = monday.querySelector('button[aria-label="Day details"]')
     expect(chevron).toBeTruthy()
     act(() => chevron.click())
 
@@ -117,11 +124,11 @@ describe('Plan — the weekday rows', () => {
     mocks.S.routines = [
       { id: 'r3', name: 'جلسه سوم: سرشانه و کول', emoji: null, ex: [] }
     ]
-    // User completed Session 3 on Monday (2026-11-02)
+    // User completed Session 3 on Monday of the current week
     mocks.S.workouts = [
       {
         id: 'w-sub',
-        d: '2026-11-02',
+        d: isoForWeekday(1),
         routineId: 'r3',
         routineIds: ['r3'],
         name: 'جلسه سوم: سرشانه و کول',
@@ -133,53 +140,24 @@ describe('Plan — the weekday rows', () => {
     const monday = day('Monday')
     const tuesday = day('Tuesday')
 
-    // Monday (where workout was performed):
-    // 1. Shows Session 3 routine name
+    // Monday (where workout was performed): shows Session 3 routine name and bonus/completed badge
     expect(monday.textContent).toContain('جلسه سوم: سرشانه و کول')
-    // 2. Shows it was substituted for Tuesday
-    expect(monday.textContent).toMatch(/جایگزین سه‌شنبه|Replaced Tuesday/)
-    // 3. Shows completion status
-    expect(monday.textContent).toMatch(/تکمیل شد|Completed/)
+    expect(monday.getAttribute('data-status')).toBe('bonus')
 
-    // Tuesday (original planned day):
-    // 1. Shows Session 3 routine name
+    // Tuesday (original planned day): shows Session 3 routine name and Replaced on Monday
     expect(tuesday.textContent).toContain('جلسه سوم: سرشانه و کول')
-    // 2. Shows it was completed on Monday
-    expect(tuesday.textContent).toMatch(/انجام‌شده در دوشنبه|Done on Monday/)
-    // 3. Does not show purple substitution badge on the original planned day
-    expect(tuesday.textContent).not.toMatch(/جلسه جایگزین|Substituted/)
+    expect(tuesday.getAttribute('data-status')).toBe('substituted')
+    expect(tuesday.textContent).toMatch(/انجام‌شده در دوشنبه|Replaced on Monday/)
   })
 })
 
-describe('Plan — the menu', () => {
-  const openMenu = () => {
-    act(() => host.querySelector('button[aria-label="Plan options"]').click())
-    return menuSheet.mock.calls.at(-1)[0]
-  }
-
-  it('has no Coach banner on the page; the Coach is the menu’s last entry when it is available', () => {
+describe('Plan — header actions', () => {
+  it('has no Coach banner and replaces the old Plan options menu with dedicated export/import buttons', () => {
     mocks.coach = true
     mount()
     expect(host.textContent).not.toContain('Plan design and reviews')
-    const menu = openMenu()
-    const coach = menu.items.filter(Boolean).at(-1)
-    expect(coach.label).toBe('Coach')
-    act(() => coach.onClick())
-    expect(mocks.nav).toHaveBeenCalledWith('/coach')
-  })
-
-  it('leaves the Coach out where it is not available', () => {
-    mount()
-    expect(openMenu().items.filter(Boolean).map(i => i.label)).not.toContain('Coach')
-  })
-
-  it('greys out share and print while there is nothing to share, and says why', () => {
-    mount()
-    const menu = openMenu()
-    const item = label => menu.items.find(i => i && i.label === label)
-    expect(item('Export plan file').disabled).toBe(true)
-    expect(item('Print / Save as PDF').disabled).toBe(true)
-    expect(item('Import a plan file').disabled).toBeFalsy()
-    expect(menu.subtitle).toContain('Add an exercise to a routine first')
+    expect(host.querySelector('button[aria-label="Plan options"]')).toBeNull()
+    expect(host.querySelector('button[aria-label="Export PDF"]')).toBeTruthy()
+    expect(host.querySelector('button[aria-label="Smart Plan Import & AI Routine"]')).toBeTruthy()
   })
 })

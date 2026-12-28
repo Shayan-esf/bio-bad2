@@ -90,9 +90,9 @@ export const DEFAULT_PROFILE = {
   preferredMachines: [],
   mascotName: 'فندق',
   mascotColor: 'blue',
-  sessionDurationMinutes: 60, // 30, 45, 60, 90
+  sessionDurationMinutes: null, // 30, 45, 60, 90
   focusMuscles: [], // ['shoulders', 'chest', 'biceps', 'abs', 'quads', 'back', 'triceps', 'glutes', 'hamstrings', 'calves']
-  hasInjuries: false,
+  hasInjuries: null,
   injuryZones: [], // ['neck', 'ankle', 'wrist', 'hip', 'spine', 'shoulder', 'elbow', 'knee', 'other']
   fullAnalysisDone: false,
 

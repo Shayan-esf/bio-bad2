@@ -52,7 +52,7 @@ describe('OnboardingQuestionnaireView', () => {
     expect(container.textContent).toContain('مربی خصوصی')
     expect(container.textContent).toContain('متخصص تغذیه')
     expect(container.textContent).toContain('فیزیوتراپیست')
-    expect(container.textContent).toContain('مرحله ۱ از ۳')
+    expect(container.textContent).toContain('مرحله ۱ از ۴')
     expect(container.textContent).toContain('رد کردن')
     root.unmount()
   })
@@ -105,7 +105,15 @@ describe('OnboardingQuestionnaireView', () => {
     expect(container.textContent).toContain('هدف اصلی و برنامه تمرینی')
     expect(container.textContent).toContain('تنظیم خودکار روتین‌های تمرینی آزمایشی')
 
-    // Submit final form
+    // Next to Step 4 (Health)
+    const nextBtn3 = Array.from(container.querySelectorAll('button')).find(
+      el => el.textContent.includes('مرحله بعد')
+    )
+    expect(nextBtn3).toBeTruthy()
+    await click(nextBtn3)
+    await settle()
+
+    // Submit final form on Step 4
     const finishBtn = Array.from(container.querySelectorAll('button')).find(
       el => el.textContent.includes('تکمیل پروفایل و شروع در بیوپاد')
     )

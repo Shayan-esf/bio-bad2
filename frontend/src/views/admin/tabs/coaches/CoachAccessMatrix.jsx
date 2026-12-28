@@ -114,7 +114,7 @@ export default function CoachAccessMatrix({
                           {coach.name}
                         </div>
                         <div style={{ fontSize: 9.5, fontWeight: 600, color: 'var(--label-3)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: 130 }}>
-                          {coach.specialty || '—'}
+                          {coach.specialty || '–'}
                         </div>
                       </div>
                     </div>

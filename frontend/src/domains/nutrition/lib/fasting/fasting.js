@@ -30,7 +30,7 @@ const LEGACY_FASTING_PROTOCOLS = [
   { id: '20_4', fastHours: 20, eatHours: 4, durationDays: 30, labelFa: '۲۰:۴ جنگجو', shortFa: '۲۰:۴', descFa: '۲۰ ساعت ناشتایی • ۴ ساعت تغذیه' },
 ]
 
-const ALL_FASTING_PROTOCOLS = [...FASTING_PROTOCOLS, ...LEGACY_FASTING_PROTOCOLS]
+export const ALL_FASTING_PROTOCOLS = [...FASTING_PROTOCOLS, ...LEGACY_FASTING_PROTOCOLS]
 
 export const DEFAULT_FASTING_STATE = {
   protocol: '16_8_no_breakfast',

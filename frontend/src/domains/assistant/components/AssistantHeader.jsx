@@ -37,8 +37,8 @@ export default function AssistantHeader({
       className="relative z-30 w-full shrink-0 border-b border-white/25 dark:border-white/[0.08] backdrop-blur-xl bg-white/65 dark:bg-[#09090b]/60 shadow-2xs"
       style={{ paddingTop: 'var(--sat, 0px)' }}
     >
-      <div className="w-full px-3 sm:px-5 lg:px-6 pt-2.5 pb-2 flex items-center justify-between gap-2">
-        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+      <div className="w-full px-2.5 sm:px-5 lg:px-6 pt-2.5 pb-2 flex items-center justify-between gap-1.5 sm:gap-2">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
           {/* History / Archive Button */}
           <button
             type="button"
@@ -80,10 +80,10 @@ export default function AssistantHeader({
         </div>
 
         {/* Center: Branding & Active Model Switcher */}
-        <div className="relative min-w-0 flex-1 flex items-center justify-center gap-1.5 sm:gap-2" ref={modelDropdownRef}>
+        <div className="relative min-w-0 flex-1 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 sm:gap-2" ref={modelDropdownRef}>
           <div className="min-w-0 flex items-center gap-1.5">
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
-            <h1 className="truncate text-[13px] sm:text-[14px] font-black text-[var(--label)] tracking-tight">
+            <h1 className="whitespace-nowrap text-[13px] sm:text-[14px] font-black text-[var(--label)] tracking-tight">
               {t("BioPad Assistant")}
             </h1>
             {betaMode && (
@@ -97,15 +97,15 @@ export default function AssistantHeader({
           <button
             type="button"
             onClick={() => isAdmin && setShowModelDropdown(v => !v)}
-            className={`max-w-[112px] sm:max-w-none shrink-0 flex items-center gap-1 px-1.5 sm:px-2 py-1 sm:py-0.5 rounded-full text-[9px] sm:text-[10.5px] font-mono font-bold transition-all ${
+            className={`min-h-7 max-w-[140px] sm:max-w-none shrink-0 flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] sm:text-[10.5px] font-mono font-bold transition-all ${
               isAdmin
                 ? 'bg-blue-500/15 hover:bg-blue-500/25 text-blue-700 dark:text-blue-300 border border-blue-500/30 cursor-pointer shadow-2xs'
               : 'hidden'
             }`}
             title={isAdmin ? (t("Switch AI Model (Admin)")) : undefined}
           >
-            <span>{activeModel?.displayName || activeModel?.nameFa || activeModel?.name || 'دیپ‌سیک V4'}</span>
-            {isAdmin && <Icon name="chevronDown" style={{ fontSize: 9 }} />}
+            <span className="truncate">{activeModel?.displayName || activeModel?.nameFa || activeModel?.name || 'دیپ‌سیک V4'}</span>
+            {isAdmin && <Icon name="chevronDown" style={{ fontSize: 9 }} className="shrink-0" />}
           </button>
 
           {/* Admin Model Picker Dropdown Menu */}

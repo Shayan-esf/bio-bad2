@@ -2,6 +2,7 @@
 import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
+import { setLang } from '@shared/lib/i18n/i18n.js'
 
 const store = vi.hoisted(() => ({ user: null }))
 vi.mock('@store/core/useStore.js', () => ({
@@ -14,7 +15,8 @@ describe('BioTitanMascot states and interaction', () => {
   let container
   let root
 
-  beforeEach(() => {
+  beforeEach(async () => {
+    await setLang('fa')
     globalThis.IS_REACT_ACT_ENVIRONMENT = true
     store.user = null
     container = document.createElement('div')
@@ -22,9 +24,10 @@ describe('BioTitanMascot states and interaction', () => {
     root = createRoot(container)
   })
 
-  afterEach(() => {
+  afterEach(async () => {
     act(() => root.unmount())
     container.remove()
+    await setLang('en')
   })
 
   const render = async props => {
@@ -82,7 +85,7 @@ describe('BioTitanMascot states and interaction', () => {
     await act(async () => { leanBtn.click() })
     expect(container.querySelector('section[data-state]').dataset.state).toBe('lean_fit')
     expect(container.querySelector('svg[data-character-state="lean_fit"]')).not.toBeNull()
-    const liveBtn = [...container.querySelectorAll('button')].find(b => b.textContent.includes('داده واقعی'))
+    const liveBtn = [...container.querySelectorAll('button')].find(b => b.textContent.includes('دادهٔ واقعی'))
     await act(async () => { liveBtn.click() })
     expect(container.querySelector('section[data-state]').dataset.state).toBe('athletic')
   })

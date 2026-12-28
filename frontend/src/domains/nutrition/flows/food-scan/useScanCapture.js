@@ -1,4 +1,5 @@
 import { useRef, useEffect } from 'react'
+import { api } from '@shared/api/api.js'
 import { detectBarcode, analyzePlateOnDevice, playScanFeedback } from '../../lib/calorie/food-scanner.js'
 import { evaluateFoodCompatibility } from '../../lib/calorie/health-compatibility.js'
 
@@ -62,20 +63,19 @@ export function useScanCapture({
     setStage('analyzing')
     setErrorMsg('')
     try {
-      const resp = await fetch('/api/calorie/scan-label', {
+      const data = await api('/api/calorie/scan-label', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ imageBase64: dataUrl, healthProfile }),
       })
-      if (!resp.ok) throw new Error('label_scan_failed')
-      const data = await resp.json()
       const compatibility = data.compatibility || evaluateFoodCompatibility(data, healthProfile)
       playScanFeedback()
       setLabelResult?.({ ...data, compatibility })
       setStage('result')
     } catch (err) {
       console.error('Label scan error:', err)
-      setErrorMsg('خطا در تحلیل برچسب محصول. لطفاً مجدداً عکس بگیرید.')
+      setErrorMsg(err?.status === 401
+        ? 'برای تحلیل برچسب محصول لطفاً وارد حساب شوید.'
+        : 'خطا در تحلیل برچسب محصول. لطفاً مجدداً عکس بگیرید.')
       setStage('camera')
     }
   }

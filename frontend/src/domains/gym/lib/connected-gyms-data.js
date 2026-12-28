@@ -79,7 +79,7 @@ export function ratingFilterLabel(min) {
 
 /* Compact price for the small spec cell, e.g. «۱.۸م» */
 export function feeCompact(value) {
-  if (!(Number(value) > 0)) return '—'
+  if (!(Number(value) > 0)) return '–'
   const v = Number(value)
   if (v >= 1e6) {
     const m = v / 1e6

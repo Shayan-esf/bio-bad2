@@ -41,7 +41,7 @@ export default function WeightHeroCard({ latest, prev, displayUnit, isFa, isLogg
           )}
         </div>
         <div className="w-24 shrink-0 sm:w-32" aria-hidden="true">
-          <WeightScale3dSvg size={88} weight={latest ? num(latest.w) : '—'} unit={displayUnit} isLoggedToday={isLoggedToday} />
+          <WeightScale3dSvg size={88} weight={latest ? num(latest.w) : '–'} unit={displayUnit} isLoggedToday={isLoggedToday} />
         </div>
       </div>
       <button type="button" className="weight-detail-action" onClick={() => bwSheet(isLoggedToday ? { entryDate: todayISO() } : { allowPastDate: true })}>

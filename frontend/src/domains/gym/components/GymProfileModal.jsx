@@ -61,26 +61,19 @@ function instagramUrl(handle) {
   return `https://instagram.com/${String(handle).replace(/^@/, '').trim()}`
 }
 
-const SAMPLE_COACH_PHOTOS = [
-  'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=800&q=80',
-  'https://images.unsplash.com/photo-1594381898411-846e7d193883?auto=format&fit=crop&w=800&q=80',
-  'https://images.unsplash.com/photo-1567013127542-490d757e51fc?auto=format&fit=crop&w=800&q=80',
-  'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=800&q=80',
-]
-
 function resolveCoach(coachItem, index) {
   if (!coachItem) return null
   if (typeof coachItem === 'object' && coachItem.name) {
     return {
-      id: coachItem.id || `c_${(index % 3) + 1}`,
+      id: coachItem.id || `c_${index + 1}`,
       rawName: coachItem.name,
       name: coachItem.name,
-      specialty: coachItem.specialty || 'مربی رسمی تناسب اندام',
-      photoUrl: coachItem.photoUrl || coachItem.photo || SAMPLE_COACH_PHOTOS[index % SAMPLE_COACH_PHOTOS.length],
-      experienceYears: coachItem.experienceYears || (5 + (index % 4)),
-      activeTrainees: coachItem.activeTrainees || (12 + (index * 3)),
-      rating: coachItem.rating || (4.8 + (index % 2) * 0.1).toFixed(1),
-      bio: coachItem.bio || 'مربی رسمی با تاییدیه مدارک فدراسیون و اکوسیستم بیوپاد',
+      specialty: coachItem.specialty || 'مربی تناسب اندام',
+      photoUrl: coachItem.photoUrl || coachItem.photo || '',
+      experienceYears: coachItem.experienceYears || null,
+      activeTrainees: coachItem.activeTrainees || null,
+      rating: coachItem.rating || null,
+      bio: coachItem.bio || '',
       instagram: coachItem.instagram || '',
     }
   }
@@ -99,16 +92,16 @@ function resolveCoach(coachItem, index) {
   const spec = match && match[2] ? match[2].trim() : 'بدنسازی و فیتنس'
 
   return {
-    id: `c_${(index % 3) + 1}`,
+    id: `c_${index + 1}`,
     rawName: raw,
     name,
-    specialty: `متخصص ${spec}`,
-    photoUrl: SAMPLE_COACH_PHOTOS[index % SAMPLE_COACH_PHOTOS.length],
-    experienceYears: 4 + (index % 6),
-    activeTrainees: 10 + (index * 4),
-    rating: (4.7 + (index % 3) * 0.1).toFixed(1),
-    bio: 'مربی رسمی مستقر در سالن با گواهینامه معتبر فدراسیون',
-    isOfficial: true,
+    specialty: spec,
+    photoUrl: '',
+    experienceYears: null,
+    activeTrainees: null,
+    rating: null,
+    bio: '',
+    isOfficial: false,
   }
 }
 
@@ -448,16 +441,18 @@ function GymProfileContent({ gym, isCurrent = false, onSelectAsActive, onClose, 
                       {/* Coach info header */}
                       <div className="relative flex items-start gap-3 min-w-0">
                         <div className="relative shrink-0">
-                          <img
-                            src={publicMediaUrl(coach.photoUrl)}
-                            alt={coach.name}
-                            className="w-13 h-13 rounded-2xl object-cover border border-white/20 shadow-md ring-2 ring-blue-500/10 group-hover:ring-blue-500/30 transition-all"
-                            onError={e => {
-                              e.target.style.display = 'none'
-                              if (e.target.nextSibling) e.target.nextSibling.style.display = 'flex'
-                            }}
-                          />
-                          <span className="hidden w-13 h-13 rounded-2xl bg-gradient-to-br from-blue-500/30 to-emerald-500/25 text-blue-700 dark:text-blue-300 items-center justify-center text-sm font-black border border-blue-500/20">
+                          {coach.photoUrl ? (
+                            <img
+                              src={publicMediaUrl(coach.photoUrl)}
+                              alt={coach.name}
+                              className="w-13 h-13 rounded-2xl object-cover border border-white/20 shadow-md ring-2 ring-blue-500/10 group-hover:ring-blue-500/30 transition-all"
+                              onError={e => {
+                                e.target.style.display = 'none'
+                                if (e.target.nextSibling) e.target.nextSibling.style.display = 'flex'
+                              }}
+                            />
+                          ) : null}
+                          <span className={`${coach.photoUrl ? 'hidden' : 'flex'} w-13 h-13 rounded-2xl bg-gradient-to-br from-blue-500/30 to-emerald-500/25 text-blue-700 dark:text-blue-300 items-center justify-center text-sm font-black border border-blue-500/20`}>
                             {coach.name.charAt(0)}
                           </span>
                           <span
@@ -471,22 +466,30 @@ function GymProfileContent({ gym, isCurrent = false, onSelectAsActive, onClose, 
                             <h4 className="text-[13px] font-black text-[var(--label)] truncate m-0">
                               {coach.rawName || coach.name}
                             </h4>
-                            <span className="text-[10.5px] font-black text-amber-500 shrink-0 px-2 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/20 inline-flex items-center gap-1">
-                              <Icon name="star" size={10} className="fill-amber-500 text-amber-500" />
-                              <span>{toPersianDigits(coach.rating)}</span>
-                            </span>
+                            {coach.rating && (
+                              <span className="text-[10.5px] font-black text-amber-500 shrink-0 px-2 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/20 inline-flex items-center gap-1">
+                                <Icon name="star" size={10} className="fill-amber-500 text-amber-500" />
+                                <span>{toPersianDigits(coach.rating)}</span>
+                              </span>
+                            )}
                           </div>
                           <div className="text-[11px] text-blue-600 dark:text-blue-400 font-bold truncate mt-0.5">
                             {coach.specialty}
                           </div>
-                          <div className="text-[10px] text-[var(--label-3)] font-semibold flex items-center gap-1.5 mt-1">
-                            <span className="inline-flex items-center gap-1">
-                              <Icon name="award" size={11} className="text-blue-500" />
-                              {toPersianDigits(coach.experienceYears)} سال سابقه
-                            </span>
-                            <span>·</span>
-                            <span>{toPersianDigits(coach.activeTrainees)} شاگرد فعال</span>
-                          </div>
+                          {(coach.experienceYears || coach.activeTrainees) && (
+                            <div className="text-[10px] text-[var(--label-3)] font-semibold flex items-center gap-1.5 mt-1">
+                              {coach.experienceYears && (
+                                <span className="inline-flex items-center gap-1">
+                                  <Icon name="award" size={11} className="text-blue-500" />
+                                  {toPersianDigits(coach.experienceYears)} سال سابقه
+                                </span>
+                              )}
+                              {coach.experienceYears && coach.activeTrainees && <span>·</span>}
+                              {coach.activeTrainees && (
+                                <span>{toPersianDigits(coach.activeTrainees)} شاگرد فعال</span>
+                              )}
+                            </div>
+                          )}
                         </div>
                       </div>
 

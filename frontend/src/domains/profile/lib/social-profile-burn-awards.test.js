@@ -21,4 +21,11 @@ describe('workout burn medals', () => {
     expect(award.value).toBe(0)
     expect(award.won).toBe(false)
   })
+  it('formats short epoch-ms workouts under 100 seconds in minutes, not hours', () => {
+    const workout = { d: '2026-12-27', start: 1798345000000, end: 1798345071000, entries: [{ n: 'Squat', sets: [{ w: 60, r: 10, done: true }] }] }
+    const stats = computeSocialProfileStats({ workouts: [workout] }, {}, false)
+    expect(stats.totalDurationSec).toBe(71)
+    expect(stats.trainedSpan.unit).toBe('min')
+    expect(stats.trainedSpan.value).toBe('1')
+  })
 })

@@ -56,12 +56,10 @@ export function useCoachProfile({}) {
             gymClasses: Array.isArray(res.coach.gymClasses) ? res.coach.gymClasses : (def?.gymClasses || []),
           })
         } else {
-          setCoach(DEFAULT_COACHES.find(d => d.id === id) || null)
+          setCoach(null)
         }
-      } catch (err) {
-        // A server saying "not found" means hidden/suspended — never fall back to the local
-        // demo roster for it. Only a browser with no server at all gets the demo coach.
-        if (alive) setCoach(err?.status ? null : (DEFAULT_COACHES.find(d => d.id === id) || null))
+      } catch {
+        if (alive) setCoach(null)
       } finally {
         if (alive) setLoading(false)
       }

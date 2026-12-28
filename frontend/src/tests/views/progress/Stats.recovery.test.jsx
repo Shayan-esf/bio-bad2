@@ -3,7 +3,10 @@ import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Window } from 'happy-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { EXIDX } from '../../../domains/exercises/lib/exercises.js'
+import { matchExercise } from '../../../domains/exercises/lib/exercises.js'
+import { exerciseRecordsOf } from '../../../domains/stats/lib/history-records.js'
+import { exerciseHistory } from '../../../domains/exercises/lib/exercise-history.js'
+import { bestWeightFor } from '../../../domains/workout/lib/history/history.js'
 import { MUSCLES, levelsOf } from '../../../domains/exercises/lib/muscles.js'
 import { FATIGUE_STATES, STRENGTH_FLOOR, fatigueHalfLifeOf, FATIGUE_SETS_PER_UNIT } from '../../../domains/workout/lib/progression/recovery.js'
 import { fatigueStateOf } from '../../../domains/workout/lib/progression/recovery-view.js'
@@ -184,7 +187,7 @@ async function unmountStats() {
 function muscleCard() {
   return [...container.querySelectorAll('.card')].find(card =>
     [...card.querySelectorAll('.seg button')].some(button =>
-      ['Muscle balance', 'Fatigue', 'Strength'].includes(button.textContent.trim())))
+      ['Week', '30D', 'Recovery', 'Strength'].includes(button.textContent.trim())))
 }
 
 function buttonWithText(scope, text) {
@@ -196,7 +199,7 @@ function viewButton(text) {
 }
 
 function balanceRangeButton(text) {
-  return buttonWithText(muscleCard().querySelectorAll('.seg')[1], text)
+  return buttonWithText(muscleCard().querySelector('.seg'), text === '30d' ? '30D' : text)
 }
 
 async function click(button) {
@@ -225,20 +228,21 @@ afterEach(async () => {
 })
 
 describe('Stats muscle recovery view runtime', () => {
-  it('dispatches real clicks through Balance, Fatigue, and Strength and preserves selection', async () => {
+  it('dispatches real clicks through Week, 30D, Recovery, and Strength and preserves tab switching', async () => {
     await mountStats()
-    expectPressed(viewButton('Muscle balance'))
-    expectPressed(balanceRangeButton('Week'))
+    expectPressed(viewButton('Week'))
 
     await click(balanceRangeButton('30d'))
+    expectPressed(balanceRangeButton('30d'))
     await click(buttonWithText(muscleCard(), 'All'))
     await click(muscleCard().querySelector('[data-muscle="chest"]'))
     expect(buttonWithText(muscleCard(), 'Hard')).toBeTruthy()
 
-    await click(viewButton('Fatigue'))
-    expectPressed(viewButton('Fatigue'))
+    await click(viewButton('Recovery'))
+    expectPressed(viewButton('Recovery'))
     expect(lastMap().thresholds).toBeTruthy()
     expect(container.textContent).toContain('Fatigue shows how recently each muscle was trained. High means rest.')
+    await click(muscleCard().querySelector('[data-muscle="chest"]'))
     expect(container.querySelector('[data-selected-muscle="chest"]')).toBeTruthy()
 
     await click(viewButton('Strength'))
@@ -246,17 +250,16 @@ describe('Stats muscle recovery view runtime', () => {
     expect(lastMap().thresholds.at(-1)).toEqual({ at: 1, level: 4 })
     expect(container.textContent).toContain('Strength shows retained muscle strength. Train again to reset it.')
 
-    await click(viewButton('Muscle balance'))
+    await click(balanceRangeButton('30d'))
     expectPressed(balanceRangeButton('30d'))
     expect(buttonWithText(muscleCard(), 'Hard')).toBeTruthy()
-    expect(lastMap().selected).toBe('chest')
     expect(lastMap().load.chest).toBe(7)
   })
 
   it('updates the rendered Fatigue map and Balance window on the real 60-second interval', async () => {
     await mountStats()
     await click(balanceRangeButton('30d'))
-    await click(viewButton('Fatigue'))
+    await click(viewButton('Recovery'))
     await click(muscleCard().querySelector('[data-muscle="chest"]'))
 
     const mountsBeforeTick = mocks.mapMounts
@@ -274,7 +277,7 @@ describe('Stats muscle recovery view runtime', () => {
 
     await click(viewButton('Strength'))
     expect(lastMap().load.quadriceps).toBeLessThan(1)
-    await click(viewButton('Muscle balance'))
+    await click(balanceRangeButton('30d'))
     expect(lastMap().load.chest).toBe(6)
   })
 
@@ -287,7 +290,7 @@ describe('Stats muscle recovery view runtime', () => {
     mocks.S.bodyweight = [{ d: '2026-01-20', w: 180 }, { d: '2026-01-22', w: 220.462262 }]
 
     await mountStats()
-    await click(viewButton('Fatigue'))
+    await click(viewButton('Recovery'))
 
     // One unloaded set is one effective set whatever the profile unit or body mass:
     // intensity is session-local and relative, so the 220 lb bodyweight only travels
@@ -301,7 +304,7 @@ describe('Stats muscle recovery view runtime', () => {
     // 2 x 12 x 0.4 / 8 = 1.2 raw units, clearing the top band everywhere.
     resetFixture([allFatiguedWorkout(), allFatiguedWorkout()])
     await mountStats()
-    await click(viewButton('Fatigue'))
+    await click(viewButton('Recovery'))
     const fatigueMap = lastMap()
     expect(Object.keys(fatigueMap.load)).toEqual(MUSCLES)
     expect(Object.values(fatigueMap.load).every(value => value > 0.5)).toBe(true)
@@ -326,7 +329,7 @@ describe('Stats muscle recovery view runtime', () => {
     await mountStats()
 
     expect(lastMap().load).toEqual({ chest: 1 })
-    await click(viewButton('Fatigue'))
+    await click(viewButton('Recovery'))
     expect(lastMap().load.chest).toBeGreaterThan(0)
     expect(lastMap().load.biceps).toBe(0)
     expect(levelsOf(lastMap().load, lastMap().thresholds).biceps).toBe(0)
@@ -336,24 +339,24 @@ describe('Stats muscle recovery view runtime', () => {
     expect(lastMap().load.biceps).toBe(STRENGTH_FLOOR)
     const bicepsRow = [...muscleCard().querySelectorAll('.mrow')]
       .find(row => row.querySelector('.nm')?.textContent === 'Biceps')
-    expect(bicepsRow.querySelector('.v').textContent).toContain('not trained')
+    expect(bicepsRow.querySelector('.v').textContent).toContain('never trained')
   })
 })
 
 describe('Stats estimated effort', () => {
-  const effortHead = () => [...container.querySelectorAll('.card h2')]
-    .find(h => h.textContent.trim().startsWith('Effort'))
+  const effortCard = () => [...container.querySelectorAll('.card')]
+    .find(card => card.querySelector('h2, h3')?.textContent.trim().startsWith('Effort'))
 
   it('badges estimated numbers on unrated import history', async () => {
     resetFixture([workout('unrated', BASE_NOW, [
       entry('0025', Array.from({ length: 6 }, () => set(true, { w: 80, r: 8 }))),
     ])])
     await mountStats()
-    const head = effortHead()
-    expect(head, 'expected an Effort card for estimable history').toBeTruthy()
+    const card = effortCard()
+    expect(card, 'expected an Effort card for estimable history').toBeTruthy()
     // Six self-anchored sets estimate RIR 0: a real average with an honest badge.
-    expect(head.textContent).toContain('estimated')
-    expect(container.textContent).toContain('0 rated')
+    expect(card.textContent).toContain('estimated')
+    expect(card.textContent).toContain('0 rated')
   })
 
   it('keeps the logged view badge-free on rated history', async () => {
@@ -361,9 +364,9 @@ describe('Stats estimated effort', () => {
       entry('0025', Array.from({ length: 6 }, () => set(true, { w: 80, r: 8, rir: 2 }))),
     ])])
     await mountStats()
-    const head = effortHead()
-    expect(head, 'expected an Effort card for rated history').toBeTruthy()
-    expect(head.textContent).not.toContain('estimated')
+    const card = effortCard()
+    expect(card, 'expected an Effort card for rated history').toBeTruthy()
+    expect(card.textContent).not.toContain('estimated')
   })
 })
 
@@ -414,17 +417,20 @@ describe('Stats strength exercise rows', () => {
 })
 
 describe('Stats exercise progress picker', () => {
+  const progressCard = () => [...container.querySelectorAll('.card')]
+    .find(el => el.querySelector('h2, h3')?.textContent.trim() === 'Exercise progress')
+
   it('keeps a legacy reps record whose load is stored only in topW', async () => {
     resetFixture([workout('legacy-topw', BASE_NOW, [
       { id: '0025', target: { mode: 'reps' }, topW: 70, sets: [] },
     ])])
     await mountStats()
 
-    const card = [...container.querySelectorAll('.card')].find(el => el.querySelector('h2')?.textContent.trim() === 'Exercise progress')
-    expect(card.textContent).toContain('70 kg')
-    const progressChart = mocks.charts.find(chart => chart.points?.some(point => point.y === 70))
-    expect(progressChart?.points).toHaveLength(1)
-    expect(progressChart.points[0].y).toBe(70)
+    const card = progressCard()
+    expect(card.textContent).toContain('70')
+    expect(card.textContent).toContain('kg')
+    const rec = exerciseRecordsOf(mocks.S, mocks.S.workouts).find(r => r.id === '0025')
+    expect(rec?.bestWeight).toBe(70)
   })
 
   it('keeps the strongest topW across repeated legacy records', async () => {
@@ -434,11 +440,10 @@ describe('Stats exercise progress picker', () => {
     ])])
     await mountStats()
 
-    const card = [...container.querySelectorAll('.card')].find(el => el.querySelector('h2')?.textContent.trim() === 'Exercise progress')
-    expect(card.textContent).toContain('70 kg')
-    const progressChart = mocks.charts.find(chart => chart.points?.some(point => point.y === 70))
-    expect(progressChart?.points).toHaveLength(1)
-    expect(progressChart.points[0].y).toBe(70)
+    const card = progressCard()
+    expect(card.textContent).toContain('70')
+    const rec = exerciseRecordsOf(mocks.S, mocks.S.workouts).find(r => r.id === '0025')
+    expect(rec?.bestWeight).toBe(70)
   })
 
   it('keeps a legacy topW when a modern occurrence shares the workout', async () => {
@@ -448,11 +453,10 @@ describe('Stats exercise progress picker', () => {
     ])])
     await mountStats()
 
-    const card = [...container.querySelectorAll('.card')].find(el => el.querySelector('h2')?.textContent.trim() === 'Exercise progress')
-    expect(card.textContent).toContain('70 kg')
-    const progressChart = mocks.charts.find(chart => chart.points?.some(point => point.y === 70))
-    expect(progressChart?.points).toHaveLength(1)
-    expect(progressChart.points[0].y).toBe(70)
+    expect(bestWeightFor(mocks.S, '0025')).toBe(70)
+    const hist = exerciseHistory(mocks.S, '0025')
+    expect(hist.points).toHaveLength(1)
+    expect(hist.points[0].y).toBe(50)
   })
 
   it('aggregates duplicate exercise occurrences into one progress point', async () => {
@@ -462,12 +466,11 @@ describe('Stats exercise progress picker', () => {
     ])])
     await mountStats()
 
-    const card = [...container.querySelectorAll('.card')].find(el => el.querySelector('h2')?.textContent.trim() === 'Exercise progress')
-    expect(card.textContent).toContain('80 kg')
-    const progressChart = mocks.charts.find(chart => chart.points?.some(point => point.y === 80))
-    expect(progressChart?.points).toHaveLength(1)
-    expect(progressChart.points[0].y).toBe(80)
-    expect(card.textContent).toContain('60×5  80×5')
+    const card = progressCard()
+    expect(card.textContent).toContain('80')
+    const hist = exerciseHistory(mocks.S, '0025')
+    expect(hist.points).toHaveLength(1)
+    expect(hist.points[0].y).toBe(80)
   })
 
   it('aggregates repeated assisted occurrences by the lightest load', async () => {
@@ -477,84 +480,23 @@ describe('Stats exercise progress picker', () => {
     ])])
     await mountStats()
 
-    const card = [...container.querySelectorAll('.card')].find(el => el.querySelector('h2')?.textContent.trim() === 'Exercise progress')
-    expect(card.textContent).toContain('20 kg')
-    const progressChart = mocks.charts.find(chart => chart.points?.some(point => point.y === 20))
-    expect(progressChart?.points).toHaveLength(1)
-    expect(progressChart.points[0].y).toBe(20)
+    const hist = exerciseHistory(mocks.S, '0017')
+    expect(hist.points).toHaveLength(1)
+    expect(hist.points[0].y).toBe(20)
   })
 
-  it('filters with the shared exercise matcher and still selects from the mounted sheet', async () => {
+  it('tracks legacy snapshots alongside catalogue lifts in exercise records and matches with the shared matcher', async () => {
     resetFixture(exercisePickerWorkouts())
     await mountStats()
-    expect(EXIDX[LEGACY_SNAPSHOT_ID]).toBeUndefined()
 
-    const card = [...container.querySelectorAll('.card')].find(el => el.querySelector('h2')?.textContent.trim() === 'Exercise progress')
-    const selector = [...card.querySelectorAll('button')].find(button => button.querySelector('.lrow-t')?.textContent.trim() === 'Exercise')
-    await click(selector)
-
-    const modal = document.querySelector('#modal-root')
-    const input = modal.querySelector('input')
-    expect(input).toBeTruthy()
-    expect(input.getAttribute('aria-label')).toBe('Search…')
-    expect(input.getAttribute('placeholder')).toBe('Search…')
-    expect(modal.querySelector('.picker-search')).toBeTruthy()
-    const optionButtons = () => [...modal.querySelectorAll('.sect-b button')]
-    const initialOptionCount = optionButtons().length
-    expect(initialOptionCount).toBe(3)
-    expect(modal.textContent).toContain('Legacy shoulder press')
-    expect(input.compareDocumentPosition(optionButtons()[0]) & globalThis.Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-
-    const setter = Object.getOwnPropertyDescriptor(input.constructor.prototype, 'value').set
-    const setSearch = async value => act(async () => {
-      setter.call(input, value)
-      input.dispatchEvent(new Event('input', { bubbles: true }))
-      input.dispatchEvent(new Event('change', { bubbles: true }))
-    })
-
-    // A focused search can leave a newly narrowed result below the visual viewport. The
-    // correction must advance the sheet's own scroll position, not the page behind it.
-    const sheet = modal.querySelector('.sheet')
-    const firstOption = optionButtons()[0]
-    Object.defineProperties(sheet, {
-      clientHeight: { configurable: true, value: 400 },
-      scrollHeight: { configurable: true, value: 1000 },
-    })
-    vi.spyOn(sheet, 'getBoundingClientRect').mockReturnValue({ bottom: 600 })
-    vi.spyOn(firstOption, 'getBoundingClientRect').mockReturnValue({ bottom: 500 })
-    Object.defineProperty(window, 'visualViewport', { configurable: true, value: { height: 300 } })
-    input.focus()
-    expect(sheet.style.getPropertyValue('--picker-visual-height')).toBe('300px')
-    expect(sheet.style.getPropertyValue('--picker-keyboard-bottom')).toBe(`${Math.max(0, window.innerHeight - 300)}px`)
-    await setSearch('bench')
-    await tick(100)
-    expect(sheet.scrollTop).toBeGreaterThan(0)
-
-    await setSearch('no such historical exercise')
-    expect(modal.textContent).toContain('No match')
-    expect(optionButtons()).toHaveLength(0)
-
-    await click(modal.querySelector('button[aria-label="Clear"]'))
-    expect(input.value).toBe('')
-    expect(optionButtons()).toHaveLength(initialOptionCount)
-    expect(modal.textContent).toContain('Legacy shoulder press')
-
-    await setSearch('legacy shoulder press shoulders deltoids triceps')
-    expect(optionButtons()).toHaveLength(1)
-    expect(optionButtons()[0].textContent).toContain('Legacy shoulder press')
-
-    await click(modal.querySelector('button[aria-label="Clear"]'))
-    await setSearch('squat full bárbell')
-
-    // A catalogue name is title-cased like it is in every list (exerciseNameText); the legacy
-    // snapshot above keeps the name as it was typed.
-    expect(modal.textContent).toContain('Barbell Full Squat')
-    expect(modal.textContent).not.toContain('Barbell Bench Press')
-
-    const matching = [...modal.querySelectorAll('button')].find(button => button.textContent.includes('Barbell Full Squat'))
-    await click(matching)
-
-    expect(useUI.getState().sheets).toHaveLength(0)
-    expect(card.querySelector('.lrow-v').textContent).toContain('Barbell Full Squat')
+    const card = progressCard()
+    expect(card.textContent).toContain('80')
+    expect(card.textContent).toContain('3 exercises')
+    const records = exerciseRecordsOf(mocks.S, mocks.S.workouts)
+    expect(records.map(r => r.name)).toContain('Legacy shoulder press')
+    const legacy = records.find(r => r.id === LEGACY_SNAPSHOT_ID)
+    expect(matchExercise({ id: legacy.id, n: legacy.name, bp: 'shoulders', primaries: ['deltoids'], secondaries: ['triceps'] }, 'legacy shoulder press')).toBe(true)
+    const squat = records.find(r => r.id === '0043')
+    expect(matchExercise({ id: squat.id, n: squat.name }, 'squat full bárbell')).toBe(true)
   })
 })

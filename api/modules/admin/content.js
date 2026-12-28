@@ -27,7 +27,7 @@ export function adminContentRoutes({
 }) {
   return {
     'GET /api/admin/announcements': async (req, res) => {
-      if (!requireAdmin(req, res)) return;
+      if (!requireAdmin(req, res, 'announcements', 'view')) return;
       const totals = {};
       const workout = {};
       for (const { tag, event, at } of Object.values(db.pushActivity || {})) {
@@ -200,7 +200,7 @@ export function adminContentRoutes({
     },
 
     'POST /api/admin/remarketing/rules': async (req, res) => {
-      const admin = requireAdmin(req, res); if (!admin) return;
+      const admin = requireAdmin(req, res, 'remarketing', 'edit'); if (!admin) return;
       const body = await readBody(req);
       if (!Array.isArray(body.rules)) return json(res, 400, { error: 'rules array is required' });
       db.remarketingRules = body.rules;
@@ -210,14 +210,14 @@ export function adminContentRoutes({
     },
 
     'GET /api/admin/articles': async (req, res) => {
-      if (!requireAdmin(req, res)) return;
+      if (!requireAdmin(req, res, 'articles', 'view')) return;
       db.articles = db.articles || [];
       ensureDefaultEducationalArticles();
       json(res, 200, { articles: db.articles || [] });
     },
 
     'POST /api/admin/articles/seed-defaults': async (req, res) => {
-      const admin = requireAdmin(req, res); if (!admin) return;
+      const admin = requireAdmin(req, res, 'articles', 'edit'); if (!admin) return;
       db.articles = db.articles || [];
       const count = seedDefaultEducationalArticles(true);
       saveDb();
@@ -335,7 +335,7 @@ export function adminContentRoutes({
     },
 
     'GET /api/admin/plan-banners': async (req, res) => {
-      if (!requireAdmin(req, res)) return;
+      if (!requireAdmin(req, res, 'announcements', 'view')) return;
       json(res, 200, { ok: true, banners: storedBanners(db, readBannerPlacement(req)) });
     },
 

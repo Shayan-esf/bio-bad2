@@ -71,8 +71,8 @@ describe('GymProfileModal', () => {
   it('renders the full-screen presentation with hero, capacity and partner badges', async () => {
     const root = await render()
 
-    expect(container.textContent).toContain('باشگاه همکار بیوپاد')
     expect(container.textContent).toContain('مجموعه ورزشی آزمون')
+    expect(container.textContent).toContain('تهران - سعادت‌آباد · ۲')
     expect(container.textContent).toContain('مخصوص آقایان')
     expect(container.textContent).toContain('ظرفیت سالن همین حالا')
     expect(container.textContent).toContain('مربیان مستقر')
@@ -94,11 +94,11 @@ describe('GymProfileModal', () => {
     expect(galleryButtons.length).toBe(3)
 
     await click(galleryButtons[0])
-    const closeLightbox = container.querySelector('button[aria-label="بستن گالری"]')
+    const closeLightbox = document.querySelector('div[role="dialog"] button[aria-label="Close"], div[role="dialog"] button[aria-label="بستن"]')
     expect(closeLightbox).not.toBeNull()
 
     await click(closeLightbox)
-    expect(container.querySelector('button[aria-label="بستن گالری"]')).toBeNull()
+    expect(document.querySelector('div[role="dialog"] button[aria-label="Close"], div[role="dialog"] button[aria-label="بستن"]')).toBeNull()
 
     await unmount(root)
   })
@@ -138,7 +138,7 @@ describe('GymProfileModal', () => {
     expect(container.textContent).toContain('کلاس کراس‌فیت')
     expect(container.textContent).toContain('خصوصی VIP')
     expect(container.textContent).toContain('پکیج VIP و رزرو اختصاصی')
-    expect(container.textContent).toContain('۳,۵۰۰,۰۰۰')
+    expect(container.textContent).toContain('۳٬۵۰۰٬۰۰۰')
 
     const tabs = Array.from(container.querySelectorAll('button[aria-pressed]'))
     expect(tabs.length).toBe(3)
@@ -268,7 +268,7 @@ describe('GymProfileModal', () => {
     expect(container.textContent).toContain('کانال تلگرام')
     expect(container.textContent).toContain('پشتیبانی واتساپ')
     expect(container.textContent).toContain('پلن‌های شهریه و وضعیت‌های عضویت')
-    expect(container.textContent).toContain('پیش‌نمایش وضعیت عضویت')
+    expect(container.textContent).toContain('وضعیت عضویت شما:')
     expect(container.textContent).not.toContain('نظرات و ارزیابی ورزشکاران')
 
     // Verify map link in location card

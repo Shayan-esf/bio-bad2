@@ -15,7 +15,7 @@ import {
 } from '../lib/nutrition-monitoring-model.js'
 
 const fa = toPersianDigits
-const dash = val => (val == null ? '—' : fa(val))
+const dash = val => (val == null ? '–' : fa(val))
 
 const TABS = [
   { id: 'monitoring', label: 'مانیتورینگ گزارش روزانه', icon: 'activity' },
@@ -193,7 +193,7 @@ export default function TraineeNutritionMonitoringCenter({
                     تعداد روزهای ثبت گزارش
                   </span>
                   <span className="font-black text-blue-500">
-                    {adherence.loggedDays != null ? `${fa(adherence.loggedDays)} از ۷ روز` : '—'}
+                    {adherence.loggedDays != null ? `${fa(adherence.loggedDays)} از ۷ روز` : '–'}
                   </span>
                 </div>
                 <div className="text-[13.5px] font-black text-[var(--label)]">
@@ -317,7 +317,7 @@ export default function TraineeNutritionMonitoringCenter({
                   توصیه اختصاصی مربی برای {WEEK_DAYS_FA[activeDayIdx]?.name}:
                 </span>
                 <span className="text-[11px] text-[var(--label-3)]">
-                  هدف کالری روز: {fa(weeklyDays?.[activeDayIdx]?.targetKcal || prescribedKcal || '—')} kcal
+                  هدف کالری روز: {fa(weeklyDays?.[activeDayIdx]?.targetKcal || prescribedKcal || '–')} kcal
                 </span>
               </div>
 

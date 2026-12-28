@@ -595,12 +595,16 @@ describe('the gate has something real to read', () => {
     // call, so what matters is that the field exists and that something writes /api/config
     // into it — not the spelling of the expression that does it.
     const { readFileSync } = await import('node:fs')
-    const src = readFileSync(new URL('../../../../store/core/useStore.js', import.meta.url), 'utf8')
-    expect(src).toMatch(/\bconfig:\s*null\b/)
-    expect(src).toMatch(/set\(\s*\{\s*config[:\s]/)
-    expect(src).toMatch(/api\(['"]\/api\/config['"]\)/)
+    const storeSrc = readFileSync(new URL('../../../../store/core/useStore.js', import.meta.url), 'utf8')
+    const actionsSrc = readFileSync(new URL('../../../../store/core/store-profile-actions.js', import.meta.url), 'utf8')
+    const bootSrc = readFileSync(new URL('../../../../store/core/store-boot.js', import.meta.url), 'utf8')
+    expect(storeSrc).toMatch(/createProfileAndConfigActions/)
+    expect(storeSrc).toMatch(/createBootAction/)
+    expect(actionsSrc).toMatch(/\bconfig:\s*null\b/)
+    expect(actionsSrc).toMatch(/set\(\s*\{\s*config[:\s]/)
+    expect(actionsSrc).toMatch(/api\(['"]\/api\/config['"]\)/)
     // and boot() must actually reach it, however it is spelled
-    expect(src).toMatch(/loadConfig\(\)|config:\s*await api\(/)
+    expect(bootSrc).toMatch(/loadConfig\(\)|config:\s*await api\(/)
   })
 
   it('a configured instance with a signed-in user opens the gate', () => {

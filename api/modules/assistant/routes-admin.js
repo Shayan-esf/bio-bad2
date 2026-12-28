@@ -1,10 +1,8 @@
-import { checkSafetyAndDomain } from './harness/shield.js';
 /* HTTP routes for the AI Assistant (Chat, Status, and Conversation History).
  * Factory taking server.js's helpers (json, readBody, readSession).
  */
 
 import { getAssistantConfig } from './provider-client.js';
-import { processAssistantChat, streamAssistantChat } from './engine.js';
 import { buildRagPrompt } from './rag/orchestrator.js';
 import { SPORTS_SCIENCE_KB, searchSportsScienceKB, getSportsScienceEntry } from './rag/sports-science-kb.js';
 import { assistantCircuitBreaker } from './circuit-breaker.js';
@@ -13,14 +11,12 @@ import { assistantCache } from './harness/cache.js';
 import { assistantTelemetry } from './harness/telemetry.js';
 import { assistantShadowRouter } from './harness/shadow.js';
 import { runEvalSuite, GOLDEN_BENCHMARK_CASES } from './eval/eval-suite.js';
-import { dataDir } from '../../kernel/config.js';
-import { createDocumentStore } from '../../store/document.js';
 import { log } from '../../kernel/log.js';
 
-const DATA = dataDir();
-export function assistantAdminRoutes({ json, readBody, readSession, isAdmin, localAdmin, callerIsAdmin, readHealthStore, db, loadHistory, saveHistory }) {
+export function assistantAdminRoutes({ json, readBody, readSession, callerIsAdmin, ruleFor, readHealthStore, db, loadHistory, saveHistory, historyStore, feedbackStore }) {
   return {
     'GET /api/assistant/circuit-breaker': async (req, res) => {
+      if (!callerIsAdmin(req)) return json(res, 403, { ok: false, code: 'admin_required' });
       json(res, 200, {
         ok: true,
         metrics: assistantCircuitBreaker.getMetrics()
@@ -28,6 +24,7 @@ export function assistantAdminRoutes({ json, readBody, readSession, isAdmin, loc
     },
 
     'POST /api/assistant/circuit-breaker/reset': async (req, res) => {
+      if (!callerIsAdmin(req)) return json(res, 403, { ok: false, code: 'admin_required' });
       assistantCircuitBreaker.reset('thk');
       assistantCircuitBreaker.reset('gemini');
       json(res, 200, {
@@ -38,6 +35,7 @@ export function assistantAdminRoutes({ json, readBody, readSession, isAdmin, loc
     },
 
     'GET /api/assistant/telemetry': async (req, res) => {
+      if (!callerIsAdmin(req)) return json(res, 403, { ok: false, code: 'admin_required' });
       json(res, 200, {
         ok: true,
         telemetry: assistantTelemetry.getReport(),
@@ -46,6 +44,7 @@ export function assistantAdminRoutes({ json, readBody, readSession, isAdmin, loc
     },
 
     'GET /api/assistant/cache/stats': async (req, res) => {
+      if (!callerIsAdmin(req)) return json(res, 403, { ok: false, code: 'admin_required' });
       json(res, 200, {
         ok: true,
         cache: assistantCache.getStats()
@@ -53,6 +52,7 @@ export function assistantAdminRoutes({ json, readBody, readSession, isAdmin, loc
     },
 
     'DELETE /api/assistant/cache': async (req, res) => {
+      if (!callerIsAdmin(req)) return json(res, 403, { ok: false, code: 'admin_required' });
       assistantCache.clear();
       json(res, 200, {
         ok: true,
@@ -61,6 +61,7 @@ export function assistantAdminRoutes({ json, readBody, readSession, isAdmin, loc
     },
 
     'GET /api/assistant/eval/cases': async (req, res) => {
+      if (!callerIsAdmin(req)) return json(res, 403, { ok: false, code: 'admin_required' });
       json(res, 200, {
         ok: true,
         totalCases: GOLDEN_BENCHMARK_CASES.length,
@@ -69,19 +70,21 @@ export function assistantAdminRoutes({ json, readBody, readSession, isAdmin, loc
     },
 
     'POST /api/assistant/eval/run': async (req, res) => {
+      if (!callerIsAdmin(req)) return json(res, 403, { ok: false, code: 'admin_required' });
       try {
         const body = await readBody(req);
         const modelId = body.modelId || 'deepseek-chat';
         const provider = body.provider || 'thk';
         const report = await runEvalSuite({ modelId, provider, verbose: false });
         json(res, 200, { ok: true, report });
-      } catch (err) {
-        log.error('[assistant] Eval run error:', err);
-        json(res, 500, { ok: false, error: err.message || 'خطا در اجرای بنچ‌مارک ارزیابی' });
+      } catch {
+        log.error('[assistant] Eval run error');
+        json(res, 500, { ok: false, error: 'خطا در اجرای بنچ‌مارک ارزیابی' });
       }
     },
 
     'GET /api/assistant/tools': async (req, res) => {
+      if (!callerIsAdmin(req)) return json(res, 403, { ok: false, code: 'admin_required' });
       json(res, 200, {
         ok: true,
         tools: ASSISTANT_TOOL_SCHEMAS
@@ -89,6 +92,7 @@ export function assistantAdminRoutes({ json, readBody, readSession, isAdmin, loc
     },
 
     'POST /api/assistant/tools/execute': async (req, res) => {
+      if (!callerIsAdmin(req)) return json(res, 403, { ok: false, code: 'admin_required' });
       try {
         const body = await readBody(req);
         const name = String(body.name || '').trim();
@@ -104,9 +108,9 @@ export function assistantAdminRoutes({ json, readBody, readSession, isAdmin, loc
         });
 
         json(res, 200, { ok: true, name, result });
-      } catch (err) {
-        log.error('[assistant] Tool execute error:', err);
-        json(res, 500, { ok: false, error: err.message || 'خطا در اجرای ابزار' });
+      } catch {
+        log.error('[assistant] Tool execute error');
+        json(res, 500, { ok: false, error: 'خطا در اجرای ابزار' });
       }
     },
 
@@ -116,15 +120,7 @@ export function assistantAdminRoutes({ json, readBody, readSession, isAdmin, loc
       const betaMode = !!userAccessRules.betaMode;
       const user = readSession ? readSession(req) : null;
       const adminCaller = callerIsAdmin(req);
-      const specialUsers = Array.isArray(userAccessRules.specialUsers) ? userAccessRules.specialUsers : [];
-      const isSpecialUser = !!specialUsers.find(u =>
-        u.userId && (
-          u.userId === user?.id ||
-          u.userId === user?.username ||
-          (user?.name && u.userId.toLowerCase() === user.name.toLowerCase()) ||
-          (user && (u.userId === 'shayan' || u.userId === 'admin') && (user.id === 'shayan' || user.username === 'shayan' || user.role === 'admin' || adminCaller))
-        )
-      );
+      const isSpecialUser = Boolean(ruleFor(user));
       const hasBetaAccess = adminCaller || isSpecialUser || !betaMode;
 
       json(res, 200, {

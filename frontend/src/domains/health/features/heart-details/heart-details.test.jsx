@@ -14,6 +14,15 @@ import {
 } from './index.js'
 import { _setLangState } from '@shared/lib/i18n/i18n-core.js'
 
+vi.mock('framer-motion', () => ({
+  AnimatePresence: ({ children }) => children,
+  motion: {
+    div: React.forwardRef(({ children, layout, initial, animate, exit, transition, ...rest }, ref) => (
+      <div ref={ref} {...rest}>{children}</div>
+    )),
+  },
+}))
+
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
 describe('Heart Details Modular Components', () => {
@@ -56,11 +65,11 @@ describe('Heart Details Modular Components', () => {
     })
 
     const text = host.textContent
-    expect(text).toContain('بیشترین امروز')
+    expect(text).toContain('حداکثر')
     expect(text).toContain('۱۱۰')
-    expect(text).toContain('میانگین امروز')
+    expect(text).toContain('میانگین')
     expect(text).toContain('۸۰')
-    expect(text).toContain('کمترین امروز')
+    expect(text).toContain('کمترین')
     expect(text).toContain('۶۰')
   })
 
@@ -93,10 +102,11 @@ describe('Heart Details Modular Components', () => {
 
     const text = host.textContent
     expect(text).toContain('دامنه و روند ضربان قلب')
-    expect(text).toContain('زون‌های شدت ضربان قلب')
-    expect(text).toContain('استراحت بهینه')
-    expect(text).toContain('چربی‌سوزی')
-    expect(text).toContain('هوازی و استقامت')
+    expect(text).toContain('خط استراحت')
+    expect(text).toContain('دامنه ضربان')
+    expect(text).toContain('خواب')
+    expect(text).toContain('تمرین')
+    expect(text).toContain('استرس')
     expect(host.querySelector('svg')).not.toBeNull()
   })
 
@@ -124,7 +134,7 @@ describe('Heart Details Modular Components', () => {
     const text = host.textContent
     expect(text).toContain('ضربان قلب استراحت (RHR)')
     expect(text).toContain('۵۸')
-    expect(text).toContain('بیس‌لاین فیزیولوژیک')
+    expect(text).toContain('بیس‌لاین: ۵۸ bpm')
   })
 
   it('renders HeartEducationalCard and toggles expandable content', () => {
@@ -133,15 +143,15 @@ describe('Heart Details Modular Components', () => {
     })
 
     expect(host.textContent).toContain('HRV چیست و چرا برای ریکاوری ورزشکار حیاتی است؟')
-    expect(host.textContent).not.toContain('۱. فاصله بین ضربان‌ها یکنواخت نیست:')
+    expect(host.textContent).not.toContain('سیستم سمپاتیک (پدال گاز / استرس)')
 
     const toggle = host.querySelector('.cursor-pointer')
     act(() => {
       toggle.dispatchEvent(new MouseEvent('click', { bubbles: true }))
     })
 
-    expect(host.textContent).toContain('۱. فاصله بین ضربان‌ها یکنواخت نیست:')
-    expect(host.textContent).toContain('۲. شاخص توازن سیستم عصبی مرکزی (CNS):')
-    expect(host.textContent).toContain('۳. خودتنظیمی هوشمند تمرین (Autoregulation):')
+    expect(host.textContent).toContain('۱. فاصله بین ضربان‌ها یکنواخت نیست')
+    expect(host.textContent).toContain('۲. شاخص توازن سیستم عصبی مرکزی (CNS)')
+    expect(host.textContent).toContain('۳. خودتنظیمی هوشمند تمرین (Autoregulation)')
   })
 })

@@ -271,7 +271,7 @@ export default function ScorePeriodTrendCard({
       <div className="mt-3 flex flex-wrap items-baseline justify-between gap-2">
         <div className="flex items-baseline gap-2">
           <strong className="text-[22px] font-black tabular-nums text-[var(--rscore-ink)]">
-            {current?.value != null ? fmtNum(current.value) : '—'}
+            {current?.value != null ? fmtNum(current.value) : '–'}
           </strong>
           <span className="text-[11px] font-bold text-[var(--rscore-muted)]">
             {current?.label || ''}
@@ -297,7 +297,7 @@ export default function ScorePeriodTrendCard({
                   key={item.key}
                   type="button"
                   onClick={() => setSelectedIdx(idx)}
-                  aria-label={`${item.label}: ${item.value ?? '—'}`}
+                  aria-label={`${item.label}: ${item.value ?? '–'}`}
                   aria-pressed={isSel}
                   className="flex min-w-0 flex-1 flex-col items-center justify-end h-full border-0 bg-transparent p-0 cursor-pointer"
                 >
@@ -329,7 +329,7 @@ export default function ScorePeriodTrendCard({
               <div key={label} className="rounded-xl bg-[var(--rscore-soft)] px-2.5 py-2 text-center">
                 <dt className="text-[10px] font-semibold text-[var(--rscore-muted)]">{label}</dt>
                 <dd className="m-0 mt-0.5 text-[14px] font-black tabular-nums text-[var(--rscore-ink)]">
-                  {val != null ? fmtNum(val) : '—'}
+                  {val != null ? fmtNum(val) : '–'}
                 </dd>
               </div>
             ))}

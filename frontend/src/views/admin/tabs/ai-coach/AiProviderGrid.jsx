@@ -7,7 +7,7 @@ export default function AiProviderGrid({ config, selectedProvider, onSelect }) {
       {Object.entries(PROVIDER_METAS).map(([key, meta]) => {
         const isSelected = selectedProvider === key
         const isActive = config?.activeProvider === key
-        const hasKey = !!config?.providers?.[key]?.key
+        const hasKey = Boolean(config?.providers?.[key]?.hasKey || config?.providers?.[key]?.key)
 
         return (
           <button

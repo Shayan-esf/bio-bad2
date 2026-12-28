@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
 import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { setLang } from '@shared/lib/i18n/i18n.js'
 import {
   extractAge,
   calculateBFP,
@@ -17,10 +18,16 @@ import BodyAnalysisReportCard from '../../domains/weight/features/body-analysis/
 describe('Body Analysis Engine, BioTitan Mascot & Reference Widgets', () => {
   let container
 
-  beforeEach(() => {
+  beforeEach(async () => {
+    await setLang('fa')
     globalThis.IS_REACT_ACT_ENVIRONMENT = true
     container = document.createElement('div')
     document.body.appendChild(container)
+  })
+
+  afterEach(async () => {
+    container.remove()
+    await setLang('en')
   })
 
   describe('body-analysis.js calculations', () => {
@@ -109,10 +116,10 @@ describe('Body Analysis Engine, BioTitan Mascot & Reference Widgets', () => {
       expect(tableButtons.length).toBe(2)
       await act(async () => { tableButtons.forEach(b => b.click()) })
 
-      expect(container.textContent).toContain('دسته‌بندی فیزیولوژیک')
-      expect(container.textContent).toContain('دسته‌بندی توده وزنی')
-      expect(container.textContent).toContain('ورزشکار')
-      expect(container.textContent).toContain('وزن سالم')
+      expect(container.textContent).toContain('دسته‌بندی')
+      expect(container.textContent).toContain('محدوده BMI')
+      expect(container.textContent).toContain('ورزشکار و کات')
+      expect(container.textContent).toContain('وزن سالم و نرمال')
 
       root.unmount()
     })
@@ -138,7 +145,7 @@ describe('Body Analysis Engine, BioTitan Mascot & Reference Widgets', () => {
       })
 
       // 3 Cards
-      expect(container.textContent).toContain('ترکیب بدن (LBM)')
+      expect(container.textContent).toContain('ترکیب بدن')
       expect(container.textContent).toContain('متابولیسم و تراز مصرف انرژی (کالری / روز)')
       expect(container.textContent).toContain('توزیع ماکروها (بر اساس هدف)')
 
@@ -203,7 +210,7 @@ describe('Body Analysis Engine, BioTitan Mascot & Reference Widgets', () => {
       await act(async () => { toggle.click() })
 
       expect(container.textContent).toContain('درصد چربی بدن (BFP)')
-      expect(container.textContent).toContain('ترکیب بدن (LBM)')
+      expect(container.textContent).toContain('ترکیب بدن')
       expect(container.textContent).toContain('متابولیسم و تراز مصرف انرژی (کالری / روز)')
 
       root.unmount()

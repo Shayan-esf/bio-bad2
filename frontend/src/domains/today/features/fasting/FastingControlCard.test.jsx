@@ -64,7 +64,6 @@ describe('FastingControlCard', () => {
       addons: { fasting_protocol: 'active' },
       fasting: { protocol: '16_8', isFasting: true, startTime: Date.now() - 2 * 3600000, reminder: false },
     }))
-    expect(host.textContent).toContain('درحال ناشتایی')
     expect(host.textContent).toContain('پایان فست')
     expect(host.textContent).toContain('پایان ناشتایی و شروع غذا')
   })

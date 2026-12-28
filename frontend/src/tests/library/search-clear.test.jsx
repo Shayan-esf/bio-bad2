@@ -10,7 +10,7 @@ import { DEF, useStore } from '../../store/core/useStore.js'
 import { useUI } from '../../store/ui/useUI.js'
 import { exercisePicker } from '../../app/sheets.jsx'
 import Library from '../../views/exercises/Library.jsx'
-import { EXDB } from '../../domains/exercises/lib/exercises.js'
+import { CATALOGUE } from '../../domains/exercises/lib/exercises.js'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 const mounted = []
@@ -62,11 +62,13 @@ describe('exercise search clear button', () => {
 
     it(`${where}: clears only the text; a body-part filter keeps its count`, () => {
       const host = open()
+      const showAll = chip(host, 'Show all')
+      if (showAll) act(() => showAll.click())
       act(() => chip(host, 'neck').click())
       act(() => type(host.querySelector('.search input'), 'stretch'))
       act(() => clear(host).click())
       expect(host.querySelector('.search input').value).toBe('')
-      expect(Number(count(host).textContent)).toBe(EXDB.filter(e => e.bp === 'neck').length)
+      expect(Number(count(host).textContent)).toBe(CATALOGUE.filter(e => e.bp === 'neck').length)
     })
   }
 })

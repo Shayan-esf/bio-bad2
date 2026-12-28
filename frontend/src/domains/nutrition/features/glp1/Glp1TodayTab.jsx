@@ -125,7 +125,7 @@ export default function Glp1TodayTab({
             [
               courseProgress.remainingShots != null
                 ? `${fa(courseProgress.remainingShots)} نوبت`
-                : (dose ? `${fa(dose)} mg` : '—'),
+                : (dose ? `${fa(dose)} mg` : '–'),
               courseProgress.remainingShots != null ? 'مانده از دوره' : 'دوز فعلی',
             ],
             [

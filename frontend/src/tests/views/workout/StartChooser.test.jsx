@@ -70,15 +70,15 @@ describe('StartChooser component', () => {
     })
 
     expect(container.textContent).toContain('سینه و پشت بازو')
-    expect(container.textContent).toContain('شروع تمرین امروز')
+    expect(container.textContent).toContain('شروع تمرین')
     expect(container.textContent).toContain('حرکت')
     expect(container.textContent).toContain('ست')
-    expect(container.textContent).toContain('سایر برنامه‌ها و روتین‌ها')
+    expect(container.textContent).toContain('سایر روتین‌ها')
     expect(container.textContent).toContain('زیربغل و پا')
 
     // Click primary start CTA
-    const mainStartBtn = Array.from(container.querySelectorAll('button')).find(b =>
-      b.textContent?.includes('شروع تمرین امروز')
+    const mainStartBtn = Array.from(container.querySelectorAll('section button')).find(b =>
+      b.textContent?.includes('شروع تمرین')
     )
     expect(mainStartBtn).toBeTruthy()
     act(() => mainStartBtn.click())
@@ -113,7 +113,7 @@ describe('StartChooser component', () => {
 
     // Click freestyle button
     const freestyleBtn = Array.from(container.querySelectorAll('button')).find(b =>
-      b.textContent?.includes('تمرین آزاد و بدون برنامه')
+      b.textContent?.includes('تمرین آزاد')
     )
     expect(freestyleBtn).toBeTruthy()
     act(() => freestyleBtn.click())
@@ -136,6 +136,6 @@ describe('StartChooser component', () => {
       )
     })
 
-    expect(container.textContent).toContain('هنوز برنامه‌ای نساخته‌اید')
+    expect(container.textContent).toContain('ابتدا یک برنامه بسازید')
   })
 })

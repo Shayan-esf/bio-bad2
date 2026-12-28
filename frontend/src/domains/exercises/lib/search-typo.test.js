@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest'
+import GYMMANE_ALIASES from '@data/exercises/gymmane-aliases.json' with { type: 'json' }
 import { EXDB, matchExercise, normalizeStr, searchExercises, similarExercises } from './exercises.js'
 
 const benchPress = {
@@ -73,7 +74,7 @@ it('searchExercises takes a word literally when it hits anything exactly, and on
 })
 
 it('searchExercises over the real catalogue returns only exact hits for correctly spelled words', () => {
-  const plain = (e, q) => normalizeStr([e.n, e.tg, e.eq, e.bp, ...(e.sm || [])].join(' ')).includes(q)
+  const plain = (e, q) => normalizeStr([e.n, ...(GYMMANE_ALIASES[e.id] || []), e.tg, e.eq, e.bp, ...(e.sm || [])].join(' ')).includes(q)
   for (const q of ['wrist', 'power', 'slide', 'thigh', 'squat', 'clean']) {
     const got = searchExercises(EXDB, q)
     expect(got.length, q).toBe(EXDB.filter(e => plain(e, q)).length)

@@ -7,7 +7,7 @@ const css = readFileSync(resolve(process.cwd(), 'src/views/workout/ActiveWorkout
 describe('the workout header', () => {
   it('lets the title wrap and gives the clock and set count their own wrapping row', () => {
     const title = css.match(/\.whdr-name\s*\{([^}]*)\}/)?.[1]
-    const status = css.match(/\.whdr-status\s*\{([^}]*)\}/)?.[1]
+    const status = css.match(/\.whdr-session-time\s*\{([^}]*)\}/)?.[1]
     expect(title).toMatch(/line-clamp:\s*2/)
     expect(status).toMatch(/flex-wrap:\s*wrap/)
     expect(status).not.toMatch(/overflow:\s*hidden/)

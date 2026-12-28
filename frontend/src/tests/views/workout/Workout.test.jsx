@@ -1015,7 +1015,7 @@ describe('progression guidance', () => {
     })])
 
     expect(container.querySelector('.progline')?.textContent)
-      .toContain('Linear progression · Every rep last time. 2.5 kg more.')
+      .toContain('Linear progressionEvery rep last time. 2.5 kg more.')
   })
 
   it('is a keyboard-accessible button that opens settings for the pressed grouped entry', async () => {
@@ -1034,7 +1034,7 @@ describe('progression guidance', () => {
 
     expect(button.tagName).toBe('BUTTON')
     expect(button.getAttribute('type')).toBe('button')
-    expect(button.getAttribute('aria-label')).toBe('Open exercise settings')
+    expect(button.getAttribute('aria-label')).toBe('Linear progression. Every rep last time. 2.5 kg more.. Open exercise settings')
     expect(mocks.exConfigSheet).toHaveBeenCalledOnce()
     // An entry with no stamped plan opens at its target.
     expect(mocks.exConfigSheet.mock.calls[0][1]).toEqual(second.target)
@@ -1133,7 +1133,7 @@ describe('progression guidance', () => {
     expect(saved.sets[0]).toEqual({ w: 60, r: 5, done: true })
     expect(saved.sets[1]).toEqual({ w: 62.5, r: 3, done: false })
     expect(container.querySelector('.progline')?.textContent)
-      .toContain('Double progression · Top of the rep range in every set. 2.5 kg more, back to 3 reps.')
+      .toContain('Double progressionTop of the rep range in every set. 2.5 kg more, back to 3 reps.')
 
     const persisted = JSON.parse(JSON.stringify(mocks.S))
     await unmount()
@@ -1141,7 +1141,7 @@ describe('progression guidance', () => {
     installDom()
     await act(async () => { root.render(React.createElement(Workout)) })
     expect(container.querySelector('.progline')?.textContent)
-      .toContain('Double progression · Top of the rep range in every set. 2.5 kg more, back to 3 reps.')
+      .toContain('Double progressionTop of the rep range in every set. 2.5 kg more, back to 3 reps.')
   })
 })
 
@@ -2751,7 +2751,8 @@ describe('workout controls: the more menu and the set menu', () => {
   it('shows one More button per exercise and no legacy button rows by default', async () => {
     await mount([exercise('plain-bench', [false]), exercise('plain-row', [false])])
     expect(container.querySelector('button[aria-label="More"]')).toBeTruthy()
-    for (const label of ['Move up', 'Swap exercise']) expect(container.querySelector(`button[aria-label="${label}"]`)).toBeNull()
+    expect(container.querySelector('button[aria-label="Move up"]')).toBeNull()
+    expect(container.querySelector('button[aria-label="Swap exercise"]')?.classList.contains('ex-swap-quick-btn')).toBe(true)
     expect([...container.querySelectorAll('button')].some(b => b.textContent.trim() === 'Remove exercise')).toBe(false)
     expect([...container.querySelectorAll('button')].some(b => b.textContent.trim() === '+ Drop')).toBe(false)
     expect([...container.querySelectorAll('button')].some(b => b.textContent.trim() === 'Add set')).toBe(true)
@@ -2783,7 +2784,7 @@ describe('workout controls: the more menu and the set menu', () => {
     await mount([bench], 0, { unit: 'lb' })
     await act(async () => { container.querySelector('button[aria-label="More"]').dispatchEvent(new dom.Event('click', { bubbles: true })) })
     await act(async () => { item('Add warm-up set').onClick() })
-    expect(mocks.S.active.entries[0].sets.map(s => s.w)).toEqual([45, 55])
+    expect(mocks.S.active.entries[0].sets.map(s => s.w)).toEqual([45, 50, 55])
   })
 
   // Move down on a superset member's More menu moved the whole superset and left the member next
@@ -3287,7 +3288,7 @@ describe('Update routine, from the More menu of an exercise', () => {
 
     const update = item('Update routine')
     expect(update).toBeTruthy()
-    expect(update.sub).toBe('Warm-up sets 0 → 1')
+    expect(update.sub).toBe('Warm-up sets 0 → 2')
 
     // Nothing is written until the confirmation is accepted.
     update.onClick()
@@ -3295,9 +3296,9 @@ describe('Update routine, from the More menu of an exercise', () => {
     expect(mocks.S.routines[0].ex[0].warmupSets).toBeUndefined()
 
     mocks.confirmSheet.mock.calls[0][0].onConfirm()
-    expect(mocks.S.routines[0].ex[0].warmupSets).toBe(1)
+    expect(mocks.S.routines[0].ex[0].warmupSets).toBe(2)
     // The rest of the slot is exactly what it was.
-    expect(mocks.S.routines[0].ex[0]).toEqual({ id: 'plain-bench', sets: 1, mode: 'reps', reps: 5, weight: 60, warmupSets: 1 })
+    expect(mocks.S.routines[0].ex[0]).toEqual({ id: 'plain-bench', sets: 1, mode: 'reps', reps: 5, weight: 60, warmupSets: 2 })
     expect(mocks.toast).toHaveBeenCalledWith('Routine updated')
   })
 
@@ -3325,7 +3326,7 @@ describe('Update routine, from the More menu of an exercise', () => {
     await act(async () => { item('Add warm-up set').onClick() })
     await rerender()
     await openMore()
-    expect(item('Update routine').sub).toBe('Warm-up sets 0 → 1')
+    expect(item('Update routine').sub).toBe('Warm-up sets 0 → 2')
     item('Update routine').onClick()
     const { message } = mocks.confirmSheet.mock.calls[0][0]
     expect(message).toMatch(/Exercise settings/)
@@ -3417,7 +3418,7 @@ describe('the workout screen chrome (v1.3.11)', () => {
     await openMore()
     const groups = lastMenu().sections.map(g => [g.title, g.items.filter(Boolean).map(it => it.label)])
     expect(groups).toEqual([
-      ['Today', ['Swap exercise', 'Add warm-up set', 'Add note', 'Don’t count for progression']],
+      ['Today', ['AI Camera Coach (AI Vision)', 'Swap exercise', 'Add warm-up set', 'Add note', 'Don’t count for progression']],
       ['Look it up', ['History', 'How to do it']],
       ['Settings', ['Exercise settings', 'Rest timer', 'Plate loading']],
       ['Order and supersets', ['Make superset with next', 'Move up', 'Move down']],

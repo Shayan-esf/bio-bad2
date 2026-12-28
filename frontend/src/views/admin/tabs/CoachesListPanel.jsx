@@ -563,7 +563,7 @@ export default function CoachesListPanel({
                       <div>
                         <span style={{ color: 'var(--label-3)' }}>شماره تماس: </span>
                         <span style={{ color: 'var(--label)', direction: 'ltr', display: 'inline-block' }}>
-                          {c.phone || '—'}
+                          {c.phone || '–'}
                         </span>
                       </div>
                     </div>

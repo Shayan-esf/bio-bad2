@@ -181,7 +181,7 @@ it('keeps the fullscreen coach open, skips recorded sets, and counts toward each
   });
   expect(persist).toHaveBeenCalledExactlyOnceWith(summary, 0, { hasNext: true });
   act(() => dialog.querySelector('button[aria-label="اضافه کردن یک تکرار"]').click());
-  expect(persist).toHaveBeenLastCalledWith({ ...summary, correctedReps: 7 }, 0, { hasNext: true, updateOnly: true });
+  expect(persist).toHaveBeenLastCalledWith({ ...summary, correctedReps: 7, repCorrectionDelta: 1 }, 0, { hasNext: true, updateOnly: true });
   expect(tracker.enabled).toBe(false);
   expect(dialog.textContent).toContain('هدف 8 تکرار');
   act(() => vi.advanceTimersByTime(2000));

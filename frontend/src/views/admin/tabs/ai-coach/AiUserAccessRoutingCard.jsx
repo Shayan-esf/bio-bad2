@@ -229,12 +229,12 @@ export default function AiUserAccessRoutingCard({
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <div>
               <label className="text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1 block">
-                شناسه یا نام کاربری:
+                شناسهٔ کاربر
               </label>
               <input
                 type="text"
                 data-testid="new-special-user-id"
-                placeholder="مثلاً: shayan"
+                placeholder="شناسهٔ دقیق حساب"
                 value={newUserId}
                 onChange={(e) => setNewUserId(e.target.value)}
                 className="w-full text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-cyan-500"
@@ -399,7 +399,7 @@ export default function AiUserAccessRoutingCard({
                       </td>
 
                       <td className="py-2.5 px-3 text-slate-500 dark:text-slate-400 max-w-[200px] truncate">
-                        {user.note || '—'}
+                        {user.note || '–'}
                       </td>
 
                       <td className="py-2.5 px-3 text-center">

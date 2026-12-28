@@ -71,7 +71,7 @@ describe('DietPromoSlider', () => {
 
     expect(host.querySelector('section')).not.toBeNull()
     expect(host.textContent).toContain('رژیم غذایی‌ات را به مربی رسمی بسپار')
-    expect(host.textContent).toContain('درخواست پکیج از مربی')
+    expect(host.querySelector('[data-banner-cta="true"]').getAttribute('aria-label')).toContain('درخواست پکیج از مربی')
   })
 
   it('stays hidden for the self-built plan when that state is not ticked', async () => {

@@ -152,8 +152,10 @@ describe('exercise ids this build does not know', () => {
     seed()
     const host = render(<Stats />)
     // Exercise progress opens on the known lift: an id with no name to show is left out of
-    // the picker (Stats.jsx exHist), not charted as a bare number.
-    expect(host.textContent).toContain('Barbell Full Squat · 100 kg')
+    // the card's featured lift, not charted as a bare number.
+    expect(host.textContent.toLowerCase()).toContain('barbell full squat')
+    expect(host.textContent).toContain('100kg')
+    expect(host.textContent).not.toContain(UNK)
     expectKept(useStore.getState().S)
   })
 

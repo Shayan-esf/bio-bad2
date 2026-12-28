@@ -23,6 +23,7 @@ import { PLAN_TIERS, getActivePlanTiers, effectiveSubscription } from '@domains/
 import { profileOf, getQuestionnaireStats } from '@shared/lib/profile/profile-model.js'
 import { getGhostCoach, isCoachUser } from '@domains/coaching/lib/trainer/trainer.js'
 import { t, tn } from '@shared/lib/i18n/i18n.js'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { isLocalhost } from '@app/lib/dev-auth.js'
 import { useUI } from '@store/ui/useUI.js'
 import { Section, Segmented } from '@shared/ui/controls.jsx'
@@ -298,11 +299,11 @@ export function SettingsRoot({
           {/* Disclaimer & Version Note */}
           <div className="text-center text-[11px] text-[var(--label-3)] py-3 px-4 leading-relaxed font-medium">
             {lang === 'fa'
-              ? 'نسخه‌ی ۱٫۸٫۰ — بیوپاد ابزار پایش سلامت و عملکرد ورزشی است و جایگزین توصیه‌ی مستقیم پزشک نیست.'
+              ? `نسخه‌ی ${toPersianDigits(__APP_VERSION__)} — بیوپاد ابزار پایش سلامت و عملکرد ورزشی است و جایگزین توصیه‌ی مستقیم پزشک نیست.`
               : 'BioPad is a health & athletic performance monitoring tool and does not replace medical advice.'}
           </div>
           <div className="dim small sp-version">
-            {lang === 'fa' ? 'بیو پاد · BioPad v' + __APP_VERSION__ : 'openGym v' + __APP_VERSION__}
+            {lang === 'fa' ? 'بیو پاد · BioPad v' + __APP_VERSION__ : 'BioPad v' + __APP_VERSION__}
           </div>
 
           {showChangelogModal && (

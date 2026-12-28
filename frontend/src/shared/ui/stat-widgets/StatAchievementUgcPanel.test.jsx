@@ -2,7 +2,7 @@
 import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { _setLangState } from '@shared/lib/i18n/i18n-core.js'
+import { setLang } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { buildWidgetAchievement } from './widget-tiers.js'
 import { UGC_STORAGE_KEY, loadUgcEntries } from '../share/ugc-store.js'
@@ -52,17 +52,18 @@ const typeNote = (value) => {
   })
 }
 
-beforeEach(() => {
-  _setLangState('fa', null, null, null)
+beforeEach(async () => {
+  await setLang('fa')
   localStorage.clear()
   host = document.createElement('div')
   document.body.appendChild(host)
   root = createRoot(host)
 })
 
-afterEach(() => {
+afterEach(async () => {
   act(() => root.unmount())
   host.remove()
+  await setLang('en')
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
 })
@@ -74,7 +75,7 @@ describe('StatAchievementUgcPanel', () => {
     expect(host.textContent).toContain('ثبت دستاورد من')
     expect(host.textContent).toContain('۰ ثبت برای این شاخص')
     expect(host.querySelectorAll('button[aria-pressed]')).toHaveLength(7) // 5 stamps + 2 card themes
-    for (const label of ['ثبت', 'کارت', 'متن', 'ارسال']) {
+    for (const label of ['ذخیره', 'کارت', 'متن', 'اشتراک‌گذاری']) {
       expect(buttonByText(label), label).toBeTruthy()
     }
   })
@@ -88,7 +89,7 @@ describe('StatAchievementUgcPanel', () => {
 
   it('refuses an empty entry and says why', () => {
     render()
-    act(() => buttonByText('ثبت').click())
+    act(() => buttonByText('ذخیره').click())
     expect(host.textContent).toContain('یک یادداشت بنویس یا عکس اضافه کن')
     expect(loadUgcEntries()).toHaveLength(0)
   })
@@ -96,7 +97,7 @@ describe('StatAchievementUgcPanel', () => {
   it('saves a note against the current stage and lists it in the timeline', () => {
     render()
     typeNote('ده جلسه، بدون یک روز غیبت')
-    act(() => buttonByText('ثبت').click())
+    act(() => buttonByText('ذخیره').click())
 
     const stored = JSON.parse(localStorage.getItem(UGC_STORAGE_KEY))
     expect(stored).toHaveLength(1)
@@ -110,7 +111,7 @@ describe('StatAchievementUgcPanel', () => {
   it('deletes an entry from the timeline and from storage', () => {
     render()
     typeNote('ثبت آزمایشی')
-    act(() => buttonByText('ثبت').click())
+    act(() => buttonByText('ذخیره').click())
     const remove = host.querySelector('button[aria-label="حذف این ثبت"]')
     expect(remove).toBeTruthy()
     act(() => remove.click())

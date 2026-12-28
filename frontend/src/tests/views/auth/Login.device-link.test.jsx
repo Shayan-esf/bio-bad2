@@ -53,12 +53,15 @@ beforeEach(() => { mocks.webauthn = true; mocks.config = null; mocks.sheets.leng
 afterEach(() => { act(() => { mounted.splice(0).forEach(({ root, host }) => { root.unmount(); host.remove() }) }) })
 
 describe('Login: a code from another device', () => {
-  it('sits under the ways in where passkeys work, and opens the sheet that redeems a code', () => {
+  it('sits under the ways in where passkeys work, and opens the sheet that redeems a code', async () => {
     mocks.config = { allow_guest: true }
     const page = mount(<Login />)
     const all = buttons(page)
     expect(all.indexOf('Use a code from your other device')).toBe(all.indexOf('Create new profile') + 1)
-    act(() => button(page, 'Use a code from your other device').click())
+    await act(async () => {
+      button(page, 'Use a code from your other device').click()
+      await vi.dynamicImportSettled()
+    })
     const sheet = mount(mocks.sheets[0](() => {}))
     expect(sheet.querySelector('h3').textContent).toBe('Add this device')
     expect(sheet.querySelector('input[placeholder="Code from your other device"]')).toBeTruthy()

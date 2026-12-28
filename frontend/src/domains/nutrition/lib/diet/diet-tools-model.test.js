@@ -1,5 +1,9 @@
-import { describe, it, expect } from 'vitest'
+import { afterEach, beforeEach, describe, it, expect } from 'vitest'
+import { _setLangState } from '@shared/lib/i18n/i18n-core.js'
 import { FOOD_DATABASE } from '@shared/lib/nutrition/calorie-dataset.js'
+
+beforeEach(() => { _setLangState('fa', null, null, null) })
+afterEach(() => { _setLangState('en', null, null, null) })
 import { DEFAULT_DIET_PLAN } from './diet-service.js'
 import {
   extractRegimenFoods,

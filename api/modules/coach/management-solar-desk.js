@@ -62,7 +62,7 @@ export function coachSolarDeskRoutes({
       const coach = (db.coaches || []).find(c => c.id === coachId);
       if (!coach) return json(res, 404, { ok: false, error: 'Coach not found' });
       const isAdmin = user.admin === true;
-      const ownsCoach = user.coachId === coach.id || coach.userId === user.id || (user.phone && coach.phone === user.phone);
+      const ownsCoach = (user.coachId && user.coachId === coach.id) || (coach.userId && coach.userId === user.id);
       if (!isAdmin && !ownsCoach) return json(res, 403, { ok: false, error: 'not your coach panel' });
       if (!isAdmin && !coach.solarEnabled) return json(res, 403, { ok: false, error: 'solar service not enabled' });
       const trainees = (db.trainees || []).filter(t => t.coachId === coachId);
@@ -94,7 +94,7 @@ export function coachSolarDeskRoutes({
       const coach = (db.coaches || []).find(c => c.id === coachId);
       if (!coach) return json(res, 404, { ok: false, error: 'Coach not found' });
       const isAdmin = user.admin === true;
-      const ownsCoach = user.coachId === coach.id || coach.userId === user.id || (user.phone && coach.phone === user.phone);
+      const ownsCoach = (user.coachId && user.coachId === coach.id) || (coach.userId && coach.userId === user.id);
       if (!isAdmin && !ownsCoach) return json(res, 403, { ok: false, error: 'not your coach panel' });
       if (!isAdmin && !coach.solarEnabled) return json(res, 403, { ok: false, error: 'solar service not enabled' });
 
@@ -147,7 +147,7 @@ export function coachSolarDeskRoutes({
       const coach = (db.coaches || []).find(c => c.id === coachId);
       if (!coach) return json(res, 404, { ok: false, error: 'Coach not found' });
       const isAdmin = user.admin === true;
-      const ownsCoach = user.coachId === coach.id || coach.userId === user.id || (user.phone && coach.phone === user.phone);
+      const ownsCoach = (user.coachId && user.coachId === coach.id) || (coach.userId && coach.userId === user.id);
       if (!isAdmin && !ownsCoach) return json(res, 403, { ok: false, error: 'not your coach panel' });
       if (!isAdmin && !coach.solarEnabled) return json(res, 403, { ok: false, error: 'solar service not enabled' });
 

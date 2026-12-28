@@ -56,9 +56,11 @@ describe('PortionSheet', () => {
     container = r.container
     const text = container.textContent
     expect(text).toContain('خورش قیمه')
-    expect(text).not.toContain('شاخص گلایسمی')
-    expect(text).not.toContain('بار گلایسمی')
-    expect(text).not.toContain('ریزمغذی')
+    const details = container.querySelector('details')
+    const bodyText = details.querySelector('summary + div').textContent
+    expect(bodyText).not.toContain('شاخص گلایسمی')
+    expect(bodyText).not.toContain('بار گلایسمی')
+    expect(bodyText).toContain('دادهٔ تأییدشدهٔ ویتامین‌ها و املاح برای این مورد ثبت نشده است.')
     // no fabricated 0s for fields the food doesn't carry
     expect(text).toContain('—')
     await act(async () => r.root.unmount())
@@ -147,13 +149,12 @@ describe('PortionSheet', () => {
       ],
     }, { onSave })
     const dialog = r.container.querySelector('[role="dialog"]')
-    const select = dialog.querySelector('select')
+    const unitButton = dialog.querySelector('button[aria-label="واحد اندازه‌گیری"]')
     expect(dialog.querySelector('details').open).toBe(false)
     expect(dialog.textContent).toContain('۵۱۷')
-    await act(async () => {
-      select.value = '13'
-      select.dispatchEvent(new Event('change', { bubbles: true }))
-    })
+    await act(async () => unitButton.click())
+    const gramOption = [...dialog.querySelectorAll('[role="option"] button')].find(b => b.querySelector('span')?.textContent.trim() === 'گرم')
+    await act(async () => gramOption.click())
     expect(dialog.querySelector('input').value).toBe('۲۲۰')
     expect(dialog.querySelector('[role="group"]').textContent).toContain('۱۵۰')
     await act(async () => dialog.querySelector('[aria-label="بیشتر"]').click())

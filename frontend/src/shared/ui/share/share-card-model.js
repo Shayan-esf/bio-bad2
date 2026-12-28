@@ -265,7 +265,7 @@ export function normalizeShareCard(input = {}) {
     dateText: input.dateText || shareDateText(isFa),
     hero: {
       label: input.hero?.label || '',
-      value: input.hero?.value != null ? String(input.hero.value) : '—',
+      value: input.hero?.value != null ? String(input.hero.value) : '–',
       unit: input.hero?.unit || '',
       caption: input.hero?.caption || '',
       trend: ['up', 'down', 'flat'].includes(input.hero?.trend) ? input.hero.trend : 'flat',
@@ -299,7 +299,7 @@ export function shareCardText(card) {
     `${c.stamp || '🏅'} ${c.title} ${fa ? 'در بیوپاد' : 'on BioPad'}`,
     `📅 ${c.dateText}`,
   ]
-  if (c.hero.label || c.hero.value !== '—') {
+  if (c.hero.label || c.hero.value !== '–') {
     lines.push(`🎯 ${c.hero.label ? `${c.hero.label}: ` : ''}${c.hero.value}${c.hero.unit ? ` ${c.hero.unit}` : ''}`)
   }
   if (c.hero.caption) lines.push(`📈 ${c.hero.caption}`)

@@ -56,7 +56,7 @@ export function renderNextUp({ isFa, nextRoutine }) {
   )
 }
 
-export function renderLoopRows({ S, addToSeq, checkCardio, checkWarmup, editing, expandedRotation, handlePointerDown, handlePointerMove, handlePointerUp, isFa, isLongPressRef, loopReorder, nav, qv, routineMuscles, routinesById, seq, squircleColor, swipe, takeOut, toggleRotation }) {
+export function renderLoopRows({ S, addToSeq, checkCardio, checkWarmup, editing, expandedRotation, external, handlePointerDown, handlePointerMove, handlePointerUp, isFa, isLongPressRef, loopReorder, nav, qv, routineMuscles, routinesById, seq, squircleColor, swipe, takeOut, toggleRotation }) {
   return (
     seq.length > 0 ? (
                 <div className="flex flex-col gap-2.5" ref={loopReorder.listRef}>
@@ -365,7 +365,7 @@ export function renderLoopRows({ S, addToSeq, checkCardio, checkWarmup, editing,
                       </div>
                     )
 
-                    return swipe ? (
+                    return swipe && !external ? (
                       <SwipeRow
                         key={id}
                         {...reorderProps}

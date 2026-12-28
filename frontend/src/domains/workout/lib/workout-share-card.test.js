@@ -1,6 +1,10 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { _setLangState } from '@shared/lib/i18n/i18n-core.js'
 import { buildWorkoutReportShareCard, WORKOUT_SESSION_LADDER } from './workout-share-card.js'
 import { normalizeShareCard } from '@shared/ui/share/share-card-model.js'
+
+beforeEach(() => { _setLangState('fa', null, null, null) })
+afterEach(() => { _setLangState('en', null, null, null) })
 
 describe('buildWorkoutReportShareCard', () => {
   const dummyWorkout = {
@@ -62,6 +66,7 @@ describe('buildWorkoutReportShareCard', () => {
   })
 
   it('handles english locale correctly', () => {
+    _setLangState('en', null, null, null)
     const card = buildWorkoutReportShareCard(dummyWorkout, {
       st: { unit: 'lbs' },
       isFa: false,

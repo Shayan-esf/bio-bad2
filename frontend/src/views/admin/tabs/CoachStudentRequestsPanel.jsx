@@ -194,14 +194,14 @@ export default function CoachStudentRequestsPanel({
                     <div>
                       <span style={{ color: 'var(--label-3)' }}>شماره تماس: </span>
                       <span style={{ color: 'var(--label)', direction: 'ltr', display: 'inline-block' }}>
-                        {req.userPhone || '—'}
+                        {req.userPhone || '–'}
                       </span>
                     </div>
 
                     <div>
                       <span style={{ color: 'var(--label-3)' }}>تاریخ ثبت: </span>
                       <span style={{ color: 'var(--label)' }}>
-                        {req.createdAt ? toPersianDigits(req.createdAt.slice(0, 10)) : '—'}
+                        {req.createdAt ? toPersianDigits(req.createdAt.slice(0, 10)) : '–'}
                       </span>
                     </div>
                   </div>

@@ -66,7 +66,7 @@ export default function AdminTraineesKpiBar({
     {
       id: 'active',
       title: 'میانگین پایبندی به روتین',
-      value: (avgAdherence == null ? '—' : `${toPersianDigits(avgAdherence)}٪`),
+      value: (avgAdherence == null ? '–' : `${toPersianDigits(avgAdherence)}٪`),
       unit: 'نرخ تعهد',
       icon: 'activity',
       color: avgAdherence == null ? 'var(--label-3)' : '#10b981',

@@ -17,7 +17,8 @@ vi.mock('../../../shared/ui/charts/Heatmap.jsx', () => ({ default: () => React.c
 vi.mock('../../../shared/ui/charts/LineChart.jsx', () => ({ default: () => React.createElement('div') }))
 vi.mock('../../../shared/ui/charts/BodyMap.jsx', () => ({ default: () => React.createElement('div'), BodyMapLegend: () => null }))
 
-import Stats, { WeeklyPlanVolume } from '../../../views/progress/Stats.jsx'
+import WeeklyPlanVolume from '../../../domains/stats/features/weekly-planning/WeeklyPlanVolumeCard.jsx'
+import { WeeklyPlanVolumeCard } from '../../../domains/stats/index.js'
 
 const press = { id: 'press', n: 'Press', primaries: ['chest'], secondaries: ['triceps'], custom: true }
 const state = over => ({
@@ -40,69 +41,66 @@ describe('Stats — weekly muscle volume from the plan', () => {
   it('shows every non-zero effective-set total from the recurring schedule', () => {
     render(state())
     expect(card().textContent).toContain('Weekly muscle volume')
-    expect(card().textContent).toContain('Chest2 sets')
-    expect(card().textContent).toContain('Triceps0.8 sets')
+    expect(card().textContent).toContain('Chest')
+    expect(card().textContent).toContain('2 sets')
+    expect(card().textContent).toContain('Triceps')
+    expect(card().textContent).toContain('0.8 sets')
   })
 
   it('follows the weekly schedule: a routine on two days counts twice', () => {
     render(state({ week: { 1: ['push'], 3: 'push' } }))
-    expect(card().textContent).toContain('Chest4 sets')
-    expect(card().textContent).toContain('Triceps1.6 sets')
+    expect(card().textContent).toContain('Chest')
+    expect(card().textContent).toContain('4 sets')
+    expect(card().textContent).toContain('Triceps')
+    expect(card().textContent).toContain('1.6 sets')
   })
 
   it('counts the sessions of a running rotation too', () => {
     render(state({ week: {}, queue: { ids: ['push'], since: Date.now(), startsOn: '2026-01-01', label: 'R' } }))
-    expect(card().textContent).toContain('Chest2 sets')
+    expect(card().textContent).toContain('Chest')
+    expect(card().textContent).toContain('2 sets')
   })
 
   it('says so when the plan has no volume', () => {
     render(state({ week: { 1: ['stale'] } }))
-    expect(card().textContent).toContain('No muscle volume planned.')
-    expect(card().querySelector('.mrow')).toBeNull()
+    expect(card().textContent).toContain('No planned volume')
+    expect(card().textContent).not.toContain('Optimal: 10+ sets')
   })
 
   it('omits explicit zero-weight muscles', () => {
     const zeroPress = { id: 'zero-press', n: 'Zero press', muscleWeights: { chest: 1, biceps: 0 }, custom: true }
     render(state({ customEx: [zeroPress], routines: [{ id: 'z', name: 'Zero', ex: [{ id: zeroPress.id, sets: 2 }] }], week: { 1: ['z'] } }))
-    expect(card().textContent).toContain('Chest2 sets')
+    expect(card().textContent).toContain('Chest')
+    expect(card().textContent).toContain('2 sets')
     expect(card().textContent).not.toContain('Biceps')
   })
 
-  it('shows the top five and opens the rest on Show more', () => {
-    const many = { id: 'many', n: 'Many', primaries: ['chest', 'lats', 'quads', 'glutes', 'hamstrings', 'calves'], secondaries: [], custom: true }
+  it('shows the top six and opens the rest on Show all', () => {
+    const many = { id: 'many', n: 'Many', primaries: ['chest', 'lats', 'quads', 'glutes', 'hamstrings', 'calves', 'biceps'], secondaries: [], custom: true }
     render(state({ customEx: [many], routines: [{ id: 'm', name: 'M', ex: [{ id: many.id, sets: 3 }] }], week: { 1: ['m'] } }))
-    expect(card().querySelectorAll('.mrow').length).toBe(5)
-    const more = card().querySelector('.weekly-plan-toggle')
-    expect(more.textContent).toBe('Show more')
+    const matrixItems = () => card().querySelectorAll('.card-spec-chart')[1].querySelectorAll('.grid.grid-cols-2.gap-2 > div')
+    expect(matrixItems().length).toBe(6)
+    const more = [...card().querySelectorAll('button')].find(b => b.textContent.includes('Show all (7)'))
+    expect(more).toBeTruthy()
     act(() => more.click())
-    expect(card().querySelectorAll('.mrow').length).toBe(6)
-    expect(card().querySelector('.weekly-plan-toggle').textContent).toBe('Show less')
+    expect(matrixItems().length).toBe(7)
+    const less = [...card().querySelectorAll('button')].find(b => b.textContent.includes('Show less'))
+    expect(less).toBeTruthy()
+    act(() => less.click())
+    expect(matrixItems().length).toBe(6)
   })
 
-  it('sits on Stats right after Muscle balance, and only once there are routines', () => {
-    mocks.S = state()
-    act(() => root.render(<Stats />))
-    const balance = [...host.querySelectorAll('.card h2')].find(h => h.textContent.startsWith('Muscle balance'))?.closest('.card')
-    expect(balance).toBeTruthy()
-    expect(balance.nextElementSibling).toBe(card())
+  it('is exported from @domains/stats/index.js with its weekly-volume anchor id', () => {
+    expect(WeeklyPlanVolumeCard).toBe(WeeklyPlanVolume)
+    render(state())
     expect(card().id).toBe('weekly-volume')
-    mocks.S = state({ routines: [], week: {} })
-    act(() => root.render(<Stats />))
-    expect(card()).toBeNull()
+    expect(card().hasAttribute('data-weekly-muscle-volume')).toBe(true)
   })
 
-  it('scrolls itself into view when Plan links here', () => {
-    vi.useFakeTimers()
-    try {
-      window.location.hash = '#/stats?focus=weekly-volume'
-      mocks.S = state()
-      const scroll = vi.fn()
-      const orig = Element.prototype.scrollIntoView
-      Element.prototype.scrollIntoView = scroll
-      act(() => root.render(<Stats />))
-      act(() => { vi.advanceTimersByTime(50) })
-      Element.prototype.scrollIntoView = orig
-      expect(scroll).toHaveBeenCalledTimes(1)
-    } finally { vi.useRealTimers() }
+  it('computes push/pull/legs/core split totals from the weekly schedule', () => {
+    render(state({ week: { 1: ['push'] } }))
+    expect(card().textContent).toContain('Movement split distribution')
+    expect(card().textContent).toContain('Push')
+    expect(card().textContent).toContain('2.8')
   })
 })

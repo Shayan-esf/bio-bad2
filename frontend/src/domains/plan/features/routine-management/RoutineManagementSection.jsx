@@ -202,7 +202,7 @@ export default function RoutineManagementSection({ S, update, nav }) {
         </h3>
 
         <div className="flex items-center gap-1.5">
-          {(routines.length > 1 || edit) && (
+          {(routines.length > 0 || edit) && (
             <button
               type="button"
               aria-pressed={edit}
@@ -274,10 +274,12 @@ export default function RoutineManagementSection({ S, update, nav }) {
               muscles={muscles}
               color={color}
               edit={edit}
+              canReorder={routines.length > 1}
               isFlash={isFlash}
               onRemove={remove}
               onDuplicate={duplicate}
-              reorderProps={reorderProps}
+              reorderProps={swipe ? {} : reorderProps}
+              reorderHandle={reorder.handle(i)}
               nav={nav}
             />
           )
@@ -285,9 +287,12 @@ export default function RoutineManagementSection({ S, update, nav }) {
           return swipe ? (
             <SwipeRow
               key={r.id}
+              {...reorderProps}
+              closeKey={routines.length}
               deleteLabel={t("Delete")}
+              copyLabel={t("Duplicate")}
               onDelete={() => remove(r)}
-              actions={[{ label: t("Copy"), onClick: () => duplicate(r), color: 'var(--blue)' }]}
+              onCopy={() => duplicate(r)}
             >
               {card}
             </SwipeRow>

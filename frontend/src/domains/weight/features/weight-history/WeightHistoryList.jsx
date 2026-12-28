@@ -59,8 +59,8 @@ export default function WeightHistoryList({
                   <div className="flex items-center gap-1.5 min-w-0">
                     <span className="font-extrabold text-[var(--label)] text-[11px] truncate">
                       {isFa
-                        ? `هفته ${weekDate ? fmtDate(weekDate) : '—'}`
-                        : `Week of ${weekDate ? fmtDate(weekDate) : '—'}`}
+                        ? `هفته ${weekDate ? fmtDate(weekDate) : '–'}`
+                        : `Week of ${weekDate ? fmtDate(weekDate) : '–'}`}
                     </span>
                     <span className="text-[9.5px] px-1.5 py-0.5 rounded-md bg-[var(--surface-3)] text-[var(--label-3)] font-bold whitespace-nowrap shrink-0">
                       {isFa ? `${toPersianDigits(week.entries.length)} ثبت` : `${week.entries.length} logs`}

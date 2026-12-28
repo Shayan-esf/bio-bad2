@@ -31,7 +31,7 @@ export default function HeartMiniMetricsRow({
     },
     {
       id: 'min',
-      title: t("Min"),
+      title: isFa ? 'کمترین' : 'Min',
       value: minBpm,
       icon: 'trendingDown',
       tone: 'blue',

@@ -137,7 +137,7 @@ describe('Heart Rate Details Card Headers & Standard Tabs', () => {
       root.render(<HeartMiniMetricsRow maxBpm={142} avgBpm={76} minBpm={51} />)
     })
 
-    expect(host.textContent).toContain('بیشترین')
+    expect(host.textContent).toContain('حداکثر')
     expect(host.textContent).toContain('میانگین')
     expect(host.textContent).toContain('کمترین')
     expect(host.textContent).not.toContain('امروز')

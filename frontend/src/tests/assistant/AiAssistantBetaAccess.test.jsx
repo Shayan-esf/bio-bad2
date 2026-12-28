@@ -3,7 +3,8 @@ import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { MemoryRouter } from 'react-router-dom'
 import AiAssistantView from '../../domains/assistant/components/AiAssistantView.jsx'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { setLang } from '@shared/lib/i18n/i18n.js'
 import AssistantHeader from '../../domains/assistant/components/AssistantHeader.jsx'
 import AssistantWelcome from '../../domains/assistant/components/AssistantWelcome.jsx'
 import { sendAssistantMessage, sendAssistantStreamMessage } from '../../domains/assistant/lib/assistant-api.js'
@@ -48,11 +49,16 @@ it('asks for confirmation before showing a catalogue swap for the live exercise'
 describe('AI Assistant Beta Mode UI Components', () => {
   let container, root
 
-  beforeEach(() => {
+  beforeEach(async () => {
+    await setLang('fa')
     globalThis.IS_REACT_ACT_ENVIRONMENT = true
     container = document.createElement('div')
     document.body.appendChild(container)
     root = createRoot(container)
+  })
+
+  afterEach(async () => {
+    await setLang('en')
   })
 
   it('AssistantHeader renders beta badge when betaMode is true', async () => {

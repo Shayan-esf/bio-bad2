@@ -20,7 +20,7 @@ export default function CoachSubscriptionManagePanel({ meta, busy = false, onGra
         </div>
         <p className="mt-1 text-[10.5px] font-bold leading-6 text-[var(--label-2)]">
           {meta.isPro
-            ? `روزهای جدید روی اعتبار فعلی (تا ${meta.expiresAtJalali || '—'}) اضافه می‌شود؛ چیزی از باقی‌مانده کم نمی‌شود.`
+            ? `روزهای جدید روی اعتبار فعلی (تا ${meta.expiresAtJalali || '–'}) اضافه می‌شود؛ چیزی از باقی‌مانده کم نمی‌شود.`
             : 'با اعطای PRO، سهمیه ماهانه و تخفیف ارسال برنامه برای این مربی فعال می‌شود.'}
         </p>
       </div>

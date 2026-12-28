@@ -16,7 +16,13 @@ export default function AdminSubscriptionReceiptsPanel({
   const [showBankSettings, setShowBankSettings] = useState(false)
   const [editBank, setEditBank] = useState(() => ({ ...DEFAULT_ADMIN_BANK_INFO, ...bankInfo }))
 
-  const { all: totalCount = 0, pending: pendingCount = 0, approved: approvedCount = 0, rejected: rejectedCount = 0 } = counts
+  const fallbackCounts = {
+    all: receipts.length,
+    pending: receipts.filter(r => r.status === 'pending').length,
+    approved: receipts.filter(r => r.status === 'approved').length,
+    rejected: receipts.filter(r => r.status === 'rejected').length,
+  }
+  const { all: totalCount = 0, pending: pendingCount = 0, approved: approvedCount = 0, rejected: rejectedCount = 0 } = counts || fallbackCounts
 
   const handleSaveBank = e => {
     e.preventDefault()

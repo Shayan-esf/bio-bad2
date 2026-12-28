@@ -95,6 +95,12 @@ export function syncRoutes({
         return json(res, 409, { error: 'conflict', rev: curRev, state: forClient(cur) });
       }
       delete body.state.active;              // in-progress workouts stay device-local
+      // Server-owned entitlements: never let client sync forge or extend subscription tier/days/invoices.
+      if (cur?.subscription && typeof cur.subscription === 'object' && !Array.isArray(cur.subscription)) {
+        body.state.subscription = structuredClone(cur.subscription);
+      } else {
+        delete body.state.subscription;
+      }
       // "Reset everything" stamps the profile (`resetAt`, with `resetIds`: what it wiped). The stamp
       // only moves forward: a write without it, or with an older one — a client from before it, a
       // backup restored over the profile — keeps the stored stamp. Otherwise every device that saw

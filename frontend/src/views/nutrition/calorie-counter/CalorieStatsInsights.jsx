@@ -260,14 +260,14 @@ export function CalorieWeightBalanceCard({ days = {}, goals = {}, weights = [], 
         <div className="rounded-xl bg-emerald-500/[0.07] p-2.5">
           <div className="text-[11px] text-(--label-2)">میانگین تراز روزانه</div>
           <strong dir="ltr" className="mt-1 block text-base font-black tabular-nums text-emerald-700 dark:text-emerald-300">
-            {avgDailyBalance == null ? '—' : `${avgDailyBalance > 0 ? '+' : ''}${toFaNum(avgDailyBalance)}`}
+            {avgDailyBalance == null ? '–' : `${avgDailyBalance > 0 ? '+' : ''}${toFaNum(avgDailyBalance)}`}
           </strong>
           <span className="text-[10px] text-(--label-2)">نسبت به TDEE ({toFaNum(loggedCalorieDays.length)} روز)</span>
         </div>
         <div className="rounded-xl bg-emerald-500/[0.07] p-2.5">
           <div className="text-[11px] text-(--label-2)">تغییر وزن واقعی</div>
           <strong dir="ltr" className="mt-1 block text-base font-black tabular-nums text-(--label)">
-            {weightDelta == null ? '—' : `${weightDelta > 0 ? '+' : ''}${toFaNum(weightDelta)} ${unitLabel}`}
+            {weightDelta == null ? '–' : `${weightDelta > 0 ? '+' : ''}${toFaNum(weightDelta)} ${unitLabel}`}
           </strong>
           <span className="text-[10px] text-(--label-2)">{toFaNum(periodWeights.length)} ثبت وزن در ۱۴ روز</span>
         </div>
@@ -392,13 +392,13 @@ export function CalorieBehavioralInsightsCard({ days = {}, selectedDate }) {
               <div className="rounded-xl bg-emerald-500/[0.06] p-2.5">
                 <div className="text-[11px] text-(--label-2)">میانگین روزهای هفته</div>
                 <strong className="mt-1 block text-sm font-black tabular-nums text-(--label)">
-                  {analysis.weekdayAvg != null ? `${toFaNum(analysis.weekdayAvg)} کالری` : '—'}
+                  {analysis.weekdayAvg != null ? `${toFaNum(analysis.weekdayAvg)} کالری` : '–'}
                 </strong>
               </div>
               <div className="rounded-xl bg-emerald-500/[0.06] p-2.5">
                 <div className="text-[11px] text-(--label-2)">پنجشنبه و جمعه</div>
                 <strong className="mt-1 block text-sm font-black tabular-nums text-emerald-700 dark:text-emerald-300">
-                  {analysis.weekendAvg != null ? `${toFaNum(analysis.weekendAvg)} کالری` : '—'}
+                  {analysis.weekendAvg != null ? `${toFaNum(analysis.weekendAvg)} کالری` : '–'}
                 </strong>
               </div>
             </div>

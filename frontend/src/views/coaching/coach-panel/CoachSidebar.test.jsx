@@ -10,7 +10,7 @@ const defaultProps = {
   page: 'students',
   onSelect: vi.fn(),
   badges: {},
-  coach: { name: 'استاد امینی', specialty: 'بدنسازی' },
+  coach: { name: 'استاد امینی', specialty: 'بدنسازی', subscription: { tier: 'pro' } },
   ghostCoach: null,
   profilePending: false,
   onOpenProfile: vi.fn(),
@@ -36,13 +36,14 @@ const render = props => act(() => root.render(<CoachSidebar {...defaultProps} {.
 const navButtons = () => [...container.querySelectorAll('nav[aria-label="ناوبری پنل مربی"] button')]
 
 describe('CoachSidebar', () => {
-  it('renders the twelve grouped destinations with the active one selected', () => {
+  it('renders the thirteen grouped destinations for a PRO coach with the active one selected', () => {
     render()
 
     const buttons = navButtons()
-    expect(buttons).toHaveLength(12)
+    expect(buttons).toHaveLength(13)
     expect(buttons.map(b => b.textContent)).toEqual(
       expect.arrayContaining([
+        expect.stringContaining('پکیج و اشتراک مربی'),
         expect.stringContaining('فروشگاه و سفارش‌ها'),
         expect.stringContaining('بانک برنامه تمرینی'),
         expect.stringContaining('بانک رژیم'),
@@ -73,9 +74,9 @@ describe('CoachSidebar', () => {
     render()
     expect(navButtons().some(b => b.textContent.includes('سولار و لوسیون'))).toBe(false)
 
-    render({ coach: { name: 'استاد امینی', specialty: 'بدنسازی', solarEnabled: true } })
+    render({ coach: { ...defaultProps.coach, solarEnabled: true } })
     const buttons = navButtons()
-    expect(buttons).toHaveLength(13)
+    expect(buttons).toHaveLength(14)
     expect(buttons.some(b => b.textContent.includes('سولار و لوسیون'))).toBe(true)
   })
 

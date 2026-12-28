@@ -154,9 +154,11 @@ describe('Settings — reset everything', () => {
 })
 
 describe('Settings — footer', () => {
-  it('links the source code to its home on GitHub, on About & updates', () => {
+  it('shows BioPad website and support channels on About & updates', () => {
+    mocks.S.lang = 'en'
     act(() => root.render(<Settings page="about" />))
-    const link = [...host.querySelectorAll('a')].find(a => a.textContent === 'Source code')
-    expect(link.getAttribute('href')).toBe('https://github.com/DuarteSantos8/openGym')
+    expect(host.textContent).toContain('biopad.vercel.app')
+    expect(host.textContent).toContain('@biopadto')
+    expect(host.textContent).toContain('@biopadsuport_bot')
   })
 })

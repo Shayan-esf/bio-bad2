@@ -162,6 +162,15 @@ export default function Login() {
     if (fixedMobile) isAndroid().then(setShowPairing)
   }, [fixedMobile])
 
+  const openDeviceLinkRedeem = async () => {
+    try {
+      const passkeys = await import('./Passkeys.jsx')
+      passkeys.openDeviceLinkRedeem()
+    } catch {
+      useUI.getState().toast(t('Something went wrong'))
+    }
+  }
+
   const register = () => {
     if (fixedMobile) {
       useUI.getState().toast(isFa
@@ -291,6 +300,9 @@ export default function Login() {
             className="!min-h-[48px] !rounded-2xl !text-[14px] !font-bold !bg-[#E8ECF2] hover:!bg-[#DCE2EB] dark:!bg-white/10 dark:hover:!bg-white/15 !border-transparent !text-[var(--label)] active:scale-[0.985] transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-blue)]"
           >
             {t('Create new profile')}
+          </Button>
+          <Button variant="ghost" icon="qr" onClick={openDeviceLinkRedeem}>
+            {t('Use a code from your other device')}
           </Button>
         </>}
 

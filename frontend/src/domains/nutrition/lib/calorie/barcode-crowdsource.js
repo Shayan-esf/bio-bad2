@@ -1,3 +1,4 @@
+import { api } from '@shared/api/api.js'
 import { saveCachedProduct, addRecentScan } from './food-scanner.js'
 
 // Registering a barcode the Iranian database does not know: keep it on the device right away, and
@@ -7,9 +8,8 @@ export function contributeBarcodeProduct(product) {
   addRecentScan(product)
 
   try {
-    fetch('/api/calorie/barcode', {
+    api('/api/calorie/barcode', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         barcode: product.barcode,
         nameFa: product.nameFa,

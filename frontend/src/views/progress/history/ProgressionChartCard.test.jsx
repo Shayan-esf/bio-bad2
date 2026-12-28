@@ -1,8 +1,12 @@
 // @vitest-environment happy-dom
 import { act, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { setLang } from '@shared/lib/i18n/i18n.js'
 import ProgressionChartCard from './ProgressionChartCard.jsx'
+
+beforeEach(async () => { await setLang('fa') })
+afterEach(async () => { await setLang('en') })
 
 const { openSheet } = vi.hoisted(() => ({ openSheet: vi.fn() }))
 vi.mock('@store/ui/useUI.js', () => ({ useUI: selector => selector({ openSheet }) }))

@@ -215,10 +215,10 @@ export default function SleepMetricDetailView() {
   }
   if (!sample) {
     if (metricId === 'timing') {
-      currentCfg.scoreText = '—'
+      currentCfg.scoreText = '–'
       currentCfg.heroReading = metricState.bedTime && metricState.wakeTime
         ? `${metricState.bedTime} → ${metricState.wakeTime}`
-        : '—'
+        : '–'
       currentCfg.heroSub = ''
       currentCfg.statusLabel = ''
     } else if (metricId === 'duration') {
@@ -228,8 +228,8 @@ export default function SleepMetricDetailView() {
       currentCfg.heroSub = awakeMinutes == null ? '' : t('{0} min awake', isFa ? toPersianDigits(awakeMinutes) : awakeMinutes)
       currentCfg.statusLabel = ''
     } else if (!historyFields[metricId]) {
-      currentCfg.heroReading = '—'
-      currentCfg.scoreText = '—'
+      currentCfg.heroReading = '–'
+      currentCfg.scoreText = '–'
       currentCfg.heroSub = ''
       currentCfg.statusLabel = ''
     }

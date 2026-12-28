@@ -2,6 +2,7 @@
 import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { setLang } from '../../../shared/lib/i18n/i18n.js'
 import { MemoryRouter } from 'react-router-dom'
 import AddonSubscriptionModal from '../../../domains/addons/components/AddonSubscriptionModal.jsx'
 import { useStore } from '../../../store/core/useStore.js'
@@ -11,7 +12,8 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true
 describe('AddonSubscriptionModal Component', () => {
   let host, root
 
-  beforeEach(() => {
+  beforeEach(async () => {
+    await setLang('fa')
     host = document.createElement('div')
     document.body.appendChild(host)
     root = createRoot(host)
@@ -26,9 +28,10 @@ describe('AddonSubscriptionModal Component', () => {
     })
   })
 
-  afterEach(() => {
+  afterEach(async () => {
     act(() => root.unmount())
     host.remove()
+    await setLang('en')
   })
 
   it('renders modal with required tier and profile bonus offer when profile is incomplete', () => {

@@ -50,7 +50,7 @@ function RecoveryNightCard({ S, iso, tr }) {
                 <div className="flex items-baseline justify-between gap-2">
                   <span className="text-[11.5px] font-bold text-[var(--rscore-ink)]">{it.title}</span>
                   <span className="text-[12.5px] font-black tabular-nums text-[var(--rscore-ink)]">
-                    {has ? <>{fmtNum(it.val)} <small className="text-[9.5px] text-[var(--rscore-muted)]">{it.unit}</small></> : '—'}
+                    {has ? <>{fmtNum(it.val)} <small className="text-[9.5px] text-[var(--rscore-muted)]">{it.unit}</small></> : '–'}
                   </span>
                 </div>
                 <div className="h-[5px] rounded-full bg-[var(--rscore-track)] mt-1.5 overflow-hidden">

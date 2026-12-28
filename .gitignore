@@ -22,6 +22,10 @@ api/modules/calories/data/*.ipynb
 
 # Local config
 .env
+.env.*
+!.env.example
+frontend/.vitest-tmp/
+frontend/node-compile-cache/
 
 # Build output / deps
 frontend/dist/

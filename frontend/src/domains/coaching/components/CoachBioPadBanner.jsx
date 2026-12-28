@@ -25,7 +25,7 @@ import {
 export { AVAILABLE_METRIC_CARDS }
 
 const NOT_LOGGED = 'ثبت نشده'
-const dash = v => (v == null ? '—' : toPersianDigits(v))
+const dash = v => (v == null ? '–' : toPersianDigits(v))
 const pctOf = (value, baseline) =>
   value == null || !baseline ? 0 : Math.min(100, Math.round((value / baseline) * 100))
 
@@ -367,7 +367,7 @@ export default function CoachBioPadBanner({ selectedTrainee }) {
               tone="purple"
               title="باتری ریکاوری و HRV"
               source={recoveryData.source}
-              value={recoveryData.score == null ? '—' : `٪${toPersianDigits(recoveryData.score)}`}
+              value={recoveryData.score == null ? '–' : `٪${toPersianDigits(recoveryData.score)}`}
               valueClassName={needsDeload ? 'text-[var(--red)]' : 'text-[var(--green)]'}
               unit="شارژ ریکاوری"
               badge={
@@ -421,7 +421,7 @@ export default function CoachBioPadBanner({ selectedTrainee }) {
               tone="amber"
               title="گام‌ها و تحرک روزانه"
               source={stepsData.source}
-              value={stepsData.steps == null ? '—' : toPersianDigits(stepsData.steps.toLocaleString())}
+              value={stepsData.steps == null ? '–' : toPersianDigits(stepsData.steps.toLocaleString())}
               unit="گام"
               badge={
                 <StatusPill>

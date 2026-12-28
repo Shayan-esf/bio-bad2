@@ -131,21 +131,26 @@ export function MobileReminderCard({ S, update, toast }) {
   )
 }
 
+const TONE_LABEL = {
+  friendly: 'Friendly',
+  guilt: 'Guilt trip',
+  drill: 'Drill sergeant',
+}
+
 function NudgeRows({ S, setReminder }) {
   const r = S.reminder || {}
-  const fa = baseLang(getLang()) === 'fa'
   return (
     <>
-      <SettingsOptionRow illustration="theme-moon" title={t("Missed workout reminder")}>
+      <SettingsOptionRow illustration="theme-moon" title={t('Nudge me when I skip a planned workout')}>
         <Switch checked={!!r.nudge} onChange={value => setReminder({ nudge: value })} />
       </SettingsOptionRow>
       {r.nudge && (
         <SettingsOptionSelectRow
           illustration="updates"
-          title={t('Nudge personality')}
+          title={t('Nudge tone')}
           value={toneOf(r)}
           onChange={value => setReminder({ tone: value })}
-          options={NUDGE_TONES.map(id => ({ value: id, label: t(NUDGE_COPY[id].title) }))}
+          options={NUDGE_TONES.map(id => ({ value: id, label: t(TONE_LABEL[id] || NUDGE_COPY[id].title) }))}
         />
       )}
     </>
@@ -156,7 +161,7 @@ function nudgeNote(S) {
   if (!S.reminder?.nudge) return ''
   return baseLang(getLang()) === 'fa'
     ? ' برای جلسات انجام‌نشده، یادآوری عصرگاهی تا سه نوبت ارسال می‌شود.'
-    : ' Missed sessions can trigger up to three evening reminders.'
+    : ' After 3 missed days in a row it goes quiet until your next workout.'
 }
 
 export function PushCard({ S, update, toast }) {

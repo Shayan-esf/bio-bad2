@@ -8,32 +8,12 @@
 # specific native binaries, which is what breaks `vite build` with unrelated-looking
 # module-resolution errors.
 FROM --platform=$BUILDPLATFORM node:22-alpine AS build
-# The frontend sits at /app/frontend, not /app: the Coach's runtime-neutral core lives in
-# api/modules/coach/core and is imported from frontend/src through the @server alias (../api/),
-# so the two have to keep the same relative position they have in the repository. Copying
-# frontend/ alone is exactly what made the v1.2.15 web image fail to build.
 WORKDIR /app/frontend
 COPY frontend/package.json frontend/package-lock.json* ./
 # --ignore-scripts: the web image only needs `vite build`; the one heavy postinstall in this tree
 # (@capacitor/assets -> sharp, a libvips download from GitHub) is for drawing app icons and has
 # timed out on the shared runners — a lockfile-ignoring `npm install` fallback is no answer to that.
 RUN npm ci --ignore-scripts
-# The backend cleanup moved these under api/modules/; the frontend's @server alias points at
-# ../api/, so the repository's api/modules/… position must be reproduced under /app/api.
-COPY api/modules/coach/core/ /app/api/modules/coach/core/
-COPY api/modules/assistant/harness/shield.js /app/api/modules/assistant/harness/shield.js
-COPY api/modules/assistant/today-plan.js /app/api/modules/assistant/today-plan.js
-COPY api/modules/recipes/engine.js /app/api/modules/recipes/engine.js
-# coach/core imports the exercise library (../../exercises/library.js), which is bundled into
-# the phone build through the same @server alias.
-COPY api/modules/exercises/library.js api/modules/exercises/library-data.js /app/api/modules/exercises/
-# vite.config.js registers the calories dev middleware from api/modules/calories/csv-loader.js, and
-# Vite resolves that import while loading the config — even for `vite build`, where the
-# middleware never runs. The chain csv-loader → food-index → csv-parse → kernel/log has to
-# resolve too; the CSVs themselves are read lazily, so api/modules/calories/data stays out of
-# the build stage. Without these the web image dies with UNRESOLVED_IMPORT.
-COPY api/modules/calories/csv-loader.js api/modules/calories/food-index.js api/modules/calories/csv-parse.js /app/api/modules/calories/
-COPY api/kernel/log.js /app/api/kernel/log.js
 COPY packages/shared /app/packages/shared
 COPY frontend/ ./
 # Which build this is, shown in the app as "1.3.8+<build>" next to the version. Without it every
@@ -109,6 +89,7 @@ ENV RESOLVER=127.0.0.11
 # front. Defined here too, not just in compose, so the template always renders for anyone
 # running the prebuilt image from their own compose file.
 ENV CF_CONNECTING_IP=""
+ENV TRUSTED_PROXY_CIDR=127.0.0.1/32
 # Subpath deployments behind a reverse proxy that does NOT strip its prefix: "/gym", no trailing
 # slash. Empty (the default) serves the app at the root exactly as before. A proxy that strips
 # the prefix needs nothing here — the app derives the API address from its own URL.
@@ -125,5 +106,5 @@ ENV MEDIA_UPLOAD_MAX=48m
 HEALTHCHECK --interval=5m \
             --timeout=5s \
             --retries=3 \
-            CMD wget --spider -q "http://127.0.0.1:${NGINX_PORT}/" || exit 1
+            CMD wget -qO /dev/null "http://127.0.0.1:${NGINX_PORT}${BASE_PATH}/index.html" || exit 1
 

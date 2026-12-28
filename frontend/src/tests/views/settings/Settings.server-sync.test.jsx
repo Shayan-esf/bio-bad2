@@ -19,6 +19,7 @@ const mocks = vi.hoisted(() => {
   state.disconnectServer = vi.fn()
   state.signOut = vi.fn()
   state.signOutAll = vi.fn()
+  state.shareExportBlob = vi.fn(async () => {})
   state.shareExport = vi.fn(async () => {})
   state.snapshot = () => ({
     S: state.S, user: state.user, sync: state.sync, coachLocal: null,
@@ -47,10 +48,10 @@ vi.mock('../../../shared/api/api.js', () => ({
 vi.mock('../../../app/lib/push.js', () => ({ pushSupported: () => false, enablePush: vi.fn(), disablePush: vi.fn(), sendTestPush: vi.fn() }))
 vi.mock('../../../app/lib/wakelock.js', () => ({ wakeLockSupported: () => false }))
 vi.mock('../../../app/lib/mobile.js', () => ({
-  get MOBILE() { return mocks.MOBILE },
-  isAndroid: () => Promise.resolve(false), shareExport: (...a) => mocks.shareExport(...a), syncReminder: vi.fn(),
+  SERVER_URL: '', get MOBILE() { return mocks.MOBILE },
+  isAndroid: () => Promise.resolve(false), shareExportBlob: mocks.shareExportBlob, shareExport: (...a) => mocks.shareExport(...a), syncReminder: vi.fn(),
 }))
-vi.mock('../../../views/auth/MobileOnboarding.jsx', () => ({ ConnectSheet: props => <div className="connect" data-url={props.initialUrl ?? ''} data-again={String(!!props.again)} /> }))
+vi.mock('@domains/auth/index.js', async original => ({ ...await original(), ConnectSheet: props => <div className="connect" data-url={props.initialUrl ?? ''} data-again={String(!!props.again)} /> }))
 vi.mock('../../../app/sheets.jsx', () => ({
   starterPlanSheet: vi.fn(), confirmSheet: (...a) => mocks.confirmSheet(...a), importFromApp: vi.fn(),
   importFromHevy: vi.fn(), equipmentProfileSheet: vi.fn(), menuSheet: vi.fn(), askAddDeviceData: vi.fn(),
@@ -81,7 +82,7 @@ beforeEach(() => {
   mocks.kept = []
   mocks.sheets.length = 0
   mocks.navs.length = 0
-  for (const f of [mocks.toast, mocks.confirmSheet, mocks.syncNow, mocks.disconnectServer, mocks.signOut, mocks.signOutAll, mocks.shareExport]) f.mockClear()
+  for (const f of [mocks.toast, mocks.confirmSheet, mocks.syncNow, mocks.disconnectServer, mocks.signOut, mocks.signOutAll, mocks.shareExport, mocks.shareExportBlob]) f.mockClear()
 })
 afterEach(() => { act(() => { mounted.splice(0).forEach(({ root, host }) => { root.unmount(); host.remove() }) }) })
 
@@ -113,7 +114,7 @@ describe('Server & sync', () => {
     const status = rowByTitle(b, 'The server refuses this phone')
     expect(status.textContent).toContain('Last synced: 2 days ago')
     expect(status.textContent).toContain('Not on your server yet: 3 changes')
-    act(() => rowByTitle(b, 'Pair again').click())
+    await act(async () => { rowByTitle(b, 'Pair again').click(); await vi.dynamicImportSettled() })
     const sheet = openSheet().querySelector('.connect')
     expect(sheet.dataset.url).toBe(BASE)
     expect(sheet.dataset.again).toBe('true')
@@ -190,6 +191,22 @@ describe('leaving the server', () => {
     expect(mocks.toast).toHaveBeenCalledWith('Disconnected. Back to local-only')
   })
 
+  it('offers ZIP export before disconnecting with pending media', async () => {
+    mocks.disconnectServer.mockResolvedValueOnce({ owed: true, count: 1, media: 1 })
+    const page = mount(<Settings page="account" />)
+    act(() => rowByTitle(page, 'Disconnect').click())
+    await act(async () => { await confirm().onConfirm() })
+    const sheet = openSheet()
+    await act(async () => {
+      buttonByText(sheet, 'Export with photos & videos (.zip)').click()
+      await vi.dynamicImportSettled()
+    })
+    expect(mocks.shareExportBlob).toHaveBeenCalledWith(expect.any(Blob), expect.stringMatching(/\.zip$/))
+    expect(mocks.shareExport).not.toHaveBeenCalled()
+    expect(mocks.disconnectServer).toHaveBeenCalledTimes(1)
+    expect(mocks.navs).toEqual([])
+  })
+
   it('with changes waiting it asks: how many, try again, export, or disconnect anyway — which keeps them', async () => {
     mocks.disconnectServer.mockResolvedValueOnce({ owed: true, count: 2 })
     const page = mount(<Settings page="account" />)
@@ -243,7 +260,7 @@ describe('leaving the server', () => {
     // The sentence names the button that is there (it said "Try again" beside "Pair again").
     expect(sheet.textContent).toContain('Pair again, or export a backup first.')
     expect(sheet.textContent).not.toContain('Try again')
-    act(() => buttonByText(sheet, 'Pair again').click())
+    await act(async () => { buttonByText(sheet, 'Pair again').click(); await vi.dynamicImportSettled() })
     expect(openSheet().querySelector('.connect').dataset.again).toBe('true')
   })
 

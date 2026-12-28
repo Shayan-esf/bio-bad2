@@ -149,7 +149,7 @@ export function dietRoutes({ db, json, readBody, readSession, localAdmin, requir
 
     // GET /api/admin/diet-templates: Admin list of general diet templates, drafts included
     'GET /api/admin/diet-templates': async (req, res) => {
-      if (!requireAdmin(req, res)) return;
+      if (!requireAdmin(req, res, 'program_bank', 'view')) return;
 
       try {
         const templates = loadDietTemplates();

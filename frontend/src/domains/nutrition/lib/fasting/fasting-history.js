@@ -1,4 +1,4 @@
-import { FASTING_PROTOCOLS } from './fasting.js'
+import { ALL_FASTING_PROTOCOLS } from './fasting.js'
 
 export const FASTING_RANGES = {
   7: [1, 1, 1, 1, 1, 1, 1],
@@ -12,7 +12,7 @@ export function fastingHistoryEntries(history) {
       && entry.startMs > 0 && entry.endMs >= entry.startMs && entry.endMs <= 8.64e15)
     .map(entry => {
       const duration = entry.endMs - entry.startMs
-      const protocol = FASTING_PROTOCOLS.find(item => item.id === entry.protocol)
+      const protocol = ALL_FASTING_PROTOCOLS.find(item => item.id === entry.protocol)
       const metGoal = protocol ? duration >= protocol.fastHours * 3600000 : null
       return { ...entry, duration, protocol, metGoal }
     })

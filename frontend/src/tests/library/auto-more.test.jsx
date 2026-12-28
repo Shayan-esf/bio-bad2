@@ -74,9 +74,9 @@ describe('lists load their next page as you scroll', () => {
 
   it('muscle explorer: the results of a muscle load on too', () => {
     const host = render(<MuscleExplorer onDetail={vi.fn()} onPlan={vi.fn()} />)
-    // the muscle with the most exercises, so there is a second page to load
-    const chips = [...host.querySelectorAll('.chip[aria-pressed]')]
-    const biggest = chips.reduce((a, b) => (+b.querySelector('.dim').textContent > +a.querySelector('.dim').textContent ? b : a))
+    // Quick muscle buttons are sorted descending by exercise count, so the first has the most.
+    const biggest = host.querySelector('.muscles-quick-btn')
+    expect(biggest).toBeTruthy()
     act(() => biggest.click())
     const before = host.querySelectorAll('.list > .item').length
     expect(before).toBe(40)
@@ -89,6 +89,8 @@ describe('lists load their next page as you scroll', () => {
     const count = bp => EXDB.filter(e => e.bp === bp).length
     const bp = BODYPARTS.filter(b => count(b) > 40).sort((a, b) => count(a) - count(b))[0]
     const host = render(<Library />)
+    const showAll = [...host.querySelectorAll('.chips .chip')].find(c => c.textContent.trim() === 'Show all')
+    if (showAll) act(() => showAll.click())
     act(() => [...host.querySelectorAll('.chips .chip')].find(c => c.textContent === bp).click())
     for (let i = 0; i < 10 && showMore(host); i++) comeIntoView()
     expect(rows(host)).toBe(count(bp))

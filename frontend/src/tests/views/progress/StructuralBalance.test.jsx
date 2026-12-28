@@ -163,7 +163,7 @@ describe('StructuralBalance view', () => {
 
   it('the back chevron navigates to /stats', () => {
     const host = render()
-    act(() => host.querySelector('.iconbtn').click())
+    act(() => host.querySelector('.page-header-back-btn').click())
     expect(navSpy).toHaveBeenCalledWith('/stats')
   })
 
@@ -201,11 +201,15 @@ describe('StructuralBalance view', () => {
 
 describe('the way in from Stats', () => {
   it('is a card like the others that opens the screen, once there is a workout to read', () => {
+    const S = clone(DEF)
+    S.workouts = [workoutAt('0030', Date.now(), [setDoneSet(100, 1)])]
+    S.addons = { structural_balance: 'active' }
+    useStore.setState({ S, user: null })
     const host = render(Stats)
-    const card = [...host.querySelectorAll('.card')].find(c => c.querySelector('h2')?.textContent === 'Structural balance')
+    const card = [...host.querySelectorAll('.card')].find(c => c.querySelector('h2, h3')?.textContent === 'Structural balance')
     expect(card).toBeTruthy()
-    expect(card.textContent).toContain('See which lift is holding back the rest.')
-    const open = [...card.querySelectorAll('button')].find(b => b.textContent.includes('Open'))
+    expect(card.textContent).toContain('balanced against target ratios')
+    const open = [...card.querySelectorAll('button')].find(b => b.getAttribute('aria-label') === 'Open' || b.textContent.includes('Open'))
     act(() => open.click())
     expect(navSpy).toHaveBeenCalledWith('/structural-balance')
   })

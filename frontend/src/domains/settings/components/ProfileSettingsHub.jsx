@@ -3,6 +3,7 @@ import Icon from '@shared/ui/Icon.jsx'
 import React, { useMemo } from 'react'
 import { Section } from '@shared/ui/controls.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { baseLang, getLang, useLang } from '@shared/lib/i18n/i18n.js'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
 import { getMergedProfile, syncProfileFields, calculateAdaptiveTargets } from '@shared/lib/profile/profile-sync.js'
@@ -63,6 +64,10 @@ export default function ProfileSettingsHub({
   const update = useStore(s => s.update)
   const toast = useUI(s => s.toast)
   const openSheet = useUI(s => s.openSheet)
+  useLang()
+  const isFa = baseLang(getLang()) === 'fa'
+  const tr = (fa, en) => (isFa ? fa : en)
+  const fmt = v => (isFa ? toPersianDigits(v) : String(v))
 
   const profile = useMemo(() => getMergedProfile(S, user), [S, user, cStore])
 
@@ -71,9 +76,12 @@ export default function ProfileSettingsHub({
   // picked, so those two badges and the "complete this" line read raw state.
   const rawProfile = S?.profile || {}
   const hasStoredGoal = Boolean(rawProfile.goal || (Array.isArray(rawProfile.goals) && rawProfile.goals.length > 0))
-  const levelLabel = rawProfile.trainingLevel
-    ? (FITNESS_LEVEL_OPTIONS.find(f => f.id === rawProfile.trainingLevel)?.titleFa || null)
+  const levelOpt = rawProfile.trainingLevel
+    ? FITNESS_LEVEL_OPTIONS.find(f => f.id === rawProfile.trainingLevel)
     : null
+  const levelLabel = levelOpt
+    ? (isFa ? (levelOpt.titleFa || null) : (levelOpt.titleEn || rawProfile.trainingLevel || null))
+    : (rawProfile.trainingLevel && !isFa ? rawProfile.trainingLevel : null)
   const missingFields = useMemo(() => {
     const missing = []
     if (!rawProfile.gender) missing.push('جنسیت')
@@ -104,7 +112,7 @@ export default function ProfileSettingsHub({
   // Helper to format injuries list cleanly e.g. "شانه، آرنج و ۲ مورد دیگر"
   const formattedInjuries = useMemo(() => {
     const list = Array.isArray(profile.injuries) ? profile.injuries.filter(Boolean) : []
-    if (list.length === 0 || list.includes('none')) return 'سالم و بدون آسیب'
+    if (list.length === 0 || list.includes('none')) return tr('سالم و بدون آسیب', 'Healthy, no injuries')
     const names = list.map(id => {
       const fromCards = INJURY_BODY_CARDS?.find(c => c.id === id)?.labelFa
       const fromZones = INJURY_ZONES?.find(z => z.id === id)?.label
@@ -116,12 +124,12 @@ export default function ProfileSettingsHub({
     const firstTwo = names.slice(0, 2).join('، ')
     const remaining = names.length - 2
     return `${firstTwo} و ${toPersianDigits(remaining)} مورد دیگر`
-  }, [profile.injuries])
+  }, [profile.injuries, isFa])
 
   // Helper to format allergies list cleanly
   const formattedAllergies = useMemo(() => {
     const list = Array.isArray(profile.allergies) ? profile.allergies.filter(Boolean) : []
-    if (list.length === 0 || list.includes('none')) return 'بدون حساسیت'
+    if (list.length === 0 || list.includes('none')) return tr('بدون حساسیت', 'No allergies')
     const names = list.map(id => {
       const chip = ALLERGY_CHIPS?.find(c => c.id === id)
       return chip?.label?.split(' ')[0] || chip?.label || id
@@ -132,35 +140,37 @@ export default function ProfileSettingsHub({
     const firstTwo = names.slice(0, 2).join('، ')
     const remaining = names.length - 2
     return `${firstTwo} و ${toPersianDigits(remaining)} مورد دیگر`
-  }, [profile.allergies])
+  }, [profile.allergies, isFa])
 
   // Helper to format daily meals label
   const formattedDailyMeals = useMemo(() => {
     const dm = profile.dailyMeals
-    if (!dm) return '۳ وعده'
+    if (!dm) return tr('۳ وعده', '3 meals')
     const opt = DAILY_MEAL_OPTIONS?.find(o => o.id === String(dm))
     if (opt) return opt.label
-    return isNaN(dm) ? String(dm) : `${toPersianDigits(dm)} وعده`
-  }, [profile.dailyMeals])
+    return isNaN(dm) ? String(dm) : (isFa ? `${toPersianDigits(dm)} وعده` : `${dm} meals`)
+  }, [profile.dailyMeals, isFa])
 
   // Helper to resolve goal label
   const goalLabel = useMemo(() => {
     const g = ALL_GOAL_OPTIONS?.find(item => item.id === profile.goal)
-    return g?.labelFa || g?.titleFa || 'کم کردن وزن'
-  }, [profile.goal])
+    return isFa
+      ? (g?.labelFa || g?.titleFa || 'کم کردن وزن')
+      : (g?.labelEn || g?.titleEn || g?.label || profile.goal || 'Lose weight')
+  }, [profile.goal, isFa])
 
   // Helper to format focus muscles
   const formattedFocusMuscles = useMemo(() => {
     const muscles = profile.focusMuscles
     if (!Array.isArray(muscles) || muscles.length === 0 || muscles.includes('all')) {
-      return 'کل بدن'
+      return tr('کل بدن', 'Full body')
     }
     const names = muscles.map(m => FOCUS_MUSCLE_OPTIONS?.find(o => o.id === m)?.label || m)
     if (names.length <= 2) {
       return names.join('، ')
     }
     return `${names.slice(0, 2).join('، ')} و ${toPersianDigits(names.length - 2)} دیگر`
-  }, [profile.focusMuscles])
+  }, [profile.focusMuscles, isFa])
 
   const openEdit = (fieldKey, title, subtitle, initialVal, stepIndex = null) => {
     // Sheet field keys that differ from syncProfileFields payload keys
@@ -250,6 +260,7 @@ export default function ProfileSettingsHub({
   }
 
   // Each chip in the hero's "complete this" line jumps straight to its editor.
+  const MISSING_FIELD_EN = { 'جنسیت': 'Gender', 'قد': 'Height', 'وزن': 'Weight', 'سن': 'Age', 'هدف': 'Goal' }
   const missingEditors = {
     'جنسیت': () => openEdit('gender', 'جنسیت', 'تعیین جنسیت فیزیولوژیک برای محاسبات سوخت‌وساز', rawProfile.gender, 1),
     'قد': () => openEdit('height', 'قد و ساختار بدنی', 'استادیومتری و تناسب طولی', rawHeight, 5),
@@ -324,12 +335,12 @@ export default function ProfileSettingsHub({
           </button>
           <div className="min-w-0 flex-1 pe-[23%]">
             <div className="account-name">
-              {profile.fullName || user?.name || (profile.gender === 'female' ? 'ورزشکار بیوپاد' : 'قهرمان بیوپاد')}
+              {profile.fullName || user?.name || (profile.gender === 'female' ? tr('ورزشکار بیوپاد', 'BioPad Athlete') : tr('قهرمان بیوپاد', 'BioPad Champion'))}
             </div>
             <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
               <span className={`inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-bold ${hasStoredGoal ? 'bg-white/15' : 'bg-amber-100 text-amber-900'}`}>
                 <SettingsIllustration name="challenges" size={15} />
-                {hasStoredGoal ? goalLabel : 'هدف تعیین نشده'}
+                {hasStoredGoal ? goalLabel : tr('هدف تعیین نشده', 'No goal set')}
               </span>
               {levelLabel && (
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/15 text-xs font-bold">
@@ -344,26 +355,26 @@ export default function ProfileSettingsHub({
         <div className={`account-progress-panel flex items-center gap-4 ${missingFields.length === 0 ? 'account-progress-panel--done' : ''}`}>
           <div
             role="progressbar"
-            aria-label="تکمیل پروفایل"
+            aria-label={tr('تکمیل پروفایل', 'Profile Completion')}
             aria-valuenow={completionPercent}
             className={`completion-ring grid size-[68px] shrink-0 place-items-center rounded-full ${missingFields.length === 0 ? 'completion-ring--done' : ''}`}
             style={{ '--completion': `${completionPercent}%` }}
           >
             <span className="grid size-[56px] place-items-center rounded-full bg-[radial-gradient(circle_at_30%_25%,#1a3d7d,#0d2147)] text-[15px] font-black tracking-tight text-white tabular-nums">
-              {toPersianDigits(completionPercent)}٪
+              {fmt(completionPercent)}{isFa ? '٪' : '%'}
             </span>
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex items-center justify-between gap-2">
-              <div className="text-[15px] font-extrabold text-white">تکمیل پروفایل</div>
+              <div className="text-[15px] font-extrabold text-white">{tr('تکمیل پروفایل', 'Profile Completion')}</div>
               {missingFields.length === 0 ? (
                 <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-400/20 border border-emerald-300/35 px-2.5 py-0.5 text-[11px] font-bold text-emerald-100">
                   <span className="size-1.5 rounded-full bg-emerald-300" aria-hidden="true" />
-                  کامل
+                  {tr('کامل', 'Complete')}
                 </span>
               ) : (
                 <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-amber-400/20 border border-amber-300/35 px-2.5 py-0.5 text-[11px] font-bold text-amber-100 tabular-nums">
-                  {toPersianDigits(missingFields.length)} مورد باقی‌مانده
+                  {isFa ? `${toPersianDigits(missingFields.length)} مورد باقی‌مانده` : `${missingFields.length} remaining`}
                 </span>
               )}
             </div>
@@ -377,7 +388,7 @@ export default function ProfileSettingsHub({
 
             {missingFields.length > 0 ? (
               <div className="mt-2.5">
-                <div className="text-xs text-blue-100/90 mb-1.5">برای برنامه دقیق‌تر کامل کن:</div>
+                <div className="text-xs text-blue-100/90 mb-1.5">{tr('برای برنامه دقیق‌تر کامل کن:', 'Complete for a more accurate plan:')}</div>
                 <div className="flex flex-col sm:flex-row sm:flex-wrap gap-1.5">
                   {missingFields.map(name => (
                     <button
@@ -386,7 +397,7 @@ export default function ProfileSettingsHub({
                       onClick={missingEditors[name]}
                       className="min-h-11 px-3 py-1 rounded-xl bg-amber-400/15 border border-amber-300/25 text-amber-100 text-xs font-bold hover:bg-amber-400/25 active:scale-95 transition-all cursor-pointer"
                     >
-                      {name}
+                      {isFa ? name : (MISSING_FIELD_EN[name] || name)}
                     </button>
                   ))}
                 </div>
@@ -394,7 +405,7 @@ export default function ProfileSettingsHub({
             ) : (
               <div className="mt-2 flex items-center gap-1.5 text-xs font-bold text-emerald-100">
                 <SettingsIllustration name="profile-complete" size={18} />
-                <span>اطلاعات پایه کامل است</span>
+                <span>{tr('اطلاعات پایه کامل است', 'Basic info complete')}</span>
               </div>
             )}
           </div>
@@ -409,8 +420,8 @@ export default function ProfileSettingsHub({
                 className="account-action"
               >
                 <SettingsIllustration name="profile" size={34} />
-                <span>پروفایل اجتماعی</span>
-                <Icon name="chevronLeft" size={16} className="ms-auto" />
+                <span>{tr('پروفایل اجتماعی', 'Social Profile')}</span>
+                <Icon name="chevronLeft" size={16} className="ms-auto ltr:rotate-180" />
               </button>
             )}
             {typeof openComprehensiveAnalysisSheet === 'function' && (
@@ -420,8 +431,8 @@ export default function ProfileSettingsHub({
                 className="account-action"
               >
                 <SettingsIllustration name="questionnaire" size={34} />
-                <span>پرسش‌نامه</span>
-                <Icon name="chevronLeft" size={16} className="ms-auto" />
+                <span>{tr('پرسش‌نامه', 'Questionnaire')}</span>
+                <Icon name="chevronLeft" size={16} className="ms-auto ltr:rotate-180" />
               </button>
             )}
           </div>
@@ -429,97 +440,102 @@ export default function ProfileSettingsHub({
       </div>
 
       {/* 1. بدن من (My Body) */}
-      <Section title="بدن من">
+      <Section title={tr('بدن من', 'My Body')}>
         <SettingsIllustratedRow
           illustration="gender"
-          title="جنسیت"
-          value={rawProfile.gender === 'female' ? 'دختر' : rawProfile.gender === 'male' ? 'پسر' : 'تعیین نشده'}
+          title={tr('جنسیت', 'Gender')}
+          value={rawProfile.gender === 'female' ? tr('دختر', 'Female') : rawProfile.gender === 'male' ? tr('پسر', 'Male') : tr('تعیین نشده', 'Not set')}
           onClick={() => openEdit('gender', 'جنسیت', 'تعیین جنسیت فیزیولوژیک برای محاسبات سوخت‌وساز', rawProfile.gender, 1)}
         />
         <SettingsIllustratedRow
           illustration="birthday"
-          title="سن و تاریخ تولد"
+          title={tr('سن و تاریخ تولد', 'Age & Birthday')}
           value={
             rawAge
-              ? `${toPersianDigits(rawAge)} سال${rawProfile.birthDate ? ` (${toPersianDigits(rawProfile.birthDate)})` : ''}`
-              : 'تعیین نشده'
+              ? (isFa
+                  ? `${toPersianDigits(rawAge)} سال${rawProfile.birthDate ? ` (${toPersianDigits(rawProfile.birthDate)})` : ''}`
+                  : `${rawAge} yrs${rawProfile.birthDate ? ` (${rawProfile.birthDate})` : ''}`)
+              : tr('تعیین نشده', 'Not set')
           }
           onClick={() => openEdit('age', 'تاریخ تولد و سن', 'محاسبه خودکار سن و محدوده ضربان قلب', rawAge, 1)}
         />
         <SettingsIllustratedRow
           illustration="height"
-          title="قد"
-          value={rawHeight ? `${toPersianDigits(rawHeight)} سانتی‌متر` : 'ثبت نشده'}
+          title={tr('قد', 'Height')}
+          value={rawHeight ? (isFa ? `${toPersianDigits(rawHeight)} سانتی‌متر` : `${rawHeight} cm`) : tr('ثبت نشده', 'Not set')}
           onClick={() => openEdit('height', 'قد و ساختار بدنی', 'استادیومتری و تناسب طولی', rawHeight, 5)}
         />
         <SettingsIllustratedRow
           illustration="scale"
-          title="وزن فعلی"
-          value={rawWeight ? `${toPersianDigits(rawWeight)} کیلوگرم` : 'ثبت نشده'}
+          title={tr('وزن فعلی', 'Current Weight')}
+          value={rawWeight ? (isFa ? `${toPersianDigits(rawWeight)} کیلوگرم` : `${rawWeight} kg`) : tr('ثبت نشده', 'Not set')}
           onClick={() => openEdit('weight', 'وزن فعلی بدن', 'شاخص پایه سوخت‌وساز و دوز ماکروها', rawWeight, 6)}
         />
         <SettingsIllustratedRow
           illustration="waist"
-          title="دور کمر"
-          value={profile.waistCm ? `${toPersianDigits(profile.waistCm)} سانتی‌متر` : 'ثبت نشده'}
+          title={tr('دور کمر', 'Waist')}
+          value={profile.waistCm ? (isFa ? `${toPersianDigits(profile.waistCm)} سانتی‌متر` : `${profile.waistCm} cm`) : tr('ثبت نشده', 'Not set')}
           onClick={() => openEdit('waist', 'اندازه دور کمر', 'پایش درصد چربی و تقارن میان‌تنه', profile.waistCm, 7)}
         />
         <SettingsIllustratedRow
           illustration="wrist"
-          title="دور مچ"
-          value={profile.wristCm ? `${toPersianDigits(profile.wristCm)} سانتی‌متر` : 'ثبت نشده'}
+          title={tr('دور مچ', 'Wrist')}
+          value={profile.wristCm ? (isFa ? `${toPersianDigits(profile.wristCm)} سانتی‌متر` : `${profile.wristCm} cm`) : tr('ثبت نشده', 'Not set')}
           onClick={() => openEdit('wrist', 'اندازه دور مچ دست', 'محاسبه پتانسیل اسکلتی و ساختار استخوانی', profile.wristCm, 7)}
         />
         <SettingsIllustratedRow
           illustration="first-aid"
-          title="وضعیت سلامت"
-          value={formatConditionsSummary(rawProfile.medicalConditions, rawProfile.medicalConditionsOther)}
+          title={tr('وضعیت سلامت', 'Health Status')}
+          value={isFa ? formatConditionsSummary(rawProfile.medicalConditions, rawProfile.medicalConditionsOther) : (rawProfile.medicalConditions?.length ? `${rawProfile.medicalConditions.length} listed` : 'Not set')}
           onClick={() => openEdit('medicalConditions', 'وضعیت سلامت', 'موارد مرتبط با سوابق بیماری و شرایط پزشکی را انتخاب کنید', { list: rawProfile.medicalConditions || [], otherText: rawProfile.medicalConditionsOther || '' }, 15)}
         />
         <SettingsIllustratedRow
           illustration="pill"
-          title="داروها"
-          value={formatMedicationsSummary(rawProfile.medications, rawProfile.medicationsOther)}
+          title={tr('داروها', 'Medications')}
+          value={isFa ? formatMedicationsSummary(rawProfile.medications, rawProfile.medicationsOther) : (rawProfile.medications?.length ? `${rawProfile.medications.length} listed` : 'Not set')}
           onClick={() => openEdit('medications', 'داروها', 'داروهای مصرفی مداوم یا در حال مصرف را انتخاب کنید', { list: rawProfile.medications || [], otherText: rawProfile.medicationsOther || '' }, 16)}
         />
         <SettingsIllustratedRow
           illustration="allergy"
-          title="حساسیت‌های غذایی"
-          value={formatFoodAllergiesSummary(rawProfile.foodAllergies, rawProfile.foodAllergiesOther)}
+          title={tr('حساسیت‌های غذایی', 'Food Allergies')}
+          value={isFa ? formatFoodAllergiesSummary(rawProfile.foodAllergies, rawProfile.foodAllergiesOther) : (rawProfile.foodAllergies?.length ? `${rawProfile.foodAllergies.length} listed` : 'None')}
           onClick={() => openEdit('foodAllergies', 'حساسیت‌های غذایی', 'آلرژی‌ها و عدم تحمل‌های غذایی برای اسکنر انتخاب آگاهانه', { list: rawProfile.foodAllergies || [], otherText: rawProfile.foodAllergiesOther || '', severityMap: rawProfile.foodAllergySeverity || {} }, null)}
         />
         <SettingsIllustratedRow
           illustration="first-aid"
-          title="حساسیت‌های دارویی"
-          value={formatDrugAllergiesSummary(rawProfile.drugAllergies, rawProfile.drugAllergiesOther)}
+          title={tr('حساسیت‌های دارویی', 'Drug Allergies')}
+          value={isFa ? formatDrugAllergiesSummary(rawProfile.drugAllergies, rawProfile.drugAllergiesOther) : (rawProfile.drugAllergies?.length ? `${rawProfile.drugAllergies.length} listed` : 'None')}
           onClick={() => openEdit('drugAllergies', 'حساسیت‌های دارویی', 'داروها و گروه‌های دارویی حساسیت‌زا برای هشدار ایمنی', { list: rawProfile.drugAllergies || [], otherText: rawProfile.drugAllergiesOther || '' }, null)}
         />
       </Section>
 
       {/* 2. مسیر من (My Journey) */}
-      <Section title="مسیر من">
+      <Section title={tr('مسیر من', 'My Journey')}>
         <SettingsIllustratedRow
           illustration="primary-goal"
-          title="هدف اصلی"
-          value={hasStoredGoal ? goalLabel : 'تعیین نشده'}
+          title={tr('هدف اصلی', 'Primary Goal')}
+          value={hasStoredGoal ? goalLabel : tr('تعیین نشده', 'Not set')}
           onClick={() => openEdit('goal', 'هدف اصلی تمرین و فیتنس', 'اولویت برنامه‌ریزی هوشمند بیوپاد', rawProfile.goal, 4)}
         />
         <SettingsIllustratedRow
           illustration="target-weight"
-          title="وزن هدف"
-          value={rawTargetWeight ? `${toPersianDigits(rawTargetWeight)} کیلوگرم` : 'تعیین نشده'}
+          title={tr('وزن هدف', 'Target Weight')}
+          value={rawTargetWeight ? (isFa ? `${toPersianDigits(rawTargetWeight)} کیلوگرم` : `${rawTargetWeight} kg`) : tr('تعیین نشده', 'Not set')}
           onClick={() => openEdit('targetWeight', 'وزن هدف دلخواه', 'وزن ایده‌آل مدنظر شما', rawTargetWeight, 6)}
         />
         <SettingsIllustratedRow
           illustration="pace"
-          title="سرعت رسیدن به هدف"
-          value={PACE_OPTIONS.find(o => o.value === profile.weightLossPace)?.title || `${toPersianDigits(profile.weightLossPace || 500)} گرم در هفته`}
+          title={tr('سرعت رسیدن به هدف', 'Goal Pace')}
+          value={isFa
+            ? (PACE_OPTIONS.find(o => o.value === profile.weightLossPace)?.title || `${toPersianDigits(profile.weightLossPace || 500)} گرم در هفته`)
+            : `${profile.weightLossPace || 500} g/week`}
           onClick={() => openEdit('pace', 'سرعت رسیدن به هدف', 'نرخ تغییر وزن هفتگی ایمن و پایدار', profile.weightLossPace, 6)}
         />
       </Section>
 
       {/* 3. هدف‌ها و 4. سبک زندگی */}
       <ProfileTargetsAndLifestyleSections
+        isFa={isFa}
         profile={profile}
         openEdit={openEdit}
         onRegenerateNutrition={handleRegenerateNutrition}
@@ -527,6 +543,7 @@ export default function ProfileSettingsHub({
 
       {/* 5. تمرین (Workout) */}
       <ProfileWorkoutSection
+        isFa={isFa}
         profile={profile}
         formattedFocusMuscles={formattedFocusMuscles}
         formattedInjuries={formattedInjuries}
@@ -536,6 +553,7 @@ export default function ProfileSettingsHub({
 
       {/* 6. تغذیه (Nutrition) */}
       <ProfileNutritionSection
+        isFa={isFa}
         profile={profile}
         formattedAllergies={formattedAllergies}
         formattedDailyMeals={formattedDailyMeals}
@@ -548,12 +566,12 @@ export default function ProfileSettingsHub({
       />
 
       {/* 7. سلامت و دستگاه (Health & Device) */}
-      <Section title="سلامت و دستگاه">
+      <Section title={tr('سلامت و دستگاه', 'Health & Device')}>
         <SettingsIllustratedRow
           illustration="heart"
-          title="همگام‌سازی سلامت"
+          title={tr('همگام‌سازی سلامت', 'Health Sync')}
           subtitle="Apple Health · Health Connect"
-          value={profile.healthSyncEnabled ? 'روشن' : 'خاموش'}
+          value={profile.healthSyncEnabled ? tr('روشن', 'On') : tr('خاموش', 'Off')}
           onClick={() => {
             if (typeof openHealthSheet === 'function') {
               openHealthSheet()
@@ -566,19 +584,19 @@ export default function ProfileSettingsHub({
         />
         <SettingsIllustratedRow
           illustration="mascot"
-          title="نام گردولک"
-          value={profile.mascotName || 'فندق'}
+          title={tr('نام گردولک', 'Companion Name')}
+          value={profile.mascotName || tr('فندق', 'Hazel')}
           onClick={() => openEdit('mascotName', 'نام کاراکتر گردولک', 'شخصی‌سازی نام همراه ۳بعدی شما', profile.mascotName)}
         />
       </Section>
 
       {/* 8. اعلان‌ها (Notifications) */}
-      <Section title="اعلان‌ها">
+      <Section title={tr('اعلان‌ها', 'Notifications')}>
         <SettingsIllustratedRow
           illustration="reminders"
-          title="اعلان‌ها"
-          subtitle="لحن، دسته‌ها و صدای یادآورها"
-          value={profile.notificationsEnabled ? 'روشن' : 'خاموش'}
+          title={tr('اعلان‌ها', 'Notifications')}
+          subtitle={tr('لحن، دسته‌ها و صدای یادآورها', 'Tone, categories & reminder sounds')}
+          value={profile.notificationsEnabled ? tr('روشن', 'On') : tr('خاموش', 'Off')}
           onClick={() => {
             openSheet(close => (
               <div className="p-4 sm:p-5 max-w-lg mx-auto">
@@ -588,7 +606,7 @@ export default function ProfileSettingsHub({
                   onClick={close}
                   className="mt-4 w-full py-3 rounded-2xl bg-[var(--surface-2)] font-bold text-[13px] text-[var(--label)] cursor-pointer"
                 >
-                  بستن
+                  {tr('بستن', 'Close')}
                 </button>
               </div>
             ))

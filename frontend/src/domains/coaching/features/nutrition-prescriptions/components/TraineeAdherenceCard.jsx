@@ -6,7 +6,7 @@ import StatusPill from '@domains/coaching/components/ui/StatusPill.jsx'
 import DossierCard from '@domains/coaching/components/ui/DossierCard.jsx'
 
 const NOT_LOGGED = 'ثبت نشده'
-const dash = value => (value == null ? '—' : toPersianDigits(value))
+const dash = value => (value == null ? '–' : toPersianDigits(value))
 const positiveOrNull = value => {
   const n = Number(value)
   return Number.isFinite(n) && n > 0 ? n : null

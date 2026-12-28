@@ -1,4 +1,3 @@
-import { t } from '@shared/lib/i18n/i18n.js'
 import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
 
 // History holds history only: no upload button, no code button. Both live in the billing
@@ -11,7 +10,7 @@ export default function SubscriptionInvoicesEmptyState({ isFa = true }) {
       </span>
 
       <p className="text-[13px] font-bold text-[var(--label)]">
-        {t("No invoices yet")}
+        {isFa ? 'هنوز صورت‌حسابی ثبت نشده است' : 'No invoices yet'}
       </p>
 
       <p className="mt-1.5 max-w-[300px] text-[11.5px] leading-5 text-[var(--label-2)]">

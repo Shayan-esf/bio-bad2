@@ -77,7 +77,10 @@ describe('the cache lifetime nginx gives an image', () => {
   it('is said once, by the explicit header, with no expires beside it', () => {
     expect(NGINX.replace(/#.*$/gm, '')).not.toMatch(/\bexpires\b/)
     // the exercise media's own block and every other image's
-    const media = blocksOf(NGINX).filter(b => /\bimmutable\b/.test(b))
+    const immutable = blocksOf(NGINX).filter(b => /\bimmutable\b/.test(b))
+    const media = immutable.filter(b => b.includes('max-age=2592000,'))
+    expect(immutable).toHaveLength(3)
+    expect(immutable.filter(b => b.includes('max-age=31536000, immutable'))).toHaveLength(1)
     expect(media.length).toBe(2)
     for (const b of media) expect(b).toMatch(/\badd_header\s+Cache-Control\s+"public, max-age=2592000, immutable"\s*;/)
   })
@@ -94,7 +97,9 @@ describe('the exercise media', () => {
       const conf = render(base)
       const at = conf.indexOf(`location ^~ ${base}/exercise-media/ {`)
       expect(at).toBeGreaterThan(-1)
-      const blocks = blocksOf(conf.slice(at))
+      // Skip the bot rejection block and stop before the sibling image location.
+      const blocks = blocksOf(conf.slice(at, conf.indexOf('\n    location ', at))).filter(b => b.includes('rewrite'))
+      expect(blocks).toHaveLength(2)
       const nested = blocks[0], outer = blocks[1]
       for (const b of [outer, nested]) {
         expect(b).toMatch(CORP)
@@ -124,13 +129,15 @@ describe('what nginx forwards to the API', () => {
     return m ? m.groups[group] : target
   }
 
-  it('both /api blocks send the mapped target, photo and video uploads included', () => {
+  it('all API locations forward the mapped target, including both upload paths', () => {
     for (const base of ['', '/gym']) {
       const conf = render(base)
-      for (const prefix of ['/api/', '/api/media/']) {
-        const block = conf.match(new RegExp('location \\^~ ' + base + prefix + ' \\{([^}]*)\\}'))
-        expect(block).toBeTruthy()
-        expect(block[1]).toMatch(new RegExp('\\bproxy_pass\\s+\\$api_upstream\\$' + conf.match(MAP)[1] + ';'))
+      for (const [modifier, prefix] of [['^~', '/api/'], ['^~', '/api/media/'], ['=', '/api/admin/backup/import']]) {
+        const at = conf.indexOf(`location ${modifier} ${base}${prefix} {`)
+        expect(at).toBeGreaterThan(-1)
+        const block = conf.slice(at, conf.indexOf('\n    }', at))
+        expect(block).toContain(`proxy_pass $api_upstream$${conf.match(MAP)[1]};`)
+        expect(block).toContain('proxy_set_header X-Forwarded-For $remote_addr;')
       }
     }
   })
@@ -138,7 +145,7 @@ describe('what nginx forwards to the API', () => {
   it('no block hands the API the target as it came in', () => {
     const passes = [...render('/gym').matchAll(/\bproxy_pass\s+([^;]+);/g)].map(m => m[1])
       .filter(to => to.startsWith('$api_upstream'))
-    expect(passes.length).toBe(2)
+    expect(passes.length).toBe(3)
     for (const to of passes) expect(to).toBe('$api_upstream$api_request_uri')
   })
 
@@ -174,14 +181,13 @@ describe('what nginx forwards to the API', () => {
 // to @root, and @root sent it back to /g+ym/, forever; the assets and images 404'd.
 describe('the file nginx looks for under BASE_PATH', () => {
   const REWRITE = /\brewrite\s+(\S+)\s+(\S+)\s+break\s*;/g
-  // All five rewrites (the app's prefix block, the two cache blocks, and the exercise media's
-  // block and its nested cache block) give the same answer.
+  // The shell, worker, three asset blocks, two exercise media blocks and images agree.
   function onDisk(base, uri) {
     const got = [...render(base).matchAll(REWRITE)].map(([, pattern, to]) => {
       const m = new RegExp(quoted(pattern)).exec(uri)
       return m ? to.replace(/\$(\d)/g, (_, i) => m[i]) : uri
     })
-    expect(got.length).toBe(5)
+    expect(got.length).toBe(8)
     expect(new Set(got).size).toBe(1)
     return got[0]
   }

@@ -144,7 +144,7 @@ describe('log a past workout', () => {
   })
 
   it('allows direct completion when a routine is selected', () => {
-    const routine = { id: 'r1', name: 'Upper Body', ex: [{ id: 'bench_press', sets: [{ w: 60, r: 10, done: false }] }] }
+    const routine = { id: 'r1', name: 'Upper Body', ex: [{ id: '0025', sets: 1, reps: 10, weight: 60, mode: 'reps' }] }
     useStore.setState(s => ({
       S: {
         ...s.S,

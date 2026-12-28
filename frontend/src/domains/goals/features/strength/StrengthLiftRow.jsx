@@ -84,7 +84,7 @@ export default function StrengthLiftRow({ lift, rating, onValueChange, onRemove 
           autoComplete="off"
           enterKeyHint="done"
           dir="ltr"
-          placeholder="—"
+          placeholder="–"
           value={draft}
           onChange={handleChange}
           onFocus={() => {

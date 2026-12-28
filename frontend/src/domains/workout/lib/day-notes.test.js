@@ -83,7 +83,7 @@ describe('day notes: reading and writing', () => {
   it('correctly classifies subjective biofeedback tones', () => {
     expect(getDayBiofeedbackTone(null)).toBeNull()
     expect(getDayBiofeedbackTone({ energy: 5 }).type).toBe('peak')
-    expect(getDayBiofeedbackTone({ energy: 5 }).color).toBe('#10b981')
+    expect(getDayBiofeedbackTone({ energy: 5 }).color).toBe('#1d4ed8')
     expect(getDayBiofeedbackTone({ energy: 4 }).type).toBe('high')
     expect(getDayBiofeedbackTone({ energy: 3 }).type).toBe('normal')
     expect(getDayBiofeedbackTone({ energy: 2 }).type).toBe('tired')

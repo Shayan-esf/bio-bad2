@@ -187,7 +187,7 @@ export function buildMeasurementsShareCard({
     title: t("My body measurements"),
     hero: {
       label: t("Waist"),
-      value: waist != null ? num(waist) : '—',
+      value: waist != null ? num(waist) : '–',
       unit,
       caption: waistDelta != null && waistDelta !== 0
         ? `${waistDelta > 0 ? '+' : '−'}${num(Math.abs(waistDelta))} ${unit} ${t("since the first log")}`
@@ -524,7 +524,7 @@ export function buildFatBurnShareCard({
       trend: pct >= 80 ? 'up' : 'flat',
     },
     metrics: [
-      { label: t("Calories"), value: todayKcal > 0 ? num(todayKcal) : '—', sub: t("kcal"), tone: 'accent' },
+      { label: t("Calories"), value: todayKcal > 0 ? num(todayKcal) : '–', sub: t("kcal"), tone: 'accent' },
       { label: t("Target Ratio"), value: num(pct) + (t("%")), tone: 'success' },
       { label: t("Weekly Total"), value: num(weekZ2Mins), sub: t("min"), tone: 'warn' },
       { label: t("Metabolic Zone"), value: t("Optimal"), tone: 'info' },
@@ -575,7 +575,7 @@ export function buildExerciseProgressShareCard({
     },
     metrics: [
       { label: t("Current 1RM"), value: num(displayVal), sub: unit, tone: 'accent' },
-      { label: t("Weight Gain"), value: gainDelta > 0 ? `+${num(gainDelta)}` : '—', sub: unit, tone: 'success' },
+      { label: t("Weight Gain"), value: gainDelta > 0 ? `+${num(gainDelta)}` : '–', sub: unit, tone: 'success' },
       { label: t("Sessions"), value: num(points.length), tone: 'warn' },
       { label: t("Strength Level"), value: t("Advanced"), tone: 'info' },
     ],

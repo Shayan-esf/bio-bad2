@@ -126,7 +126,7 @@ export default function ChallengeTodayTab({
           <CardIcon name="plus" tone="blue" size="sm" />
           <div className="min-w-0">
             <div className="text-xs font-black text-[var(--label)]">چالش شخصی خودت را بساز</div>
-            <div className="mt-0.5 truncate text-[11px] text-[var(--label-2)]">
+            <div className="mt-0.5 text-[11px] leading-snug text-[var(--label-2)]">
               هدف و مدت دلخواه برای تثبیت عادت‌های روزانه
             </div>
           </div>

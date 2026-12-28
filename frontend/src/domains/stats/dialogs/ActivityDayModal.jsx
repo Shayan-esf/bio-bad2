@@ -23,7 +23,7 @@ const setsOf = (w) => {
 
 function formatCompactDuration(min, isFa) {
   const num = (v) => (isFa ? toPersianDigits(v) : String(v))
-  if (!min || min <= 0) return { value: '—', label: isFa ? 'مدت زمان' : 'Duration' }
+  if (!min || min <= 0) return { value: '–', label: isFa ? 'مدت زمان' : 'Duration' }
   if (min < 60) {
     return { value: num(min), label: isFa ? 'دقیقه' : 'Minutes' }
   }
@@ -226,7 +226,7 @@ export default function ActivityDayModal({
                     icon="volume"
                     tone="amber"
                     label={isFa ? `حجم (${S?.unit || 'kg'})` : `Volume (${S?.unit || 'kg'})`}
-                    value={totals.vol > 0 ? num(Math.round(totals.vol).toLocaleString(isFa ? 'fa-IR' : 'en-US')) : '—'}
+                    value={totals.vol > 0 ? num(Math.round(totals.vol).toLocaleString(isFa ? 'fa-IR' : 'en-US')) : '–'}
                   />
                   <DayStatTile
                     icon="sets"

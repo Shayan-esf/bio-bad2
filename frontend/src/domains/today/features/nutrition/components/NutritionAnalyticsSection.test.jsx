@@ -21,18 +21,18 @@ vi.mock('@shared/lib/i18n/format.js', async importOriginal => {
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
 let host, root
-beforeEach(() => {
-  setLang('fa')
+beforeEach(async () => {
+  await setLang('fa')
   host = document.createElement('div')
   document.body.appendChild(host)
   root = createRoot(host)
   useStore.setState({ user: { id: 'u1' }, isGhost: false })
 })
 
-afterEach(() => {
+afterEach(async () => {
   act(() => root.unmount())
   host.remove()
-  setLang('en')
+  await setLang('en')
   vi.clearAllMocks()
 })
 

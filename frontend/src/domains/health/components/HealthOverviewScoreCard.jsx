@@ -61,7 +61,7 @@ function GaugeBar({ id, title, value, caption, color, tone = 'none', onTap, aria
         <MetricArt id={id} tone={tone} />
         <span className="rscore-bar-title">{title}</span>
         <strong className="rscore-bar-val tabular-nums" dir="ltr">
-          {hasValue ? fmtNum(value) : '—'}
+          {hasValue ? fmtNum(value) : '–'}
         </strong>
       </div>
       <div className="rscore-bar-track">

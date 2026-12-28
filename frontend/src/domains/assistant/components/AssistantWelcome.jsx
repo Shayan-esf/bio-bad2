@@ -225,7 +225,7 @@ export default function AssistantWelcome({
                     {title}
                   </div>
                   {desc && (
-                    <div className="text-[10.5px] text-[var(--label-3)] line-clamp-1 mt-0.5 font-medium">
+                    <div className="text-[10.5px] text-[var(--label-3)] line-clamp-2 leading-relaxed mt-0.5 font-medium">
                       {desc}
                     </div>
                   )}

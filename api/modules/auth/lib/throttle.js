@@ -58,7 +58,8 @@ export function createSignInThrottle({
   // Route -> the kind of failure it can count. Every route listed here also spends the burst
   // budget; `null` spends only that.
   const THROTTLED = {
-    'POST /api/login/password': 'password', 'POST /api/login/password-reset': 'password',
+    'POST /api/login/password': 'password', 'POST /api/login/password/mobile': 'password',
+    'POST /api/login/password-reset': 'password',
     'POST /api/register/password': 'signup',
     'POST /api/account/password': 'password', 'DELETE /api/account/password': null,
     // Setting an e-mail only spends the budget and asks the address's e-mail pause; an address

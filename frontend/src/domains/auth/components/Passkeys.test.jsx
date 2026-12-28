@@ -51,7 +51,7 @@ vi.mock('@shared/api/api.js', () => ({
   describeNetworkError: () => null,
 }))
 vi.mock('@app/lib/clipboard.js', () => ({ copyText: (...a) => mocks.copyText(...a) }))
-vi.mock('@app/sheets.jsx', () => ({ askAddDeviceData: mocks.askAddDeviceData }))
+vi.mock('../sheets/device-data.jsx', () => ({ askAddDeviceData: mocks.askAddDeviceData }))
 // lean-qr loads on demand; what matters here is what the QR code carries.
 vi.mock('@shared/ui/qr/QrCanvas.jsx', () => ({ default: ({ value }) => <canvas data-qr={value} /> }))
 

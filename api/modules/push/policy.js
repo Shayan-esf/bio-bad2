@@ -38,7 +38,7 @@ export function announcementMatches(db, audience, user, state) {
   if (!audience || audience === 'all') return true;
   if (!user) return false;
   const tier = state?.subscription?.tier || user.tier || 'basic';
-  const coach = (db.coaches || []).some(c => c.userId === user.id || (user.phone && c.phone === user.phone));
+  const coach = (db.coaches || []).some(c => (c.userId && c.userId === user.id) || (user.coachId && c.id === user.coachId));
   if (audience === 'athletes') return !coach && !user.admin;
   if (audience === 'coaches') return coach;
   if (audience === 'premium') return ['plus', 'premium'].includes(tier);

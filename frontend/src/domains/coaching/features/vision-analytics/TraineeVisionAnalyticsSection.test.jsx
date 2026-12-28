@@ -42,8 +42,8 @@ describe('TraineeVisionAnalyticsSection data honesty', () => {
     })
     expect(text).not.toContain('۸۵٪')
     expect(text).not.toContain('۹۰٪')
-    expect(text).toContain('تمپو —')
-    expect(text).toContain('/ —') // unknown target reps
+    expect(text).toContain('تمپو –')
+    expect(text).toContain('/ –') // unknown target reps
   })
 
   it('does not dress up an absent ROM reading as a form score', async () => {
@@ -53,7 +53,7 @@ describe('TraineeVisionAnalyticsSection data honesty', () => {
     })
     expect(text).toContain('۶۲٪') // ROM itself is still shown
     const scorePills = [...container.querySelectorAll('span')].filter(s => s.className.includes('rounded-md'))
-    expect(scorePills[0].textContent).toBe('—')
+    expect(scorePills[0].textContent).toBe('–')
   })
 
   it('averages only the sets that really carry a form score', async () => {

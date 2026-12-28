@@ -388,14 +388,14 @@ export default function TraineeCheckinsSection({
               <MetricTile
                 icon="scale"
                 label="وزن ناشتا"
-                value={weight == null ? '—' : toPersianDigits(weight)}
+                value={weight == null ? '–' : toPersianDigits(weight)}
                 unit={weight == null ? undefined : 'kg'}
                 hint={weight == null ? NOT_LOGGED : 'توزین صبحگاهی'}
               />
               <MetricTile
                 icon="moon"
                 label="میانگین خواب"
-                value={sleep == null ? '—' : toPersianDigits(sleep)}
+                value={sleep == null ? '–' : toPersianDigits(sleep)}
                 unit={sleep == null ? undefined : 'ساعت'}
                 hint={SLEEP_QUALITY_LABELS[activeCheckin.sleepQuality] || NOT_LOGGED}
                 tone={sleep != null && sleep < 6 ? 'amber' : undefined}
@@ -403,7 +403,7 @@ export default function TraineeCheckinsSection({
               <MetricTile
                 icon="bolt"
                 label="انرژی و ریکاوری"
-                value={stars == null ? '—' : `${'★'.repeat(stars)}${'☆'.repeat(5 - stars)}`}
+                value={stars == null ? '–' : `${'★'.repeat(stars)}${'☆'.repeat(5 - stars)}`}
                 valueClassName="text-[15px] tracking-[0.04em]"
                 hint={energy == null ? NOT_LOGGED : `${toPersianDigits(energy)} از ۵`}
                 tone={stars == null ? undefined : 'amber'}
@@ -411,7 +411,7 @@ export default function TraineeCheckinsSection({
               <MetricTile
                 icon="target"
                 label="پایبندی رژیم / تمرین"
-                value={`٪${toPersianDigits(dietPct ?? '—')} / ٪${toPersianDigits(workoutPct ?? '—')}`}
+                value={`٪${toPersianDigits(dietPct ?? '–')} / ٪${toPersianDigits(workoutPct ?? '–')}`}
                 valueClassName="text-[14px]"
                 hint={dietPct == null && workoutPct == null ? NOT_LOGGED : 'ثبت شاگرد'}
               />

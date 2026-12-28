@@ -19,7 +19,7 @@ export default function PendingRequestBanner({ request, onCancel, formatToman })
           دلیل رد: {request.rejectReason || 'عدم تطابق فیش واریزی یا مبلغ'}
         </p>
         <span className="text-[10px] text-[var(--label-3)]">
-          شماره پیگیری قبلی: {request.refNumber || '—'} · می‌توانید مجدداً از بخش پلن PRO فیش صحیح را ارسال نمایید.
+          شماره پیگیری قبلی: {request.refNumber || '–'} · می‌توانید مجدداً از بخش پلن PRO فیش صحیح را ارسال نمایید.
         </span>
       </div>
     )

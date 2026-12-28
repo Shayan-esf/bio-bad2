@@ -74,7 +74,7 @@ describe('finishing while a timed hold runs', () => {
     useUI.getState().startWork(45, 'Plank', held)
 
     act(() => finishWorkout())
-    tapInTopSheet('Finish workout')
+    tapInTopSheet('Finish early & save progress')
 
     expect(S().active).toBeNull()
     expect(useUI.getState().work).toBeNull()
@@ -83,8 +83,8 @@ describe('finishing while a timed hold runs', () => {
   })
 })
 
-// The header's Finish pill (v1.3.11): a sheet with Finish and save and Discard workout, the
-// unchecked-sets warning as its subtitle, and no second question after Finish and save.
+// The header's Finish action now opens a retention sheet for incomplete/empty sessions and
+// saves immediately (opening the summary) when every set is already checked off.
 describe('the Finish sheet', () => {
   const sheetText = () => {
     const sheet = useUI.getState().sheets.at(-1)
@@ -95,30 +95,27 @@ describe('the Finish sheet', () => {
     act(() => root.render(sheet.render(() => useUI.getState().closeSheet(sheet.id))))
     return host
   }
-  const tapItem = (host, text) => act(() => { [...host.querySelectorAll('.menu-item')].find(el => el.textContent.includes(text)).click() })
 
-  it('all sets done: Finish workout? and a save that needs no confirm', () => {
+  it('all sets done: saves immediately and opens the workout summary', () => {
     install([{ w: 40, r: 5, done: true }])
     act(() => finishWorkoutSheet({ onDiscard: vi.fn() }))
-    const host = sheetText()
-    expect(host.querySelector('h3').textContent).toBe('Finish workout?')
-    expect([...host.querySelectorAll('.menu-item .tt')].map(e => e.textContent)).toEqual(['Finish and save', 'Discard workout'])
-    expect(host.querySelector('.menu-item.danger').textContent).toContain('Discard workout')
-    tapItem(host, 'Finish and save')
     expect(S().active).toBeNull()
     expect(S().workouts).toHaveLength(1)
+    const host = sheetText()
+    expect(host.querySelector('[role="dialog"]')?.getAttribute('aria-label')).toBe('Workout complete!')
   })
 
-  it('keeps the early-finish wording as its message, and Discard calls the screen\'s own discard', () => {
+  it('keeps the incomplete-workout preview and allows finishing early to save progress', () => {
     install([{ w: 40, r: 5, done: true }, { w: 40, r: 5 }, { w: 40, r: 5 }])
-    const onDiscard = vi.fn()
-    act(() => finishWorkoutSheet({ onDiscard }))
+    act(() => finishWorkoutSheet({ onDiscard: vi.fn() }))
     const host = sheetText()
-    expect(host.querySelector('h3').textContent).toBe('Finish early?')
-    expect(host.textContent).toContain('2 sets still unchecked. Finish the workout now?')
-    tapItem(host, 'Discard workout')
-    expect(onDiscard).toHaveBeenCalledOnce()
-    expect(S().active).not.toBeNull()
+    expect(host.querySelector('h3').textContent).toBe('Workout Incomplete')
+    expect(host.textContent).toContain('1 exercises (2 sets) remaining:')
+    expect(host.textContent).toContain('Continue workout')
+    expect(host.textContent).toContain('Finish early & save progress')
+    act(() => { [...host.querySelectorAll('button')].find(el => el.textContent.trim() === 'Finish early & save progress').click() })
+    expect(S().active).toBeNull()
+    expect(S().workouts).toHaveLength(1)
   })
 
   it('nothing checked: says so', () => {
@@ -126,6 +123,6 @@ describe('the Finish sheet', () => {
     act(() => finishWorkoutSheet({ onDiscard: vi.fn() }))
     const host = sheetText()
     expect(host.querySelector('h3').textContent).toBe('Nothing logged yet')
-    expect(host.textContent).toContain('You haven’t checked off any sets.')
+    expect(host.textContent).toContain('You haven’t checked off any sets. Finish the workout anyway?')
   })
 })

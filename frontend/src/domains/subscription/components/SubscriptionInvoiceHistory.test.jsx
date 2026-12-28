@@ -2,6 +2,7 @@
 import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { setLang } from '@shared/lib/i18n/i18n.js'
 import SubscriptionInvoiceHistory from './SubscriptionInvoiceHistory.jsx'
 
 const EMOJI = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}]/u
@@ -19,17 +20,19 @@ function render(invoices) {
 describe('SubscriptionInvoiceHistory', () => {
   let mounted
 
-  beforeEach(() => {
+  beforeEach(async () => {
+    await setLang('fa')
     globalThis.IS_REACT_ACT_ENVIRONMENT = true
     mounted = null
   })
 
-  afterEach(() => {
+  afterEach(async () => {
     if (mounted) {
       act(() => mounted.root.unmount())
       mounted.container.remove()
       mounted = null
     }
+    await setLang('en')
   })
 
   it('shows only the empty state when nothing was ever paid', () => {

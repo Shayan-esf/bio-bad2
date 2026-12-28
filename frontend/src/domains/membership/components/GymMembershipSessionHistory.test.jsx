@@ -2,6 +2,7 @@
 import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { setLang } from '@shared/lib/i18n/i18n.js'
 import GymMembershipSessionHistory from './GymMembershipSessionHistory.jsx'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
@@ -9,15 +10,17 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true
 describe('GymMembershipSessionHistory', () => {
   let host, root
 
-  beforeEach(() => {
+  beforeEach(async () => {
+    await setLang('fa')
     host = document.createElement('div')
     document.body.appendChild(host)
     root = createRoot(host)
   })
 
-  afterEach(() => {
+  afterEach(async () => {
     act(() => root.unmount())
     host.remove()
+    await setLang('en')
   })
 
   const mockWeeklyAttendance = [

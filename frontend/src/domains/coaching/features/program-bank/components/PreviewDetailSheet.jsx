@@ -281,7 +281,7 @@ function SupplementPreview({ item }) {
             </span>
           </div>
           <div className="mt-1.5 grid gap-1 text-[11px] text-[var(--label-2)]">
-            <span>زمان مصرف: {supplement.timing || '—'}</span>
+            <span>زمان مصرف: {supplement.timing || '–'}</span>
             {supplement.method ? <span className="text-[var(--label-3)]">روش: {supplement.method}</span> : null}
           </div>
         </div>

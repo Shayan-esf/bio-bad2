@@ -49,10 +49,17 @@ describe('workout-ctrl-card features', () => {
     expect(picker.textContent).toContain('Exercise 1 of 2')
     act(() => picker.click())
     const sheet = useUI.getState().sheets.at(-1)
-    const items = sheet.render(() => {}).props.items
-    expect(items[0].on).toBe(true)
-    expect(items[1].label).toBeTruthy()
-    act(() => { useUI.getState().closeSheet(sheet.id); items[1].onClick() })
+    expect(sheet).toBeTruthy()
+    const sheetHost = document.createElement('div')
+    document.body.appendChild(sheetHost)
+    const sheetRoot = createRoot(sheetHost)
+    act(() => sheetRoot.render(sheet.render(() => useUI.getState().closeSheet(sheet.id))))
+    const items = [...sheetHost.querySelectorAll('.workout-overview-jump')]
+    expect(items.length).toBeGreaterThanOrEqual(2)
+    expect(sheetHost.querySelector('.workout-overview-list li')?.classList.contains('is-current')).toBe(true)
+    act(() => items[1].click())
+    act(() => sheetRoot.unmount())
+    sheetHost.remove()
 
     expect(useStore.getState().S.active.cur).toBe(1)
     expect(container.querySelector('.workout-exercise-picker').textContent).toContain('Exercise 2 of 2')
@@ -60,20 +67,21 @@ describe('workout-ctrl-card features', () => {
 
   it('keeps the active workout clock frozen during a pause and restores the session on resume', () => {
     mount([], { start: Date.now() - 3_900_000 })
-    const clock = container.querySelector('.whdr-clock')
-    expect(clock.textContent).toMatch(/^1:05:\d{2}$/)
-    act(() => clock.click())
+    const clockBtn = container.querySelector('.whdr-clock')
+    const reading = container.querySelector('#active-workout-elapsed')
+    expect(reading.textContent).toMatch(/^1:05:\d{2}$/)
+    act(() => clockBtn.click())
 
     expect(useStore.getState().S.active.pausedAt).toBeGreaterThan(0)
-    expect(clock.closest('[inert]')).toBeTruthy()
+    expect(clockBtn.closest('[inert]')).toBeTruthy()
     const resume = container.querySelector('[aria-labelledby="paused-workout-title"] .primary')
     act(() => resume.click())
 
     expect(useStore.getState().S.active.pausedAt).toBeUndefined()
-    expect(clock.closest('[inert]')).toBeNull()
+    expect(clockBtn.closest('[inert]')).toBeNull()
   })
 
-  it('selects exercises from the progress steps and shows the clock below the set count', () => {
+  it('selects exercises from the progress steps and keeps the clock in the session controls', () => {
     const makeEntry = (id, checks) => ({
       id, target: { mode: 'reps' },
       sets: checks.map(done => ({ w: 50, r: 10, done })),
@@ -85,26 +93,20 @@ describe('workout-ctrl-card features', () => {
     ]
     mount(entries)
 
-    const count = container.querySelector('.whdr-status .whdr-set-count')
     const progress = container.querySelector('.whdr .wprog[role="group"]')
     const steps = [...progress.children]
-    expect(count.textContent).toBe('2 of 4 sets')
-    expect(count.closest('.whdr-bar').nextElementSibling).toBe(progress)
-    expect(count.parentElement.nextElementSibling).toBe(container.querySelector('.whdr-session-time'))
-    expect(container.querySelector('.whdr-estimate').textContent).toMatch(/About .* left/)
-    expect(steps).toHaveLength(3)
-    expect(steps.map(step => step.hasAttribute('data-complete'))).toEqual([false, true, false])
+    expect(progress.getAttribute('aria-label')).toContain('1 of 3 exercises completed')
+    expect(steps).toHaveLength(1) // 3 exercises grouped into one segment
     expect(steps[0].hasAttribute('data-current')).toBe(true)
-    act(() => steps[2].click())
-    expect(useStore.getState().S.active.cur).toBe(2)
-    expect(steps[2].getAttribute('aria-current')).toBe('step')
+    expect(steps[0].style.getPropertyValue('--wprog-fill')).toBe(`${(1 / 3) * 100}%`)
+    expect(container.querySelector('.workout-session-clock')).toBeTruthy()
 
     act(() => useStore.setState(({ S }) => ({
       S: { ...S, active: { ...S.active, entries: [makeEntry('0025', [true, true]), ...entries.slice(1)] } },
     })))
 
-    expect(count.textContent).toBe('3 of 4 sets')
-    expect(steps.map(step => step.hasAttribute('data-complete'))).toEqual([true, true, false])
+    expect(progress.getAttribute('aria-label')).toContain('2 of 3 exercises completed')
+    expect(steps[0].style.getPropertyValue('--wprog-fill')).toBe(`${(2 / 3) * 100}%`)
   })
 
   it('stops the clock at the last work set and saves that time even when Finish is delayed', () => {
@@ -115,13 +117,13 @@ describe('workout-ctrl-card features', () => {
         id: '0025', target: { mode: 'reps' },
         sets: [{ w: 50, r: 10, done: false }],
       }], { start: lastSetAt - 45 * 60_000 })
-      expect(container.querySelector('.whdr-session-time').textContent).toContain('Duration45:00')
+      expect(container.querySelector('.workout-session-clock').textContent).toContain('Duration45:00')
       act(() => container.querySelector('[role="checkbox"]').click())
       expect(useUI.getState().sheets).toHaveLength(1)
-      expect(container.querySelector('.whdr-clock-complete').textContent).toBe('45:00')
+      expect(container.querySelector('#active-workout-elapsed').textContent).toBe('45:00')
 
       act(() => vi.advanceTimersByTime(8 * 60_000))
-      expect(container.querySelector('.whdr-clock-complete').textContent).toBe('45:00')
+      expect(container.querySelector('#active-workout-elapsed').textContent).toBe('45:00')
       act(() => container.querySelector('.btn-workout-finish').click())
       expect(useStore.getState().S.workouts.at(-1).end).toBe(lastSetAt)
       expect(useStore.getState().S.active).toBeNull()
@@ -130,7 +132,7 @@ describe('workout-ctrl-card features', () => {
     }
   })
 
-  it('renders compact set progress bar with completed vs total sets and percent', () => {
+  it('renders grouped exercise progress bar in the workout header', () => {
     _setLangState('fa', null, null, null)
     mount([
       {
@@ -138,7 +140,7 @@ describe('workout-ctrl-card features', () => {
         target: { mode: 'reps', sets: 2 },
         sets: [
           { w: 50, r: 10, done: true },
-          { w: 50, r: 10, done: false },
+          { w: 50, r: 10, done: true },
         ],
       },
       {
@@ -151,19 +153,13 @@ describe('workout-ctrl-card features', () => {
       },
     ])
 
-    const progBox = container.querySelector('.whdr-status')
-    expect(progBox).toBeTruthy()
-    expect(progBox.querySelector('[role="progressbar"]').getAttribute('aria-label')).toBe('پیشرفت ست‌ها')
-    // 1 of 4 sets done = 25%
-    expect(progBox.textContent).toContain('۱')
-    expect(progBox.textContent).toContain('۴')
-    expect(progBox.textContent).toContain('۲۵٪')
-
-    const bar = container.querySelector('.workout-ctrl-set-fill')
-    expect(bar.style.width).toBe('25%')
+    const prog = container.querySelector('.whdr .wprog[role="group"]')
+    expect(prog).toBeTruthy()
+    expect(prog.querySelector('.wprog-step')).toBeTruthy()
+    expect(prog.querySelector('.wprog-step').style.getPropertyValue('--wprog-fill')).toBe('50%')
   })
 
-  it('shows duration in the header and keeps volume and exercise completion in the live stats strip', () => {
+  it('shows duration in the session clock and keeps volume and exercise completion in the live stats strip', () => {
     _setLangState('fa', null, null, null)
     mount([
       {
@@ -185,7 +181,7 @@ describe('workout-ctrl-card features', () => {
 
     // Duration pill
     expect(statsStrip.textContent).not.toContain('مدت زمان')
-    expect(container.querySelector('.whdr-session-time').textContent).toContain('مدت زمان')
+    expect(container.querySelector('.workout-session-clock').textContent).toContain('مدت زمان')
 
     // Exercise completion
     expect(statsStrip.textContent).toContain('حرکات')

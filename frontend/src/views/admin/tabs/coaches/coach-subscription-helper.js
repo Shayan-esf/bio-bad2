@@ -157,7 +157,7 @@ export function getCoachSubscriptionMeta(coach = {}, nowTimestamp = Date.now()) 
     remainingPct,
     elapsedPct,
     cycle,
-    cycleLabel: CYCLE_LABELS[cycle] || (isPro ? 'دوره سفارشی' : '—'),
+    cycleLabel: CYCLE_LABELS[cycle] || (isPro ? 'دوره سفارشی' : '–'),
     label,
     badgeText,
     tone,

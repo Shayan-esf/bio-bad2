@@ -4,7 +4,6 @@ import { useUI } from '@store/ui/useUI.js'
 import { api } from '@shared/api/api.js'
 import { todayISO, isoOf } from '@shared/lib/i18n/format.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { FALLBACK_CHALLENGES } from '../lib/challenges-model.js'
 
 function sortActiveChallenges(list, priorityMode = 'coach_first') {
   return [...list].sort((a, b) => {
@@ -35,7 +34,7 @@ export function useChallenges() {
   const update = useStore(s => s.update)
   const toast = useUI(s => s.toast)
 
-  const [remoteChallenges, setRemoteChallenges] = useState(FALLBACK_CHALLENGES)
+  const [remoteChallenges, setRemoteChallenges] = useState([])
   const [loading, setLoading] = useState(true)
   const [busyId, setBusyId] = useState(null)
 

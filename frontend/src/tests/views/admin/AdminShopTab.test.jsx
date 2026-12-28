@@ -341,16 +341,16 @@ describe('CoachShopConsole (coach product + order flow)', () => {
     await renderCoach()
     const t = host.textContent
     expect(t).toContain('علی محمدی')
-    // Order is pending -> a confirm button exists
-    const confirm = [...host.querySelectorAll('button')].find(b => b.textContent.includes('تأیید سفارش'))
+    // Order is pending -> a confirm-and-request-payment button exists
+    const confirm = [...host.querySelectorAll('button')].find(b => b.textContent.includes('تأیید و درخواست پرداخت'))
     expect(confirm).toBeTruthy()
     act(() => confirm.click())
     expect(mocks.confirm).toBeTruthy()
-    expect(mocks.confirm.confirmText).toBe('تأیید سفارش')
-    // Run the onConfirm callback to drive the ship flow
+    expect(mocks.confirm.confirmText).toBe('تأیید و ابلاغ پرداخت')
+    // Run the onConfirm callback to drive the awaiting_payment flow
     const pending = mocks.confirm
     await act(async () => { await pending.onConfirm() })
-    expect(mocks.toasts).toContain('سفارش تأیید شد')
+    expect(mocks.toasts).toContain('سفارش تأیید شد و به خریدار جهت واریز ابلاغ گردید')
   })
 
   it('marks the shipped order as delivered', async () => {

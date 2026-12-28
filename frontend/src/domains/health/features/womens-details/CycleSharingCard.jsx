@@ -6,8 +6,6 @@ import CardHeader from '@shared/ui/CardHeader.jsx'
 import {
   calculateCyclePhase,
   CYCLE_PHASES,
-  MOCK_COMPANIONS,
-  MOCK_FRIENDS,
   SUPPORT_MESSAGES
 } from '../../lib/womens/womens-model.js'
 
@@ -267,8 +265,8 @@ function FriendCycleDetail({ friend, phase, daysToPeriod, isFa }) {
  * 1:1 port of Delband `CycleSharingCard` from `cycle_sharing_card.dart`.
  */
 export default function CycleSharingCard({
-  companions = MOCK_COMPANIONS,
-  friends = MOCK_FRIENDS,
+  companions = [],
+  friends = [],
   onScopeChanged,
   onRemoveCompanion,
   onInvite = () => {},
@@ -371,6 +369,13 @@ export default function CycleSharingCard({
           </p>
 
           <div className="space-y-2 mb-3">
+            {listCompanions.length === 0 && (
+              <div className="rounded-[16px] bg-[#F7F7F7] dark:bg-slate-800/60 p-4 text-center text-[11px] font-medium text-[#777677] dark:text-slate-400">
+                {isFa
+                  ? 'هنوز با کسی اشتراک نگذاشته‌ای. هر زمان خواستی یک همراه دعوت کن.'
+                  : 'You have not shared your cycle with anyone yet. Invite a companion anytime.'}
+              </div>
+            )}
             {listCompanions.map((comp) => {
               const isOpen = expandedCompanionId === comp.id
               const compScopes = comp.scopes || []
@@ -512,6 +517,13 @@ export default function CycleSharingCard({
       ) : (
         /* Tab 1: Friends sharing with me (Delband `_FriendsView`) */
         <div className="space-y-2.5">
+          {friends.length === 0 && (
+            <div className="rounded-[16px] bg-[#F7F7F7] dark:bg-slate-800/60 p-4 text-center text-[11px] font-medium text-[#777677] dark:text-slate-400">
+              {isFa
+                ? 'فعلاً هیچ همراهی چرخه‌اش را با تو به اشتراک نگذاشته است.'
+                : 'No companions are sharing their cycle with you yet.'}
+            </div>
+          )}
           {friends.map((friend) => {
             const cycleLen = friend.cycleLength || 28
             const fPhaseKey = calculateCyclePhase(friend.day, cycleLen)

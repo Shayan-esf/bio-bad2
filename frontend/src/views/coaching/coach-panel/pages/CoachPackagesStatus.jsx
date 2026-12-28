@@ -3,7 +3,7 @@ import { toPersianDigits, formatJalaliNumeric } from '@shared/lib/i18n/persian-d
 import { getFreeTraineeCap } from '@domains/coaching/lib/coach-packages.js'
 
 export function formatToman(n) {
-  if (!n && n !== 0) return '—'
+  if (!n && n !== 0) return '–'
   return toPersianDigits(Number(n).toLocaleString('fa-IR')) + ' تومان'
 }
 

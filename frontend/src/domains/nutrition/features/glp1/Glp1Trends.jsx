@@ -289,7 +289,7 @@ export default function Glp1Trends({ injections, symptoms, weights = [], unit, d
           {[
             [fa(totalShots), 'تزریق ثبت‌شده'],
             [fa(totalLogs), 'روز ثبت حال'],
-            [change == null ? '—' : (change > 0 ? '+' : '') + rounded(change), 'تغییر وزن · ' + weightUnit],
+            [change == null ? '–' : (change > 0 ? '+' : '') + rounded(change), 'تغییر وزن · ' + weightUnit],
           ].map(([value, label]) => (
             <div key={label} className="min-w-0 rounded-2xl bg-blue-500/[0.08] px-2 py-3 text-center">
               <strong dir="ltr" className="block text-lg font-black tabular-nums text-blue-700 dark:text-blue-300">{value}</strong>

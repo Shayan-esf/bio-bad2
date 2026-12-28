@@ -7044,15 +7044,12 @@ paths:
     get:
       tags: [admin]
       operationId: adminAiConfig
-      summary: 'Admin: read the AI provider configuration'
+      summary: Read AI settings
       description: >-
-        The stored config, and nothing at all on a fresh instance — `config` is simply absent
-        when no admin has saved one yet, which the panel reads as "use the defaults". Keys are
-        included: whatever was saved as a provider's `key` comes back on this answer, so it is a
-        credential read, not a status read.
+        Requires an admin session with Coach permissions. Provider entries expose the model, base URL and a hasKey flag for stored credentials. Keys are omitted.
       responses:
         '200':
-          description: The AI config, or `{}` when never set.
+          description: The current settings and usage counters.
           content:
             application/json:
               schema:
@@ -7065,13 +7062,9 @@ paths:
     post:
       tags: [admin]
       operationId: adminAiConfigUpdate
-      summary: 'Admin: choose the AI provider and its settings'
+      summary: Update AI settings
       description: >-
-        Merged a level at a time: providers are laid over the stored provider map rather than
-        replacing it, and each scalar keeps its old value unless the call brings a usable one —
-        except `temperature`, where a stored `0` survives because only a missing value falls
-        back. `config` missing entirely still saves, and the result is what the Coach, the
-        assistant and the food-recognition engines read.
+        Requires an admin session with Coach permissions. A blank key preserves the stored credential for an unchanged URL. Re-enter the key when changing the endpoint.
       requestBody:
         required: true
         content:
@@ -7098,18 +7091,16 @@ paths:
                           key:
                             type: string
                             description: >-
-                              Stored in the clear in the database file, returned by the config
-                              read, and — for the active provider — copied into the process's
-                              own environment.
+                              Stored in the database. Omitted from responses.
                           baseUrl: { type: string, format: uri, description: Only reflected into the environment for `gemini`. }
                           model: { type: string, description: 'Reflected as `AI_MODEL` for whichever provider is active.' }
                     maxTokens: { type: integer, default: 2048 }
                     temperature: { type: number, default: 0.7 }
                     dailyCapPerUser: { type: integer, default: 50 }
-                    allowGuestAi: { type: boolean, default: true }
+                    allowGuestAi: { type: boolean, default: false }
       responses:
         '200':
-          description: The config after the merge — including the provider keys, unchanged.
+          description: Updated settings without credentials.
           content:
             application/json:
               schema:
@@ -15118,59 +15109,9 @@ paths:
     post:
       tags: [assistant]
       operationId: assistantChat
-      summary: 'Ask the assistant — anonymous, unpaced, and the answer may have been generated for somebody else'
+      summary: Ask the assistant
       description: >-
-        The single paid surface of this app, and it has no gate of its own: no session is required, no throttle
-        applies (the sign-in budget table covers password routes only), nothing is audited, and nothing caps how
-        often or how much anyone asks. An anonymous request is served in full, with `uid: undefined` — see
-        `/api/assistant/status` for the credential situation, which makes every request a live-provider attempt.
-        The response is `{ ok: true, ...result }`, i.e. whatever `processAssistantChat` resolved is spread into the
-        body, so the key set varies by which of eight branches produced the answer: a shield block, a cache hit, a
-        live LLM success, the tier-2 failover, the deterministic local rule, the admin error payload, the ordinary
-        user error payload, or the local engine. `reply`, `metrics`, `suggestions` and `exercises` are present on
-        every branch; `action`, `provider`, `isLiveLlm`, `ragLoaded`, `guardrailAlerts`, `latencyMs`, `warning`,
-        `isCached`, `cacheHitAt`, `shieldBlocked` and `error` are not. Treat `AssistantAnswer` as a union, not a
-        record — and note that on a live LLM answer `metrics` is the constant `[]` and `action` the constant `null`,
-        so a client that renders "the card that came with the answer" only ever sees one on local branches.
-        `message` is `String(body.message || '').trim()` — a coercion, not a validation, so `{}` arrives as the
-        literal text `[object Object]` and an array joins with commas; only null, undefined, `""`, `0`, `false` and
-        whitespace-only text get `400 { ok: false, error: 'پیام خالی ارسال شده است' }`.
-        `history` is used if it is an array and ignored otherwise, with no element validation, and it — not the
-        server-side file — is what the model is given: the last six entries, each with its role coerced (anything
-        not exactly `user` becomes `assistant`) and its text read from `text` then `content` (`engine.js:289-292`).
-        A caller can therefore place six fabricated assistant turns inside a paid prompt.
-        `context` is used if it is an object and ignored otherwise, and it is passed to the RAG reader as
-        `clientContext`, where a non-empty object is used **as** the user profile when the session has no state file
-        (`rag/user-data-reader.js:22-24`) — the "verified profile" block in the prompt is client-authored for
-        anybody without a stored document. `context.isAdmin` and `context.isDev` are read too.
-        Admin-ness for this route is not a session fact: `user?.isAdmin || user?.role === 'admin' || body.isAdmin ||
-        context.isAdmin || host.includes('localhost') || host.includes('127.0.0.1')`. Sending `{"isAdmin": true}`, or
-        addressing the server through a Host header that says localhost, switches on the disclosure branches — the
-        `warning` string carrying the raw upstream error message, and the whole `system-error-admin` answer with the
-        selected model, provider, exact error and cause, the request base URL and the live breaker state.
-        Two of the eight branches are worth reading carefully because they are what a normal deployment returns.
-        `getAssistantConfig` falls back to literal credentials and endpoints committed in source
-        (`engine.js:40-45`), so `hasApiKey` is permanently true and the no-key local path is unreachable by
-        configuration; the default endpoint is a local dev proxy on `127.0.0.1:30128`, which on a container
-        refuses the connection, and the engine then (a) tries a second provider over the public internet with the
-        committed key, (b) falls back to deterministic local rules, and (c) if the question matches no rule, answers
-        with a canned unavailability message — always as HTTP 200. A 200 from this route is not evidence a model
-        was consulted, and `provider` is the only field that says which branch ran.
-        The cache is the other cross-talk: it is one process-global instance keyed on the normalised question, the
-        model id and a two-field context signature — the uid is not in the key (`harness/cache.js:74-78`) — so an
-        answer generated with one profile's injuries, sleep and records can be handed to another profile, or to an
-        anonymous caller, for the entry's whole TTL (12 hours by default, 30 days for "static science" phrasing),
-        with `isCached: true` and the original `latencyMs` attached.
-        Persistence happens only for a signed-in caller and only unless the body says `saveHistory: false`: the turn
-        is appended to `assistant-history-<uid>.json` as `{id: 'turn_' + Date.now(), userMessage, assistantReply,
-        metrics, suggestions, action, createdAt}` — note `exercises` is dropped here although it is kept by the
-        streaming route, so the two paths write different shapes into one file. The write is `fs.writeFileSync` of
-        the last 30 entries pretty-printed; a failure logs `[assistant] Failed to persist history:` and the client
-        still receives its 200. Nothing reads that file back into a prompt: the conversation the server stores is
-        for display, and the model only ever sees what the client re-sends.
-        The whole handler sits in one `try`, so its 500 echoes the thrown message (`{ ok: false, error }`),
-        including `invalid json` and `body too large` from the request layer — those two, which every other route in
-        this file reports with their own status, become 500 here because `readBody` is inside the catch.
+        The two chat routes share a per-address limit of 30 requests per minute. Guest access requires explicit enablement. Beta access and daily quotas are checked against the session. Only admins may override the configured provider and model.
       requestBody:
         required: true
         content:
@@ -15179,29 +15120,12 @@ paths:
               type: object
               required: [message]
               properties:
-                message:
-                  type: string
-                  description: >-
-                    `String(…) || ''` then trimmed, so any JSON value becomes text. Empty after trimming is the only
-                    400 this route produces itself.
-                history:
-                  type: array
-                  description: 'Used only if it is an array; elements are unvalidated and the last six reach the prompt with a coerced role.'
-                  items: {}
-                context:
-                  type: object
-                  description: >-
-                    Used only if it is an object. Read as `clientContext` by the RAG layer (and as a stand-in user
-                    profile when no state file exists); `isAdmin` and `isDev` inside it are honoured.
-                  additionalProperties: true
-                modelId:
-                  type: [string, 'null']
-                  description: >-
-                    A model name, or `auto`. Must be a string — a number or object reaches `.startsWith()` in the
-                    router and throws, which this route reports as a 500 carrying the TypeError text.
-                provider: { type: [string, 'null'], description: 'Routes the credential and base URL choice; anything other than `thk` takes the proxy branch.' }
-                isAdmin: { type: boolean, description: 'Client-set. True grants the admin error disclosures; it grants no data access.' }
-                saveHistory: { type: boolean, description: 'Only `false` matters — it suppresses the per-user file append. Ignored entirely without a session.' }
+                message: { type: string, minLength: 1, maxLength: 8000 }
+                history: { type: array, items: {} }
+                context: { type: object, additionalProperties: true }
+                modelId: { type: [string, 'null'], description: Admin override }
+                provider: { type: [string, 'null'], description: Admin override }
+                saveHistory: { type: boolean, default: true }
       responses:
         '200':
           description: >-
@@ -15219,55 +15143,21 @@ paths:
                     properties:
                       ok: { type: boolean, const: true }
         '400':
-          description: '`پیام خالی ارسال شده است` for a message that is empty after coercion and trimming.'
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/AssistantFailure' }
+          description: The message is missing, blank or longer than 8000 characters.
         '403':
-          description: 'Origin guard (`cross-origin request refused`), Ghost Mode read-only, or a blocked account — before the handler runs.'
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/Error' }
+          description: Access denied by guest, beta or request policy.
+        '429':
+          description: Daily quota or request rate exceeded.
         '500':
-          description: >-
-            `{ ok: false, error }` with the thrown message echoed — which here includes `invalid json`, `body too
-            large` and the non-string `modelId` TypeError, because the whole body of the handler is inside one catch.
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/AssistantFailure' }
+          description: Internal error. A stream that already started emits an error frame.
 
   /api/assistant/chat-stream:
     post:
       tags: [assistant]
       operationId: assistantChatStream
-      summary: 'The same answer, re-emitted in word-pairs after it is already finished — Server-Sent Events, not a stream'
+      summary: Receive the assistant response as server-sent events
       description: >-
-        Identical inputs, identical engine, and a response that only looks incremental. `streamAssistantChat` awaits
-        the complete `processAssistantChat` result and then splits the finished string on whitespace and yields it
-        two tokens at a time with a 15 ms sleep between them (`engine.js:1216-1237`), so time-to-first-token is the
-        whole round trip plus the artificial pacing, and the `ttftMs` on the `done` packet is measured from the
-        start of that replay — with a fabricated 25 ms floor when no chunk was yielded at all.
-        The headers are written by the route before the generator is touched (after the empty-message check):
-        `Content-Type: text/event-stream; charset=utf-8`, `Cache-Control: no-cache, no-transform`,
-        `Connection: keep-alive` and `Access-Control-Allow-Origin: *` — the last of those is hardcoded, so this
-        response is readable by any origin regardless of how the rest of the API is configured. Bodies are bare
-        `data: <json>\n\n` frames with no `event:` or `id:` field, only two packet types (`chunk` and `done`), and
-        the terminal frame is the literal text `data: [DONE]`, which is not JSON — a client that parses every frame
-        will throw on it.
-        Disconnecting does not stop the spend. `req.on('close')` aborts an `AbortController` whose signal is passed
-        to the generator, which only checks it between chunk yields; it is never threaded into the provider fetch,
-        which has its own controller and a 45 s timeout (`engine.js:23-38`). By the time a client can hang up, the
-        paid call is already in flight or already complete. An aborted stream also persists nothing: `finalResult` is
-        only set when a `done` packet is consumed, and the loop breaks on `res.writableEnded` before that, so the
-        turn silently disappears from the history file while the upstream call is still billed.
-        A `done` packet does not signal a successful provider call either — it carries whatever branch answered
-        (see the chat route), including the canned unavailability text, because the engine never throws on a
-        provider error. The only error frame this route can emit is its own: if the failure happens after the
-        headers are out, the client gets `data: {"type":"error","error":…}` and a closed stream; before them, a JSON
-        500. Once `res.writeHead(200)` has run there is no way to report a status at all, so a mid-stream crash is
-        information the client must parse out of the payload.
-        Persistence, when it happens, writes a different shape than the non-streaming route: this turn includes
-        `exercises`, and both append to the same `assistant-history-<uid>.json`.
+        The two chat routes share a per-address limit of 30 requests per minute. Guest access requires explicit enablement. Beta access and daily quotas are checked against the session. Only admins may override the configured provider and model.
       requestBody:
         required: true
         content:
@@ -15276,13 +15166,12 @@ paths:
               type: object
               required: [message]
               properties:
-                message: { type: string, description: 'Same coercion as the chat route.' }
-                history: { type: array, items: {}, description: 'Same: last six, roles coerced, contents unvalidated.' }
-                context: { type: object, additionalProperties: true, description: 'Same: client-authored profile, `isAdmin` and `isDev` honoured.' }
-                modelId: { type: [string, 'null'], description: 'Non-string throws — here, after the 200 headers are written, so it surfaces as an `error` frame rather than a status.' }
-                provider: { type: [string, 'null'] }
-                isAdmin: { type: boolean, description: 'Client-set admin flag, identical in effect to the chat route.' }
-                saveHistory: { type: boolean, description: '`false` suppresses the append; an aborted stream never appends at all.' }
+                message: { type: string, minLength: 1, maxLength: 8000 }
+                history: { type: array, items: {} }
+                context: { type: object, additionalProperties: true }
+                modelId: { type: [string, 'null'], description: Admin override }
+                provider: { type: [string, 'null'], description: Admin override }
+                saveHistory: { type: boolean, default: true }
       responses:
         '200':
           description: >-
@@ -15296,20 +15185,13 @@ paths:
                 type: string
                 description: 'Not machine-described: a concatenation of SSE frames whose payloads vary by branch, terminated by a non-JSON sentinel.'
         '400':
-          description: '`پیام خالی ارسال شده است` — written as JSON before the SSE headers, so this one response is not an event stream.'
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/AssistantFailure' }
+          description: The message is missing, blank or longer than 8000 characters.
         '403':
-          description: 'Origin guard, Ghost Mode read-only, or a blocked account — all before the handler, so none of them leaves a 200 half-open.'
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/Error' }
+          description: Access denied by guest, beta or request policy.
+        '429':
+          description: Daily quota or request rate exceeded.
         '500':
-          description: '`{ ok: false, error }` — only reachable while headers are still unwritten; afterwards the same failure becomes an `error` frame.'
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/AssistantFailure' }
+          description: Internal error. A stream that already started emits an error frame.
 
   /api/assistant/memory:
     get:
@@ -15524,19 +15406,9 @@ paths:
     get:
       tags: [assistant]
       operationId: assistantToolCatalogue
-      summary: 'The four function-calling schemas — which the chat engine imports and never uses'
+      summary: List assistant tool schemas
       description: >-
-        Returns `ASSISTANT_TOOL_SCHEMAS` verbatim: four entries in the OpenAI/Gemini function-calling shape
-        (`lookup_catalogue_exercise`, `find_smart_substitution`, `calculate_1rm_and_overload`,
-        `get_biometric_recovery_status`). The list is a static module constant, so it is identical on every
-        instance, needs no session, and reveals the internal catalogue id format.
-        The important caveat is that nothing consumes it: `engine.js` imports both the schemas and `executeTool` and
-        never references either one, and the system prompt does not mention tools. Function calling is not wired to
-        the model at all, so this catalogue documents a capability the assistant does not have — the only way a tool
-        runs is the explicit `POST /api/assistant/tools/execute` call below.
-        Two advertised parameters are inert: `get_biometric_recovery_status` declares `uid`, and `executeTool`
-        ignores it (the uid comes from the session only); `lookup_catalogue_exercise` declares `bodyPart`, and the
-        implementation does not forward it.
+        Requires an admin session with Coach permissions.
       responses:
         '200':
           description: '`{ ok: true, tools }` — the four schemas as declared.'
@@ -15551,7 +15423,7 @@ paths:
                     type: array
                     items: { $ref: '#/components/schemas/AssistantToolSchema' }
         '403':
-          description: 'A blocked account, via the shared gates.'
+          description: Administrator access required or request blocked.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -15560,29 +15432,9 @@ paths:
     post:
       tags: [assistant]
       operationId: assistantToolExecute
-      summary: 'Run one assistant tool directly — an unknown name is a 200 with the name echoed back inside the result'
+      summary: Execute an assistant tool
       description: >-
-        The only live path to the tool layer. `name` is `String(body.name || '').trim()`, so a number becomes its
-        digits and an object becomes `[object Object]`, and the only refusal is
-        for an empty or falsy name — `400 { ok: false, error: 'نام ابزار الزامی است' }`.
-        An unrecognised name is not an error status. `executeTool` falls through to a default branch that returns
-        `{ error: 'ابزار ناشناخته: <name>' }`, and the route wraps it in a normal success envelope, so the answer is
-        `200 { ok: true, name: "5", result: { error: 'ابزار ناشناخته: 5' } }` — the caller-supplied name reflected
-        back verbatim, inside a payload that says it worked (probe-verified). A client has to inspect
-        `result.error`; the status and `ok` mean nothing here.
-        `args` is forwarded as `body.args || {}` with no validation against the schema the GET route advertises, and
-        `body.context` is forwarded as `clientContext`. The uid comes from the session and is `undefined` for an
-        anonymous caller — which is allowed, so three of the four tools (the catalogue lookup, the substitution
-        finder, the 1RM calculator) are pure reads or arithmetic over the in-memory exercise library and cost
-        nothing to call, while `get_biometric_recovery_status` reads the caller's own `state-<uid>.json` and
-        `health-<uid>.json` and, when the caller has no stored state, uses the submitted `context` object **as**
-        that profile — a fabricated biometric set is echoed back through `battery`, `sleepHours`, `injuries` and a
-        400-character `summary` of the rendered profile. There is no path from this route to another profile's
-        files: uid is never taken from the body.
-        No tool writes anything — there is no mutation surface here at all — so the risk is disclosure and cost, not
-        integrity. Nothing is audited, nothing is throttled, and the whole handler is inside one catch, so a deeper
-        throw comes back as `500 { ok: false, error }` with the thrown message echoed, `invalid json` and `body too
-        large` included.
+        Requires an admin session with Coach permissions.
       requestBody:
         required: true
         content:
@@ -15627,12 +15479,12 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/AssistantFailure' }
         '403':
-          description: 'Origin guard, Ghost Mode read-only, or a blocked account.'
+          description: Administrator access required or request blocked.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
         '500':
-          description: '`{ ok: false, error }` with the thrown message echoed — including the request layer''s `invalid json` and `body too large`.'
+          description: Internal assistant error.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/AssistantFailure' }
@@ -15641,19 +15493,9 @@ paths:
     get:
       tags: [assistant]
       operationId: assistantCircuitBreakerState
-      summary: 'Per-provider breaker state — an empty object on a fresh process, reachable by anyone'
+      summary: Read provider circuit breaker metrics
       description: >-
-        `assistantCircuitBreaker.getMetrics()` in an envelope. The value is a **plain object keyed by provider name**,
-        not an array, and the keys are created lazily by the first recorded success or failure — so a process that
-        has not talked to a provider yet answers `{}` (probe-verified), and the two `reset()` calls the module makes
-        at import time are no-ops for that reason (`reset` only touches a key that already exists). In practice only
-        `gemini` and `thk` ever appear: the local branches (`local-rule`, `local-engine`, `safety-shield`) record no
-        breaker state, so an outage handled entirely offline is invisible here.
-        Each entry carries the current `state` (`CLOSED`, `OPEN` or `HALF_OPEN`), the consecutive and cumulative
-        counters, the last success and failure timestamps, and `lastError` — the raw message from the provider
-        response, which is what makes this route an information disclosure: it is readable with no session, and the
-        breaker threshold is 3 consecutive failures with a 30-second cooldown before `canExecute` lets one probe
-        through again. Nothing here changes anything; the write half is the reset route below.
+        Requires an admin session with Coach permissions.
       responses:
         '200':
           description: '`{ ok: true, metrics }` — `{}` until some provider has actually failed or succeeded.'
@@ -15666,7 +15508,7 @@ paths:
                   ok: { type: boolean, const: true }
                   metrics: { $ref: '#/components/schemas/CircuitBreakerProviders' }
         '403':
-          description: 'A blocked account, via the shared gates.'
+          description: Administrator access required or request blocked.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -15675,20 +15517,9 @@ paths:
     post:
       tags: [assistant]
       operationId: assistantCircuitBreakerReset
-      summary: 'Force both breakers back to CLOSED — no body read, no session needed, and reset: true is unconditional'
+      summary: Reset provider circuit breakers
       description: >-
-        Two hardcoded calls — `reset('thk')` and `reset('gemini')` — and a response. Nothing is read from the request
-        at all: `readBody` is not called, so a body is ignored rather than refused (and an invalid one is never
-        detected), while the origin gate still applies because it runs on every POST.
-        The breaker exists to stop hammering a provider that is failing; this route removes that protection for
-        anybody, on demand, with no session and no audit. A caller in a failure loop can therefore keep the paid
-        upstream calls coming at the rate they can send requests, which is the opposite of what the breaker is for.
-        The reset is partial by design of `reset()` itself: it clears `state`, the consecutive-failure count, the
-        internal failure count and `lastError`, but keeps `totalSuccesses`, `totalFailures`, `lastFailure` and
-        `lastSuccess` — so the cumulative counters and the timestamps survive, and `GET /api/assistant/circuit-breaker`
-        afterwards shows a `CLOSED` provider that has never succeeded since. `reset: true` is a literal in the
-        response, not a measurement: on a fresh process, where neither key exists yet, the route reports a successful
-        reset that cleared nothing (probe-verified: `metrics` `{}` before and after).
+        Requires an admin session with Coach permissions.
       responses:
         '200':
           description: '`{ ok: true, reset: true, metrics }` — the state after the two resets.'
@@ -15702,7 +15533,7 @@ paths:
                   reset: { type: boolean, const: true, description: 'Unconditional — it does not mean an entry existed or was cleared.' }
                   metrics: { $ref: '#/components/schemas/CircuitBreakerProviders' }
         '403':
-          description: 'Origin guard, Ghost Mode read-only, or a blocked account.'
+          description: Administrator access required or request blocked.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -15711,26 +15542,9 @@ paths:
     get:
       tags: [assistant]
       operationId: assistantTelemetryReport
-      summary: 'Traffic report plus shadow A/B comparisons — unauthenticated, and the comparisons quote real users'' prompts'
+      summary: Read telemetry and shadow comparisons
       description: >-
-        Two process-global singletons returned to any caller: `assistantTelemetry.getReport()` and
-        `assistantShadowRouter.getComparisons()`. There is no session check and no admin check, so instance-wide
-        usage figures are public, and they are cumulative for the life of the process: request count, cache hits and
-        hit rate, shield blocks, reflexion retries, average and p95 latency, a per-provider count map, and the last
-        ten requests in newest-first order.
-        The recorded request rows carry no uid and no reply text — prompt and reply are stored only as lengths
-        divided by four, so `tokensInEst` and `tokensOutEst` are guesses rather than provider figures — but they do
-        carry `error`, which is the raw upstream failure message, and `provider`/`modelId`, which identify the
-        configuration in use. `performance.avgTtftMs` is always null: the field exists in the report and no call site
-        ever passes a `ttftMs`, so the streaming metric the module documents is never populated. The buffer holds the
-        last 100 requests, and `clear()` exists on the telemetry object but no route calls it — this data can only
-        leave by restarting the process.
-        `shadowComparisons` is the part to read carefully. The shadow router fires a second, real provider request for
-        15 % of answers (`sampleRate` says so in the payload) and stores both sides for later review. Each stored
-        comparison includes `query` — the first 80 characters of **whichever user** happened to be sampled, verbatim,
-        so health disclosures and personal questions asked by one profile are readable here by anyone who asks, up to
-        the fifteen most recent. `winner` is chosen only by which side raised fewer guardrail alerts, so the field
-        ranks safety-flag count rather than answer quality, and latency differences are recorded but never decide it.
+        Requires an admin session with Coach permissions.
       responses:
         '200':
           description: '`{ ok: true, telemetry, shadowComparisons }`.'
@@ -15744,7 +15558,7 @@ paths:
                   telemetry: { $ref: '#/components/schemas/AssistantTelemetryReport' }
                   shadowComparisons: { $ref: '#/components/schemas/AssistantShadowComparisons' }
         '403':
-          description: 'A blocked account, via the shared gates.'
+          description: Administrator access required or request blocked.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -15753,16 +15567,9 @@ paths:
     get:
       tags: [assistant]
       operationId: assistantCacheStats
-      summary: 'Size and hit counters of the shared response cache — never reset, even by the cache clear'
+      summary: Read response cache statistics
       description: >-
-        `assistantCache.getStats()` — one process-global map, so these numbers describe every profile and every
-        anonymous caller together. `size` is the live entry count, `maxSize` the cap (500), `hits` and `misses`
-        cumulative counters, and `hitRate` an integer percentage rounded from those two, `0` before anything has been
-        asked. Entries expire lazily: an expired one is deleted only when something asks for that same key, so
-        `size` can include entries that are already dead, and it is not the number of answers currently servable.
-        Note that `DELETE /api/assistant/cache` empties the map but does not zero these counters, so `hits` and
-        `misses` keep climbing across clears and `size` drops to 0 — the two halves of this view disagree about how
-        much of the history is still real.
+        Requires an admin session with Coach permissions.
       responses:
         '200':
           description: '`{ ok: true, cache }`.'
@@ -15775,7 +15582,7 @@ paths:
                   ok: { type: boolean, const: true }
                   cache: { $ref: '#/components/schemas/AssistantCacheStats' }
         '403':
-          description: 'A blocked account, via the shared gates.'
+          description: Administrator access required or request blocked.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -15784,18 +15591,9 @@ paths:
     delete:
       tags: [assistant]
       operationId: assistantCacheClear
-      summary: 'Empty the global answer cache — unauthenticated, and every subsequent question becomes a paid call'
+      summary: Clear the assistant response cache
       description: >-
-        `assistantCache.clear()` then `200 { ok: true, cleared: true }`. The cache is one singleton shared by the
-        whole process and keyed without any user component, so this is a cross-cutting destructive action with no
-        session, no admin check, no audit and no confirmation: one anonymous request discards every profile's
-        cached answers, and the next question from anyone goes to a provider. Used in a loop it is a way to convert
-        cached traffic into billed traffic indefinitely — which matters because the cache is the only thing standing
-        between this app and its per-request provider cost.
-        `cleared: true` is a literal, and there is nothing to scope the deletion by: no key, no model, no user, no
-        older-than. The hit and miss counters survive it (see the stats route), and the entries the cache was holding
-        include personalised answers assembled from user files, which is why their absence is not the only thing this
-        route can tell an observer.
+        Requires an admin session with Coach permissions.
       responses:
         '200':
           description: '`{ ok: true, cleared: true }` — always, including when the cache was already empty.'
@@ -15808,7 +15606,7 @@ paths:
                   ok: { type: boolean, const: true }
                   cleared: { type: boolean, const: true }
         '403':
-          description: 'Origin guard, Ghost Mode read-only, or a blocked account.'
+          description: Administrator access required or request blocked.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -15817,18 +15615,9 @@ paths:
     get:
       tags: [assistant]
       operationId: assistantEvalCases
-      summary: 'The golden benchmark corpus — twelve cases, with the answers written in them'
+      summary: List evaluation cases
       description: >-
-        `GOLDEN_BENCHMARK_CASES` returned whole, plus `totalCases` (12 as this is written: three injury-safety, two
-        catalogue-grounding, and one each for in-gym substitution, nutrition accuracy, biometric fusion,
-        autoregulation and pre-workout priming). Each case is free-form — `id`, `category`, `description`, `query`,
-        `context`, and whichever of `forbiddenExerciseIds`, `expectedSubstitutes`, `mustContainKeywords`,
-        `mustNotContainKeywords`, `minExercises`, `expectedIdsAny` apply — so the payload is the grading rubric in
-        plain text: the Persian phrasings that must appear, the exercise ids that must not, and the substitute ids
-        the assistant is expected to name. Any caller reading this knows exactly how the benchmark will be scored,
-        which is what makes a run of the next route easy to game.
-        `expectedIdsAny` is present in the corpus but never read by the scorer, so it is dead data in this response.
-        No session, no audit, no failure branch.
+        Requires an admin session with Coach permissions.
       responses:
         '200':
           description: '`{ ok: true, totalCases, cases }`.'
@@ -15844,7 +15633,7 @@ paths:
                     type: array
                     items: { $ref: '#/components/schemas/AssistantEvalCase' }
         '403':
-          description: 'A blocked account, via the shared gates.'
+          description: Administrator access required or request blocked.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -15853,35 +15642,9 @@ paths:
     post:
       tags: [assistant]
       operationId: assistantEvalRun
-      summary: 'Run the whole benchmark over the live provider — unauthenticated, unbilled-for-you, and unbounded'
+      summary: Run the evaluation suite
       description: >-
-        `runEvalSuite({ modelId, provider, verbose: false })` with the route's own defaults when the body omits
-        them: `modelId: 'deepseek-chat'` and `provider: 'thk'`, which is the public paid endpoint. Each of the twelve
-        cases is passed to `processAssistantChat` with `isAdmin: true` and no uid, awaited in sequence, and a single
-        case can cost more than one completion — the primary call, a reflexion retry when the guardrails object to
-        the proposed exercises, a tier-2 failover when the first call errors, and the 15 % shadow sample. The whole
-        run is therefore up to roughly thirty billed completions per request.
-        None of that is gated. There is no session requirement, no admin check, no throttle, no audit and no timeout
-        on the handler — the request holds its socket for the entire run and `totalDurationMs` in the report is
-        whatever that took. Repeating it is a one-line loop, and each repetition re-answers the same twelve
-        questions.
-        Those answers go through the same shared cache as ordinary chat, and the cache is keyed on the question text
-        with no user component: benchmark output is written into it with a TTL of 12 hours (30 days for a case whose
-        phrasing reads as "static science"), so a run can serve a subsequent real user an answer produced by a test
-        prompt, and a **second** run can be answered entirely from that cache — reporting `passed`, `score` and
-        `latencyMs` as if it had called the provider, while the `provider` field in each result simply repeats what
-        the first run stored. A green report is therefore not proof that anything was measured.
-        Per-case exceptions do not fail the request; they are caught and become score-0 results with a Persian
-        runtime-error issue, so a completely broken provider can still return `200` with twelve failed cases.
-        One grading defect is worth stating before anyone reads a score: the catalogue-grounding check calls
-        `isCatalogueIdValid`, which indexes `LIB_BY_ID` with bracket syntax (`LIB_BY_ID[strId]`) although it is a Map
-        (`eval-suite.js:146-152`). Every lookup misses, so every exercise id in every answer is reported as
-        `شناسه نامعتبر کاتالوگ: «0400» در دیتابیس ۱۳۲۴ حرکت وجود ندارد.` — verified against an id that is in the
-        library — costing 20 points each and, because `passed` requires `issues.length === 0`, making any answer that
-        proposes at least one exercise incapable of passing. Scores and pass rates from this endpoint are only
-        comparable with each other, not with the assistant's real quality.
-        `verbose` is accepted by the suite and ignored outside its CLI block, and the body has no effect on anything
-        else: there is no way to select a subset of cases, to supply fresh ones, or to skip the cache.
+        Requires an admin session with Coach permissions. This operation can incur provider charges and is limited to one run per address per minute.
       requestBody:
         required: true
         content:
@@ -15904,15 +15667,14 @@ paths:
                   ok: { type: boolean, const: true }
                   report: { $ref: '#/components/schemas/AssistantEvalReport' }
         '403':
-          description: 'Origin guard, Ghost Mode read-only, or a blocked account.'
+          description: Administrator access required or request blocked.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
+        '429':
+          description: Evaluation rate exceeded.
         '500':
-          description: >-
-            `{ ok: false, error }` with the thrown message echoed — the request layer's `invalid json` and `body too
-            large` included, since the whole handler is inside one catch. A provider failure is not a 500: it lands
-            in the report as failed cases.
+          description: Internal assistant error.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/AssistantFailure' }
@@ -18928,18 +18690,14 @@ components:
             Whether sign-up needs an invite. Before the first save this is the `INVITE_ONLY` the
             process booted with, not something the dashboard chose.
         maintenanceMode: { type: boolean, default: false }
-        allowGuestAi: { type: boolean, default: true }
+        allowGuestAi: { type: boolean, default: false }
         updatedAt: { type: string, format: date-time, description: Stamped by every save, including one that changed nothing. }
         updatedBy: { type: string, description: The admin name from the session that saved it. }
       additionalProperties: true
 
     AiConfig:
       type: object
-      description: >-
-        What the AI engines are told to use: one active provider, a map of what each provider is
-        configured with, and the shared limits. Absent until an admin saves one, which the
-        screens read as "take the environment's own values". A provider's `key` is stored in the
-        database file in the clear and comes back on the config read.
+      description: AI settings with provider credentials omitted.
       properties:
         activeProvider: { type: string, description: 'A key into `providers`; `gemini` unless someone chose otherwise.' }
         providers:
@@ -18951,7 +18709,7 @@ components:
           additionalProperties:
             type: object
             properties:
-              key: { type: string, description: The API credential. For the active provider it is also copied into the process environment. }
+              hasKey: { type: boolean, description: Whether the database holds a key for this provider. }
               baseUrl: { type: string, format: uri }
               model: { type: string }
         maxTokens: { type: integer, default: 2048 }
@@ -18960,7 +18718,7 @@ components:
           type: integer
           description: How much one profile may ask of the AI in a day, as the engines count it.
           default: 50
-        allowGuestAi: { type: boolean, default: true }
+        allowGuestAi: { type: boolean, default: false }
         updatedAt: { type: string, format: date-time }
         updatedBy: { type: string, description: 'The admin who saved it, or "مدیر سیستم".' }
       additionalProperties: true
@@ -22224,7 +21982,7 @@ components:
         lastError:
           type: string
           description: >-
-            Raw upstream message, readable without a session through `GET /api/assistant/circuit-breaker`.
+            Raw upstream message, readable by admins through `GET /api/assistant/circuit-breaker`.
       additionalProperties: true
 
     AssistantCacheStats:

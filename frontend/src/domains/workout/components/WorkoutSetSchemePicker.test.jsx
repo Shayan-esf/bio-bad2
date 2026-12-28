@@ -196,8 +196,8 @@ describe('WorkoutSetSchemePicker', () => {
       trigger.dispatchEvent(new MouseEvent('click', { bubbles: true }))
     })
 
-    const spanWithLtr = host.querySelector('span[dir="ltr"]')
-    expect(spanWithLtr).not.toBeNull()
-    expect(spanWithLtr.textContent).toBe('۴ * ۱۰')
+    const presetSpans = [...host.querySelectorAll('div.cursor-pointer span[dir="ltr"]')]
+    expect(presetSpans.length).toBe(14)
+    expect(presetSpans[0].textContent).toBe('۴ * ۱۰')
   })
 })

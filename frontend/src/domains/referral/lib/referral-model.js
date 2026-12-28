@@ -92,13 +92,19 @@ export function calcMilestoneProgress(totalInvites = 0) {
   }
 }
 
+import { MOBILE, SERVER_URL } from '@app/lib/mobile.js'
+
 /**
- * Generates absolute referral URL
+ * Generates absolute referral URL (uses configured server origin on mobile instead of Capacitor localhost)
  */
 export function buildReferralUrl(referralCode) {
-  if (typeof window === 'undefined') return `https://biopod.app/?ref=${referralCode}`
+  const code = encodeURIComponent(referralCode || '')
+  if (typeof window === 'undefined' || MOBILE) {
+    const base = (SERVER_URL || 'https://biopod.app').replace(/\/+$/, '')
+    return `${base}/?ref=${code}`
+  }
   const origin = window.location.origin
-  return `${origin}/?ref=${encodeURIComponent(referralCode || '')}`
+  return `${origin}/?ref=${code}`
 }
 
 /**

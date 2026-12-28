@@ -25,7 +25,7 @@ function signed(value, unit = '') {
 
 // Compact form for tight tiles: an em dash instead of the full empty-state label.
 function mdash(value, unit = '') {
-  if (value == null || !Number.isFinite(Number(value))) return '—'
+  if (value == null || !Number.isFinite(Number(value))) return '–'
   return `${toPersianDigits(value)}${unit}`
 }
 

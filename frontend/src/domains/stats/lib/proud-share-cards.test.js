@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { _setLangState } from '@shared/lib/i18n/i18n-core.js'
 import {
   buildMuscleBalanceShareCard,
   buildFatBurnShareCard,
@@ -6,6 +7,9 @@ import {
   buildExerciseProgressShareCard,
 } from './proud-share-cards.js'
 import { normalizeShareCard } from '@shared/ui/share/share-card-model.js'
+
+beforeEach(() => { _setLangState('fa', null, null, null) })
+afterEach(() => { _setLangState('en', null, null, null) })
 
 describe('Stats UGC Share Cards', () => {
   describe('buildMuscleBalanceShareCard', () => {
@@ -31,6 +35,7 @@ describe('Stats UGC Share Cards', () => {
     })
 
     it('works in English', () => {
+      _setLangState('en', null, null, null)
       const card = buildMuscleBalanceShareCard({
         load: { chest: 10, back: 8 },
         isFa: false,
@@ -62,6 +67,7 @@ describe('Stats UGC Share Cards', () => {
     })
 
     it('supports weekly view when daily is 0', () => {
+      _setLangState('en', null, null, null)
       const card = buildFatBurnShareCard({
         z2Mins: 0,
         weekZ2Mins: 140,

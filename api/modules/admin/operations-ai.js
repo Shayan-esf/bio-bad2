@@ -2,12 +2,19 @@
    Moved out of server.js unchanged; the dependency bag is assembled by the entry point. */
 import { applyAiProviderEnv, envValue } from '../../kernel/config.js';
 import { fetchWithDeadline } from '../../kernel/http.js';
+import { assertSafeOutboundUrl } from '../../kernel/ssrf.js';
 import { applyBackupImport, collectBackupDataFiles, collectBackupMedia, exportBackup, planBackupImport } from './backup.js';
+
+function publicConfig(config) {
+  const providers = Object.fromEntries(Object.entries(config.providers || {}).map(([id, value]) =>
+    [id, { baseUrl: value?.baseUrl, model: value?.model, hasKey: Boolean(value?.key) }]));
+  return { ...config, providers };
+}
 
 export function adminOperationsAiRoutes({ assistantCircuitBreaker, audit, json, readBody, requireAdmin, db, saveDb }) {
   return {
     'GET /api/admin/ai/config': async (req, res) => {
-      if (!requireAdmin(req, res)) return;
+      if (!requireAdmin(req, res, 'coach', 'view')) return;
       const defaultTierLimits = {
         basic: { dailyMessageCap: 10, maxTokens: 1024, monthlyCredit: 10000, allowAiCoach: true, allowVoice: false, allowVision: false },
         plus: { dailyMessageCap: 60, maxTokens: 2048, monthlyCredit: 100000, allowAiCoach: true, allowVoice: true, allowVision: true },
@@ -29,23 +36,14 @@ export function adminOperationsAiRoutes({ assistantCircuitBreaker, audit, json, 
           plus: 'gonka',
           premium: 'gonka'
         },
-        specialUsers: [
-          {
-            userId: 'shayan',
-            provider: 'gonka',
-            dailyMessageCap: 500,
-            maxTokens: 4096,
-            model: 'shayan',
-            note: 'دسترسی اختصاصی توسعه‌دهنده به API گون‌کا'
-          }
-        ]
+        specialUsers: []
       };
 
       if (!db.aiConfig) db.aiConfig = {};
       if (!db.aiConfig.providers) db.aiConfig.providers = {};
       if (!db.aiConfig.providers.gonka) {
         db.aiConfig.providers.gonka = {
-          key: envValue('GONKA_API_KEY', 'sk_c7a5a1df370f46a898ee327e9eec2b3d8e2482a1da6243dba3384b4c5bcbb972'),
+          key: '',
           baseUrl: envValue('GONKA_BASE_URL', 'https://hskyauefqcgbvgvxkluj.supabase.co/functions/v1/gonka'),
           model: 'deepseek-ai/DeepSeek-V4-Flash-0731'
         };
@@ -68,25 +66,25 @@ export function adminOperationsAiRoutes({ assistantCircuitBreaker, audit, json, 
       ];
 
       const stats = {
-        totalRequestsToday: db.aiUsageStats?.totalRequestsToday || 142,
-        tokensConsumedToday: db.aiUsageStats?.tokensConsumedToday || 38240,
-        activeUsersToday: db.aiUsageStats?.activeUsersToday || 28,
-        cacheHitRate: db.aiUsageStats?.cacheHitRate || 34.5,
-        avgLatencyMs: db.aiUsageStats?.avgLatencyMs || 420,
+        totalRequestsToday: db.aiUsageStats?.totalRequestsToday ?? 0,
+        tokensConsumedToday: db.aiUsageStats?.tokensConsumedToday ?? 0,
+        activeUsersToday: db.aiUsageStats?.activeUsersToday ?? 0,
+        cacheHitRate: db.aiUsageStats?.cacheHitRate ?? 0,
+        avgLatencyMs: db.aiUsageStats?.avgLatencyMs ?? 0,
         tierBreakdown: db.aiUsageStats?.tierBreakdown || {
-          basic: { requests: 45, tokens: 9200 },
-          plus: { requests: 68, tokens: 18500 },
-          premium: { requests: 29, tokens: 10540 }
+          basic: { requests: 0, tokens: 0 },
+          plus: { requests: 0, tokens: 0 },
+          premium: { requests: 0, tokens: 0 }
         }
       };
 
       const circuitBreakerMetrics = assistantCircuitBreaker?.getMetrics ? assistantCircuitBreaker.getMetrics() : {};
 
-      json(res, 200, { ok: true, config: db.aiConfig, planTiers: systemTiers, stats, circuitBreaker: circuitBreakerMetrics });
+      json(res, 200, { ok: true, config: publicConfig(db.aiConfig), planTiers: systemTiers, stats, circuitBreaker: circuitBreakerMetrics });
     },
 
     'POST /api/admin/ai/config': async (req, res) => {
-      const admin = requireAdmin(req, res); if (!admin) return;
+      const admin = requireAdmin(req, res, 'coach', 'edit'); if (!admin) return;
       const body = await readBody(req);
       const cfg = (body.config && typeof body.config === 'object') ? body.config : body;
 
@@ -135,7 +133,7 @@ export function adminOperationsAiRoutes({ assistantCircuitBreaker, audit, json, 
       let userAccessRules = db.aiConfig?.userAccessRules || {
         betaMode: true,
         tierProviders: { basic: 'gemini', plus: 'thk', premium: 'gonka' },
-        specialUsers: [{ userId: 'shayan', provider: 'gonka', dailyMessageCap: 500, maxTokens: 4096, model: 'shayan' }]
+        specialUsers: []
       };
       if (cfg.userAccessRules && typeof cfg.userAccessRules === 'object') {
         userAccessRules = {
@@ -148,13 +146,22 @@ export function adminOperationsAiRoutes({ assistantCircuitBreaker, audit, json, 
         };
       }
 
+      const providers = { ...db.aiConfig?.providers };
+      for (const [id, input] of Object.entries(cfg.providers || {})) {
+        if (!/^[a-z][a-z0-9_-]{0,47}$/.test(id) || !input || typeof input !== 'object') continue;
+        const old = Object.hasOwn(providers, id) ? providers[id] : null;
+        const baseUrl = String(input.baseUrl ?? old?.baseUrl ?? '').trim();
+        const supplied = String(input.key || '').trim();
+        if (old && baseUrl !== old.baseUrl && !supplied && ['gemini', 'gonka'].includes(id)) {
+          return json(res, 400, { error: 'A new provider URL requires a new key.' });
+        }
+        const key = supplied || (baseUrl === old?.baseUrl ? old.key : '');
+        providers[id] = { baseUrl, key, model: String(input.model ?? old?.model ?? '') };
+      }
       db.aiConfig = {
         ...(db.aiConfig || {}),
         activeProvider: cfg.activeProvider || db.aiConfig?.activeProvider || 'gemini',
-        providers: {
-          ...(db.aiConfig?.providers || {}),
-          ...(cfg.providers || {})
-        },
+        providers,
         tierLimits,
         guardrails,
         userAccessRules,
@@ -168,7 +175,7 @@ export function adminOperationsAiRoutes({ assistantCircuitBreaker, audit, json, 
         maxTokens: Number(cfg.maxTokens) || db.aiConfig?.maxTokens || 2048,
         temperature: Number(cfg.temperature) ?? (db.aiConfig?.temperature ?? 0.7),
         dailyCapPerUser: Number(cfg.dailyCapPerUser) || db.aiConfig?.dailyCapPerUser || 50,
-        allowGuestAi: cfg.allowGuestAi !== undefined ? !!cfg.allowGuestAi : (db.aiConfig?.allowGuestAi ?? true),
+        allowGuestAi: cfg.allowGuestAi !== undefined ? !!cfg.allowGuestAi : (db.aiConfig?.allowGuestAi ?? false),
         streamEnabled: cfg.streamEnabled !== undefined ? !!cfg.streamEnabled : (db.aiConfig?.streamEnabled ?? true),
         fallbackProvider: cfg.fallbackProvider || db.aiConfig?.fallbackProvider || 'thk',
         updatedAt: new Date().toISOString(),
@@ -181,11 +188,11 @@ export function adminOperationsAiRoutes({ assistantCircuitBreaker, audit, json, 
 
       saveDb();
       audit(req, 'admin.ai.config.update', { user: admin, msg: `active=${db.aiConfig.activeProvider}, model=${active?.model}` });
-      json(res, 200, { ok: true, config: db.aiConfig });
+      json(res, 200, { ok: true, config: publicConfig(db.aiConfig) });
     },
 
     'POST /api/admin/ai/test': async (req, res) => {
-      const admin = requireAdmin(req, res); if (!admin) return;
+      const admin = requireAdmin(req, res, 'coach', 'edit'); if (!admin) return;
       const body = await readBody(req);
       const provider = body.provider || 'gemini';
       const key = (body.key || '').trim();
@@ -195,7 +202,7 @@ export function adminOperationsAiRoutes({ assistantCircuitBreaker, audit, json, 
       const t0 = Date.now();
       try {
         if (provider === 'anthropic') {
-          const url = (baseUrl || 'https://api.anthropic.com') + '/v1/messages';
+          const url = await assertSafeOutboundUrl((baseUrl || 'https://api.anthropic.com') + '/v1/messages');
           const response = await fetchWithDeadline(url, {
             method: 'POST',
             headers: {
@@ -220,7 +227,7 @@ export function adminOperationsAiRoutes({ assistantCircuitBreaker, audit, json, 
         }
   
         // OpenAI / Gemini / DeepSeek / TokenHarbor / Gonka / Custom (OpenAI-compatible)
-        const targetUrl = baseUrl.endsWith('/chat/completions') ? baseUrl : `${baseUrl}/chat/completions`;
+        const targetUrl = await assertSafeOutboundUrl(baseUrl.endsWith('/chat/completions') ? baseUrl : `${baseUrl}/chat/completions`);
         const headers = { 'Content-Type': 'application/json' };
         if (key) headers['Authorization'] = `Bearer ${key}`;
 
@@ -251,7 +258,7 @@ export function adminOperationsAiRoutes({ assistantCircuitBreaker, audit, json, 
     },
 
     'POST /api/admin/ai/circuit-reset': async (req, res) => {
-      const admin = requireAdmin(req, res); if (!admin) return;
+      const admin = requireAdmin(req, res, 'coach', 'edit'); if (!admin) return;
       const body = await readBody(req);
       const provider = body.provider || 'all';
       if (assistantCircuitBreaker?.reset) {
@@ -263,7 +270,7 @@ export function adminOperationsAiRoutes({ assistantCircuitBreaker, audit, json, 
     },
 
     'POST /api/admin/ai/sandbox': async (req, res) => {
-      const admin = requireAdmin(req, res); if (!admin) return;
+      const admin = requireAdmin(req, res, 'coach', 'edit'); if (!admin) return;
       const body = await readBody(req);
       const prompt = (body.prompt || '').trim();
       const simulatedTier = body.simulatedTier || 'basic';

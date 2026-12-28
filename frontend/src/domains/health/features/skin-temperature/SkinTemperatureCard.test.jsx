@@ -96,7 +96,7 @@ describe('SkinTemperatureCard', () => {
     expect(host.querySelector('.thermal-landscape')).toBeNull()
     expect(host.querySelector('.widget-empty')).not.toBeNull()
     expect(text).toContain('--')
-    expect(text).toContain('بدون داده')
+    expect(text).toContain('داده‌ای نیست')
     expect(host.querySelector('header p')).toBeNull()
   })
 })

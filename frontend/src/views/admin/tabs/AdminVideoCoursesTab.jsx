@@ -160,7 +160,7 @@ function SubmissionCard({ item, note, onNote, onApprove, onReject }) {
         <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/5" />
         <div className="absolute inset-x-3 bottom-2">
           <h3 className="m-0 line-clamp-1 text-[12.5px] font-black text-white">{item.title}</h3>
-          <p className="m-0 mt-0.5 line-clamp-1 text-[10px] font-bold text-white/70">مربی: {item.coachName || '—'}</p>
+          <p className="m-0 mt-0.5 line-clamp-1 text-[10px] font-bold text-white/70">مربی: {item.coachName || '–'}</p>
         </div>
       </div>
 

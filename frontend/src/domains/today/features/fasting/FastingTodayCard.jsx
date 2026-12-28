@@ -143,6 +143,7 @@ export default function FastingTodayCard({ care } = {}) {
       <CardHeader
         title={t("Intermittent Fasting")}
         subtitle={`${phaseLabel} · ${protocolShort}`}
+        showSubtitle
         icon={eating ? 'utensils' : 'timer'}
         tone={tone.card}
         openLabel={t("Open fasting")}

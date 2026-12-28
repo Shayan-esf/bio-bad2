@@ -163,7 +163,7 @@ export default function CoachProfileRequestsPanel({
                             {ch.specialty || req.coachSpecialty}
                           </div>
                           <div style={{ fontSize: 11, color: 'var(--label-3)', marginTop: 2 }}>
-                            تاریخ ارسال درخواست: {req.submittedAt ? toPersianDigits(new Date(req.submittedAt).toLocaleString('fa-IR')) : '—'}
+                            تاریخ ارسال درخواست: {req.submittedAt ? toPersianDigits(new Date(req.submittedAt).toLocaleString('fa-IR')) : '–'}
                           </div>
                         </div>
                       </div>
@@ -388,7 +388,7 @@ export default function CoachProfileRequestsPanel({
                                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                                   <strong style={{ color: 'var(--label)', fontSize: 11.5 }}>{cs.traineeName}</strong>
                                   <span style={{ fontSize: 10, color: 'var(--amber)', background: 'color-mix(in srgb, var(--amber) 15%, transparent)', padding: '2px 6px', borderRadius: 6 }}>
-                                    {cs.durationText || (cs.durationWeeks ? `${toPersianDigits(cs.durationWeeks)} هفته` : '—')}
+                                    {cs.durationText || (cs.durationWeeks ? `${toPersianDigits(cs.durationWeeks)} هفته` : '–')}
                                   </span>
                                 </div>
                                 {cs.beforePhoto && cs.afterPhoto && (

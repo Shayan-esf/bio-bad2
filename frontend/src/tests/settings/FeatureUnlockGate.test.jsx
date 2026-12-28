@@ -78,12 +78,11 @@ describe('FeatureUnlockGate & Progressive Profiling', () => {
     root.unmount()
   })
 
-  it('verifies DEFERRED_STEPS mapping contains all 6 targeted stages', () => {
-    expect(DEFERRED_STEPS[8].name).toBe('اندازه‌گیری ابعاد بدن')
-    expect(DEFERRED_STEPS[9].name).toBe('پایشگر خواب و ریکاوری')
-    expect(DEFERRED_STEPS[10].name).toBe('برنامه رژیم غذایی')
-    expect(DEFERRED_STEPS[15].name).toBe('نقشه عضلات و تقارن')
-    expect(DEFERRED_STEPS[16].name).toBe('پرونده سلامت و پیشگیری از آسیب')
-    expect(DEFERRED_STEPS[17].name).toBe('مکمل‌ها و تغذیه ورزشی')
+  it('verifies DEFERRED_STEPS mapping contains all 5 targeted stages', () => {
+    expect(DEFERRED_STEPS[8].name).toBe('پایشگر خواب و ریکاوری')
+    expect(DEFERRED_STEPS[9].name).toBe('برنامه رژیم غذایی')
+    expect(DEFERRED_STEPS[14].name).toBe('نقشه عضلات و تقارن')
+    expect(DEFERRED_STEPS[15].name).toBe('پرونده سلامت و پیشگیری از آسیب')
+    expect(DEFERRED_STEPS[16].name).toBe('مکمل‌ها و تغذیه ورزشی')
   })
 })

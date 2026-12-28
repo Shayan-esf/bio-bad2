@@ -1,11 +1,12 @@
 // @vitest-environment happy-dom
 import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { MemoryRouter } from 'react-router-dom'
 import StreakMilestonesView from '@views/today/StreakMilestonesView.jsx'
 import { useStore } from '@store/core/useStore.js'
 import { isoOf } from '@shared/lib/i18n/format.js'
+import { setLang } from '@shared/lib/i18n/i18n.js'
 
 vi.mock('@shared/lib/i18n/i18n.js', async importOriginal => {
   const actual = await importOriginal()
@@ -18,6 +19,13 @@ vi.mock('@shared/lib/i18n/i18n.js', async importOriginal => {
 
 let root, host
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
+
+beforeAll(async () => {
+  await setLang('fa')
+})
+afterAll(async () => {
+  await setLang('en')
+})
 
 afterEach(() => {
   act(() => root?.unmount())

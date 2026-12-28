@@ -50,7 +50,7 @@ export function createDbStore({ dataDir }) {
   // whatever the last save wrote (a profile just created) when db.json was later found unreadable.
   // A write cut short leaves the previous db.json.bak whole (temporary file and rename).
   function save(db) {
-    const text = JSON.stringify(db, null, 2)
+    const text = JSON.stringify(db)
     atomicWrite(file, text, 0o600)
     try { atomicWrite(file + '.bak', text, 0o600) }
     catch (e) { log.error('db.json.bak could not be written', e.message) }

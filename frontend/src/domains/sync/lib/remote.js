@@ -8,6 +8,22 @@
 import { pairRedeem, setRemoteAuth } from '@shared/api/api.js'
 import { loadRemoteFile, saveRemoteFile, MOBILE, SERVER_URL } from '@app/lib/mobile.js'
 import { clearCfAccess } from '@shared/api/cf-access.js'
+import { isSecureStorageAvailable, secureGet, secureRemove, secureSet } from '@shared/lib/secure-storage.js'
+
+const REMOTE_TOKEN_KEY = 'auth.remoteToken'
+
+async function persistRemote(record) {
+  const token = typeof record?.token === 'string' ? record.token : ''
+  if (token && await isSecureStorageAvailable()) {
+    const stored = await secureSet(REMOTE_TOKEN_KEY, token)
+    if (stored) {
+      const { token: _dropped, ...safeRecord } = record
+      await saveRemoteFile({ ...safeRecord, tokenInSecureStorage: true })
+      return
+    }
+  }
+  await saveRemoteFile(record)
+}
 
 // Accepts what someone actually types: bare host, no scheme, trailing slash, stray whitespace.
 // Defaults to https:// (self-hosting docs already push for HTTPS; the one exception, localhost,
@@ -30,15 +46,30 @@ export async function loadRemote() {
   // Ignore an old local/other-server choice in a pinned build. The onboarding then asks for a
   // pairing code for the configured server, while leaving the phone's mirrored data intact.
   if (MOBILE && SERVER_URL && (saved?.mode !== 'remote' || normalizeServerUrl(saved.base) !== SERVER_URL)) return null
+  if (!saved || saved.mode !== 'remote') return saved
+  if (saved.tokenInSecureStorage) {
+    const token = await secureGet(REMOTE_TOKEN_KEY)
+    return { ...saved, token: token || null }
+  }
+  if (saved.token && await isSecureStorageAvailable()) {
+    const stored = await secureSet(REMOTE_TOKEN_KEY, saved.token)
+    if (stored) {
+      const { token, ...safeSaved } = saved
+      await saveRemoteFile({ ...safeSaved, tokenInSecureStorage: true })
+      return { ...safeSaved, tokenInSecureStorage: true, token }
+    }
+  }
   return saved
 }
 
 export async function chooseLocal() {
+  await secureRemove(REMOTE_TOKEN_KEY)
   await saveRemoteFile({ mode: 'local' })
 }
 
 // The server's Cloudflare Access token goes with it (shared/api/cf-access.js).
 export async function forgetRemote() {
+  await secureRemove(REMOTE_TOKEN_KEY)
   await saveRemoteFile({ mode: 'local' })
   setRemoteAuth('', null)
   await clearCfAccess()
@@ -50,14 +81,14 @@ export async function forgetRemote() {
 // renewal on a later start.
 export async function renewToken(remote, token) {
   setRemoteAuth(remote.base, token)
-  await saveRemoteFile({ ...remote, token })
+  await persistRemote({ ...remote, token })
 }
 
 // Store a direct mobile password login as the same signed remote session used after pairing.
 export async function saveRemoteLogin(user, token) {
   if (!MOBILE || !SERVER_URL || !token) throw new Error('This build cannot save a mobile server login')
   setRemoteAuth(SERVER_URL, token)
-  await saveRemoteFile({ mode: 'remote', base: SERVER_URL, token, user })
+  await persistRemote({ mode: 'remote', base: SERVER_URL, token, user })
 }
 
 // Pairing is retained for unpinned/dev builds. Production BioPad uses saveRemoteLogin after password sign-in.
@@ -66,6 +97,6 @@ export async function connect(rawUrl, code) {
   if (!base) throw new Error('Enter a valid server address')
   const { token, user } = await pairRedeem(base, String(code || '').trim())
   setRemoteAuth(base, token)
-  await saveRemoteFile({ mode: 'remote', base, token, user })
+  await persistRemote({ mode: 'remote', base, token, user })
   return user
 }

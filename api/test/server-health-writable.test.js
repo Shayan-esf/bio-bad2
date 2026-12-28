@@ -51,7 +51,7 @@ test('a writable data directory answers 200, and says so', async t => {
   assert.equal(r.status, 200);
   const body = await r.json();
   assert.equal(body.ok, true);
-  assert.equal(body.users, 1);
+  assert.equal('users' in body, false);
   assert.equal(body.writable, true);
   assert.equal(typeof body.uptime, 'number');
 });

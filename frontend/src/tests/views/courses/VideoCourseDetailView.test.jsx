@@ -98,10 +98,11 @@ describe('VideoCourseDetailView', () => {
     document.body.appendChild(host)
     root = createRoot(host)
   })
-  afterEach(() => {
+  afterEach(async () => {
     for (const entry of sheetHosts.splice(0)) { act(() => entry.root.unmount()); entry.host.remove() }
     act(() => root.unmount())
     host.remove()
+    await setLang('en')
   })
 
   const mount = async (id = 'vc_paid') => {
@@ -132,41 +133,39 @@ describe('VideoCourseDetailView', () => {
     return el
   }
 
-  it('renders the presentation: hero stats, coach, description, sessions and FAQ', async () => {
+  it('renders the presentation: hero stats, description, sessions and FAQ', async () => {
     await mount()
     expect(txt(host)).toContain('دوره پیشرفته کات')
-    expect(txt(host)).toContain('تعداد جلسات')
-    expect(txt(host)).toContain('زمان کل')
-    expect(txt(host)).toContain('مربی دوره')
-    expect(txt(host)).toContain('مربی آرش')
+    expect(txt(host)).toContain('فاز دوم چربی‌سوزی')
+    expect(txt(host)).toContain('۲ جلسه')
+    expect(txt(host)).toContain('پیشرفته')
+    expect(txt(host)).toContain('محتوای رسمی بیوپاد')
     expect(txt(host)).toContain('توضیحات دوره')
     expect(txt(host)).toContain('جلسه اول')
     expect(txt(host)).toContain('جلسه دوم')
     expect(txt(host)).toContain('آیا تجهیزات لازم است؟')
-    const profile = host.querySelector('a[href="/coaches/coach_1"]')
-    expect(profile, 'coach card links to the coach profile').toBeTruthy()
-    expect(profile.textContent).toContain('مشاهده پروفایل')
   })
 
   it('marks a course without a coach as official BioPad content', async () => {
     state.course = { ...LOCKED, coachId: '', coachName: '', coachPhoto: '' }
     await mount()
-    expect(txt(host)).toContain('کانال رسمی بیوپاد')
-    expect(txt(host)).toContain('رسمی')
+    expect(txt(host)).toContain('محتوای رسمی بیوپاد')
     expect(host.querySelector('a[href^="/coaches/"]')).toBeNull()
   })
 
-  it('flags a self-published course as presented by the instructor themselves', async () => {
+  it('renders a self-published course with the unified official course header', async () => {
     state.course = { ...LOCKED, source: 'coach' }
     await mount()
-    expect(txt(host)).toContain('ارائه مستقیم مدرس')
-    expect(txt(host)).toContain('خود مدرس دوره')
-    expect(host.querySelector('a[href="/coaches/coach_1"]')).toBeTruthy()
+    expect(txt(host)).toContain('دوره پیشرفته کات')
+    expect(txt(host)).toContain('محتوای رسمی بیوپاد')
+    expect(txt(host)).toContain('۲ جلسه')
   })
 
-  it('attributes an admin-entered coach course to the BioPad team', async () => {
+  it('renders an admin-entered coach course with its full syllabus and CTA', async () => {
     await mount()
-    expect(txt(host)).toContain('گردآوری و انتشار توسط تیم بیوپاد')
+    expect(txt(host)).toContain('محتوای رسمی بیوپاد')
+    expect(txt(host)).toContain('جلسات دوره')
+    expect(txt(host)).toContain('خرید دوره')
   })
 
   it('groups sessions into chapters and labels each content type', async () => {
@@ -175,7 +174,7 @@ describe('VideoCourseDetailView', () => {
     expect(txt(host)).toContain('آشنایی')
     expect(txt(host)).toContain('تمرین')
     expect(txt(host)).toContain('فصل ۱')
-    expect(txt(host)).toContain('ویدیو + متن')
+    expect(txt(host)).toContain('متن آموزشی')
     expect(txt(host)).toContain('معرفی فصل')
     expect(txt(host)).toContain('نکات متنی')
   })
@@ -205,7 +204,8 @@ describe('VideoCourseDetailView', () => {
 
   it('marks the locked row and offers a free preview on the other one', async () => {
     await mount()
-    expect(txt(host)).toContain('عدم دسترسی')
+    expect(txt(host)).toContain('پولی')
+    expect(button(host, 'جلسه دوم')?.querySelector('[data-icon="lock"]')).toBeTruthy()
     expect(txt(host)).toContain('پیش‌نمایش رایگان')
   })
 
@@ -247,14 +247,14 @@ describe('VideoCourseDetailView', () => {
       ],
     }
     await mount()
-    expect(txt(host)).toContain('فایل‌ها و مستندات دوره')
+    expect(txt(host)).toContain('فایل‌های دوره')
     expect(txt(host)).toContain('جزوه رایگان')
     expect(txt(host)).toContain('برنامه کامل اکسل')
 
     const downloadLink = host.querySelector('a[href="https://cdn.example.com/free.pdf"]')
     expect(downloadLink).toBeTruthy()
 
-    const lockBtn = button(host, 'قفل دوره')
+    const lockBtn = button(host, 'قفل')
     expect(lockBtn).toBeTruthy()
     await act(async () => {
       lockBtn.click()
@@ -288,12 +288,12 @@ describe('VideoCourseDetailView', () => {
   })
 
   it('lets visitors read an upcoming lesson without opening the player or purchase sheet', async () => {
-    await mount('biopad-strong-at-home')
+    await mount('biopad-5-minute-midday-reset')
     expect(txt(host)).toContain('به‌زودی فعال می‌شود')
     expect(txt(host)).toContain('سرفصل‌های دوره')
-    const lesson = await tap(host, 'اسکوات تا صندلی')
+    const lesson = await tap(host, 'آه فیزیولوژیک: سریع‌ترین ترمز استرس')
     expect(lesson.getAttribute('aria-expanded')).toBe('true')
-    expect(txt(host)).toContain('نشستن و برخاستن کنترل‌شده')
+    expect(txt(host)).toContain('تکنیک علمی و ثابت‌شده')
     expect(button(host, 'خرید دوره')).toBeFalsy()
     expect(button(host, 'شروع تماشا')).toBeFalsy()
     expect(host.querySelector('video, iframe')).toBeNull()

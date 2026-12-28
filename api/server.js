@@ -159,9 +159,9 @@ const routeDeps = {
   dataWritable, db, dbStore, DEFAULT_LANG, deviceIdOf, dropDeviceLinks,
   EMAIL_ERRORS, emailTaken, ensureCoachAccountProfile, ensureDefaultEducationalArticles, seedDefaultThirtyDayChallenges,
   EXERCISE_MEDIA_DIR, forClient, fs, ghostCookie, gymCoaches, gymNum,
-  gymPromos, gymSessions, gymText, HASH_RE, hashPassword, hasPassword,
+  gymPromos, gymSessions, gymText, HASH_RE, hashPassword, hasAdminPermission, hasPassword,
   invalidateHealthCache, invalidateStateCache, purgeHealthStore, removeWomensStore, INVITE_ONLY, isAdmin, json, lastSyncOf, LIMIT, localAdmin,
-  livePresence, loadCheckinStore, loginTarget, makeGhostToken, makePairCode,
+  limitAddress, livePresence, loadCheckinStore, loginTarget, makeGhostToken, makePairCode,
   makeSession, MAX_SUBS_PER_USER, MEDIA, MEDIA_BURST, MEDIA_LIMITS, MEDIA_ON,
   MEDIA_SWEEPS, mediaConfig, MediaError, mediaThrottle, medicationIntakeStore, moreOptions,
   nameTaken, newPasskey, normalizeCoachCertificates, normalizeCoachGallery,
@@ -186,7 +186,7 @@ const router = createRouter(routes);
 /* ---------- Coach: boot recovery, notifications, scheduled reviews ---------- */
 startCoach({ db, sendPush, userNow });
 const medicationTick = createMedicationTick({ db, saveDb, sendPush });
-setInterval(() => {
+const medicationTimer = setInterval(() => {
   medicationTick().catch(error => console.error('Medication reminder tick failed', error.message));
 }, 10000).unref();
 
@@ -202,19 +202,18 @@ const requestPipeline = createPipeline({
 
 const server = http.createServer(requestPipeline);
 
-// Node's default of 300 s for a whole request would answer 408 to a 40 MB video on a ~1 Mbit/s
-// uplink. Half an hour covers that; a stalled upload is cut much sooner by its own 60 s idle
-// timer in media.js, a client that never finishes its headers still meets headersTimeout, and
-// every other route's body still has to arrive within five minutes (bodyDeadline above).
+// Allow slow video uploads. Other bodies have a separate deadline.
 server.requestTimeout = 30 * 60000;
 server.headersTimeout = 60000;
-// The gym seed's fill (GYM_SEED_VERSION, above) changes the store at boot. Writing it now means
-// the backfill survives a restart even if nothing else touches the store, and the next boot finds
-// the version already taken. A store that could not be written is left as it is: the fill is in
-// memory either way, and the next successful save carries it.
+// Persist boot migrations once.
 if (gymSeedChanged) { try { saveDb(); } catch (e) { console.error('db save failed', e.message); } }
-// The port is read back off the listener rather than echoed from PORT, so the line states the
-// port that was actually bound: with PORT=0 the OS picks one, and a caller that did not choose it
-// (the tests spawn the server that way, and so does anyone running two instances on one box) has
-// no other way to learn it.
 server.listen(PORT, () => console.log(`gym-api on :${server.address().port} (rpID=${RP_ID}, origin=${ORIGIN})`));
+
+// Drain active HTTP requests before the container's stop deadline.
+function shutdown() {
+  clearInterval(medicationTimer);
+  server.close(() => process.exit(0));
+  setTimeout(() => process.exit(1), 25000).unref();
+}
+process.once('SIGTERM', shutdown);
+process.once('SIGINT', shutdown);

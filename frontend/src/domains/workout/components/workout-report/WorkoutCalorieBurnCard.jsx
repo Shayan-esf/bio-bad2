@@ -218,7 +218,7 @@ export default function WorkoutCalorieBurnCard({ workout, st, isFa = true }) {
             <span>{t("Burn rate")}</span>
           </div>
           <div className="workout-recap-burn-metric">
-            <b>{activePct == null ? '—' : pct(activePct)}</b>
+            <b>{activePct == null ? '–' : pct(activePct)}</b>
             <span>{t("Active time")}</span>
           </div>
         </div>

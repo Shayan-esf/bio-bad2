@@ -23,7 +23,7 @@ describe('lower-back guided routine', () => {
     expect(timeline.reduce((sum, step) => sum + step.seconds, 0)).toBe(program.minutes * 60)
     expect(timeline.filter(step => step.kind === 'exercise')).toHaveLength(12)
     expect(timeline.at(-1)).toMatchObject({ kind: 'rest', round: 2, seconds: 15 })
-    expect(getProgramCover(program)).toBe('/img/pain-relief-banners/lower-back.webp')
+    expect(getProgramCover(program)).toBe('/img/pain-relief-banners-v2/lower-back-blue.webp')
   })
 
   it('supports exercises with multiple sets and per-set rest intervals', () => {

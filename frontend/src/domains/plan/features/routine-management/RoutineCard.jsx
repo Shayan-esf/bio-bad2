@@ -9,6 +9,7 @@ import Icon from '@shared/ui/Icon.jsx'
 import RoutinePreviewDrawer from '../../components/RoutinePreviewDrawer.jsx'
 import { countItemSets } from './RoutineManagementSection.jsx'
 import { EXIDX } from '../../../exercises/lib/exercises.js'
+import { MUSCLE_NAME } from '../../../exercises/lib/muscles.js'
 
 export default function RoutineCard({
   routine,
@@ -16,11 +17,13 @@ export default function RoutineCard({
   muscles = [],
   color = 'purple',
   edit = false,
+  canReorder = true,
   isFlash = false,
   onEditToggle,
   onRemove,
   onDuplicate,
   reorderProps = {},
+  reorderHandle = {},
   nav,
 }) {
   const [drawerOpen, setDrawerOpen] = useState(false)
@@ -234,12 +237,13 @@ export default function RoutineCard({
             </div>
           </div>
 
-          {edit && (
+          {edit && canReorder && (
             <button
               type="button"
               className="grid size-10 shrink-0 cursor-grab place-items-center rounded-lg text-[var(--label-2)] active:cursor-grabbing focus-visible:outline-2"
               aria-label={t('Move {0}', routine.name)}
               data-reorder-handle
+              {...reorderHandle}
             >
               <Icon name="chevronsUpDown" size={18} />
             </button>
@@ -254,7 +258,7 @@ export default function RoutineCard({
                 key={m}
                 className="inline-flex items-center px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-[var(--surface-2)] text-[var(--label-2)] border border-[var(--sep)]"
               >
-                {t(m)}
+                {t(MUSCLE_NAME[m] || m)}
               </span>
             ))}
             {hasCardioAddon && (

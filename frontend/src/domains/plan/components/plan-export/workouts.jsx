@@ -186,7 +186,7 @@ export function renderWorkouts({
                             )}
                           </td>
                           <td data-has-notes={Boolean(notes)} className={`${densityStyles.tableCellPadding} text-[10.5px] text-slate-600`}>
-                            <span className="plan-export-table-note">{notes || '—'}</span>
+                            <span className="plan-export-table-note">{notes || '–'}</span>
                             {notes && (
                               <details className="plan-export-mobile-note">
                                 <summary>یادداشت تکنیک</summary>

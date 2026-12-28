@@ -1,10 +1,19 @@
 // @vitest-environment happy-dom
 import React, { act } from 'react'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createRoot } from 'react-dom/client'
+import { setLang } from '@shared/lib/i18n/i18n.js'
 import SolarReminderCard from '../../../domains/solar/components/SolarReminderCard.jsx'
 
 let host, root
+
+beforeAll(async () => {
+  await setLang('fa')
+})
+
+afterAll(async () => {
+  await setLang('en')
+})
 
 beforeEach(() => {
   globalThis.IS_REACT_ACT_ENVIRONMENT = true
@@ -33,7 +42,7 @@ describe('SolarReminderCard', () => {
     })
 
     expect(host.textContent).toContain('۱۹:۳۰')
-    expect(host.textContent).toContain('۲۴ ساعته')
+    expect(host.textContent).toContain('۲۴س')
   })
 
   it('allows opening custom 24h picker and selecting quick presets', async () => {
@@ -49,7 +58,7 @@ describe('SolarReminderCard', () => {
     })
 
     const pickerBtn = Array.from(host.querySelectorAll('button')).find(btn =>
-      btn.textContent.includes('تغییر ساعت')
+      btn.textContent.includes('تغییر')
     )
     expect(pickerBtn).toBeDefined()
 

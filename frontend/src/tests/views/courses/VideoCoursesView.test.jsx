@@ -5,6 +5,9 @@ import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { setLang } from '../../../shared/lib/i18n/i18n.js'
 import VideoCoursesView from '../../../views/courses/VideoCoursesView.jsx'
+import VideoCoursesCatalog from '../../../domains/video-courses/components/VideoCoursesCatalog.jsx'
+import { courseErrorMessage } from '../../../domains/video-courses/lib/errors.js'
+import { upcomingVideoCourses } from '../../../domains/video-courses/lib/upcoming-courses.js'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
@@ -71,30 +74,49 @@ describe('VideoCoursesView', () => {
     document.body.appendChild(host)
     root = createRoot(host)
   })
-  afterEach(() => {
+  afterEach(async () => {
     act(() => root.unmount())
     host.remove()
+    await setLang('en')
   })
 
-  const mount = async () => {
+  const mountView = async () => {
     await act(async () => {
       root.render(<MemoryRouter><VideoCoursesView /></MemoryRouter>)
       await new Promise(r => setTimeout(r, 0))
     })
   }
 
-  it('renders one card per course and states how many are free', async () => {
-    await mount()
+  const mountCatalog = async (props = {}) => {
+    await act(async () => {
+      root.render(
+        <MemoryRouter>
+          <VideoCoursesCatalog courses={state.courses} error={state.reject ? courseErrorMessage(new Error(state.error)) : ''} {...props} />
+        </MemoryRouter>
+      )
+      await new Promise(r => setTimeout(r, 0))
+    })
+  }
+
+  it('renders the curated video courses list with free and upcoming tags', async () => {
+    await mountView()
     expect(txt(host)).toContain('دوره‌های ویدیویی')
+    expect(host.querySelectorAll('a[href^="/video-courses/"]')).toHaveLength(upcomingVideoCourses.length)
+    expect(txt(host)).toContain('۵۰۰۰ قدم در ۴۰ دقیقه')
+    expect(txt(host)).toContain('رایگان')
+    expect(txt(host)).toContain('به‌زودی فعال می‌شود')
+  })
+
+  it('renders one card per course in the catalog', async () => {
+    await mountCatalog()
     expect(txt(host)).toContain('تمرین با وزن بدن')
     expect(txt(host)).toContain('دوره پیشرفته کات')
     expect(txt(host)).toContain('دوره خریداری‌شده')
     expect(txt(host)).toContain('۳ دوره')
-    expect(txt(host)).toContain('۱ دوره رایگان')
   })
 
   it('shows the access the server decided, not one inferred from the price', async () => {
-    await mount()
+    await mountCatalog()
     expect(txt(host)).toContain('خریداری‌شده')
     expect(txt(host)).toContain('مربی آرش')
     expect(txt(host)).toContain('۹۹,۰۰۰ تومان')
@@ -102,7 +124,7 @@ describe('VideoCoursesView', () => {
   })
 
   it('filters to free courses only', async () => {
-    await mount()
+    await mountCatalog()
     await tap(host, 'فیلترها')
     await tap(host, 'رایگان')
     expect(txt(host)).toContain('تمرین با وزن بدن')
@@ -111,7 +133,7 @@ describe('VideoCoursesView', () => {
   })
 
   it('filters by the search box', async () => {
-    await mount()
+    await mountCatalog()
     const search = host.querySelector('input[type="search"]')
     await typeInto(search, 'کات')
     expect(txt(host)).toContain('دوره پیشرفته کات')
@@ -120,24 +142,20 @@ describe('VideoCoursesView', () => {
 
   it('is honest when the catalog is empty', async () => {
     state.courses = []
-    await mount()
-    expect(txt(host)).toContain('هنوز دوره‌ای منتشر نشده است.')
-    const upcoming = host.querySelector('section[aria-labelledby="upcoming-video-courses"]')
-    expect(upcoming.querySelectorAll('a')).toHaveLength(3)
-    expect(txt(upcoming)).toContain('به‌زودی فعال می‌شود')
-    expect(upcoming.querySelector('a').getAttribute('href')).toBe('/video-courses/biopad-strong-at-home')
+    await mountCatalog()
+    expect(txt(host)).toContain('هنوز دوره‌ای منتشر نشده است')
   })
 
   it('shows the server error instead of an invented list', async () => {
     state.reject = true
-    await mount()
+    await mountCatalog()
     expect(txt(host)).toContain('شبکه قطع است')
   })
 
   it('words the API\'s English catch-all 404 in Persian', async () => {
     state.reject = true
     state.error = 'not found'
-    await mount()
+    await mountCatalog()
     expect(txt(host)).not.toContain('not found')
     expect(txt(host)).toContain('دوره‌ها در دسترس نیستند')
   })

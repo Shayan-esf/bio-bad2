@@ -27,7 +27,7 @@ export default function CoachBrowsePanel({ S, update, toast, close, isFa = true,
   const currentCoachId = profile.dedicatedCoachId || null
   const currentCoachName = profile.dedicatedCoachName || ''
 
-  const [coaches, setCoaches] = useState(DEFAULT_COACHES)
+  const [coaches, setCoaches] = useState([])
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
   const [selectedCategory, setSelectedCategory] = useState('all')
@@ -91,7 +91,7 @@ export default function CoachBrowsePanel({ S, update, toast, close, isFa = true,
           })
           setCoaches(merged)
         } else {
-          setCoaches(DEFAULT_COACHES)
+          setCoaches([])
         }
       } catch {
         // Keep the last roster during a temporary connection failure.

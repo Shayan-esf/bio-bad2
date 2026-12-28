@@ -83,7 +83,7 @@ export function calculateComprehensiveReadiness(S, iso = todayISO(), now = Date.
     labelFa, label: isFa ? labelFa : labelEn, descFa, desc: isFa ? descFa : descEn,
     pillFa, pill: isFa ? pillFa : pillEn, pillBg: tone + '15', pillFg: tone,
     hasSleep: pillars.sleep.recorded, hasMood: pillars.stressMood.recorded, hasBiometrics: pillars.biometrics.hasData,
-    pillars, recommendation: { titleFa, title: isFa ? titleFa : titleEn, rpeTarget: '—', volumeAdviceFa, volumeAdvice: isFa ? volumeAdviceFa : volumeAdviceEn },
+    pillars, recommendation: { titleFa, title: isFa ? titleFa : titleEn, rpeTarget: '–', volumeAdviceFa, volumeAdvice: isFa ? volumeAdviceFa : volumeAdviceEn },
   }
 }
 

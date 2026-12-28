@@ -79,7 +79,7 @@ describe('StepsActivityCard', () => {
     })
     const text = host.textContent
     expect(text).toContain('--')
-    expect(text).toContain('بدون داده')
+    expect(text).toContain('داده‌ای نیست')
     expect(host.querySelector('header p')).toBeNull()
     expect(host.querySelector('.hc-share')).toBeNull()
     expect(host.querySelector('dl')).toBeNull()

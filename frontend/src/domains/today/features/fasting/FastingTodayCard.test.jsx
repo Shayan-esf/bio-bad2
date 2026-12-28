@@ -80,7 +80,7 @@ describe('FastingTodayCard', () => {
     }))
     const text = host.textContent
     expect(text).toContain('در حال ناشتایی')
-    expect(text).toContain('پایان ناشتایی')
+    expect(text).toContain('پایان فست')
     expect(text).toContain('سپری‌شده')
   })
 

@@ -1,18 +1,17 @@
 import React, { useRef, useState } from 'react'
 import { Section, Switch } from '@shared/ui/controls.jsx'
 import SettingsIllustration, { SettingsOptionRow } from '../components/SettingsIllustration.jsx'
-import { t, tn, baseLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { todayISO } from '@shared/lib/i18n/format.js'
-import { MOBILE, shareExport, shareExportBlob } from '@app/lib/mobile.js'
+import { MOBILE } from '@app/lib/mobile.js'
 import { confirmSheet, menuSheet, importFromApp, importSportsWatchFile, importFromHevy } from '@app/sheets.jsx'
 import { useStore, hasData } from '@store/core/useStore.js'
 import { mediaStore } from '@domains/media/lib/media-store.js'
-import { fetchToStore, syncMedia } from '@domains/media/lib/media-sync.js'
+import { syncMedia } from '@domains/media/lib/media-sync.js'
 import { limitsFrom } from '@domains/media/lib/media-limits.js'
 import { forgetCoach } from '@domains/coaching/lib/coach/coach-api.js'
 import { api } from '@shared/api/api.js'
-import { BackupFolderRow, autoBackupSubtitle } from '@domains/sync/index.js'
+import { BackupFolderRow, autoBackupSubtitle, useBackupExport } from '@domains/sync/index.js'
 import { HealthConnectCard } from './SettingsAboutLookPages.jsx'
 import { MediaRow } from './SettingsAccountPage.jsx'
 
@@ -44,70 +43,10 @@ export function SettingsDataPage({
   const sportsWatchFileRef = useRef(null)
   const [isDraggingBackup, setIsDraggingBackup] = useState(false)
   const [isImportingBackup, setIsImportingBackup] = useState(false)
-  const [isExportingBackup, setIsExportingBackup] = useState(false)
+  const { isExportingBackup, doExport, doExportZip } = useBackupExport(lang, toast)
   const importConflict = useStore(s => s.importConflict)
   const importBackup = useStore(s => s.importBackup)
   const resetAll = useStore(s => s.resetEverything)
-
-  const doExport = async () => {
-    setIsExportingBackup(true)
-    try {
-      const st = useStore.getState()
-      let companionData = null
-      try {
-        const rawComp = localStorage.getItem('biopod_companion_v1')
-        if (rawComp) companionData = JSON.parse(rawComp)
-      } catch {}
-      const exportState = {
-        ...st.S,
-        ...(companionData ? { companion: companionData } : {}),
-      }
-      const json = JSON.stringify(exportState, null, 2)
-      const name = 'biopod-backup-' + todayISO() + '.json'
-      if (MOBILE) {
-        try { await shareExport(json, name); toast(lang === 'fa' ? 'فایل پشتیبان بیوپاد صادر شد' : t('Backup exported')) } catch (e) { /* share sheet dismissed */ }
-        return
-      }
-      const blob = new Blob([json], { type: 'application/json' })
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); URL.revokeObjectURL(a.href)
-      toast(lang === 'fa' ? `فایل پشتیبان بیوپاد صادر شد (${name})` : t('Backup exported'))
-    } finally {
-      setIsExportingBackup(false)
-    }
-  }
-
-  const doExportZip = async () => {
-    setIsExportingBackup(true)
-    toast(lang === 'fa' ? 'در حال آماده‌سازی فایل پشتیبان کامل...' : 'Preparing full backup...')
-    try {
-      const { exportBackupZip } = await import('@domains/sync/lib/backup-media.js')
-      const st = useStore.getState()
-      const signedIn = !!(st.user && st.config?.media)
-      let companionData = null
-      try {
-        const rawComp = localStorage.getItem('biopod_companion_v1')
-        if (rawComp) companionData = JSON.parse(rawComp)
-      } catch {}
-      const exportState = {
-        ...st.S,
-        ...(companionData ? { companion: companionData } : {}),
-      }
-      let out
-      try { out = await exportBackupZip(exportState, { fetchOne: signedIn ? fetchToStore : null }) }
-      catch { toast(t('Something went wrong')); return }
-      const name = 'biopod-backup-' + todayISO() + '.zip'
-      if (out.missing) toast(tn('{0} file could not be included', '{0} files could not be included', out.missing))
-      if (MOBILE) {
-        try { await shareExportBlob(out.blob, name); if (!out.missing) toast(lang === 'fa' ? 'فایل پشتیبان کامل بیوپاد صادر شد' : t('Backup exported')) } catch (e) { /* share sheet dismissed */ }
-        return
-      }
-      const a = document.createElement('a'); a.href = URL.createObjectURL(out.blob); a.download = name; a.click()
-      setTimeout(() => URL.revokeObjectURL(a.href), 60000)
-      if (!out.missing) toast(lang === 'fa' ? `فایل پشتیبان کامل بیوپاد صادر شد (${name})` : t('Backup exported'))
-    } finally {
-      setIsExportingBackup(false)
-    }
-  }
 
   const handleBackupFile = async f => {
     if (!f) return

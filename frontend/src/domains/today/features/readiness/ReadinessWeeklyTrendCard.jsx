@@ -80,7 +80,7 @@ export default function ReadinessWeeklyTrendCard({ S, targetIso }) {
           return (
             <div
               key={d.dateIso}
-              title={`${d.dayName} (${d.dateIso}): ${d.score == null ? '—' : fmtNum(d.score)}`}
+              title={`${d.dayName} (${d.dateIso}): ${d.score == null ? '–' : fmtNum(d.score)}`}
               className={`flex flex-col items-center py-2 px-0.5 sm:px-1 rounded-2xl transition-all duration-200 select-none ${
                 isToday
                   ? 'bg-sky-500/15 dark:bg-sky-400/20 border border-sky-500/40 dark:border-sky-400/40 shadow-xs ring-1 ring-sky-500/25 scale-[1.03] z-1'
@@ -92,7 +92,7 @@ export default function ReadinessWeeklyTrendCard({ S, targetIso }) {
                 className="text-[11px] sm:text-xs font-black leading-none mb-1.5 tabular-nums"
                 style={{ color: d.tone }}
               >
-                {d.score == null ? '—' : fmtNum(d.score)}
+                {d.score == null ? '–' : fmtNum(d.score)}
               </span>
 
               {/* Physical Battery Cell Primitive */}

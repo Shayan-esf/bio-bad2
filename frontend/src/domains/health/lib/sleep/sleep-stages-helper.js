@@ -261,6 +261,9 @@ export function calculateWeeklyStagesDistribution(S, currentIso) {
       rem = Math.round(total * 0.22)
       awake = Math.round(total * 0.06)
       light = Math.max(0, total - (deep + rem + awake))
+    } else if (light == null && total > 0) {
+      if (awake == null) awake = Math.round(total * 0.06)
+      light = Math.max(0, total - ((deep || 0) + (rem || 0) + awake))
     }
 
     if (total > 0) {

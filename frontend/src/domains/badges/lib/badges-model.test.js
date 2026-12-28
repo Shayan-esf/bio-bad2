@@ -86,8 +86,20 @@ describe('badges-model evaluations', () => {
   it('evaluates PR and strength records', () => {
     const mockStore = {
       workouts: [
-        { d: '2026-10-01', vol: 5000 },
-        { d: '2026-10-05', vol: 6000 },
+        {
+          d: '2026-10-01',
+          vol: 5000,
+          entries: [
+            { id: 'barbell-bench-press', sets: [{ w: 105, r: 5, done: true }] },
+          ],
+        },
+        {
+          d: '2026-10-05',
+          vol: 6000,
+          entries: [
+            { id: 'barbell-squat', sets: [{ w: 145, r: 5, done: true }] },
+          ],
+        },
       ],
       exWeights: {
         'barbell-bench-press': { w: 105 },

@@ -45,7 +45,7 @@ export default function RecordsOverviewCard({
           </div>
           <div className="flex items-baseline gap-1.5">
             <span className="text-3xl sm:text-4xl font-black tracking-tight text-[var(--label-1)] tabular-nums leading-none">
-              {top1RM > 0 ? weight(top1RM) : '—'}
+              {top1RM > 0 ? weight(top1RM) : '–'}
             </span>
             {top1RM > 0 && (
               <span className="text-xs font-bold text-[var(--label-2)]">

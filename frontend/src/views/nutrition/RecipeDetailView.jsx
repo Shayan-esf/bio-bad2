@@ -230,7 +230,7 @@ function RecipeBody({ recipe }) {
           {[['kcal', 'کالری'], ['protein', 'پروتئین'], ['carbs', 'کربوهیدرات'], ['fat', 'چربی']].map(([id, name]) => (
             <div key={id}>
               <dt>{name}</dt>
-              <dd>{invalid ? '—' : fa(nutrition[id])}
+              <dd>{invalid ? '–' : fa(nutrition[id])}
                 {id !== 'kcal' && !invalid && <small>گرم</small>}
               </dd>
             </div>

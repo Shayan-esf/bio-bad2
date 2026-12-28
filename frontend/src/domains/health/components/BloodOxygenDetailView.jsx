@@ -289,7 +289,7 @@ export default function BloodOxygenDetailView() {
                 tone="cyan"
                 title={t("Blood oxygen readings")}
               />
-              <p className="text-[30px] sm:text-[32px] font-black text-[var(--label)] leading-none tracking-tight tabular-nums m-0 mb-3">{oxygenData.spo2 == null ? '—' : `${oxygenData.spo2}%`}</p>
+              <p className="text-[30px] sm:text-[32px] font-black text-[var(--label)] leading-none tracking-tight tabular-nums m-0 mb-3">{oxygenData.spo2 == null ? '–' : `${oxygenData.spo2}%`}</p>
               {oxygenData.dailySeries.length > 0 && <BiometricTimelineChart
                 data={oxygenData.dailySeries}
                 xDomain={oxygenChartDomain}
@@ -326,6 +326,7 @@ export default function BloodOxygenDetailView() {
             totalMinutes={oxygenData.durationUnder90Minutes}
             nightsCount={oxygenData.dropsCount}
             hasData={oxygenData.hasData}
+            sample={true}
           />}
         </div>
 

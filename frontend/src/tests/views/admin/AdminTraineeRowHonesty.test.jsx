@@ -7,7 +7,7 @@ import AdminTraineeRow from '../../../views/admin/tabs/trainees/AdminTraineeRow.
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
-const DASH = String.fromCharCode(0x2014)
+const DASH = String.fromCharCode(0x2013)
 const PERCENT = String.fromCharCode(0x066a)
 
 // The 60px track holds the coloured fill bar as its only child.
@@ -66,7 +66,7 @@ describe('AdminTraineeRow compliance honesty', () => {
     await renderRow(root, { id: 't2', name: 'Ali', complianceRate: 92 })
 
     expect(host.textContent).toContain(toPersianDigits(92) + PERCENT)
-    expect(host.textContent).not.toContain(DASH)
+    expect(host.textContent).not.toContain(DASH + PERCENT)
     const style = fillBar(host).getAttribute('style') || ''
     expect(style).toContain('width: 92%')
     expect(style).toContain('#10b981')

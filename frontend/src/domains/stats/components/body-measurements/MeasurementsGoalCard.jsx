@@ -98,14 +98,18 @@ export default function MeasurementsGoalCard({ onSelectMetric }) {
     return (
       <div
         className="rounded-[22px] p-3.5 sm:p-4 bg-[var(--surface)] border border-dashed border-blue-500/25 flex items-center justify-between gap-3 mb-4"
-        dir="rtl"
+        dir={isFa ? 'rtl' : 'ltr'}
       >
         <div className="flex items-center gap-2.5">
           <CardIcon name="ruler" tone="blue" size="xs" />
           <div className="text-xs">
-            <span className="font-bold text-[var(--label)]">تعیین اهداف سایز و دور کمر</span>
+            <span className="font-bold text-[var(--label)]">
+              {isFa ? 'تعیین اهداف سایز و دور کمر' : 'Set measurement & waist goals'}
+            </span>
             <p className="text-[10.5px] text-[var(--label-3)] mt-0.5">
-              تارگت کاهش چربی دور کمر یا افزایش حجم بازو و سینه را برای پایش دقیق ثبت کنید.
+              {isFa
+                ? 'تارگت کاهش چربی دور کمر یا افزایش حجم بازو و سینه را برای پایش دقیق ثبت کنید.'
+                : 'Set waist, arm, or chest targets to track progress accurately.'}
             </p>
           </div>
         </div>
@@ -115,7 +119,7 @@ export default function MeasurementsGoalCard({ onSelectMetric }) {
           onClick={() => goalHubSheet({ initialTab: 'measurements' })}
           className="px-3 py-1.5 rounded-xl text-xs font-bold text-blue-600 dark:text-blue-400 bg-blue-500/10 hover:bg-blue-500/20 border border-blue-500/20 transition-all shrink-0 active:scale-95"
         >
-          تنظیم هدف سایز
+          {isFa ? 'تنظیم هدف سایز' : 'Set goal'}
         </button>
       </div>
     )
@@ -126,13 +130,13 @@ export default function MeasurementsGoalCard({ onSelectMetric }) {
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       className="rounded-[24px] p-4 bg-gradient-to-br from-blue-500/[0.06] via-[var(--surface)] to-[var(--surface)] border border-blue-500/20 dark:border-blue-400/20 shadow-xs mb-4"
-      dir="rtl"
+      dir={isFa ? 'rtl' : 'ltr'}
     >
       <div className="flex items-center justify-between gap-3 mb-3">
         <div className="flex items-center gap-2">
           <CardIcon name="trophy" tone="blue" size="xs" />
           <h3 className="text-xs sm:text-sm font-black text-[var(--label)] leading-none">
-            اهداف سایز و ترکیب بدنی
+            {isFa ? 'اهداف سایز و ترکیب بدنی' : 'Measurement & body goals'}
           </h3>
         </div>
 

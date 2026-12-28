@@ -2,23 +2,24 @@
 import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { _setLangState } from '@shared/lib/i18n/i18n-core.js'
+import { setLang } from '@shared/lib/i18n/i18n.js'
 import PlanStatsDetailModal from './PlanStatsDetailModal.jsx'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
 let host, root
 
-beforeEach(() => {
-  _setLangState('fa', null, null, null)
+beforeEach(async () => {
+  await setLang('fa')
   host = document.createElement('div')
   document.body.appendChild(host)
   root = createRoot(host)
 })
 
-afterEach(() => {
+afterEach(async () => {
   act(() => root.unmount())
   host.remove()
+  await setLang('en')
   vi.restoreAllMocks()
 })
 
@@ -81,8 +82,8 @@ describe('PlanStatsDetailModal', () => {
       setsTab.click()
     })
 
-    expect(host.textContent).toContain('مجموع ست‌های هفته')
-    expect(host.textContent).toContain('حجم تمرینی (Volume)')
+    expect(host.textContent).toContain('مجموع ست‌های هفتگی')
+    expect(host.textContent).toContain('حجم تمرین')
   })
 
   it('calls onClose when close button is clicked', () => {

@@ -45,7 +45,7 @@ describe('DietRegimenTodayCard', () => {
     })
 
     const text = host.textContent
-    expect(text).toContain('رژیم غذایی روزانه')
+    expect(text).toContain('برنامه غذایی')
     expect(text).toContain('هنوز برنامه‌ای تنظیم نشده')
     expect(text).not.toContain('کیلوکالری هدف امروز')
     expect(text).toContain('تنظیم و دریافت برنامه رژیم')
@@ -96,8 +96,8 @@ describe('DietRegimenTodayCard', () => {
     })
 
     const text = host.textContent
-    expect(text).toContain('رژیم حجم اختصاصی')
-    expect(text).toContain('پنج‌شنبه')
+    expect(text).toContain('برنامه غذایی')
+    expect(text).toContain('مشاهده برنامه غذایی')
     expect(text).toContain('۴ وعده')
     expect(text).toContain('روز تمرین')
     expect(text).toContain('۱٬۵۲۰')

@@ -59,7 +59,7 @@ describe('Energy detail route', () => {
     expect(host.querySelector('time').textContent).not.toBe(todayISO())
     expect(host.querySelector('.ed-main strong').textContent).toBe('۴۸۰')
     await act(async () => host.querySelectorAll('.ed-modes button')[2].click())
-    expect(host.querySelector('.ed-main strong').textContent).toBe('—')
+    expect(host.querySelector('.ed-main strong').textContent).toBe('–')
     expect(fetchHealthDetailRecords).not.toHaveBeenCalled()
   })
   it('reads live totals and links to workouts without adding their calories twice', async () => {

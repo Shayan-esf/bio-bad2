@@ -44,7 +44,7 @@ export function AdminReceiptCard({ receipt: r, onApprove, onReject }) {
                 {r.userName || 'کاربر بیوپاد'}
               </span>
               <span style={{ fontSize: 11, color: 'var(--label-3)' }}>
-                ({toPersianDigits(r.userPhone || '—')})
+                ({toPersianDigits(r.userPhone || '–')})
               </span>
             </div>
 
@@ -130,7 +130,7 @@ export function AdminReceiptCard({ receipt: r, onApprove, onReject }) {
           )}
         </div>
         <div>
-          <span>تاریخ ارسال: {r.createdAt ? toPersianDigits(r.createdAt.slice(0, 10)) : '—'}</span>
+          <span>تاریخ ارسال: {r.createdAt ? toPersianDigits(r.createdAt.slice(0, 10)) : '–'}</span>
         </div>
       </div>
 
@@ -257,7 +257,7 @@ function RejectReceiptSheet({ receipt, onConfirm, close }) {
     <>
       <h3>رد فیش واریزی</h3>
       <p className="muted small" style={{ marginBottom: 10 }}>
-        {receipt.userName} · پیگیری {toPersianDigits(receipt.refNumber || '—')}
+        {receipt.userName} · پیگیری {toPersianDigits(receipt.refNumber || '–')}
       </p>
       <p style={{ marginBottom: 8, fontSize: 12, color: 'var(--label-2)' }}>
         دلیل رد فیش را بنویسید تا در پنل کاربر ثبت شود.

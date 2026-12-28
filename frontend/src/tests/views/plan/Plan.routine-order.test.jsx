@@ -18,7 +18,7 @@ vi.mock('../../../app/sheets.jsx', () => ({
   planHasRoutines: () => true, exportPlanFile: vi.fn(), printWholePlan: vi.fn(), importPlanFile: vi.fn(),
 }))
 
-import { confirmSheet } from '../../../app/sheets.jsx'
+import { confirmSheet, menuSheet } from '../../../app/sheets.jsx'
 
 const routine = (id, name) => ({ id, name, emoji: null, ex: [{ id: '0025' }] })
 let host, root
@@ -32,7 +32,7 @@ beforeEach(() => {
 afterEach(() => { act(() => root.unmount()); host.remove(); localStorage.removeItem('gym_plan_view') })
 
 const mount = () => act(() => root.render(<Plan />))
-const rows = () => [...host.querySelectorAll('.plan-routines .plan-routine')]
+const rows = () => [...host.querySelectorAll('.plan-routines > [data-reorder-row]')]
 const names = () => rows().map(e => e.querySelector('.tt').textContent)
 const stored = () => useStore.getState().S.routines.map(r => r.name)
 const button = text => [...host.querySelectorAll('button')].find(b => b.textContent.trim() === text)
@@ -52,7 +52,8 @@ describe('routine order', () => {
     expect(host.querySelector('button[aria-label="Move up"]')).toBe(null)
     expect(host.querySelector('button[aria-label="Move down"]')).toBe(null)
     expect(handles()).toEqual([])
-    expect(rows()[1].querySelector('.ss').textContent).toBe('1 exercise · Mo')
+    expect(rows()[1].querySelector('.ss').textContent).toContain('Mo')
+    expect(rows()[1].querySelector('.ss').textContent).toContain('1')
   })
 
   it('Edit shows a handle and a delete button per row; tapping a row then opens nothing', () => {
@@ -62,7 +63,7 @@ describe('routine order', () => {
     // each named for its routine, so a screen reader can tell three of them apart
     expect([...host.querySelectorAll('.plan-minus')].map(b => b.getAttribute('aria-label'))).toEqual(['Delete Push A', 'Delete Pull A', 'Delete Legs A'])
     expect(handles().map(b => b.getAttribute('aria-label'))).toEqual(['Move Push A', 'Move Pull A', 'Move Legs A'])
-    expect(host.textContent).toContain('Drag to reorder. Tap the minus to delete.')
+    expect(host.textContent).toContain('Drag a routine by its handle to change its order.')
     click(rows()[0])
     expect(nav).not.toHaveBeenCalled()
     click(button('Done'))
@@ -135,11 +136,15 @@ describe('routine order', () => {
     expect(host.querySelector('.plan-minus')).toBeTruthy()
   })
 
-  it('New routine sits at the top and opens the editor on the new routine', () => {
+  it('New routine sits at the top and opens the menu to create a new blank routine', () => {
     mount()
     const add = button('New routine')
     expect(add.compareDocumentPosition(rows()[0]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     click(add)
+    const menu = menuSheet.mock.calls.at(-1)[0]
+    const blank = menu.items.find(i => i?.label === 'New blank routine')
+    expect(blank).toBeTruthy()
+    act(() => blank.onClick())
     const created = useStore.getState().S.routines.at(-1)
     expect(created.name).toBe('New routine')
     expect(nav).toHaveBeenCalledWith('/plan/r/' + created.id)

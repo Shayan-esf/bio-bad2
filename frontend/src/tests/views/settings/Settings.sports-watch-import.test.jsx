@@ -86,7 +86,7 @@ describe('Settings - Sports Watch Import Integration', () => {
 
   it('renders sports watch import row and subtitle under Bring data in', async () => {
     await act(async () => {
-      root.render(<Settings initialPage="manage" />)
+      root.render(<Settings page="data" />)
     })
 
     const text = container.textContent
@@ -99,7 +99,7 @@ describe('Settings - Sports Watch Import Integration', () => {
 
   it('triggers sports watch import when file input changes', async () => {
     await act(async () => {
-      root.render(<Settings initialPage="manage" />)
+      root.render(<Settings page="data" />)
     })
 
     const fitInput = container.querySelector('input[accept*=".fit"]')

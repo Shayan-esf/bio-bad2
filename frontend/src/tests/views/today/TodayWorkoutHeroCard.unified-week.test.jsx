@@ -176,7 +176,7 @@ describe('TodayWorkoutHeroCard — unified two-part week strip & rest reasons', 
     })
 
     expect(host.textContent).toContain('پرس سینه و سرشانه')
-    expect(host.textContent).toContain('مشاهده برنامه تمرینی')
+    expect(host.textContent).toContain('مشاهده برنامه تمرین')
   })
 
   it('displays rest reason selector and reflects saved rest reason in hero & strip', () => {

@@ -50,7 +50,7 @@ describe('FastingView', () => {
   it('offers to turn fasting on when the addon is off', async () => {
     await mount(makeS())
     expect(host.textContent).toContain('فستینگ خاموش است')
-    expect(host.textContent).toContain('فعال کردن فستینگ')
+    expect(host.textContent).toContain('فعال‌سازی فستینگ')
   })
 
   it('shows protocol choice and empty history when idle', async () => {
@@ -100,7 +100,7 @@ describe('FastingView', () => {
     expect(host.textContent).toContain('مانده تا پایان فست')
     expect(host.textContent).toContain('پایان ناشتایی و شروع غذا')
     expect(host.textContent).toContain('شروع فست')
-    expect(host.textContent).toContain('زمان سپری‌شده')
+    expect(host.textContent).toContain('سپری‌شده')
     expect(host.querySelector('[role="progressbar"]').getAttribute('aria-valuenow')).toBe('88')
   })
 
@@ -130,7 +130,7 @@ describe('FastingView', () => {
     expect(today.classList.contains('mint')).toBe(true)
     expect(today.textContent).toContain('پنجره غذا')
     expect(useStore.getState().S.fasting.history).toHaveLength(1)
-    expect(host.textContent).toContain('هدف تکمیل شد')
+    expect(host.textContent).toContain('هدف محقق شد')
   })
 
   it('schedules a future fast using the expandable time picker and protocol select', async () => {

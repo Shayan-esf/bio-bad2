@@ -84,7 +84,7 @@ export default function CoachSetup() {
     if (!meta.keyOptional && !key.trim() && !hasKey) return toast(t('Enter your API key'))
     setBusy(true); setStep(0)
     try {
-      const local = await import('@domains/coaching/lib/coach/coach-local.js')
+      const local = (import.meta.env.DEV || import.meta.env.VITE_MOBILE === '1' ? await import('@domains/coaching/lib/coach/coach-local.js') : null)
       setStep(1)
       const k = key.trim() || await getApiKey()
       const r = await local.localModels({ provider, baseUrl: v.value }, k)
@@ -125,7 +125,7 @@ export default function CoachSetup() {
   const turnOff = async () => {
     await clearApiKey(); setHasKey(false)
     await setCoachLocal({ mode: 'off' })
-    const local = await import('@domains/coaching/lib/coach/coach-local.js').catch(() => null)
+    const local = (import.meta.env.DEV || import.meta.env.VITE_MOBILE === '1' ? await import('@domains/coaching/lib/coach/coach-local.js').catch(() => null) : null)
     if (local) await local.localForget()
     setChoice(null)
     toast(t('The Coach is off'))

@@ -65,7 +65,7 @@ export default function FastingHistory({ history, isFa, now, protocolId, onSave,
               {[
                 [t("Logged fasts"), number.format(count)],
                 [t("Average time"), fmtHM(average, isFa)],
-                [t("Goal rate"), goalRate == null ? '—' : percent.format(goalRate / 100)],
+                [t("Goal rate"), goalRate == null ? '–' : percent.format(goalRate / 100)],
               ].map(([label, value]) => (
                 <div key={label} className="min-w-0 rounded-xl bg-blue-500/10 px-1 py-2.5 text-center">
                   <dt className="text-[11px] text-[var(--label-2)]">{label}</dt>

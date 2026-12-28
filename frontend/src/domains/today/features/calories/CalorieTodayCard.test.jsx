@@ -32,7 +32,7 @@ it('shows consumed macros and their goals without a mode switch', () => {
   const reading = host.querySelector('.calorie-reading')
   const protein = host.querySelector('[data-macro="protein"]')
   expect(reading.textContent).toContain('۶۰۰')
-  expect(reading.textContent).toContain('کیلوکالری مصرف‌شده از ۲٬۶۴۴')
+  expect(reading.textContent).toContain('کالری مصرف‌شده از ۲٬۶۴۴')
   expect(host.querySelector('.calorie-summary')).toBeNull()
   expect(protein.querySelector('[role="meter"]').getAttribute('aria-valuenow')).toBe('65')
   expect(host.querySelector('[data-macro="fat"] [role="meter"]').getAttribute('aria-valuenow')).toBe('30')

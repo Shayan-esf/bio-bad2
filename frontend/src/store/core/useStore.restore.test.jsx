@@ -119,7 +119,19 @@ describe('saved workout state sync and restore', () => {
 
     expect(useStore.getState().S.routines.map(r => r.id)).toEqual(['remote'])
     expect(useStore.getState().S.restSec).toBe(90)
-    expect(useStore.getState().S.lang).toBe('en')
+    expect(useStore.getState().S.lang).toBe(DEF.lang)
+  })
+
+  it('preserves repeated weekdays and dated pins without modifying the server copy', () => {
+    const remote = {
+      week: { 3: ['r1', 'r1', 'r2'], 4: 'r1' },
+      dayPlan: { '2026-10-07': 'r1', '2026-10-08': 'r1', '2026-10-09': 'rest' }
+    }
+    const original = clone(remote)
+    const result = restoredStateFor(clone(DEF), remote)
+    expect(result.week).toEqual({ 3: ['r1', 'r2'], 4: 'r1' })
+    expect(result.dayPlan).toEqual(original.dayPlan)
+    expect(remote).toEqual(original)
   })
 
   it('keeps the local saved state when the restore request fails', async () => {

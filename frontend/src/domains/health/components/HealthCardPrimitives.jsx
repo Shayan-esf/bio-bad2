@@ -318,7 +318,7 @@ export function HealthInsightTip({ text, className = '' }) {
  * Clean, understated inline metric tiles for Health cards.
  */
 export function HealthInlineStats({ items = [], className = '' }) {
-  const visible = items.filter(({ value }) => value != null && !['--', '—', ''].includes(value))
+  const visible = items.filter(({ value }) => value != null && !['--', '–', ''].includes(value))
   if (!visible.length) return null
   return (
     <dl className={`hc-stats ${className}`}>

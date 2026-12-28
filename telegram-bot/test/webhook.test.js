@@ -13,8 +13,9 @@ const depsInstalled = await (async () => {
 function fakeRes() {
   const out = { statusCode: null, headers: {}, body: '' }
   return {
-    ...out,
     result: out,
+    set statusCode(code) { out.statusCode = code },
+    get statusCode() { return out.statusCode },
     setHeader(k, v) { out.headers[k.toLowerCase()] = v },
     end(chunk) { out.body = chunk || '' },
     json() { try { return JSON.parse(out.body) } catch { return null } }

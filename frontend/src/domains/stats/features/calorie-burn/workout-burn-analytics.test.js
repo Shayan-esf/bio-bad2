@@ -1,5 +1,9 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { _setLangState } from '@shared/lib/i18n/i18n-core.js'
 import { computeWorkoutBurnAnalytics } from './workout-burn-analytics.js'
+
+beforeEach(() => { _setLangState('fa', null, null, null) })
+afterEach(() => { _setLangState('en', null, null, null) })
 
 describe('computeWorkoutBurnAnalytics', () => {
   const fixedNow = new Date('2026-12-17T12:00:00')

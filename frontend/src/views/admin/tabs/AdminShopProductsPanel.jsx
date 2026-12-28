@@ -103,7 +103,7 @@ export default function AdminShopProductsPanel({
                     </div>
                     <div className="text-end">
                       <div className="text-[11.5px] font-black text-emerald-600 dark:text-emerald-400">
-                        {product.minPrice ? fmtToman(product.minPrice) : '—'}
+                        {product.minPrice ? fmtToman(product.minPrice) : '–'}
                       </div>
                       <div className="mt-1 flex items-center justify-end gap-1">
                         <button

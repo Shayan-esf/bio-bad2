@@ -69,19 +69,27 @@ async function precache() {
   // worse than nothing cached at all —
   // the install would report success and then sweep the build that still worked.
   await Promise.all(code.map(async u => {
-    const r = await fetch(u, { cache: 'no-cache' }).catch(e => { throw new Error('precache: ' + u + ' — ' + (e?.message || e)) })
+    const r = await fetch(u).catch(e => { throw new Error('precache: ' + u + ' — ' + (e?.message || e)) })
     if (!r.ok || r.redirected) throw new Error('precache: ' + u + ' ' + r.status + (r.redirected ? ' redirected' : ''))
     await c.put(u, r)
   }))
   await Promise.all(refs.filter(u => !code.includes(u)).map(u => c.add(u).catch(() => {})))
   // Best effort, like the icons: a chunk missing here is fetched when it is needed, as before, and
   // must not keep a working build from installing. Fetched by hand for the same redirect reason.
-  await Promise.all(lazyAssets().filter(u => !code.includes(u)).map(async u => {
-    try {
-      const r = await fetch(u, { cache: 'no-cache' })
-      if (r.ok && !r.redirected) await c.put(u, r)
-    } catch { /* fetched on demand instead */ }
-  }))
+  // Leave room for foreground requests and reuse fresh content-hashed responses.
+  // Data Saver users still get the required shell. Cache optional routes as they visit them.
+  const pending = self.navigator?.connection?.saveData ? [] : lazyAssets().filter(u => !code.includes(u))
+  let next = 0
+  async function cacheNext() {
+    while (next < pending.length) {
+      const u = pending[next++]
+      try {
+        const r = await fetch(u, { priority: 'low' })
+        if (r.ok && !r.redirected) await c.put(u, r)
+      } catch { /* fetched on demand instead */ }
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(6, pending.length) }, cacheNext))
   // The shell goes in last, so activate's guard — an index.html in THIS build's cache — means the
   // whole shell is there rather than just its first file.
   await c.put('index.html', new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8' } }))

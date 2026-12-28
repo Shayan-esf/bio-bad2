@@ -5,6 +5,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import Workout from '../../../views/workout/Workout.jsx'
 import { DEF, useStore } from '../../../store/core/useStore.js'
+import { registerCustom } from '../../../domains/exercises/lib/exercises.js'
 import { _setLangState } from '../../../shared/lib/i18n/i18n-core.js'
 
 vi.mock('../../../app/lib/sound.js', () => ({ beep: vi.fn(), vibrate: vi.fn(), alertBuzz: vi.fn(), unlock: vi.fn() }))
@@ -13,9 +14,11 @@ vi.mock('../../../shared/api/api.js', () => ({ api: vi.fn(() => Promise.resolve(
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 let root, container
 
-function mount(entry, more = {}) {
+function mount(entry, more = {}, customEx = []) {
   if (root) unmount()
   const S = JSON.parse(JSON.stringify(DEF))
+  S.customEx = customEx
+  registerCustom(customEx)
   S.active = {
     id: 'machine-test', d: '2026-10-24', start: Date.now(), routineId: null, name: 'Workout', bw: null, cur: 0, ...more,
     entries: [entry],
@@ -34,6 +37,7 @@ function unmount() {
 }
 afterEach(() => {
   if (root) unmount()
+  registerCustom([])
   _setLangState('en', null, null, null)
 })
 
@@ -73,9 +77,7 @@ describe('machine exercise units: minutes and level', () => {
       id: 'custom-machine',
       target: { mode: 'time', sets: 1 },
       sets: [{ sec: 300, w: 3, done: false }],
-    }, {
-      customExercises: [{ id: 'custom-machine', n: 'elliptical trainer', eq: 'elliptical machine' }]
-    })
+    }, {}, [{ id: 'custom-machine', n: 'elliptical trainer', eq: 'elliptical machine' }])
 
     const h = heads()
     expect(h).toContain('دقیقه')

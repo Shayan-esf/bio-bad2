@@ -4,7 +4,7 @@ import PageHeader from '@shared/ui/PageHeader.jsx'
 export default function MeasurementsHeader({ nav, isFa, setShowShareDialog, setShowInfoDialog }) {
   return (
     <PageHeader
-      title={isFa ? 'سایز بدن' : t('Body measurements')}
+      title={isFa ? 'سایز بدن' : t('Measurements')}
       subtitle={t('Circumference & composition')}
       icon="ruler"
       iconColor="blue"

@@ -1,8 +1,13 @@
-import { describe, it, expect, vi } from 'vitest'
+// @vitest-environment happy-dom
+import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 import React from 'react'
 import { renderToString } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
+import { setLang } from '@shared/lib/i18n/i18n.js'
 import { CoachCaseStudiesCarousel } from '@domains/coaching/features/profile/sections/CoachCaseStudiesCarousel.jsx'
+
+beforeEach(async () => { await setLang('fa') })
+afterEach(async () => { await setLang('en') })
 
 describe('CoachCaseStudiesCarousel', () => {
   const dummyCoach = {

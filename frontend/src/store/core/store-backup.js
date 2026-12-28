@@ -35,8 +35,9 @@ export function createBackupActions({ set, get, metaOf, owes, persist, writeSync
       importRead = null
       const server = read?.state || null
       const now = Math.max(Date.now(), highestStamp(cur) + 1, highestStamp(server) + 1, highestStamp(backup) + 1)
+      const isMerge = Boolean(mergeWith && (mergeWith.mode === 'merge' || mergeWith.state || mergeWith.local))
       const next = sanitizeAccent(Object.assign(clone(DEF), backup))
-      ensureHydratedProfileOnImport(next, get().user)
+      if (!isMerge) ensureHydratedProfileOnImport(next, get().user)
 
       const impName = next.profile?.fullName
       if (impName && impName.trim()) {
@@ -59,7 +60,6 @@ export function createBackupActions({ set, get, metaOf, owes, persist, writeSync
       } catch {}
 
       const running = carryActive(cur, next) || next.active || null
-      const isMerge = Boolean(mergeWith && (mergeWith.mode === 'merge' || mergeWith.state || mergeWith.local))
 
       if (!isMerge) {
         stampRestore(next, [cur, server], now)

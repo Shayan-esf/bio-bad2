@@ -36,7 +36,7 @@ async function render(path = '/pain-relief/pr-lower-back-12') {
 describe('guided program detail and execution', () => {
   it('shows the card banner, six catalogue movements, expandable instructions and start action', async () => {
     await render()
-    expect(host.querySelector('.guided-hero-cover').getAttribute('src')).toBe('/img/pain-relief-banners/lower-back.webp')
+    expect(host.querySelector('.guided-hero-cover').getAttribute('src')).toBe('/img/pain-relief-banners-v2/lower-back-blue.webp')
     expect(host.querySelectorAll('.guided-exercises > li')).toHaveLength(6)
     const row = host.querySelector('.guided-exercise-row')
     await act(async () => row.click())

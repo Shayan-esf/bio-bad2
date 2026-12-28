@@ -67,14 +67,12 @@ const modeButtons = () => [...host.querySelectorAll('.plan-mode .seg button')]
 const pickMode = label => click(modeButtons().find(b => b.textContent === label))
 const selectedMode = () => modeButtons().find(b => b.classList.contains('on'))?.textContent
 const headings = () => [...host.querySelectorAll('h4.sec')].map(h => h.firstChild.textContent)
-const subtitle = () => host.querySelector('.page-header .sub').textContent
 
 describe('Plan — How you train', () => {
   it('nothing saved: Fixed Week with the weekdays, and no rotation buttons of its own', () => {
     mount()
     expect(selectedMode()).toBe('Fixed Week')
-    expect(headings()).toContain('This week')
-    expect(subtitle()).toBe('Your weekly routine')
+    expect(headings()).toContain('Weekly schedule')
     expect(rows()).toEqual([])
     // the old duplicate controls are gone: the mode control is the one way in and out
     expect(byLabel('Build a rotation instead')).toBeUndefined()
@@ -89,14 +87,9 @@ describe('Plan — How you train', () => {
     remount()
     expect(selectedMode()).toBe('Rotation')
     expect(headings()).toContain('The loop')
-    expect(headings()).not.toContain('This week')
+    expect(headings()).not.toContain('Weekly schedule')
     expect(host.textContent).toContain('No rotation yet.')
-    // the subtitle stops saying "weekly" once you train in a loop
-    expect(subtitle()).toBe('Your routines in a loop')
-
-    // Rotation explanation is inline in the component
-    expect(host.textContent).toContain('What is a workout rotation?')
-    expect(byLabel('Add routine to the rotation')).toBeTruthy()
+    expect(byLabel('Add routine to rotation')).toBeTruthy()
   })
 
   it('the loop header can wrap so Add never runs off a 320 px screen', async () => {
@@ -222,7 +215,7 @@ describe('Plan — the loop', () => {
     expect(selectedMode()).toBe('Rotation')
     expect(host.textContent).toContain('No rotation yet.')
     // swapping the only routine: add another one back in, same rotation id
-    click(byLabel('Add routine to the rotation'))
+    click(byLabel('Add routine to rotation'))
     act(() => menuSheet.mock.calls.at(-1)[0].items.find(i => i.label === 'B').onClick())
     expect(mocks.S.rotation).toMatchObject({ id: 'r1', sequence: ['b'] })
     expect(mocks.S.queue.ids).toEqual(['b'])
@@ -230,7 +223,7 @@ describe('Plan — the loop', () => {
 
   it('a loop built here saves no name of its own, so it follows the language on screen', () => {
     mount({ scheduleMode: 'rotation' })
-    click(byLabel('Add routine to the rotation'))
+    click(byLabel('Add routine to rotation'))
     act(() => menuSheet.mock.calls.at(-1)[0].items.find(i => i.label === 'A').onClick())
     expect(mocks.S.rotation.sequence).toEqual(['a'])
     expect(mocks.S.rotation.label).toBe('')
@@ -313,7 +306,7 @@ describe('Plan — someone else’s queue, and a broken one', () => {
     expect(mocks.S.queue).toBe(null)
     expect(mocks.S.scheduleMode).toBe('week')
     remount()
-    expect(headings()).toContain('This week')
+    expect(headings()).toContain('Weekly schedule')
     pickMode('Rotation')
     expect(mocks.S.queue.ids).toEqual(['a', 'b'])
   })
@@ -351,10 +344,10 @@ describe('Plan — Schedule extras', () => {
     expect(host.querySelector('.plan-mode')).toBeTruthy()
   })
 
-  it('one Plan menu holds the official PDF, share, print, import and the starter plans', () => {
+  it('shows dedicated PDF export and smart import buttons in the header', () => {
     mount()
-    click(byLabel('Plan options'))
-    const items = menuSheet.mock.calls.at(-1)[0].items.filter(Boolean)
-    expect(items.map(i => i.label)).toEqual(['Export PDF & Print', 'Export plan file', 'Print / Save as PDF', 'Import a plan file', 'Load starter plan'])
+    expect(host.querySelector('button[aria-label="Export PDF"]')).toBeTruthy()
+    expect(host.querySelector('button[aria-label="Smart Plan Import & AI Routine"]')).toBeTruthy()
+    expect(byLabel('Plan options')).toBeUndefined()
   })
 })

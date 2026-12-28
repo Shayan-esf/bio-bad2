@@ -116,7 +116,7 @@ export function CoachCareerTimeline({
                     </h4>
                     {item.isCurrent && (
                       <span className="text-[9.5px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-                        {t("Active")}
+                        {isFa ? 'همکاری جاری' : 'Active'}
                       </span>
                     )}
                   </div>
